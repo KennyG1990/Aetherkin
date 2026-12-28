@@ -640,7 +640,7 @@ def main():
                     {"rank": 4, "damage": 7.8, "tier": 6, "durability": 1820, "sockets": 3, "majorSockets": 2},
                 ],
                 "innateTraits": [
-                    {"type": "bonusDamageVsTags", "tags": ["drifter", "shiver", "bowtorn"], "multiplier": 1.30},
+                    {"type": "bonusDamageVsTags", "tags": ["rust-creature", "mechanical"], "multiplier": 1.30},
                     {"type": "customHook", "hookId": "aetherkin:temporal_stability_on_kill", "value": 0.02},
                 ],
             },
@@ -689,11 +689,95 @@ def main():
         {"file": "aetherkin:itemtypes/weapons/aetherspear.json", "op": "add", "path": "/behaviors/-", "value": {"name": "fangforgeweapon"}, "dependsOn": [{"modid": "fangforge"}]},
         {"file": "aetherkin:itemtypes/armor/sovereign.json", "op": "add", "path": "/behaviors/-", "value": {"name": "fangforgearmor"}, "dependsOn": [{"modid": "fangforge"}]},
     ])
+
+    # Attach fangforgetrophy behavior to all 9 trophy-eligible Aetherkin materials when Fang & Forge is enabled!
+    trophy_by_group: dict[str, list[str]] = {}
+    for tp in sorted(TROPHY_PARTS):
+        grp, part = tp.split("-", 1)
+        trophy_by_group.setdefault(grp, []).append(part)
+    for grp, parts in trophy_by_group.items():
+        patches.append({
+            "file": f"aetherkin:itemtypes/materials/{grp}.json",
+            "op": "add",
+            "path": "/behaviorsByType",
+            "value": {"@.*(" + "|".join(parts) + ")$": [{"name": "fangforgetrophy"}]},
+            "dependsOn": [{"modid": "fangforge"}],
+        })
+
+    # Conditional Fang & Forge upgrade & jewel-socket grid recipes for Aetherkin weapons & Sovereign Stormguard armor!
+    # Stored disabled by default so standalone Aetherkin logs zero warnings; enabled via conditional patches when fangforge loads.
+    ff_upgrades = [
+        {
+            "enabled": False,
+            "ingredientPattern": "WS",
+            "shapeless": True,
+            "ingredients": {
+                "W": {"type": "item", "code": "aetherkin:falx-*", "name": "branch"},
+                "S": {"type": "item", "code": "fangforge:armorsphere-*"},
+            },
+            "width": 2, "height": 1,
+            "output": {"type": "item", "code": "aetherkin:falx-{branch}", "quantity": 1},
+        },
+        {
+            "enabled": False,
+            "ingredientPattern": "WJ",
+            "shapeless": True,
+            "ingredients": {
+                "W": {"type": "item", "code": "aetherkin:falx-*", "name": "branch"},
+                "J": {"type": "item", "code": "fangforge:jewel-*"},
+            },
+            "width": 2, "height": 1,
+            "output": {"type": "item", "code": "aetherkin:falx-{branch}", "quantity": 1},
+        },
+        {
+            "enabled": False,
+            "ingredientPattern": "WS",
+            "shapeless": True,
+            "ingredients": {
+                "W": {"type": "item", "code": "aetherkin:spear-*", "name": "branch"},
+                "S": {"type": "item", "code": "fangforge:armorsphere-*"},
+            },
+            "width": 2, "height": 1,
+            "output": {"type": "item", "code": "aetherkin:spear-{branch}", "quantity": 1},
+        },
+        {
+            "enabled": False,
+            "ingredientPattern": "WJ",
+            "shapeless": True,
+            "ingredients": {
+                "W": {"type": "item", "code": "aetherkin:spear-*", "name": "branch"},
+                "J": {"type": "item", "code": "fangforge:jewel-*"},
+            },
+            "width": 2, "height": 1,
+            "output": {"type": "item", "code": "aetherkin:spear-{branch}", "quantity": 1},
+        },
+        {
+            "enabled": False,
+            "ingredientPattern": "AS",
+            "shapeless": True,
+            "ingredients": {
+                "A": {"type": "item", "code": "aetherkin:armor-*-sovereign", "name": "part"},
+                "S": {"type": "item", "code": "fangforge:armorsphere-*"},
+            },
+            "width": 2, "height": 1,
+            "output": {"type": "item", "code": "aetherkin:armor-{part}-sovereign", "quantity": 1},
+        },
+    ]
+    write_json(ASSETS / "recipes" / "grid" / "fangforge-upgrades.json", ff_upgrades)
+    for idx in range(len(ff_upgrades)):
+        patches.append({
+            "file": "aetherkin:recipes/grid/fangforge-upgrades.json",
+            "op": "replace",
+            "path": f"/{idx}/enabled",
+            "value": True,
+            "dependsOn": [{"modid": "fangforge"}],
+        })
+
     write_json(ASSETS / "patches" / "fangforge-compat.json", patches)
 
     # Write updated lang/en.json
     write_json(lang_path, lang)
-    print(f"AETHERKIN_FANGFORGE_PACK_OK: {total_mats} materials, 17 drop profiles, 38 conditional patches, Sovereign Stormguard set & 2 weapons")
+    print(f"AETHERKIN_FANGFORGE_PACK_OK: {total_mats} materials, 17 drop profiles, {len(patches)} conditional patches, Sovereign Stormguard set & 2 weapons")
 
 
 if __name__ == "__main__":

@@ -89,7 +89,7 @@ Synced directly to `assets/aetherkin/entities/lumenmoth.json`:
 
 ## 6. Taming & Resonance Bonding
 
-> **Prototype Note:** Live prototype Lumenmoths carry `attributes.tamed: true` and their compact leather saddle so you can **right-click to mount and test-fly immediately**. The full bonding loop below defines the target survival progression.
+> **Live Bonding Requirement:** Wild Lumenmoths spawn **untamed** and refuse wild riders — earn Trust with their preferred diet and attune a **Resonance Prism** before mounting, or ascend a bonded [Silkgrub](silkgrub.md).
 
 - **Preparation *(Designed)*:** Gather `4–6` fresh [Canopy Glowmoss](../flora/canopy-glowmoss.md) Tufts (or a **Hanging Glowmoss Basket**) and craft a **Copper or Tin-Bronze Sylvan Resonance Prism** oiled with Sylvan Glow-Oil.
 - **Approach & Trust Protocol *(Designed)*:**
@@ -114,7 +114,7 @@ Synced directly to `assets/aetherkin/entities/lumenmoth.json`:
 - **Live Flight Controls (`EntityBehaviorAetherFlight`):**
   - **Mount:** Right-click the saddle (`Rider` AP).
   - **Steer:** `W / A / S / D` steers smoothly with the gentlest turn control in the fleet (`cruiseSpeed: 0.24`, sprint boost `1.45×` = `0.348`).
-  - **Altitude:** `Space` ascends (`0.14`); `Shift`/`Ctrl` descends (`0.13`); `fallDamageMultiplier: 0.0`.
+  - **Altitude:** `Space` ascends (`0.14`); `Ctrl` descends (`0.13`, while `Shift` dismounts cleanly); `fallDamageMultiplier: 0.0`.
 - **Homestead & Orchard Utility *(Designed)*:** Hovering near berry bushes, skeps, or fruit trees boosts pollination and provides warm eye-spot illumination through dark forests.
 - **Combat Profile:** Fragile (`32` HP) peaceful mount; avoid aerial skirmishes and use vertical canopy cover to evade grounded predators.
 

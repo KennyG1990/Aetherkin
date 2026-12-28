@@ -12,6 +12,7 @@ namespace Aetherkin
     public abstract class EntityAetherBase : EntityAgent
     {
         bool loggedRigAttach;
+        float elementalCooldown;
 
         protected abstract AetherRigProfile CreateRigProfile();
 
@@ -22,6 +23,16 @@ namespace Aetherkin
                 float s = GetBehavior<EntityBehaviorAetherGrowth>()?.CurrentScale ?? 1f;
                 return Math.Max(base.FrustumSphereRadius, s * 9.0);
             }
+        }
+
+        public override bool ReceiveDamage(DamageSource damageSource, float damage)
+        {
+            bool res = base.ReceiveDamage(damageSource, damage);
+            if (res && Api?.Side == EnumAppSide.Server)
+            {
+                AetherElementalAttacks.OnReceiveDamage(this, damageSource, damage);
+            }
+            return res;
         }
 
         public override void OnTesselation(ref Shape entityShape, string shapePathForLogging)
@@ -36,6 +47,10 @@ namespace Aetherkin
             if (Api?.Side == EnumAppSide.Client)
             {
                 EnsureProceduralRig(forceRebind: false);
+            }
+            else if (Api?.Side == EnumAppSide.Server && Alive)
+            {
+                AetherElementalAttacks.OnServerTick(this, dt, ref elementalCooldown);
             }
         }
 
@@ -553,10 +568,94 @@ namespace Aetherkin
         }
     }
 
+    // --- Wave 3 Alpine Tundra & Deep Cavern Families ---
+
+    /// <summary>Stage I hovering alpine frost-quartz owlet fledgling (ascends to Glacier Strigid).</summary>
+    public class EntityRimeOwlet : EntityAetherBase
+    {
+        float moteAccum;
+        public override bool ApplyGravity => !Alive;
+        protected override AetherRigProfile CreateRigProfile() => AetherRigProfile.RimeOwlet();
+
+        public override void OnGameTick(float dt)
+        {
+            base.OnGameTick(dt);
+            if (Api?.Side != EnumAppSide.Client || !Alive) return;
+            if ((moteAccum += dt) < 0.28f) return;
+            moteAccum = 0f;
+            var p = new SimpleParticleProperties(1, 1, ColorUtil.ToRgba(185, 186, 246, 255),
+                new Vec3d(Pos.X - 0.35, Pos.Y + 0.22, Pos.Z - 0.35), new Vec3d(Pos.X + 0.35, Pos.Y + 0.55, Pos.Z + 0.35),
+                new Vec3f(-0.06f, -0.04f, -0.06f), new Vec3f(0.06f, 0.08f, 0.06f), 0.85f, 0.01f, 0.12f, 0.20f, EnumParticleModel.Quad);
+            p.VertexFlags = 210;
+            Api.World.SpawnParticles(p);
+        }
+    }
+
+    /// <summary>Stage II rideable horned frost-owl griffin &amp; Indeterminate Elder of alpine peaks.</summary>
+    public class EntityGlacierStrigid : EntityAetherBase
+    {
+        float frostAccum;
+        public override bool ApplyGravity => !Alive;
+        protected override AetherRigProfile CreateRigProfile() => AetherRigProfile.GlacierStrigid();
+
+        public override void OnGameTick(float dt)
+        {
+            base.OnGameTick(dt);
+            if (Api?.Side != EnumAppSide.Client || !Alive) return;
+            if ((frostAccum += dt) < 0.20f) return;
+            frostAccum = 0f;
+            var p = new SimpleParticleProperties(1, 2, ColorUtil.ToRgba(190, 178, 244, 255),
+                new Vec3d(Pos.X - 0.95, Pos.Y + 0.25, Pos.Z - 0.95), new Vec3d(Pos.X + 0.95, Pos.Y + 0.85, Pos.Z + 0.95),
+                new Vec3f(-0.08f, -0.06f, -0.08f), new Vec3f(0.08f, 0.10f, 0.08f), 1.05f, 0.01f, 0.14f, 0.26f, EnumParticleModel.Quad);
+            p.VertexFlags = 220;
+            Api.World.SpawnParticles(p);
+        }
+    }
+
+    /// <summary>Stage I skittish limestone &amp; quartz cavern pangolin pup (ascends to Quartzback).</summary>
+    public class EntityGeodeKit : EntityAetherBase
+    {
+        float dustAccum;
+        protected override AetherRigProfile CreateRigProfile() => AetherRigProfile.GeodeKit();
+
+        public override void OnGameTick(float dt)
+        {
+            base.OnGameTick(dt);
+            if (Api?.Side != EnumAppSide.Client || !Alive) return;
+            if ((dustAccum += dt) < 0.34f) return;
+            dustAccum = 0f;
+            var p = new SimpleParticleProperties(1, 1, ColorUtil.ToRgba(185, 198, 168, 255),
+                new Vec3d(Pos.X - 0.28, Pos.Y + 0.22, Pos.Z - 0.28), new Vec3d(Pos.X + 0.28, Pos.Y + 0.48, Pos.Z + 0.28),
+                new Vec3f(-0.04f, 0.06f, -0.04f), new Vec3f(0.04f, 0.18f, 0.04f), 0.75f, 0.0f, 0.11f, 0.19f, EnumParticleModel.Quad);
+            p.VertexFlags = 210;
+            Api.World.SpawnParticles(p);
+        }
+    }
+
+    /// <summary>Stage II rideable heavy armored subterranean crystal-pangolin mount &amp; guardian.</summary>
+    public class EntityQuartzback : EntityAetherBase
+    {
+        float geodeAccum;
+        protected override AetherRigProfile CreateRigProfile() => AetherRigProfile.Quartzback();
+
+        public override void OnGameTick(float dt)
+        {
+            base.OnGameTick(dt);
+            if (Api?.Side != EnumAppSide.Client || !Alive) return;
+            if ((geodeAccum += dt) < 0.26f) return;
+            geodeAccum = 0f;
+            var p = new SimpleParticleProperties(1, 2, ColorUtil.ToRgba(195, 196, 152, 255),
+                new Vec3d(Pos.X - 0.65, Pos.Y + 0.55, Pos.Z - 0.65), new Vec3d(Pos.X + 0.65, Pos.Y + 1.05, Pos.Z + 0.65),
+                new Vec3f(-0.06f, 0.08f, -0.06f), new Vec3f(0.06f, 0.24f, 0.06f), 0.95f, -0.01f, 0.14f, 0.24f, EnumParticleModel.Quad);
+            p.VertexFlags = 225;
+            Api.World.SpawnParticles(p);
+        }
+    }
+
     /// <summary>
     /// Live-tunable sky-flight & serene wild-gliding controller for rideable flying mounts.
-    /// Wild/unmounted mantas soar gently in wide sky-circles above terrain; while ridden,
-    /// Space ascends, Shift/Ctrl descends, and WASD steers along rider yaw.
+    /// Wild/unmounted flyers soar gently in wide sky-circles above terrain; while ridden,
+    /// Space ascends, Ctrl descends (Shift stays reserved for clean VS dismounting!), and WASD steers along rider yaw.
     /// </summary>
     public class EntityBehaviorAetherFlight : EntityBehavior
     {
@@ -635,7 +734,7 @@ namespace Aetherkin
                 double targetVz = (fz * forward + lz * strafe) * speed;
                 double targetVy = 0.0;
                 if (ctrl.Jump || ctrl.Up) targetVy = ascendSpeed;
-                else if (ctrl.Sneak || ctrl.Down || ctrl.CtrlKey) targetVy = -descendSpeed;
+                else if (ctrl.CtrlKey || ctrl.Down) targetVy = -descendSpeed;
                 else targetVy = Math.Sin(bobPhase) * 0.008;
 
                 float blend = Math.Min(1f, dt * 6.5f);
@@ -669,10 +768,11 @@ namespace Aetherkin
                     int bz = (int)Math.Floor(entity.Pos.Z);
                     int groundY = entity.World.BlockAccessor.GetTerrainMapheightAt(new BlockPos(bx, 0, bz));
 
-                    // Zero-DLL Fang & Forge Wing-Shred Aerial Grounding bridge!
-                    double nowSec = entity.World.ElapsedMilliseconds / 1000.0;
+                    // Zero-DLL Fang & Forge Wing-Shred / Flash-Charge Aerial Grounding bridge (Calendar.TotalHours safe!)
+                    double nowHours = entity.World.Calendar?.TotalHours ?? 0.0;
                     double groundedUntil = entity.WatchedAttributes.GetDouble("fangforgeGroundedUntil", 0.0);
-                    if (nowSec < groundedUntil)
+                    double maxPlausible = Math.Max(0.5, (30.0 * Math.Max(1.0, entity.World.Calendar?.SpeedOfTime ?? 60.0)) / 3600.0);
+                    if (groundedUntil > nowHours && groundedUntil <= nowHours + maxPlausible)
                     {
                         double dyGround = (groundY + 1.2) - entity.Pos.Y;
                         entity.Pos.Motion.X *= 0.72;
@@ -685,7 +785,30 @@ namespace Aetherkin
                     double desiredY = groundY + 1.0 + effClearance + Math.Sin(bobPhase) * 0.45;
                     double targetSpeed = wildGlideSpeed;
 
-                    if (ecology != null && ecology.TryGetActiveDirective(out string dir, out Vec3d dirTarget) && dirTarget != null)
+                    // Immediate tactical aerial combat reflex when wild & provoked (never overrides bonded rider!)
+                    var provokedTarget = AetherElementalAttacks.GetActiveProvokedTarget(entity);
+                    if (provokedTarget != null)
+                    {
+                        string sp = entity.Code?.Path ?? "";
+                        bool isApexFlyer = sp is "sovereignwyrm" or "aurelung" or "prismwyvern" or "glacierstrigid";
+                        if (isApexFlyer)
+                        {
+                            double combatOrbit = Math.Max(6.5, 4.5 + scale * 1.4);
+                            desiredYaw = ComputeOrbitYaw(entity.Pos.X, entity.Pos.Z, provokedTarget.Pos.X, provokedTarget.Pos.Z, combatOrbit, turnDir);
+                            desiredY = Math.Max(groundY + 3.0, provokedTarget.Pos.Y + 3.4 + Math.Sin(bobPhase) * 0.8);
+                            targetSpeed = wildGlideSpeed * 1.45;
+                        }
+                        else
+                        {
+                            // Gentle sky creatures (Galewing Manta / Lumenmoth) flare upward & away when hurt
+                            double dx = entity.Pos.X - provokedTarget.Pos.X;
+                            double dz = entity.Pos.Z - provokedTarget.Pos.Z;
+                            desiredYaw = Math.Atan2(dx, dz);
+                            desiredY = Math.Max(desiredY, provokedTarget.Pos.Y + 9.0);
+                            targetSpeed = wildGlideSpeed * 1.5;
+                        }
+                    }
+                    else if (ecology != null && ecology.TryGetActiveDirective(out string dir, out Vec3d dirTarget) && dirTarget != null)
                     {
                         if (dir == "avoid_village")
                         {

@@ -1,0 +1,78 @@
+{
+  "code": "spear",
+  "class": "ItemSpear",
+  "tags": [
+    "weapon",
+    "weapon-melee",
+    "weapon-spear"
+  ],
+  "damagedby": [
+    "attacking"
+  ],
+  "tool": "spear",
+  "variantgroups": [
+    {
+      "code": "branch",
+      "states": [
+        "strigid"
+      ]
+    }
+  ],
+  "behaviors": [
+    {
+      "name": "AnimationAuthoritative"
+    }
+  ],
+  "shape": {
+    "base": "game:item/tool/spear/metal-steel"
+  },
+  "textures": {
+    "ingot": {
+      "base": "aetherkin:item/weapons/strigid-spear"
+    }
+  },
+  "heldTpIdleAnimation": "spearidle",
+  "heldRightReadyAnimation": "spearidle",
+  "heldTpHitAnimation": "spearhit",
+  "attackRange": 4.1,
+  "attackpower": 5.4,
+  "durability": 780,
+  "tooltier": 4,
+  "creativeinventory": {
+    "general": [
+      "*"
+    ],
+    "items": [
+      "*"
+    ],
+    "tools": [
+      "*"
+    ],
+    "aetherkin": [
+      "*"
+    ]
+  },
+  "attributes": {
+    "heldItemPitchFollow": 1,
+    "damage": 8.0,
+    "spearEntityCode": "game:spear-generic-steel"
+  },
+  "guiTransform": {
+    "translation": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "rotation": {
+      "x": -48,
+      "y": 40,
+      "z": -38
+    },
+    "origin": {
+      "x": 0.5,
+      "y": 0.5,
+      "z": 0.5
+    },
+    "scale": 1.15
+  }
+}

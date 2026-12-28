@@ -1,0 +1,32 @@
+{
+  "code": "strigid",
+  "maxstacksize": 64,
+  "variantgroups": [
+    {
+      "code": "part",
+      "states": [
+        "plume",
+        "talon",
+        "frostgland",
+        "crestcrown"
+      ]
+    }
+  ],
+  "behaviors": [],
+  "textures": {
+    "all": {
+      "base": "aetherkin:item/materials/strigid-{part}"
+    }
+  },
+  "creativeinventory": {
+    "general": [
+      "*"
+    ],
+    "items": [
+      "*"
+    ],
+    "aetherkin": [
+      "*"
+    ]
+  }
+}

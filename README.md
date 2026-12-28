@@ -6,7 +6,7 @@
 
 ![Aetherkin Hero Banner](docs/media/aetherkin-banner.jpg)
 
-**[Bestiary & Flora Wiki](https://github.com/KennyG1990/Aetherkin/wiki)** · **[World Lore](https://github.com/KennyG1990/Aetherkin/wiki/World-Lore)** · **[Kin & Craft Bridge](https://github.com/KennyG1990/Aetherkin/wiki/Society-Integration)** · **[17 Creatures](#live-creatures-17-species--8-families--ancient-mountain-coiler)** · **[Build & Play](#build--play)**
+**[Bestiary & Flora Wiki](https://github.com/KennyG1990/Aetherkin/wiki)** · **[World Lore](https://github.com/KennyG1990/Aetherkin/wiki/World-Lore)** · **[Kin & Craft Bridge](https://github.com/KennyG1990/Aetherkin/wiki/Society-Integration)** · **[21 Creatures](#live-creatures-21-species--10-families--ancient-mountain-coiler)** · **[Build & Play](#build--play)**
 
 </div>
 
@@ -18,9 +18,9 @@ Every creature and plant in **Aetherkin** belongs to a shared ecological web sha
   <img src="docs/media/aetherkin-emblem.png" alt="Aetherkin Mod Emblem" width="260" />
 </p>
 
-## Live Creatures (17 Species · 8 Families + Ancient Mountain-Coiler)
+## Live Creatures (21 Species · 10 Families + Ancient Mountain-Coiler)
 
-All seventeen creatures (8 Stage I juveniles, 8 Stage II adults, plus the colossal Stage III **Sovereign Wyrm**, including 5 rideable flying mounts) use native Vintage Story `1.22` cuboid JSON shapes, painterly `128×128` pixel atlases, native per-face `"glow"` bioluminescence, **dynamic per-entity size variance & indeterminate dragon growth**, **live species diets, hand-feeding, Resonance Prism bonding, Stage I → II Ascension, and daily ethical perks**, **natural worldgen + runtime + family companion spawning** (zero spawn commands), and tailored 5-layer `AetherProceduralRig` profiles:
+All twenty-one creatures (10 Stage I juveniles, 10 Stage II adults, plus the colossal Stage III **Sovereign Wyrm**, including 6 rideable flying mounts + 1 armored cavern land mount) use native Vintage Story `1.22` cuboid JSON shapes, painterly `128×128` pixel atlases, native per-face `"glow"` bioluminescence, **dynamic per-entity size variance & indeterminate elder growth**, **live species diets, hand-feeding, Resonance Prism bonding, Stage I → II Ascension, tactical combat & natural creature elemental retaliation, and daily ethical perks**, **natural worldgen + runtime + family companion spawning** (zero spawn commands), and tailored 5-layer `AetherProceduralRig` profiles:
 
 | Family | Stage I (Juvenile) | Stage II (Adult) | Stage III / Colossus | Affinity | Role |
 |---|---|---|---|---|---|
@@ -32,6 +32,8 @@ All seventeen creatures (8 Stage I juveniles, 8 Stage II adults, plus the coloss
 | **Pyroclastic Draconidae** | [Cinder Newt](https://github.com/KennyG1990/Aetherkin/wiki/Cinder-Newt) | [Kiln Drake](https://github.com/KennyG1990/Aetherkin/wiki/Kiln-Drake) *(indeterminate → 2.4×)* | — | Pyroclastic / Kiln | Heavy armored forge-drake guard |
 | **Haline Canidae** | [Kelp Pup](https://github.com/KennyG1990/Aetherkin/wiki/Kelp-Pup) | [Tidehound](https://github.com/KennyG1990/Aetherkin/wiki/Tidehound) | — | Tidal / Haline | Amphibious coastal tracker |
 | **Sylvan Testudinidae** | [Pebble Shell](https://github.com/KennyG1990/Aetherkin/wiki/Pebble-Shell) | [Mossback](https://github.com/KennyG1990/Aetherkin/wiki/Mossback) *(indeterminate → 1.95×)* | — | Lumen / Sylvan | Living-garden pack tortoise |
+| **Glacial Strigidae** | [Rime Owlet](https://github.com/KennyG1990/Aetherkin/wiki/Rime-Owlet) | [Glacier Strigid](https://github.com/KennyG1990/Aetherkin/wiki/Glacier-Strigid) *(indeterminate → 2.20×)* | — | Zephyr / Glacial | **Rideable alpine frost-owl griffin** |
+| **Cavern Manidae** | [Geode Kit](https://github.com/KennyG1990/Aetherkin/wiki/Geode-Kit) | [Quartzback](https://github.com/KennyG1990/Aetherkin/wiki/Quartzback) *(indeterminate → 2.30×)* | — | Temporal / Karst | **Rideable subterranean armored pangolin** |
 
 ### Live In-Game & Studio Showcases
 
@@ -55,7 +57,7 @@ All seventeen creatures (8 Stage I juveniles, 8 Stage II adults, plus the coloss
 - **Diet-Aware Hand-Feeding, Bonding & Live Ascension (`src/AetherEcology.cs`):**
   - Hover over any Aetherkin to inspect its **Size Tier & block length**, **Diet & Satiety**, **Trust / Bond owner**, and live **Activity**.
   - Right-click with a species' favorite foods to feed, build Trust, and fuel growth.
-  - Attune with a **Copper or Brass Resonance Prism** once trusted (`Sneak + Right-Click` toggles Follow/Stay); use a **Temporal Brass Collar**, **Tideglass Sky-Harness**, or **Brass Prism** on a bonded Stage I juvenile to trigger live **Stage I → Stage II Ascension**.
+  - Attune with a **Copper or Brass Resonance Prism** once trusted (`Sneak + Right-Click` toggles Follow/Stay); use a species' crafted Ascension catalyst (**Temporal Brass Collar** or **Tideglass Sky-Harness**, consumed on Ascension) on a bonded Stage I juvenile to trigger live **Stage I → Stage II Ascension**.
   - Right-click fed bonded partners daily with an empty hand for **non-lethal perks**: rift stability calm (`Chronofox`), carapace mushrooms (`Mossback`), forge charcoal (`Kiln Drake`), luminous silk (`Lumenmoth`), wind plumes (`Aurelung` / `Galewing Manta`), or shed Clear Quartz (`Sovereign Wyrm` / `Prism Wyvern`).
 
 ---
@@ -64,10 +66,10 @@ All seventeen creatures (8 Stage I juveniles, 8 Stage II adults, plus the coloss
 
 **Aetherkin** pairs natively with **[Fang & Forge](https://github.com/KennyG1990/FangAndForge)** (`fangforge`) with **zero compile-time DLL dependency** in either direction:
 
-- **Automatic Pack Discovery (`assets/aetherkin/config/fangforge/packs/aetherkin.json`):** Registers all **17 Aetherkin species** into Fang & Forge's `IHarvestableDrops` Crown-size carving engine (including **71 distinct creature materials** and 6-pull Elder Dragon carving for Ancient Mountain-Coiler Sovereign Wyrms scaled directly by `aetherScale`).
+- **Automatic Pack Discovery (`assets/aetherkin/config/fangforge/packs/*.json`):** Registers all **21 Aetherkin species** into Fang & Forge's `IHarvestableDrops` Crown-size carving engine (including **79 distinct creature materials**, 6-pull Elder Dragon carving for Ancient Mountain-Coiler Sovereign Wyrms scaled directly by `aetherScale`, plus Wave 3's **Glacier Down Mantle**, **Quartzback Bastion**, **Glacier Strigid Lance-Spear**, and **Quartzback Cleaver-Falx**).
 - **Standalone-Safe Conditional Patches (`assets/aetherkin/patches/fangforge-compat.json`):** Activates knife carving, Rank I–IV weapon upgrades, and Lv 1–5 Armor Sphere upgrades automatically when `fangforge` is installed (`0` warnings when running Aetherkin alone!).
 - **Phase 1 Creature Gear & Zero-DLL Bridge (`src/AetherFangForgeBridge.cs`):** Ships **Sovereign Stormguard** armor (with live 2pc/3pc bonuses), **Chrono-Edge Falx** (restores temporal stability on kill), **Sovereign Storm-Glaive**, and species-authentic daily ethical sheds for bonded companions.
-- **Full 6-Part Specification:** Browse [`docs/specs/hunting-craft/INDEX.md`](docs/specs/hunting-craft/INDEX.md) for all 71 materials, 9 armor sets, 18 weapon upgrade lines, 14 Resonance Jewels, 8 resonant architectural suites, and Five-Affinity Resonance Magic specs.
+- **Full Hunting & Craft Specification:** Browse [`docs/specs/hunting-craft/INDEX.md`](docs/specs/hunting-craft/INDEX.md) for creature materials, armor sets, physical weapon upgrade lines, Trophy Jewels, resonant architectural suites, creature elemental attacks, and explosive hunter ordnance (strictly zero player magic).
 
 ---
 
@@ -85,7 +87,7 @@ Read the full integration specification on the **[Society Integration Wiki Page]
 
 ## Procedural Animation (`src/AetherProceduralRig.cs`)
 
-Zero-Harmony, reusable `IHeadController` rig driving Vintage Story's per-bone `ElementPose.degOffX/Y/Z` every client render frame across all 16 species:
+Zero-Harmony, reusable `IHeadController` rig driving Vintage Story's per-bone `ElementPose.degOffX/Y/Z` every client render frame across all 21 species:
 
 1. **Context-Aware Flow Bridges:** `Run → PlantStop → Idle`, `Sit → StandUp → Walk`, `Fly → AirbrakeFlare → Hover`, plus `walk ↔ run` stride phase-syncing.
 2. **Per-Bone Pose Inertialization:** Critically damped residual springs eliminate transition pops across every driven bone.
@@ -95,12 +97,12 @@ Zero-Harmony, reusable `IHeadController` rig driving Vintage Story's per-bone `E
 
 ---
 
-## Bestiary & Flora Encyclopedia (27-Page GitHub Wiki)
+## Bestiary & Flora Encyclopedia (31-Page GitHub Wiki)
 
-Browse all **27 encyclopedia pages** on the **[Aetherkin GitHub Wiki](https://github.com/KennyG1990/Aetherkin/wiki)** (mirrored from [`compendium/`](compendium/INDEX.md)):
+Browse all **31 encyclopedia pages** on the **[Aetherkin GitHub Wiki](https://github.com/KennyG1990/Aetherkin/wiki)** (mirrored from [`compendium/`](compendium/INDEX.md)):
 
 - **[Home & Master Registry](https://github.com/KennyG1990/Aetherkin/wiki/Home)** · **[World Lore](https://github.com/KennyG1990/Aetherkin/wiki/World-Lore)** · **[Kin & Craft Integration](https://github.com/KennyG1990/Aetherkin/wiki/Society-Integration)**
-- **17 Fauna Entries** (Stage III Sovereign Wyrm + all 8 Stage II adults + all 8 Stage I juveniles)
+- **21 Fauna Entries** (Stage III Sovereign Wyrm + all 10 Stage II adults + all 10 Stage I juveniles)
 - **5 Symbiotic Flora Entries** ([Aetherbloom](https://github.com/KennyG1990/Aetherkin/wiki/Aetherbloom), [Tideglass Kelp](https://github.com/KennyG1990/Aetherkin/wiki/Tideglass-Kelp), [Canopy Glowmoss](https://github.com/KennyG1990/Aetherkin/wiki/Canopy-Glowmoss), [Cinderwort](https://github.com/KennyG1990/Aetherkin/wiki/Cinderwort), [Cloudspire Reed](https://github.com/KennyG1990/Aetherkin/wiki/Cloudspire-Reed))
 - **Standardized Entry Schemas:** [Fauna Template](https://github.com/KennyG1990/Aetherkin/wiki/Fauna-Template) · [Flora Template](https://github.com/KennyG1990/Aetherkin/wiki/Flora-Template)
 
@@ -112,17 +114,18 @@ Browse all **27 encyclopedia pages** on the **[Aetherkin GitHub Wiki](https://gi
 # Compile the mod
 dotnet build AetherkinMod.csproj
 
-# Regenerate all 17 cuboid shapes, painterly atlases & item icons
+# Regenerate all 21 cuboid shapes, painterly atlases & item icons
 python tools/build_creatures.py
 
 # Sync compendium/ -> cloned Aetherkin.wiki repository
 python tools/sync_wiki.py path/to/Aetherkin.wiki
 ```
 
-### Flying Mount Controls (Sovereign Wyrm · Aurelung · Prism Wyvern · Galewing Manta · Lumenmoth)
-- **Mount:** Right-click any Stage II flying mount
+### Flying & Rideable Mount Controls (Sovereign Wyrm · Aurelung · Prism Wyvern · Galewing Manta · Lumenmoth · Glacier Strigid · Quartzback)
+- **Bond First:** Feed favorite foods to build Trust, then attune a Resonance Prism to bond before riding.
+- **Mount / Dismount:** Right-click your bonded mount to ride · `Shift` to dismount cleanly · `Sneak + Right-Click` while on foot for daily ethical shed / Follow toggle.
 - **Steer:** `W / A / S / D` (`Sprint` for `1.45×` boost)
-- **Altitude:** `Space` to ascend · `Shift` or `Ctrl` to descend
+- **Altitude (Sky-Mounts):** `Space` to ascend · `Ctrl` to descend
 
 ---
 

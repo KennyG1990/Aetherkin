@@ -8,7 +8,7 @@
 - Generates _Sidebar.md and _Footer.md for Wikipedia-style navigation across every wiki page.
 
 Usage:
-    python tools/sync_wiki.py <path-to-cloned-vs-aetherkin.wiki>
+    python tools/sync_wiki.py <path-to-cloned-Aetherkin.wiki>
 """
 from __future__ import annotations
 

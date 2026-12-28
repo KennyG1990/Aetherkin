@@ -144,14 +144,17 @@ namespace Aetherkin
             PhaseOffset = phaseOffset;
         }
 
-        public void Update(float dt, float time, float turnRateDegPerSec, float fwdAccel, float vertVel, float speedRatio)
+        public void Update(float dt, float time, float turnRateDegPerSec, float fwdAccel, float vertVel, float speedRatio, float aeroEffort = 0f, bool ventingDive = false)
         {
             float parentLagY = 0f;
             float parentLagZ = 0f;
             bool longSerpent = Links.Length >= 8;
-            float maxYaw = longSerpent ? 22f : 38f;
-            float maxPitch = longSerpent ? 16f : 30f;
+            float maxYaw = longSerpent ? 28f : 38f;
+            float maxPitch = longSerpent ? 18f : 30f;
             float phaseStep = longSerpent ? 0.58f : 0.85f;
+            // Wingless Lung dragons visibly accelerate S-wave aero-swimming thrust under heavy climb/headwind load, and tuck sleek when venting!
+            float waveFreqMult = ventingDive ? 0.55f : (1f + aeroEffort * (longSerpent ? 0.85f : 0.35f));
+            float waveAmpMult = ventingDive ? 0.38f : (1f + aeroEffort * (longSerpent ? 0.90f : 0.25f));
 
             for (int i = 0; i < Links.Length; i++)
             {
@@ -159,9 +162,9 @@ namespace Aetherkin
                 if (link == null) continue;
 
                 float idxFactor = Math.Min(2.45f, 1f + i * (longSerpent ? 0.16f : 0.32f));
-                float wavePhase = time * SwayFreqHz * (2f * (float)Math.PI) + PhaseOffset - i * phaseStep;
-                float swayY = (float)Math.Sin(wavePhase) * SwayAmpDeg * idxFactor * (1f + speedRatio * 0.35f);
-                float swayZ = (float)Math.Cos(wavePhase * 0.8f) * (SwayAmpDeg * 0.42f) * idxFactor;
+                float wavePhase = time * SwayFreqHz * waveFreqMult * (2f * (float)Math.PI) + PhaseOffset - i * phaseStep;
+                float swayY = (float)Math.Sin(wavePhase) * SwayAmpDeg * waveAmpMult * idxFactor * (1f + speedRatio * 0.35f);
+                float swayZ = (float)Math.Cos(wavePhase * 0.8f) * (SwayAmpDeg * 0.42f) * waveAmpMult * idxFactor;
 
                 // Chain lags behind body turnRate & acceleration, cascading progressively down each link.
                 float targetY = GameMath.Clamp(-turnRateDegPerSec * YawDragGain * idxFactor + parentLagY * 0.42f + swayY, -maxYaw, maxYaw);
@@ -890,13 +893,15 @@ namespace Aetherkin
 
             // 5. Drive cascading secondary-motion spring chains (tails / ribbons / whiskers / antennae)
             float speedRatio = GameMath.Clamp(smoothedSpeedXZ * 10f, 0f, 1.5f);
+            float aeroEffort = GameMath.Clamp(entity.WatchedAttributes.GetFloat("aetherFlightEffort", 0f), 0f, 1f);
+            bool ventingDive = entity.WatchedAttributes.GetString("aetherFlightState", "") == "venting";
             for (int i = 0; i < tailChains.Count; i++)
             {
-                tailChains[i].Update(clampedDt, elapsed, smoothedTurnRate, smoothedFwdAccel, smoothedVertVel, speedRatio);
+                tailChains[i].Update(clampedDt, elapsed, smoothedTurnRate, smoothedFwdAccel, smoothedVertVel, speedRatio, aeroEffort, ventingDive);
             }
             for (int i = 0; i < headChains.Count; i++)
             {
-                headChains[i].Update(clampedDt, elapsed, smoothedTurnRate, smoothedFwdAccel, smoothedVertVel, speedRatio);
+                headChains[i].Update(clampedDt, elapsed, smoothedTurnRate, smoothedFwdAccel, smoothedVertVel, speedRatio, aeroEffort * 0.4f, ventingDive);
             }
         }
 
@@ -1116,27 +1121,35 @@ namespace Aetherkin
                 }
             }
 
-            // Velocity-reactive aerodynamic wing sweep & elastic dihedral flex across Inner -> Mid -> Tip
-            float speedSweep = GameMath.Clamp(smoothedSpeedXZ * 55f, 0f, 16f);
+            // Velocity-reactive aerodynamic wing sweep, flap effort, glide lock & stall buffet shudder
+            float aeroEffort = GameMath.Clamp(entity.WatchedAttributes.GetFloat("aetherFlightEffort", 0f), 0f, 1f);
+            string flightState = entity.WatchedAttributes.GetString("aetherFlightState", "");
+            bool isStalling = flightState == "stalling";
+            bool isGliding = flightState == "gliding";
+            bool isFlapping = flightState == "flapping";
+
+            float speedSweep = GameMath.Clamp(smoothedSpeedXZ * 55f, 0f, 16f) + (isGliding ? 5f : 0f);
             float diveFlex = GameMath.Clamp(smoothedVertVel * 55f, -12f, 12f);
             float flareCup = CurrentState == AetherFlowState.AirbrakeFlare ? -10f : 0f;
+            float activeFlap = isFlapping ? (float)Math.Sin(elapsed * (11f + aeroEffort * 7f)) * (7f + aeroEffort * 9f) : 0f;
+            float stallBuffet = isStalling ? (float)Math.Sin(elapsed * 29f) * 4.5f : 0f;
 
             for (int i = 0; i < wingL.Length; i++)
             {
                 float seg = 1f + i * 0.35f;
                 // Left wing (+Z): -X lifts UP, +Y sweeps BACK
-                wingL[i]?.Drive(diveFlex * seg + flareCup * 0.5f, (speedSweep + flareCup) * (0.55f + i * 0.25f), 0f, dt);
+                wingL[i]?.Drive(diveFlex * seg + flareCup * 0.5f + activeFlap * seg + stallBuffet * (0.5f + i * 0.4f), (speedSweep + flareCup) * (0.55f + i * 0.25f), 0f, dt);
             }
             for (int i = 0; i < wingR.Length; i++)
             {
                 float seg = 1f + i * 0.35f;
                 // Right wing (-Z): +X lifts UP, -Y sweeps BACK
-                wingR[i]?.Drive(-diveFlex * seg - flareCup * 0.5f, -(speedSweep + flareCup) * (0.55f + i * 0.25f), 0f, dt);
+                wingR[i]?.Drive(-diveFlex * seg - flareCup * 0.5f - activeFlap * seg - stallBuffet * (0.5f + i * 0.4f), -(speedSweep + flareCup) * (0.55f + i * 0.25f), 0f, dt);
             }
             for (int i = 0; i < extraWingL.Length; i++)
-                extraWingL[i]?.Drive(diveFlex * 0.8f + flareCup * 0.35f, speedSweep * 0.45f, 0f, dt);
+                extraWingL[i]?.Drive(diveFlex * 0.8f + flareCup * 0.35f + activeFlap * 0.6f, speedSweep * 0.45f, 0f, dt);
             for (int i = 0; i < extraWingR.Length; i++)
-                extraWingR[i]?.Drive(-diveFlex * 0.8f - flareCup * 0.35f, -speedSweep * 0.45f, 0f, dt);
+                extraWingR[i]?.Drive(-diveFlex * 0.8f - flareCup * 0.35f - activeFlap * 0.6f, -speedSweep * 0.45f, 0f, dt);
 
             // Hanging brass lantern pendulum: trails backward (+X -> +degOffZ) with airspeed, swings forward on braking, damped roll against bank
             if (lantern != null)

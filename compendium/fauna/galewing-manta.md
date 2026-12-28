@@ -42,16 +42,14 @@ status: Live Prototype
 The **Galewing Manta** is a wide-winged, gentle airborne ray that swims effortlessly through open air as though the sky were a calm midnight sea.
 
 - **Silhouette & Coloration:** Broad, deep twilight-navy dorsal disc patterned with luminous **cyan barometric veins** (`"glow": 225`) tracing three articulated wing segments on each side, paired with twin trailing tail ribbons. Domesticated and saddle-rigged mantas carry a weathered leather **sky-raft saddle**, twin side saddlebags, and a warm glowing **hanging brass lantern** suspended beneath the prow.
-- **Vocalizations & Ambient Tells:** Nearly silent in flight (`idleSoundChance: 0.0`), announcing itself instead by a gentle wake of drifting **bioluminescent starlight motes** raining lazily off its wingtips.
+- **Vocalizations & Ambient Tells:** Glides peacefully while trailing drifting **bioluminescent starlight motes** off its wingtips, and voices the `zephyr-mobulidae` 6-mood acoustic family — deep whale-like barometric bellows (`random`), warm hollow wind-reed hums (`happy`), booming dive-gust warnings (`angry`), melancholic foghorn sighs (`sad`), sweeping resonant aerial courtship songs (`mating`), and echoing `contact` calls answered by distant [Drift Rays](drift-ray.md) and mantas.
 - **Lookalikes:** Unmistakable against Vintage Story's skies; no vanilla bird or drifter approaches its graceful manta wingspan or steady hovering silhouette.
 
 ---
 
 ## 2. Lore & Ecological Origins
 
-*Mobula aetheria* is living proof that Latent Temporal Resonance does not stop at the shoreline. Centuries ago, coastal filter-feeding rays grazing dense offshore beds of [Tideglass Kelp](../flora/tideglass-kelp.md) began storing the plant's ultra-buoyant resonant gas inside honeycombed wing-chambers. Over generations, pressure-sensitive wing veins allowed them to catch sea-cliff updrafts and ascend permanently into the wind currents above coastlines and valleys.
-
-Because their wing-bladders continuously offset gravity (`ApplyGravity => !Alive`), Galewing Mantas never crash when fatigued; even sleeping mantas drift gently at `~3–4` blocks above terrain in wide, lazy thermal circles. Frontier sky-cartographers prize them above faster drakes for long expeditions: their broad backs carry saddlebags smoothly without violent jolts, and a single hanging lantern fueled with Tideglass oil turns a manta into a flying lighthouse over uncharted fog.
+*Mobula aetheria* is living proof that true aerodynamic design thrives from sea cliff to mountain pass (see [World Lore — Atmospheric Flight Physics](../WORLD_LORE.md#5-atmospheric-flight-physics--why-wingless-dragons-can-fly)). Centuries ago, coastal rays grazing dense offshore beds of [Tideglass Kelp](../flora/tideglass-kelp.md) evolved lightweight hollow pectoral struts spanning a massive delta lifting-body wing (`AerodynamicWing`: $S = 62.0\text{ m}^2$, $AR = 5.4$, `170 kg` base dry mass). That **ultra-low wing loading** gives the Galewing Manta the lowest stall airspeed of any heavy mount (`v_stall ≈ 4.31 b/s` wild / `5.18 b/s` mounted; cruise `8.8 b/s`), letting it catch steady sea-cliff and mountain **orographic ridge updrafts** to soar effortlessly while bearing heavy riders, full plate armor, and loaded saddlebags with far less stamina drain than sleeker flyers. Under **Atlas Core** atmospheric laws, headwinds lift a Manta off a ridge almost on the spot, thinning high-altitude air and the top-of-world warm inversion (`y > MapSizeY - 56`) establish its smooth natural ceiling, and shredding its `wings` zone in **Fang & Forge** cuts effective wing area (`0.45 S`) so gravity pulls the wounded ray smoothly down to terrain. Frontier sky-cartographers prize them above faster drakes for long expeditions: their broad lifting-body backs carry freight smoothly without violent jolts, and a single hanging lantern fueled with Tideglass oil turns a manta into a flying lighthouse over uncharted fog.
 
 ---
 
@@ -83,7 +81,7 @@ Synced directly to `assets/aetherkin/entities/galewingmanta.json`:
 ## 5. Ecology, Diet & Food Web
 
 - **Wild Diet:** Skims moisture-laden updrafts and coastal spray for microscopic aero-plankton and floating spores, descending periodically over ocean shelves to graze buoyant [Tideglass Kelp](../flora/tideglass-kelp.md) bladders.
-- **Symbiotic Flora:** Deeply dependent on [Tideglass Kelp](../flora/tideglass-kelp.md) — kelp bladders replenish the buoyant resonant gas in the manta's wing chambers, while refined kelp oil fuels its rider's hanging brass sky-lantern and waterproofs the leather sky-raft harness.
+- **Symbiotic Flora:** Deeply dependent on [Tideglass Kelp](../flora/tideglass-kelp.md) — nutrient-rich kelp lipids keep the manta's broad pectoral lifting membranes supple and wind-tight, while refined kelp oil fuels its rider's hanging brass sky-lantern and waterproofs the leather sky-raft harness.
 - **Ecological Role:** High-altitude spore disperser and living barometric barometer (wild mantas glide lower just before storm fronts arrive).
 
 ---
@@ -116,7 +114,7 @@ Synced directly to `assets/aetherkin/entities/galewingmanta.json`:
 - **Live Flight Controls (`EntityBehaviorAetherFlight`):**
   - **Mount:** Right-click any seat (`interactMountAnySeat: true`, `Rider` AP with `bodyYawLimit: 1.8`).
   - **Steer:** `W / A / S / D` steers smoothly along rider view yaw (forward cruise speed `0.28`, sprint boost `1.45×` = `0.406`).
-  - **Altitude:** `Space` ascends (`0.15`), `Ctrl` descends (`0.14`, while `Shift` dismounts cleanly); releasing altitude controls settles into a stable buoyant hover with gentle natural bobbing.
+  - **Altitude:** `Space` ascends (`0.15`), `Ctrl` descends (`0.14`, while `Shift` dismounts cleanly); releasing altitude controls settles into a low-sink aerodynamic soar at cruise airspeed (or a brief stamina-powered hover in calm air).
   - **Fall Safety:** `fallDamageMultiplier: 0.0` — zero crash/fall damage during controlled descents.
 - **Expedition & Cargo Utility *(Designed)*:** Dual side saddlebags provide mobile overland inventory storage, and the hanging **Brass Sky-Lantern** (fueled by [Tideglass Kelp](../flora/tideglass-kelp.md) oil) casts warm light down over dark canyons during nocturnal flights.
 - **Combat Profile:** Sturdy `45` HP peaceful mount. Designed for graceful evasion, vertical escape, and scouting rather than aerial brawling; riders should keep ranged threats below maximum climb range.

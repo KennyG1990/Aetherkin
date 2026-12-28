@@ -42,7 +42,7 @@ status: Live Prototype
 The **Prism Wyvern** pairs rugged volcanic-slate draconic armor with razor-faceted, glowing **amethyst-and-prism-white quartz wings and horns**.
 
 - **Silhouette & Coloration:** Dark charcoal-slate scaled hide with pale lavender-grey underbelly, fierce horned dragon skull with glowing **violet-amethyst slit eyes** (`"glow": 230`), swept translucent-looking crystalline crown horns, broad 3-segment wings framed by glowing **amethyst crystal blades** (`"glow": 200–225`), and an articulated tail ending in a glowing quartz spike cluster.
-- **Vocalizations & Ambient Tells:** Glides almost silently (`idleSoundChance: 0.0`) while shedding shimmering **violet-lavender prism motes** from its crystal wing edges.
+- **Vocalizations & Ambient Tells:** Sheds shimmering **violet-lavender prism motes** from its crystal wing edges and voices the `quartz-draconidae` 6-mood acoustic profile — glassy chiming `happy` trills, piercing quartz-edge `angry` screeches, mournful crystalline `sad` whines, harmonic twilight `mating` resonance calls, ambient `random` wing-chimes, and kin `contact` replies with nearby [Quartz Hatchlings](quartz-hatchling.md) and wyverns.
 - **Lookalikes:** Sharper, darker, and more angular than the serene [Galewing Manta](galewing-manta.md) or wingless [Aurelung](aurelung.md).
 
 ---
@@ -51,7 +51,7 @@ The **Prism Wyvern** pairs rugged volcanic-slate draconic armor with razor-facet
 
 Where deep **quartz geodes, amethyst vugs, and slate strata** absorb steady Latent Temporal Resonance (see [World Lore](../WORLD_LORE.md)), rock-dwelling drakes developed a unique mineral metabolism. By ingesting fine quartz grit and grazing twilight [Aetherbloom](../flora/aetherbloom.md) meadows, *Draco crystallinus* precipitates crystalline lattice plates directly along its wing digits, dorsal spine, and tail tip.
 
-Those wing prisms are not heavy dead stone — energized by internal resonance (`ApplyGravity => !Alive`), they act like acoustic hydrofoils in thin air, giving the wyvern crisp turns, effortless hovering, and a keen innate sensitivity to buried quartz and crystal veins below.
+Those wing prisms are not dead stone — grown atop hollow avian-style wing bones, they form swept mid-aspect aerodynamic airfoils (`AerodynamicWing`: $S = 44.0\text{ m}^2$, $AR = 6.2$, `180 kg` base dry mass) that obey real gravity ($g = 9.81\text{ m/s}^2$) and **Atlas Core** atmospheric physics (see [World Lore — Atmospheric Flight Physics](../WORLD_LORE.md#5-atmospheric-flight-physics--why-wingless-dragons-can-fly)). Built as a fast dive-and-zoom cruiser (`v_stall ≈ 5.44 b/s` wild / `6.48 b/s` mounted at sea level; cruise `10.5 b/s`), a Prism Wyvern carries its weight nearly for free at cruising airspeed and climbs swiftly along orographic ridge updrafts, whereas hovering or pulling nose-high below stall speed drains stamina rapidly and dips the nose to recover airspeed. Carrying a rider in heavy steel or Quartzback plate armor noticeably lengthens its takeoff run and raises stall speed; thinning mountain air and the top-of-world warm inversion (`y > MapSizeY - 56`) set a smooth natural altitude ceiling, and a **Fang & Forge** `wings` shred cuts effective wing area (`0.45 S`) to force the wyvern down under real gravity.
 
 ---
 

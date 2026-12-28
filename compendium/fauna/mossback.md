@@ -42,7 +42,7 @@ status: Live Prototype
 The **Mossback** is an ancient-looking, horned woodland tortoise whose bark-ridged dome carries a flourishing miniature garden of ferns, velvety moss, and **warmly glowing amber toadstools**.
 
 - **Silhouette & Coloration:** Broad weathered-bark domed shell upholstered in lush emerald moss, topped with upright green fern fronds and **three golden-capped mushrooms with glowing warm-amber undersides** (`"glow": 175–220`), flanked by twin strapped **woven wicker pack-baskets**; sturdy mossy olive pillar legs; and an armored horned tortoise head bearing a sweeping **curved central rhino-horn and twin golden-brown brow horns**.
-- **Vocalizations & Ambient Tells:** Quiet and placid (`idleSoundChance: 0.0`), drifting gentle **golden-green woodland spores** upward from its miniature mushroom garden.
+- **Vocalizations & Ambient Tells:** Voices the slow, deep `sylvan-testudinidae` 6-mood social vocalizer (low resonant bellows, warm rumble-grunts when fed, defensive snorts when angry, mournful groans when hungry/hurt, twilight courtship calls, and kin `contact` replies with nearby [Pebble Shells](pebble-shell.md)) while drifting gentle **golden-green woodland spores** upward from its miniature mushroom garden.
 - **Lookalikes:** When tucked down in its `sit` resting posture amid dense woodland ferns, a Mossback is effortlessly mistaken for a mossy forest stump until its golden toadstools glow at twilight.
 
 ---

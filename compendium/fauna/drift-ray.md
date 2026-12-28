@@ -54,7 +54,7 @@ Hatched from translucent buoyant egg-sacs tethered over offshore [Tideglass Kelp
 
 ## 3. Anatomy, Motion & Behavior
 
-- **Wild Routine:** Loops gently low over plains, hills, and water (`wildGlideSpeed: 0.04`), bobbing softly with every wingstroke (`ApplyGravity => !Alive`).
+- **Wild Routine:** Cruises gently low over plains, hills, and water (`AerodynamicWing`: $S = 7.2\text{ m}^2$, `14 kg`, `v_stall ≈ 3.67 b/s`), obeying real gravity ($g = 9.81\text{ m/s}^2$), air density, and coastal updrafts via `EntityBehaviorAetherFlight`, and calling back to nearby adult [Galewing Mantas](galewing-manta.md) through the `zephyr-mobulidae` 6-mood vocalizer.
 - **Readable Body Language (Live Procedural Rig):** Banks cleanly up to `28°` through curves, flexes both wing segments dynamically during climbs/dives, and cups its little wings forward on `AirbrakeFlare`.
 
 ---

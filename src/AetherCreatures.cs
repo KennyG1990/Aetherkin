@@ -1,4 +1,5 @@
 using System;
+using System.Text;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
@@ -13,6 +14,8 @@ namespace Aetherkin
     {
         bool loggedRigAttach;
         float elementalCooldown;
+        float vocalTimer = 8f;
+        float massSyncAccum = 1f;
 
         protected abstract AetherRigProfile CreateRigProfile();
 
@@ -41,6 +44,16 @@ namespace Aetherkin
             EnsureProceduralRig(forceRebind: true);
         }
 
+        public override void OnEntityDespawn(EntityDespawnData despawn)
+        {
+            base.OnEntityDespawn(despawn);
+            if (Api?.Side == EnumAppSide.Server)
+            {
+                AetherAtlasBridge.RemoveEntity(this);
+                AetherVocalizer.OnDespawn(EntityId);
+            }
+        }
+
         public override void OnGameTick(float dt)
         {
             base.OnGameTick(dt);
@@ -51,6 +64,12 @@ namespace Aetherkin
             else if (Api?.Side == EnumAppSide.Server && Alive)
             {
                 AetherElementalAttacks.OnServerTick(this, dt, ref elementalCooldown);
+                AetherVocalizer.OnServerTick(this, dt, ref vocalTimer);
+                if ((massSyncAccum += dt) >= 0.75f)
+                {
+                    massSyncAccum = 0f;
+                    AetherAtlasBridge.SyncBiologicalMass(this);
+                }
             }
         }
 
@@ -198,16 +217,17 @@ namespace Aetherkin
             if (stormAccum < 0.14f) return;
             stormAccum = 0f;
 
+            bool venting = WatchedAttributes.GetString("aetherFlightState", "") == "venting";
             float s = Math.Max(1f, GetBehavior<EntityBehaviorAetherGrowth>()?.CurrentScale ?? 2.4f);
             double spread = Math.Min(5.5, 0.9 * s);
             var p = new SimpleParticleProperties(
-                2, 3,
-                ColorUtil.ToRgba(185, 168, 252, 248),
+                venting ? 5 : 2, venting ? 8 : 3,
+                venting ? ColorUtil.ToRgba(210, 238, 248, 255) : ColorUtil.ToRgba(185, 168, 252, 248),
                 new Vec3d(Pos.X - spread, Pos.Y + 0.4, Pos.Z - spread),
                 new Vec3d(Pos.X + spread, Pos.Y + 0.8 + spread * 0.6, Pos.Z + spread),
-                new Vec3f(-0.18f, 0.04f, -0.18f),
-                new Vec3f(0.18f, 0.24f, 0.18f),
-                1.45f,
+                new Vec3f(-0.18f, venting ? 0.35f : 0.04f, -0.18f),
+                new Vec3f(0.18f, venting ? 0.85f : 0.24f, 0.18f),
+                venting ? 0.85f : 1.45f,
                 -0.015f,
                 0.28f * Math.Min(2.2f, s * 0.55f),
                 0.52f * Math.Min(2.2f, s * 0.55f),
@@ -236,14 +256,15 @@ namespace Aetherkin
             if (wispAccum < 0.16f) return;
             wispAccum = 0f;
 
+            bool venting = WatchedAttributes.GetString("aetherFlightState", "") == "venting";
             var p = new SimpleParticleProperties(
-                1, 2,
-                ColorUtil.ToRgba(175, 162, 248, 232),
+                venting ? 4 : 1, venting ? 6 : 2,
+                venting ? ColorUtil.ToRgba(210, 236, 248, 255) : ColorUtil.ToRgba(175, 162, 248, 232),
                 new Vec3d(Pos.X - 0.8, Pos.Y + 0.35, Pos.Z - 0.8),
                 new Vec3d(Pos.X + 0.8, Pos.Y + 0.85, Pos.Z + 0.8),
-                new Vec3f(-0.12f, 0.04f, -0.12f),
-                new Vec3f(0.12f, 0.18f, 0.12f),
-                1.05f,
+                new Vec3f(-0.12f, venting ? 0.28f : 0.04f, -0.12f),
+                new Vec3f(0.12f, venting ? 0.68f : 0.18f, 0.12f),
+                venting ? 0.72f : 1.05f,
                 -0.02f,
                 0.22f, 0.38f,
                 EnumParticleModel.Quad
@@ -438,9 +459,13 @@ namespace Aetherkin
             if (Api?.Side != EnumAppSide.Client || !Alive) return;
             if ((moteAccum += dt) < 0.26f) return;
             moteAccum = 0f;
-            var p = new SimpleParticleProperties(1, 1, ColorUtil.ToRgba(175, 168, 250, 236),
+            bool venting = WatchedAttributes.GetString("aetherFlightState", "") == "venting";
+            var p = new SimpleParticleProperties(
+                venting ? 3 : 1, venting ? 4 : 1,
+                venting ? ColorUtil.ToRgba(210, 236, 248, 255) : ColorUtil.ToRgba(175, 168, 250, 236),
                 new Vec3d(Pos.X - 0.35, Pos.Y + 0.25, Pos.Z - 0.35), new Vec3d(Pos.X + 0.35, Pos.Y + 0.55, Pos.Z + 0.35),
-                new Vec3f(-0.07f, 0.04f, -0.07f), new Vec3f(0.07f, 0.14f, 0.07f), 0.85f, -0.02f, 0.14f, 0.24f, EnumParticleModel.Quad);
+                new Vec3f(-0.07f, venting ? 0.24f : 0.04f, -0.07f), new Vec3f(0.07f, venting ? 0.52f : 0.14f, 0.07f),
+                venting ? 0.65f : 0.85f, -0.02f, 0.14f, 0.24f, EnumParticleModel.Quad);
             p.VertexFlags = 195;
             Api.World.SpawnParticles(p);
         }
@@ -653,12 +678,24 @@ namespace Aetherkin
     }
 
     /// <summary>
-    /// Live-tunable sky-flight & serene wild-gliding controller for rideable flying mounts.
-    /// Wild/unmounted flyers soar gently in wide sky-circles above terrain; while ridden,
-    /// Space ascends, Ctrl descends (Shift stays reserved for clean VS dismounting!), and WASD steers along rider yaw.
+    /// Atlas Core-parity physics-integrated flight controller for all flying Aetherkin:
+    ///   - Class I (`AerodynamicWing`): True aerodynamic wing lift, induced drag, real stall speed,
+    ///     flapping thrust stamina, mountain ridge updrafts, wind airspeed, and Fang &amp; Forge `wings` shred gravity drop.
+    ///   - Class II (`BarometricSerpentine` — Cloudling, Aurelung, Sovereign Wyrm): Wingless dragon flight via
+    ///     Archimedes-assisted segmented H2 Zephyr Swim-Bladders (scaled by Atlas Core's exact Air.Density &amp;
+    ///     top-of-world warm inversion ceiling) + Chrysopelea lifting-body ribs &amp; S-wave fin aero-swimming!
+    ///   - Zero-DLL Atlas Core integration (`AetherAtlasBridge`): respects RopeWerks tethers and moving airship decks.
     /// </summary>
     public class EntityBehaviorAetherFlight : EntityBehavior
     {
+        public const string AttrFlightEffort = "aetherFlightEffort";
+        public const string AttrFlightState = "aetherFlightState";
+        public const string AttrAirDensity = "aetherAirDensity";
+        public const string AttrBuoyancyTrim = "aetherBuoyancyTrim";
+
+        const double VsTickRate = 60.0;
+        const double HydrogenDensity = 0.089;
+
         float cruiseSpeed = 0.28f;
         float wildGlideSpeed = 0.045f;
         float ascendSpeed = 0.15f;
@@ -666,6 +703,18 @@ namespace Aetherkin
         float hoverClearance = 3.2f;
         float bobPhase;
         float turnDir = 1f;
+
+        AetherAeroProfile aero;
+        float atmoSampleAccum = 1.0f;
+        double cachedOutsideC = 15.0;
+        double cachedAirDensity = AetherAtmosphere.SeaLevelRefDensity;
+        Vec3d cachedWind = new();
+        double cachedRidgeUpdraft;
+
+        float lastSyncedEffort = -1f;
+        string lastSyncedState = "";
+        float lastSyncedRho = -1f;
+        float lastSyncedTrim = -1f;
 
         public EntityBehaviorAetherFlight(Entity entity) : base(entity) { }
 
@@ -682,15 +731,44 @@ namespace Aetherkin
                 descendSpeed = attributes["descendSpeed"].AsFloat(0.14f);
                 hoverClearance = attributes["hoverClearance"].AsFloat(3.2f);
             }
+            aero = AetherAtmosphere.GetProfile(entity.Code?.Path);
             bobPhase = (float)((entity.EntityId % 31) * 0.21);
             turnDir = (entity.EntityId % 2 == 0) ? 1f : -1f;
+        }
+
+        void SyncTelemetry(float effort, string state, double rho, double trim)
+        {
+            effort = GameMath.Clamp(effort, 0f, 1f);
+            if (Math.Abs(effort - lastSyncedEffort) >= 0.06f)
+            {
+                lastSyncedEffort = effort;
+                entity.WatchedAttributes.SetFloat(AttrFlightEffort, effort);
+            }
+            if (!string.Equals(state, lastSyncedState, StringComparison.Ordinal))
+            {
+                lastSyncedState = state;
+                entity.WatchedAttributes.SetString(AttrFlightState, state);
+            }
+            float fRho = (float)Math.Round(rho, 3);
+            if (Math.Abs(fRho - lastSyncedRho) >= 0.02f)
+            {
+                lastSyncedRho = fRho;
+                entity.WatchedAttributes.SetFloat(AttrAirDensity, fRho);
+            }
+            float fTrim = (float)Math.Round(trim, 3);
+            if (Math.Abs(fTrim - lastSyncedTrim) >= 0.02f)
+            {
+                lastSyncedTrim = fTrim;
+                entity.WatchedAttributes.SetFloat(AttrBuoyancyTrim, fTrim);
+            }
         }
 
         public override void OnGameTick(float dt)
         {
             base.OnGameTick(dt);
-            if (!entity.Alive) return;
+            if (!entity.Alive || dt <= 0f) return;
 
+            float stepDt = Math.Min(dt, 0.1f);
             var agent = entity as EntityAgent;
             var rideable = entity.GetBehavior<EntityBehaviorRideable>();
             IMountableSeat activeSeat = null;
@@ -707,44 +785,18 @@ namespace Aetherkin
                 }
             }
 
-            bobPhase += dt * 1.65f;
+            bobPhase += stepDt * 1.65f;
 
-            if (activeSeat?.Passenger != null)
+            // Suppress VS's duplicate built-in gravity so our exact 9.81 m/s^2 Atlas-parity force integrator owns vertical motion!
+            if (agent != null) agent.Controls.IsFlying = true;
+
+            // Client only drives base flight/hover animation clips (server owns authoritative forces!)
+            if (entity.Api.Side == EnumAppSide.Client)
             {
-                if (agent != null) agent.Controls.IsFlying = true;
-
-                EntityControls ctrl = activeSeat.Controls;
-                double yaw = activeSeat.Passenger.Pos.Yaw;
-                double forward = (ctrl.Forward ? 1.0 : 0.0) - (ctrl.Backward ? 1.0 : 0.0);
-                double strafe = (ctrl.Left ? 1.0 : 0.0) - (ctrl.Right ? 1.0 : 0.0);
-
-                if (Math.Abs(forward) > 0.01 || Math.Abs(strafe) > 0.01)
+                if (activeSeat?.Passenger != null)
                 {
-                    entity.Pos.Yaw = (float)yaw;
-                }
-
-                double speed = ctrl.Sprint ? cruiseSpeed * 1.45 : cruiseSpeed;
-                // VS entity forward at Pos.Yaw (matches EntityPos.HorizontalAheadCopy & EntityShapeRenderer)
-                double fx = Math.Sin(yaw);
-                double fz = Math.Cos(yaw);
-                double lx = Math.Cos(yaw);
-                double lz = -Math.Sin(yaw);
-
-                double targetVx = (fx * forward + lx * strafe) * speed;
-                double targetVz = (fz * forward + lz * strafe) * speed;
-                double targetVy = 0.0;
-                if (ctrl.Jump || ctrl.Up) targetVy = ascendSpeed;
-                else if (ctrl.CtrlKey || ctrl.Down) targetVy = -descendSpeed;
-                else targetVy = Math.Sin(bobPhase) * 0.008;
-
-                float blend = Math.Min(1f, dt * 6.5f);
-                entity.Pos.Motion.X += (targetVx - entity.Pos.Motion.X) * blend;
-                entity.Pos.Motion.Y += (targetVy - entity.Pos.Motion.Y) * blend;
-                entity.Pos.Motion.Z += (targetVz - entity.Pos.Motion.Z) * blend;
-
-                if (entity.Api.Side == EnumAppSide.Client)
-                {
-                    bool moving = Math.Abs(forward) > 0.05 || Math.Abs(strafe) > 0.05 || Math.Abs(targetVy) > 0.03;
+                    EntityControls ctrl = activeSeat.Controls;
+                    bool moving = ctrl.Forward || ctrl.Backward || ctrl.Left || ctrl.Right || ctrl.Jump || ctrl.Up || ctrl.CtrlKey || ctrl.Down;
                     string anim = moving ? "fly" : "hover";
                     if (!entity.AnimManager.IsAnimationActive(anim))
                     {
@@ -752,122 +804,383 @@ namespace Aetherkin
                         entity.AnimManager.StartAnimation(anim);
                     }
                 }
+                return;
+            }
+
+            // Respect Atlas Core / RopeWerks tethers cleanly when hooked on a rope!
+            if (AetherAtlasBridge.IsOnAtlasRope(entity))
+            {
+                SyncTelemetry(0.15f, "tethered", cachedAirDensity, 0.0);
+                return;
+            }
+
+            // 1. Sample exact Atlas Core parity atmosphere (throttled ~4 Hz + shared ship atmosphere when aboard!)
+            if ((atmoSampleAccum += stepDt) >= 0.25f)
+            {
+                atmoSampleAccum = 0f;
+                AetherAtmosphere.SampleAt(entity.World, entity.Pos.XYZ, out cachedOutsideC, out cachedAirDensity, out cachedWind, out cachedRidgeUpdraft);
+                if (AetherAtlasBridge.TryGetAboardShip(entity, out _, out double shipRho, out var shipWind))
+                {
+                    if (!double.IsNaN(shipRho)) cachedAirDensity = shipRho;
+                    if (shipWind != null) cachedWind = shipWind;
+                }
+            }
+
+            // 2. Compute true biological mass, rider armor payload, scale-adjusted wing/fin area, and combat damage state
+            var growth = entity.GetBehavior<EntityBehaviorAetherGrowth>();
+            var ecology = entity.GetBehavior<EntityBehaviorAetherEcology>();
+            float scale = Math.Max(0.6f, growth?.CurrentScale ?? 1.0f);
+            double dryMassKg = AetherAtlasBridge.SyncBiologicalMass(entity);
+            double riderMassKg = activeSeat?.Passenger != null ? AetherAtmosphere.EstimateRiderPayloadKg(activeSeat.Passenger) : 0.0;
+            double totalMassKg = Math.Max(4.0, dryMassKg + riderMassKg);
+
+            double nowHours = entity.World.Calendar?.TotalHours ?? 0.0;
+            double maxPlausible = Math.Max(0.5, (30.0 * Math.Max(1.0, entity.World.Calendar?.SpeedOfTime ?? 60.0)) / 3600.0);
+            double groundedUntil = entity.WatchedAttributes.GetDouble("fangforgeGroundedUntil", 0.0);
+            double bladderVentedUntil = entity.WatchedAttributes.GetDouble("fangforgeBladderVentedUntil", 0.0);
+            bool combatGrounded = groundedUntil > nowHours && groundedUntil <= nowHours + maxPlausible;
+            bool bladderRuptured = (bladderVentedUntil > nowHours && bladderVentedUntil <= nowHours + maxPlausible) || combatGrounded;
+            bool wingsShredded = entity.WatchedAttributes.GetBool("fangforgeWingsShredded", false);
+
+            // 3. Determine pilot/AI desired heading, thrust effort, and climb/dive demand
+            double desiredFwd = 0.0;
+            double desiredStrafe = 0.0;
+            double desiredVertVel = 0.0; // blocks/s
+            bool sprintBoost = false;
+            bool deliberateVent = false;
+
+            if (activeSeat?.Passenger != null)
+            {
+                EntityControls ctrl = activeSeat.Controls;
+                double yaw = activeSeat.Passenger.Pos.Yaw;
+                desiredFwd = (ctrl.Forward ? 1.0 : 0.0) - (ctrl.Backward ? 1.0 : 0.0);
+                desiredStrafe = (ctrl.Left ? 1.0 : 0.0) - (ctrl.Right ? 1.0 : 0.0);
+                sprintBoost = ctrl.Sprint;
+
+                if (Math.Abs(desiredFwd) > 0.01 || Math.Abs(desiredStrafe) > 0.01)
+                {
+                    entity.Pos.Yaw = (float)yaw;
+                }
+
+                double maxClimb = Math.Max(3.5, ascendSpeed * VsTickRate * 0.72);
+                double maxDive = Math.Max(4.0, descendSpeed * VsTickRate * 0.85);
+                if (ctrl.Jump || ctrl.Up) desiredVertVel = maxClimb;
+                else if (ctrl.CtrlKey || ctrl.Down)
+                {
+                    desiredVertVel = -maxDive;
+                    deliberateVent = true;
+                }
+                else
+                {
+                    desiredVertVel = Math.Sin(bobPhase) * 0.25;
+                }
             }
             else
             {
-                if (agent != null) agent.Controls.IsFlying = true;
+                // Wild / autonomous steering produces desired heading & altitude target — physics still executes the forces!
+                int bx = (int)Math.Floor(entity.Pos.X);
+                int bz = (int)Math.Floor(entity.Pos.Z);
+                int groundY = entity.World.BlockAccessor.GetTerrainMapheightAt(new BlockPos(bx, 0, bz));
+                float effClearance = hoverClearance + Math.Min(10f, (scale - 1f) * 2.2f);
 
-                if (entity.Api.Side == EnumAppSide.Server)
+                double desiredYaw = entity.Pos.Yaw + turnDir * 0.14 * stepDt;
+                double desiredY = groundY + 1.5 + effClearance + Math.Sin(bobPhase) * 0.55;
+                double wildEffort = 0.65;
+
+                var provokedTarget = AetherElementalAttacks.GetActiveProvokedTarget(entity);
+                if (provokedTarget != null)
                 {
-                    var growth = entity.GetBehavior<EntityBehaviorAetherGrowth>();
-                    var ecology = entity.GetBehavior<EntityBehaviorAetherEcology>();
-                    float scale = Math.Max(1.0f, growth?.CurrentScale ?? 1.0f);
-                    float effClearance = hoverClearance + Math.Min(10f, (scale - 1f) * 2.2f);
-
-                    int bx = (int)Math.Floor(entity.Pos.X);
-                    int bz = (int)Math.Floor(entity.Pos.Z);
-                    int groundY = entity.World.BlockAccessor.GetTerrainMapheightAt(new BlockPos(bx, 0, bz));
-
-                    // Zero-DLL Fang & Forge Wing-Shred / Flash-Charge Aerial Grounding bridge (Calendar.TotalHours safe!)
-                    double nowHours = entity.World.Calendar?.TotalHours ?? 0.0;
-                    double groundedUntil = entity.WatchedAttributes.GetDouble("fangforgeGroundedUntil", 0.0);
-                    double maxPlausible = Math.Max(0.5, (30.0 * Math.Max(1.0, entity.World.Calendar?.SpeedOfTime ?? 60.0)) / 3600.0);
-                    if (groundedUntil > nowHours && groundedUntil <= nowHours + maxPlausible)
+                    string sp = entity.Code?.Path ?? "";
+                    bool isApexFlyer = sp is "sovereignwyrm" or "aurelung" or "prismwyvern" or "glacierstrigid";
+                    if (isApexFlyer)
                     {
-                        double dyGround = (groundY + 1.2) - entity.Pos.Y;
-                        entity.Pos.Motion.X *= 0.72;
-                        entity.Pos.Motion.Z *= 0.72;
-                        entity.Pos.Motion.Y = GameMath.Clamp(dyGround * 0.14, -0.22, 0.02);
-                        return;
+                        double combatOrbit = Math.Max(6.5, 4.5 + scale * 1.4);
+                        desiredYaw = ComputeOrbitYaw(entity.Pos.X, entity.Pos.Z, provokedTarget.Pos.X, provokedTarget.Pos.Z, combatOrbit, turnDir);
+                        desiredY = Math.Max(groundY + 3.0, provokedTarget.Pos.Y + 3.4 + Math.Sin(bobPhase) * 0.8);
+                        wildEffort = 0.95;
                     }
-
-                    double desiredYaw = entity.Pos.Yaw + turnDir * 0.14f * dt;
-                    double desiredY = groundY + 1.0 + effClearance + Math.Sin(bobPhase) * 0.45;
-                    double targetSpeed = wildGlideSpeed;
-
-                    // Immediate tactical aerial combat reflex when wild & provoked (never overrides bonded rider!)
-                    var provokedTarget = AetherElementalAttacks.GetActiveProvokedTarget(entity);
-                    if (provokedTarget != null)
+                    else
                     {
-                        string sp = entity.Code?.Path ?? "";
-                        bool isApexFlyer = sp is "sovereignwyrm" or "aurelung" or "prismwyvern" or "glacierstrigid";
-                        if (isApexFlyer)
-                        {
-                            double combatOrbit = Math.Max(6.5, 4.5 + scale * 1.4);
-                            desiredYaw = ComputeOrbitYaw(entity.Pos.X, entity.Pos.Z, provokedTarget.Pos.X, provokedTarget.Pos.Z, combatOrbit, turnDir);
-                            desiredY = Math.Max(groundY + 3.0, provokedTarget.Pos.Y + 3.4 + Math.Sin(bobPhase) * 0.8);
-                            targetSpeed = wildGlideSpeed * 1.45;
-                        }
-                        else
-                        {
-                            // Gentle sky creatures (Galewing Manta / Lumenmoth) flare upward & away when hurt
-                            double dx = entity.Pos.X - provokedTarget.Pos.X;
-                            double dz = entity.Pos.Z - provokedTarget.Pos.Z;
-                            desiredYaw = Math.Atan2(dx, dz);
-                            desiredY = Math.Max(desiredY, provokedTarget.Pos.Y + 9.0);
-                            targetSpeed = wildGlideSpeed * 1.5;
-                        }
+                        double dx = entity.Pos.X - provokedTarget.Pos.X;
+                        double dz = entity.Pos.Z - provokedTarget.Pos.Z;
+                        desiredYaw = Math.Atan2(dx, dz);
+                        desiredY = Math.Max(desiredY, provokedTarget.Pos.Y + 9.0);
+                        wildEffort = 1.0;
                     }
-                    else if (ecology != null && ecology.TryGetActiveDirective(out string dir, out Vec3d dirTarget) && dirTarget != null)
-                    {
-                        if (dir == "avoid_village")
-                        {
-                            double dx = entity.Pos.X - dirTarget.X;
-                            double dz = entity.Pos.Z - dirTarget.Z;
-                            desiredYaw = Math.Atan2(dx, dz);
-                            desiredY = Math.Max(desiredY, dirTarget.Y + 14.0 + Math.Min(8.0, scale * 2.0));
-                            targetSpeed = wildGlideSpeed * 1.25;
-                        }
-                        else if (dir == "coil_peak" || dir == "patrol_perimeter")
-                        {
-                            double orbitR = dir == "coil_peak" ? Math.Max(18.0, 12.0 + scale * 3.4) : 24.0;
-                            desiredYaw = ComputeOrbitYaw(entity.Pos.X, entity.Pos.Z, dirTarget.X, dirTarget.Z, orbitR, turnDir);
-                            double helixWave = Math.Sin(bobPhase * 0.35) * (dir == "coil_peak" ? 4.2 : 1.8);
-                            desiredY = Math.Max(groundY + 5.0, dirTarget.Y + Math.Min(14.0, effClearance * 0.65) + helixWave);
-                            targetSpeed = wildGlideSpeed * (dir == "coil_peak" ? 1.15 : 1.0);
-                        }
-                        else
-                        {
-                            // visit_village_hearth / forage / roost
-                            desiredYaw = ComputeOrbitYaw(entity.Pos.X, entity.Pos.Z, dirTarget.X, dirTarget.Z, 9.0, turnDir);
-                            desiredY = Math.Max(groundY + 3.0, dirTarget.Y + 4.5 + Math.Sin(bobPhase) * 0.5);
-                            targetSpeed = wildGlideSpeed * 0.85;
-                        }
-                    }
-                    else if (ecology != null && (ecology.IsMountainCoiler || ((growth?.IsIndeterminate ?? false) && scale >= 2.2f)))
-                    {
-                        // Colossal Mountain-Coiler instinct: wrap gracefully in a giant helical orbit around the tallest local peak!
-                        Vec3d peak = ecology.GetOrFindMountainPeakAnchor();
-                        double orbitR = Math.Max(16.0, 11.0 + scale * 3.2);
-                        desiredYaw = ComputeOrbitYaw(entity.Pos.X, entity.Pos.Z, peak.X, peak.Z, orbitR, turnDir);
-                        double helixWave = Math.Sin(bobPhase * 0.30) * 5.0;
-                        desiredY = Math.Max(groundY + 5.5, peak.Y + 4.5 + helixWave);
-                        targetSpeed = wildGlideSpeed * 1.12;
-                    }
-                    else if (ecology != null && ecology.IsBonded && ecology.IsFollowing)
-                    {
-                        var owner = entity.World.PlayerByUid(ecology.OwnerUid)?.Entity;
-                        if (owner != null && owner.Pos.Dimension == entity.Pos.Dimension && entity.Pos.DistanceTo(owner.Pos) < 64.0)
-                        {
-                            desiredYaw = ComputeOrbitYaw(entity.Pos.X, entity.Pos.Z, owner.Pos.X, owner.Pos.Z, 7.5, turnDir);
-                            desiredY = Math.Max(groundY + 3.0, owner.Pos.Y + 4.5 + Math.Sin(bobPhase) * 0.5);
-                            targetSpeed = wildGlideSpeed * 1.3;
-                        }
-                    }
-
-                    // Smoothly turn yaw so procedural banking & serpentine tail springs flow without snapping
-                    double yawErr = WrapAngle(desiredYaw - entity.Pos.Yaw);
-                    entity.Pos.Yaw += (float)GameMath.Clamp(yawErr, -0.85 * dt, 0.85 * dt);
-
-                    double yaw = entity.Pos.Yaw;
-                    double fx = Math.Sin(yaw);
-                    double fz = Math.Cos(yaw);
-                    double dy = desiredY - entity.Pos.Y;
-
-                    entity.Pos.Motion.X += (fx * targetSpeed - entity.Pos.Motion.X) * Math.Min(1.0, dt * 2.5);
-                    entity.Pos.Motion.Z += (fz * targetSpeed - entity.Pos.Motion.Z) * Math.Min(1.0, dt * 2.5);
-                    entity.Pos.Motion.Y = GameMath.Clamp(dy * 0.06, -0.06, 0.08);
                 }
+                else if (ecology != null && ecology.TryGetActiveDirective(out string dir, out Vec3d dirTarget) && dirTarget != null)
+                {
+                    if (dir == "avoid_village")
+                    {
+                        desiredYaw = Math.Atan2(entity.Pos.X - dirTarget.X, entity.Pos.Z - dirTarget.Z);
+                        desiredY = Math.Max(desiredY, dirTarget.Y + 14.0 + Math.Min(8.0, scale * 2.0));
+                        wildEffort = 0.85;
+                    }
+                    else if (dir == "coil_peak" || dir == "patrol_perimeter")
+                    {
+                        double orbitR = dir == "coil_peak" ? Math.Max(18.0, 12.0 + scale * 3.4) : 24.0;
+                        desiredYaw = ComputeOrbitYaw(entity.Pos.X, entity.Pos.Z, dirTarget.X, dirTarget.Z, orbitR, turnDir);
+                        double helixWave = Math.Sin(bobPhase * 0.35) * (dir == "coil_peak" ? 4.2 : 1.8);
+                        desiredY = Math.Max(groundY + 5.0, dirTarget.Y + Math.Min(14.0, effClearance * 0.65) + helixWave);
+                        wildEffort = 0.78;
+                    }
+                    else
+                    {
+                        desiredYaw = ComputeOrbitYaw(entity.Pos.X, entity.Pos.Z, dirTarget.X, dirTarget.Z, 9.0, turnDir);
+                        desiredY = Math.Max(groundY + 3.0, dirTarget.Y + 4.5 + Math.Sin(bobPhase) * 0.5);
+                        wildEffort = 0.60;
+                    }
+                }
+                else if (ecology != null && (ecology.IsMountainCoiler || ((growth?.IsIndeterminate ?? false) && scale >= 2.2f)))
+                {
+                    Vec3d peak = ecology.GetOrFindMountainPeakAnchor();
+                    double orbitR = Math.Max(16.0, 11.0 + scale * 3.2);
+                    desiredYaw = ComputeOrbitYaw(entity.Pos.X, entity.Pos.Z, peak.X, peak.Z, orbitR, turnDir);
+                    double helixWave = Math.Sin(bobPhase * 0.30) * 5.0;
+                    desiredY = Math.Max(groundY + 5.5, peak.Y + 4.5 + helixWave);
+                    wildEffort = 0.78;
+                }
+                else if (ecology != null && ecology.IsBonded && ecology.IsFollowing)
+                {
+                    var owner = entity.World.PlayerByUid(ecology.OwnerUid)?.Entity;
+                    if (owner != null && owner.Pos.Dimension == entity.Pos.Dimension && entity.Pos.DistanceTo(owner.Pos) < 64.0)
+                    {
+                        desiredYaw = ComputeOrbitYaw(entity.Pos.X, entity.Pos.Z, owner.Pos.X, owner.Pos.Z, 7.5, turnDir);
+                        desiredY = Math.Max(groundY + 3.0, owner.Pos.Y + 4.5 + Math.Sin(bobPhase) * 0.5);
+                        wildEffort = 0.82;
+                    }
+                }
+
+                double yawErr = WrapAngle(desiredYaw - entity.Pos.Yaw);
+                entity.Pos.Yaw += (float)GameMath.Clamp(yawErr, -0.95 * stepDt, 0.95 * stepDt);
+                desiredFwd = wildEffort;
+                desiredVertVel = GameMath.Clamp((desiredY - entity.Pos.Y) * 0.65, -3.5, 4.2);
+                deliberateVent = desiredVertVel < -1.8;
+            }
+
+            // 4. REAL FORCE INTEGRATION (blocks/sec & Newtons, exact Atlas Core Air.Density & Gravity = 9.81!)
+            double vx = entity.Pos.Motion.X * VsTickRate;
+            double vy = entity.Pos.Motion.Y * VsTickRate;
+            double vz = entity.Pos.Motion.Z * VsTickRate;
+
+            // Apparent airspeed relative to local wind (plus orographic ridge updraft!)
+            double relVx = vx - cachedWind.X;
+            double relVy = vy - cachedRidgeUpdraft;
+            double relVz = vz - cachedWind.Z;
+            double horizAirspeed = Math.Sqrt(relVx * relVx + relVz * relVz);
+            double totalAirspeed = Math.Sqrt(relVx * relVx + relVy * relVy + relVz * relVz);
+
+            double yawCur = entity.Pos.Yaw;
+            double fwdX = Math.Sin(yawCur);
+            double fwdZ = Math.Cos(yawCur);
+            double leftX = Math.Cos(yawCur);
+            double leftZ = -Math.Sin(yawCur);
+
+            double rho = Math.Max(0.15, cachedAirDensity);
+            double densityRatio = rho / AetherAtmosphere.SeaLevelRefDensity;
+            double weightN = totalMassKg * AetherAtmosphere.Gravity;
+            double areaEff = Math.Max(0.5, aero.BaseAreaM2 * Math.Pow(scale, 1.95));
+
+            double fxN = 0.0;
+            double fyN = -weightN; // Real downward gravity EVERY tick!
+            double fzN = 0.0;
+            double effortOut = 0.0;
+            double buoyancyTrimOut = 0.0;
+            string flightStateOut = "gliding";
+
+            if (aero.Mode == AetherFlightMode.BarometricSerpentine)
+            {
+                // === CLASS II: WINGLESS SKY DRAGONS (Archimedes H2 Swim-Bladders + Chrysopelea Lifting-Body Aero-Swimming) ===
+                // Archimedes static lift scales with real local air density vs Hydrogen density (0.089 kg/m^3)!
+                double archRatio = Math.Max(0.0, (rho - HydrogenDensity) / (AetherAtmosphere.SeaLevelRefDensity - HydrogenDensity));
+                double ventFactor = bladderRuptured ? 0.35 : (deliberateVent ? 0.56 : 1.0);
+                double rawBuoyancyTrim = aero.SeaLevelBuoyancy * archRatio * ventFactor;
+                // Static lift acts on the dragon's internal displaced bladder volume (scales with dry biological mass, NOT rider armor!)
+                double buoyancyN = dryMassKg * AetherAtmosphere.Gravity * rawBuoyancyTrim;
+                fyN += buoyancyN;
+                buoyancyTrimOut = buoyancyN / Math.Max(1.0, weightN);
+
+                // Chrysopelea flattened lifting-body ribs generate real aerodynamic lift from forward airspeed
+                double ribLiftN = 0.5 * rho * horizAirspeed * horizAirspeed * (areaEff * 0.42) * 0.55;
+                ribLiftN = Math.Min(ribLiftN, weightN * 0.45);
+                fyN += ribLiftN;
+
+                // Anguilliform S-wave serpentine fin propulsion (`aetherkin:lung-stormfin`)
+                double maxWaveThrustN = dryMassKg * AetherAtmosphere.Gravity * aero.MaxThrustToWeight * densityRatio * (bladderRuptured ? 0.35 : 1.0);
+                double targetSpeed = (activeSeat?.Passenger != null
+                    ? (sprintBoost ? aero.CruiseAirspeed * 1.40 : aero.CruiseAirspeed)
+                    : Math.Max(2.8, wildGlideSpeed * VsTickRate * 1.35));
+
+                double goalVx = (fwdX * desiredFwd + leftX * desiredStrafe) * targetSpeed + cachedWind.X * 0.25;
+                double goalVz = (fwdZ * desiredFwd + leftZ * desiredStrafe) * targetSpeed + cachedWind.Z * 0.25;
+                double reqAx = GameMath.Clamp((goalVx - vx) * 2.2, -12.0, 12.0);
+                double reqAz = GameMath.Clamp((goalVz - vz) * 2.2, -12.0, 12.0);
+                double reqHorizN = totalMassKg * Math.Sqrt(reqAx * reqAx + reqAz * reqAz);
+                double horizScale = reqHorizN > maxWaveThrustN && reqHorizN > 1e-4 ? (maxWaveThrustN / reqHorizN) : 1.0;
+                fxN += totalMassKg * reqAx * horizScale;
+                fzN += totalMassKg * reqAz * horizScale;
+
+                // Vertical serpentine aero-swimming counters remaining apparent weight (and cannot beat top-of-world warm inversion!)
+                double vertDemandN = totalMassKg * GameMath.Clamp((desiredVertVel - vy) * 2.8, -10.0, 12.0);
+                double apparentGravityRemN = Math.Max(0.0, -fyN);
+                double totalVertWaveReq = Math.Max(0.0, apparentGravityRemN + vertDemandN);
+                double maxVertWaveN = maxWaveThrustN * (deliberateVent ? 0.25 : 1.0);
+                double appliedVertWaveN = Math.Min(totalVertWaveReq, maxVertWaveN);
+                fyN += appliedVertWaveN;
+
+                effortOut = maxWaveThrustN > 1e-3
+                    ? GameMath.Clamp((appliedVertWaveN + reqHorizN * horizScale * 0.45) / maxWaveThrustN, 0.08, 1.0)
+                    : 0.0;
+
+                if (bladderRuptured || (deliberateVent && vy < -1.2))
+                    flightStateOut = "venting";
+                else if (entity.OnGround && horizAirspeed < 0.8)
+                    flightStateOut = "grounded";
+                else
+                    flightStateOut = "swimming";
+            }
+            else
+            {
+                // === CLASS I: TRUE AERODYNAMIC WINGED FLYERS (Lift, Drag, Stall, Flapping Thrust, Ridge Soaring) ===
+                double wingAreaEff = areaEff * (wingsShredded ? 0.45 : 1.0);
+                double stallSpeed = Math.Sqrt((2.0 * weightN) / Math.Max(0.1, rho * wingAreaEff * aero.MaxLiftCoeff));
+
+                // Dynamic wing lift from real forward airspeed (falls off smoothly below stall speed!)
+                double stallFactor = horizAirspeed >= stallSpeed
+                    ? 1.0
+                    : Math.Pow(horizAirspeed / Math.Max(0.5, stallSpeed), 2.0);
+                double targetCl = GameMath.Clamp(0.85 + desiredVertVel * 0.14, 0.25, aero.MaxLiftCoeff);
+                double neededCl = horizAirspeed > 0.5
+                    ? Math.Min(aero.MaxLiftCoeff, weightN / Math.Max(1.0, 0.5 * rho * horizAirspeed * horizAirspeed * wingAreaEff))
+                    : 0.0;
+                double effCl = desiredVertVel >= -0.2 ? Math.Max(targetCl, neededCl) : targetCl;
+                double wingLiftN = 0.5 * rho * horizAirspeed * horizAirspeed * wingAreaEff * effCl * stallFactor;
+                // Cap passive aerodynamic lift smoothly near weight + controlled climb so wings don't rocket into orbit
+                double maxUsefulWingLift = weightN * (1.0 + GameMath.Clamp(desiredVertVel * 0.12, -0.35, 0.55));
+                wingLiftN = Math.Min(wingLiftN, Math.Max(0.0, maxUsefulWingLift));
+
+                // Orographic ridge updraft adds free vertical aerodynamic lift!
+                double updraftLiftN = 0.5 * rho * cachedRidgeUpdraft * Math.Max(2.0, horizAirspeed) * wingAreaEff * 0.45;
+
+                // Powered flapping downstroke thrust (drops smoothly at Atlas Core warm inversion ceiling & when shredded!)
+                double energy = ecology?.Energy ?? 0.85f;
+                double staminaMult = activeSeat?.Passenger != null ? GameMath.Clamp(0.45 + energy * 0.65, 0.45, 1.05) : 1.0;
+                double maxFlapThrustN = dryMassKg * AetherAtmosphere.Gravity * aero.MaxThrustToWeight * densityRatio * staminaMult;
+                if (densityRatio < 0.68)
+                {
+                    // Warm top-of-world inversion ceiling (Air.Outside) chokes powered climb just like Atlas Core balloons
+                    maxFlapThrustN *= GameMath.Clamp((densityRatio - 0.45) / 0.23, 0.15, 1.0);
+                }
+                if (wingsShredded || combatGrounded)
+                {
+                    // Torn/shredded wings lose airfoil camber (CL collapse) so total lift + flapping stays <= 0.62 mg even in high wind!
+                    wingLiftN = Math.Min(wingLiftN * 0.30, weightN * 0.22);
+                    updraftLiftN *= 0.20;
+                    maxFlapThrustN = Math.Min(maxFlapThrustN * 0.35, weightN * 0.40);
+                }
+                fyN += wingLiftN + updraftLiftN;
+
+                double targetSpeed = (activeSeat?.Passenger != null
+                    ? (sprintBoost ? aero.CruiseAirspeed * 1.42 : aero.CruiseAirspeed)
+                    : Math.Max(3.2, wildGlideSpeed * VsTickRate * 1.45));
+                if (wingsShredded || combatGrounded) targetSpeed *= 0.45;
+
+                double goalVx = (fwdX * desiredFwd + leftX * desiredStrafe) * targetSpeed + cachedWind.X * 0.30;
+                double goalVz = (fwdZ * desiredFwd + leftZ * desiredStrafe) * targetSpeed + cachedWind.Z * 0.30;
+                double reqAx = GameMath.Clamp((goalVx - vx) * 2.5, -14.0, 14.0);
+                double reqAz = GameMath.Clamp((goalVz - vz) * 2.5, -14.0, 14.0);
+                double reqHorizN = totalMassKg * Math.Sqrt(reqAx * reqAx + reqAz * reqAz);
+                double horizScale = reqHorizN > maxFlapThrustN * 0.85 && reqHorizN > 1e-4 ? (maxFlapThrustN * 0.85 / reqHorizN) : 1.0;
+                fxN += totalMassKg * reqAx * horizScale;
+                fzN += totalMassKg * reqAz * horizScale;
+
+                // Vertical flapping fills only the deficit that wing gliding lift didn't already cover!
+                double vertDemandN = totalMassKg * GameMath.Clamp((desiredVertVel - vy) * 3.0, -11.0, 13.0);
+                double deficitN = Math.Max(0.0, (-fyN) + vertDemandN);
+                double appliedFlapVertN = Math.Min(deficitN, maxFlapThrustN);
+                fyN += appliedFlapVertN;
+
+                effortOut = maxFlapThrustN > 1e-3
+                    ? GameMath.Clamp(appliedFlapVertN / maxFlapThrustN, 0.0, 1.0)
+                    : 1.0;
+
+                // Stall detection & natural dive-to-recover-airspeed coupling!
+                bool stalling = !entity.OnGround && (wingsShredded || combatGrounded || (horizAirspeed < stallSpeed * 0.85 && fyN < -weightN * 0.15));
+                if (stalling)
+                {
+                    flightStateOut = "stalling";
+                    // Gentle nose-down pitch trades falling energy into forward recovery airspeed
+                    fxN += fwdX * weightN * 0.18;
+                    fzN += fwdZ * weightN * 0.18;
+                }
+                else if (entity.OnGround && horizAirspeed < 0.8)
+                {
+                    flightStateOut = "grounded";
+                }
+                else if (effortOut < 0.28 && horizAirspeed >= stallSpeed * 0.90)
+                {
+                    flightStateOut = "gliding";
+                }
+                else
+                {
+                    flightStateOut = "flapping";
+                }
+            }
+
+            // 5. Quadratic aerodynamic drag opposing relative airflow (exact Atlas Core q = 0.5 * rho * v^2 * C_D * S!)
+            if (totalAirspeed > 0.05)
+            {
+                double inducedDragCoeff = aero.AspectRatio > 0.5 ? (0.35 / (Math.PI * 0.85 * aero.AspectRatio)) : 0.02;
+                double cd = aero.DragCoeff + inducedDragCoeff;
+                double dragMag = 0.5 * rho * totalAirspeed * (totalAirspeed + 0.5) * areaEff * cd;
+                // Stability cap so drag never overshoots zero airspeed in one tick (mirrors AtlasCore Forces.Drag)
+                double maxDrag = totalMassKg * totalAirspeed / Math.Max(0.02, stepDt) * 0.45;
+                if (dragMag > maxDrag) dragMag = maxDrag;
+                fxN -= dragMag * (relVx / totalAirspeed);
+                fyN -= dragMag * (relVy / totalAirspeed);
+                fzN -= dragMag * (relVz / totalAirspeed);
+            }
+
+            // 6. Integrate real acceleration a = F / m into VS Motion
+            vx += (fxN / totalMassKg) * stepDt;
+            vy += (fyN / totalMassKg) * stepDt;
+            vz += (fzN / totalMassKg) * stepDt;
+
+            // Clamp terminal speeds safely so chunks never glitch
+            double maxHoriz = Math.Max(14.0, aero.CruiseAirspeed * 1.95);
+            double curHoriz = Math.Sqrt(vx * vx + vz * vz);
+            if (curHoriz > maxHoriz)
+            {
+                vx *= maxHoriz / curHoriz;
+                vz *= maxHoriz / curHoriz;
+            }
+            vy = GameMath.Clamp(vy, -18.0, 12.0);
+
+            // Prevent sinking through solid floor when grounded
+            if (entity.OnGround && vy < 0.0) vy = 0.0;
+
+            entity.Pos.Motion.X = vx / VsTickRate;
+            entity.Pos.Motion.Y = vy / VsTickRate;
+            entity.Pos.Motion.Z = vz / VsTickRate;
+
+            SyncTelemetry((float)effortOut, flightStateOut, rho, buoyancyTrimOut);
+        }
+
+        public override void GetInfoText(StringBuilder infotext)
+        {
+            base.GetInfoText(infotext);
+            if (aero.Mode == AetherFlightMode.Terrestrial) return;
+            float rho = entity.WatchedAttributes.GetFloat(AttrAirDensity, (float)AetherAtmosphere.SeaLevelRefDensity);
+            string state = entity.WatchedAttributes.GetString(AttrFlightState, "gliding");
+            float mass = entity.WatchedAttributes.GetFloat(AetherAtlasBridge.AttrMassKg, (float)aero.BaseMassKg);
+            if (aero.Mode == AetherFlightMode.BarometricSerpentine)
+            {
+                int trimPct = (int)Math.Round(entity.WatchedAttributes.GetFloat(AttrBuoyancyTrim, (float)aero.SeaLevelBuoyancy) * 100f);
+                infotext.AppendLine($"Flight: Barometric Aero-Swimming ({state}) · Swim-Bladder Trim {trimPct}% · Air {rho:0.00} kg/m³ · {mass:0} kg");
+            }
+            else
+            {
+                infotext.AppendLine($"Flight: Aerodynamic Wings ({state}) · Air {rho:0.00} kg/m³ · {mass:0} kg");
             }
         }
 

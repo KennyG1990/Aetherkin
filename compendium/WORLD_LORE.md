@@ -59,27 +59,61 @@ Some Stage I creatures support **branched Ascension**, maturing into distinct re
 
 ---
 
-## 5. Indeterminate Resonant Growth & The Mountain-Coil Phenomenon
+## 5. Atmospheric Flight Physics & Why Wingless Dragons Can Fly
 
-Not every creature in the Vintage Story frontier stops growing at adulthood. Across all seventeen species, **Aetherkin** models individual genetic size variation and age-driven maturation (`EntityBehaviorAetherGrowth`) — and in **Great Draconids** ([Sovereign Wyrm](fauna/sovereign-wyrm.md), [Aurelung](fauna/aurelung.md), [Prism Wyvern](fauna/prism-wyvern.md), [Kiln Drake](fauna/kiln-drake.md)) and ancient [Mossbacks](fauna/mossback.md), growth is **indeterminate**:
+No Aetherkin stays airborne because a flag tells it to ignore gravity. Across both standalone worlds and worlds running **Atlas Core** (`atlasphysics`), every flying creature obeys the exact same atmospheric physics as airships and gliders: real gravity ($g = 9.81\text{ m/s}^2$, `1 block = 1 m`), altitude-thinning air (`25 m/block` barometric lapse), an upper-world **warm thermal inversion ceiling** (`y > MapSizeY - 56`, mirroring `Air.Outside`), real **atmospheric wind & true airspeed** (`StiffWind = 15.0 blocks/s`), and **real biological + rider + armor payload mass**. Every airborne species earns its lift through one of two grounded biological mechanisms — zero player magic, zero levitation spells:
 
-- **Biological Cause:** Because draconid bones incorporate trace resonant quartz from their diet and barometric air, their growth plates never fully seal. As in-game seasons pass and a dragon feeds, its body expands smoothly along a logarithmic curve — rapid in youth, stately across decades, slowing gracefully toward colossal ancient proportions without ever snapping abruptly.
-- **Procedural Elder Morphology (`AetherElderMorphology`):** Growth is never mere uniform balloon scaling. As indeterminate elders cross **Prime**, **Elder**, **Great Elder**, and **Ancient** thresholds, their 3D skeleton and model procedurally mutate per individual — dragons grow extra articulated body segments (`10 → 16` segments), sprout additional balanced pairs of legs (`4 → 6 → 8 → 12` legs!), and branch out imperial antler crowns; Elder Kiln Drakes sprout 6 titan legs and volcanic dorsal chimneys; Elder Prism Wyverns sprout crystal wing-spurs and 3-pronged tail fans; and Ancient Mossbacks grow 6 pillar legs supporting a towering living mushroom-tree canopy on their shell.
-- **The Mountain-Coil Phenomenon:** Once a sky-serpent grows past twenty blocks in length (as seen in wild [Sovereign Wyrms](fauna/sovereign-wyrm.md), which grow up to **~49 blocks long**, and elder [Aurelungs](fauna/aurelung.md) past `2.2×`), shallow valley currents no longer support tight maneuvers. Drawn by deep orographic updrafts, these elders claim the tallest summit in the range and wrap around it in slow, luminous helical coils — becoming living landmarks visible from valleys away.
+### Class I — True Aerodynamic Winged Flyers (*Prism Wyvern, Glacier Strigid, Galewing Manta, Lumenmoth*)
+
+Winged Aetherkin generate lift and drag from true airspeed ($\vec{v}_{\text{air}} = \vec{v}_{\text{entity}} - \vec{v}_{\text{wind}}$) across real wing area $S$ and aspect ratio $AR$:
+
+- **Forward Cruise vs. Stall:** At cruising airspeed, outstretched wings carry the creature's full weight with minimal stamina cost. Slowing below stall airspeed ($v_{\text{stall}}$) forces the flyer to burn `Energy` on heavy powered downstrokes — if stamina runs dry or a rider pitches nose-high into a stall, the mount naturally drops its nose into a gravity-driven dive to recover airspeed.
+- **Ridge Updrafts & Payload Mass:** Wind blowing up steep mountain slopes creates real **orographic ridge lift**, letting [Glacier Strigids](fauna/glacier-strigid.md), [Galewing Mantas](fauna/galewing-manta.md), and [Prism Wyverns](fauna/prism-wyvern.md) soar effortlessly along peaks. Heavier riders wearing full iron, steel, or Quartzback plate armor genuinely raise stall speed, lengthen takeoff runs, and increase climb effort.
+- **Wing-Shred Physics (Fang & Forge):** Shredding a winged flyer's `wings` hit-zone cuts effective wing area ($S_{\text{eff}} \to 0.45\,S$) and caps flapping power below `0.65 mg`, causing the wounded creature to physically lose lift and glide or crash to the ground under real gravity.
+
+### Class II — Wingless Sky Dragons: Archimedes-Assisted Serpentine Aero-Swimming (*Cloudling → Aurelung → Sovereign Wyrm*)
+
+Eastern Lung dragons ([Cloudling](fauna/cloudling.md), [Aurelung](fauna/aurelung.md), and [Sovereign Wyrm](fauna/sovereign-wyrm.md)) fly without wings by pairing **three coupled biological adaptations** inside real Archimedes and fluid-dynamic physics:
+
+1. **Pneumatic Hollow Quartz-Lattice Skeleton & Segmented Zephyr Swim-Bladders (`aetherkin:lung-airbladder`):** By digesting clear quartz grit, Lung dragons mineralize an open-lattice silica-honeycomb skeleton lighter per volume than avian bone. Along every spine segment sit valved, compartmentalized **Zephyr Swim-Bladders** colonized by symbiotic hydrogenogenic gut flora that ferment water and alpine forage into biological hydrogen ($\text{H}_2$, generating `~1.13 kg/m³` of static lift at sea level — nearly `4×` hot air). Crucially, these bladders trim the dragon to **near-neutral buoyancy (`82%–92%` of dry weight)** rather than making it weightless, leaving `~8%–18%` net apparent weight just like a pelagic shark or sea-snake in water.
+2. ***Chrysopelea* Flattened Lifting-Body Ribs & Storm-Crest Fin (`aetherkin:lung-stormfin`) S-Wave Aero-Swimming:** With gravity trimmed down to a fraction of its dry mass, the dragon flattens its flexible ribs into a concave airfoil (like real *Chrysopelea* paradise flying snakes) and sweeps lateral anguilliform S-waves down its spine. Its serrated dorsal **Storm-Crest Fins** and rib-keels push against the surrounding air to generate real forward thrust and dynamic climb lift, while compressing bladder valves drops displaced volume on command for blistering gravity-powered venting dives.
+3. **Ecological & Combat Consequences Written by Physics:**
+   - **Why Indeterminate Elders Grow Longer (`10 → 16` Segments):** Growing extra articulated spine segments as a dragon ages adds new compartmentalized lifting-gas chambers in proportion to mass, preventing the square-cube law from grounding multi-ton ancient elders.
+   - **Why They Rule Cold Alpine Peaks & Hit the Sky Ceiling:** Cold mountain air is significantly denser than warm valley air ($\rho \propto 1/T$), boosting both Archimedes buoyancy and fin thrust while steep peaks feed steady ridge updrafts. High at the top of the world (`y > MapSizeY - 56`), the warm thermal inversion layer thins the air and kills static buoyancy cleanly — imposing the exact same sky ceiling obeyed by **Atlas Core** airships.
+   - **Piezoelectric Storm-Arc Breath:** Venting brief jets of metabolic $\text{H}_2$ across piezoelectric quartz-lined whiskers (`aetherkin:lung-whisker`) ignites natural electrostatic storm-arcs without a drop of magic.
+   - **Why Heavy Drakes Stay Grounded:** Dense basalt-armored [Kiln Drakes](fauna/kiln-drake.md) and stone-shelled [Mossbacks](fauna/mossback.md) carry more than `4×` the bulk density of buoyant Lung dragons — real gravity keeps them strictly terrestrial.
+   - **Bladder-Vent Grounding (Fang & Forge):** Fracturing a Lung dragon's `core` or `carapace` — or detonating a **Concussive Flash-Charge** nearby — shocks its dorsal bladder valves open, plunging buoyancy (`0.90 → 0.35`) and dropping the dragon toward terrain under real gravity until its chambers re-pressurize.
 
 ---
 
-## 6. Diet, Interactive Stewardship & Non-Lethal Perks
+## 6. Indeterminate Resonant Growth & The Mountain-Coil Phenomenon
 
-Every Aetherkin species has a real ecological diet, live `Satiety` and `Energy` needs, and circadian rhythms (`EntityBehaviorAetherEcology`):
+Not every creature in the Vintage Story frontier stops growing at adulthood. Across all twenty-one species, **Aetherkin** models individual genetic size variation and age-driven maturation (`EntityBehaviorAetherGrowth`) — and in **Great Draconids** ([Sovereign Wyrm](fauna/sovereign-wyrm.md), [Aurelung](fauna/aurelung.md), [Prism Wyvern](fauna/prism-wyvern.md), [Kiln Drake](fauna/kiln-drake.md)), [Glacier Strigids](fauna/glacier-strigid.md), [Quartzbacks](fauna/quartzback.md), and ancient [Mossbacks](fauna/mossback.md), growth is **indeterminate**:
+
+- **Biological Cause:** Because draconid and elder bones incorporate trace resonant quartz from their diet and barometric air, their growth plates never fully seal. As in-game seasons pass and a creature feeds, its body expands smoothly along a logarithmic curve — rapid in youth, stately across decades, slowing gracefully toward colossal ancient proportions without ever snapping abruptly.
+- **Procedural Elder Morphology (`AetherElderMorphology`):** Growth is never mere uniform balloon scaling. As indeterminate elders cross **Prime**, **Elder**, **Great Elder**, and **Ancient** thresholds, their 3D skeleton and model procedurally mutate per individual — Lung dragons grow extra articulated body segments (`10 → 16` segments) housing additional lifting-gas swim-bladders, sprout balanced pairs of legs (`4 → 6 → 8 → 12` legs!), and branch out imperial antler crowns; Elder Kiln Drakes sprout 6 titan legs and volcanic dorsal chimneys; Elder Prism Wyverns sprout crystal wing-spurs and 3-pronged tail fans; and Ancient Mossbacks grow 6 pillar legs supporting a towering living mushroom-tree canopy on their shell.
+- **The Mountain-Coil Phenomenon:** Once a sky-serpent grows past twenty blocks in length (as seen in wild [Sovereign Wyrms](fauna/sovereign-wyrm.md), which grow up to **~49–66 blocks long**, and elder [Aurelungs](fauna/aurelung.md) past `2.2×`), shallow valley currents no longer support tight maneuvers. Drawn by dense sub-zero alpine air and deep orographic updrafts, these elders claim the tallest summit in the range and wrap around it in slow, luminous helical coils — becoming living landmarks visible from valleys away.
+
+---
+
+## 7. Diet, Social Vocalizations & Interactive Stewardship
+
+Every Aetherkin species has a real ecological diet, live `Satiety` and `Energy` needs, circadian rhythms (`EntityBehaviorAetherEcology`), and a distinct voice:
 
 - **Diet-Aware Hand-Feeding:** Offering a creature its preferred foods (berries, honey, mushrooms, charcoal, coastal fish, clear quartz, or wild meat) restores satiety, builds trust, and organically accelerates growth.
-- **Live Bonding & Ascension:** Reaching a species' trust threshold allows attunement with a **Copper or Brass Resonance Prism** (`generation = 2`, making bonded partners trusted inside **Kin & Craft** settlements). Bonded Stage I juveniles ascend live into their Stage II adult forms when given their Ascension catalyst (`Temporal Brass Collar`, `Tideglass Sky-Harness`, or `Brass Resonance Prism`).
-- **Ethical Daily Perks:** Well-fed bonded companions reward attentive care without slaughter — calming temporal rifts (`Chronofox` / `Glimmerkit`), sharing carapace mushrooms (`Mossback`), shedding kiln charcoal (`Kiln Drake`), luminous silk (`Lumenmoth`), buoyant plumes (`Aurelung` / `Galewing Manta`), or resonant Clear Quartz (`Sovereign Wyrm` / `Prism Wyvern`).
+- **Live Bonding & Ascension:** Reaching a species' trust threshold allows attunement with a **Copper or Brass Resonance Prism** (`generation = 2`, making bonded partners trusted inside **Kin & Craft** settlements). Bonded Stage I juveniles ascend live into their Stage II adult forms when given their species' crafted Ascension catalyst (`Temporal Brass Collar` or `Tideglass Sky-Harness`, consumed on Ascension).
+- **Ethical Daily Perks:** Well-fed bonded companions reward attentive care without slaughter — calming temporal rifts (`Chronofox` / `Glimmerkit`), sharing carapace mushrooms (`Mossback`), shedding kiln charcoal (`Kiln Drake`), luminous silk (`Lumenmoth`), buoyant plumes (`Aurelung` / `Galewing Manta` / `Glacier Strigid`), or resonant Clear Quartz (`Sovereign Wyrm` / `Prism Wyvern` / `Quartzback`).
+
+### Social Vocalizations & Kin Communication
+
+All ten Aetherkin families communicate through a live **6-mood vocalization system** (`AetherVocalizer`), giving each lineage an unmistakable acoustic signature — from deep alpine dragon throat-chimes and whale-like manta bellows to crisp glacial owl hoots, crystalline wyvern rings, velvety moth chirrups, and subterranean pangolin snuffles:
+
+- **Six Emotional & Social Moods:** Creatures naturally vocalize across **Angry** (territorial warnings and combat retaliation), **Sad** (wounded or hungry distress calls), **Happy** (well-fed bonded trills and feeding responses), **Mating** (well-fed adult courtship duets when a same-family adult is nearby), **Random** (ambient frontier chatter), and **Contact** (kin call-and-response).
+- **Organic Call-and-Response & Scale Pitching:** When a creature calls out, nearby same-family kin within `28` blocks answer back naturally `0.9–2.2` seconds later — letting juvenile packs, alpine flocks, and paired mates converse across valleys. Pitch scales dynamically with real age and size: Stage I juveniles chirp distinctly brighter and higher, while colossal Indeterminate Elders rumble deep across mountain passes.
 
 ---
 
-## 7. How to Read Compendium Infoboxes
+## 8. How to Read Compendium Infoboxes
 
 - **Mod ID:** The exact Vintage Story entity or block code (`aetherkin:...`).
 - **Climate Window:** Worldgen and runtime temperature (`°C`) and precipitation (`0.0` arid – `1.0` rainforest) bounds directly matching the live entity configuration.

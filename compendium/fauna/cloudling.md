@@ -42,14 +42,18 @@ status: Live Prototype
 The **Cloudling** is the lively juvenile stage of the majestic [Aurelung](aurelung.md), drifting effortlessly just above tree height with inquisitive amber eyes and a tiny glowing aqua tail plume.
 
 - **Silhouette & Coloration:** Bright jade-turquoise baby scales, soft cream cheeks and belly, tiny unbranched **golden antler nubs**, glowing amber-gold eyes (`"glow": 210`), and glowing pale-aqua back fins ending in a bright tail plume (`"glow": 190–220`).
-- **Ambient Tells:** Leaves gentle drifting **pale jade wind-wisps** as it loops lazily through clearings.
+- **Vocalizations & Ambient Tells:** Leaves gentle drifting **pale jade wind-wisps** as it loops lazily through clearings, and voices bright, high-pitched juvenile `zephyr-lungidae` calls (`+0.42` juvenile pitch offset) across all 6 social moods — playful flute-like `happy` chirps, plaintive `sad` cheeps when hungry, startled `angry` hisses, curious `random` trills, and lively `contact` call-and-response exchanges with nearby parent [Aurelungs](aurelung.md) and [Sovereign Wyrms](sovereign-wyrm.md).
 - **Lookalikes:** Half the length and far rounder-faced than an adult [Aurelung](aurelung.md), lacking long whiskers, branched antlers, and a dragon saddle.
 
 ---
 
-## 2. Lore & Ecological Origins
+## 2. Lore, Atmospheric Flight Physics & Ecological Origins
 
-Hatched from pearlescent cloud-eggs atop windy [Cloudspire Reed](../flora/cloudspire-reed.md) nests (see [World Lore](../WORLD_LORE.md)), young Cloudlings possess buoyant barometric scales from their very first breath (`ApplyGravity => !Alive`). Because they have not yet grown full wind-sensing whiskers, wild juveniles stay low (`~3.4` blocks above grass) near sheltering valleys or trail behind parent Aurelungs until their antlers branch.
+Hatched from pearlescent cloud-eggs atop windy [Cloudspire Reed](../flora/cloudspire-reed.md) nests (see [World Lore — Atmospheric Flight Physics](../WORLD_LORE.md#5-atmospheric-flight-physics--why-wingless-dragons-can-fly)), young Cloudlings stay airborne under real gravity ($g = 9.81\text{ m/s}^2$) through miniature **Archimedes-Assisted Serpentine Aero-Swimming** (`BarometricSerpentine`):
+
+- **Featherlight Quartz Bones & Downy Zephyr Swim-Bladders (`aetherkin:lung-airbladder`):** With a base dry mass of only `14 kg` and an airy quartz-lattice frame, a Cloudling's segmented juvenile **Zephyr Swim-Bladders** (colonized early with hydrogenogenic gut flora) cancel **`~90%`** of its sea-level weight via Archimedes buoyancy — leaving just `~10%` apparent weight.
+- **Rib-Flattening & S-Wave Drift-Swimming:** Flattening its supple ribs like a tiny *Chrysopelea* gliding snake and rippling its 3-segment tail & dorsal crest fin (`aetherkin:lung-stormfin`) propels it cleanly at `~4.5–5.0 b/s`, while compressing its bladders lets it drop rapidly toward cover in a venting descent.
+- **Alpine Cold-Air Lift & Environmental Limits:** Dense chilly foothill air gives Cloudlings their easiest lift, while the top-of-world warm inversion ceiling (`y > MapSizeY - 56`) caps climb height naturally, and sharp concussive shockwaves (such as a Fang & Forge **Concussive Flash-Charge**) temporarily vent their delicate bladders and drop them to ground level. Because they have not yet grown full wind-sensing whiskers, wild juveniles stay low (`~3.4` blocks above grass) near sheltering valleys or trail behind adult Aurelungs and Sovereign Wyrms until their antlers branch.
 
 ---
 

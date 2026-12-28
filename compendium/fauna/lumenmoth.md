@@ -42,14 +42,14 @@ status: Live Prototype
 The **Lumenmoth** is a plush, gentle giant silk-moth prized by forest travelers as the calmest, most forgiving early flying mount in Vintage Story.
 
 - **Silhouette & Coloration:** Thick fluffy **ivory-cream fur thorax collar** over a segmented sage-green abdomen with a softly glowing golden underside (`"glow": 180`), oversized glossy dark-emerald eyes, **twin sweeping golden-amber feathery antennae**, and **four broad velvety teal-and-seafoam wings** edged in gold with **glowing amber eye-spots** (`"glow": 210–225`).
-- **Vocalizations & Ambient Tells:** Flies in velvet silence (`idleSoundChance: 0.0`), raining delicate drifting **golden-amber lantern pollen** beneath its four wings.
+- **Vocalizations & Ambient Tells:** Glides on velvety wings raining delicate **golden-amber lantern pollen**, and communicates through delicate `sylvan-saturniidae` 6-mood vocalizations — soft stridulation chirps (`random`), bell-like happy trills (`happy`), agitated papery wing-buzz and hiss (`angry`), faint fluttering whimpers (`sad`), gentle rhythmic twilight courtship chirrups (`mating`), and `contact` calls answered by nearby [Silkgrubs](silkgrub.md) and canopy moths.
 - **Lookalikes:** Unmistakable — far fuzzier and more butterfly-silhouetted than the sleek coastal [Galewing Manta](galewing-manta.md) or angular [Prism Wyvern](prism-wyvern.md).
 
 ---
 
 ## 2. Lore & Ecological Origins
 
-In damp old-growth oak and redwood hollows where [Canopy Glowmoss](../flora/canopy-glowmoss.md) traps gentle **Latent Temporal Resonance** (see [World Lore](../WORLD_LORE.md)), giant nocturnal silk-moths adapted to harvest luminous spore-nectar straight from the upper boughs. Concentrated Sylvan oils in their wing scales give them effortless buoyancy (`ApplyGravity => !Alive`) and warm natural bioluminescence that attracts mates across dense midnight fog.
+In damp old-growth oak and redwood hollows where [Canopy Glowmoss](../flora/canopy-glowmoss.md) traps gentle **Latent Temporal Resonance** (see [World Lore — Atmospheric Flight Physics](../WORLD_LORE.md#5-atmospheric-flight-physics--why-wingless-dragons-can-fly)), giant nocturnal silk-moths adapted to harvest luminous spore-nectar straight from the upper boughs. Aerodynamically (`AerodynamicWing`), a Lumenmoth pairs a featherlight `72 kg` dry frame with four broad, ultra-low-wing-loading wings ($S = 42.0\text{ m}^2$, $AR = 4.0$, high drag). That geometry yields a tiny stall speed (`v_stall ≈ 3.37 b/s` wild / `4.84 b/s` mounted; cruise `6.8 b/s`) ideal for slow, nimble canopy hovering and gentle forest landings — with two real-physics trade-offs every rider learns quickly: **strong crosswinds and alpine gales physically buffet and push a Lumenmoth off course** (making sheltered woodland air its true domain), and strapping a rider in heavy steel or Quartzback plate armor noticeably increases climb effort and energy drain! Like every winged flyer, it obeys **Atlas Core's** altitude-thinning air, warm top-of-world inversion ceiling (`y > MapSizeY - 56`), and **Fang & Forge** `wings` shred gravity descents.
 
 Woodland homesteaders love Lumenmoths not just as peaceful canopy gliders, but as unmatched farm helpers: wherever a Lumenmoth hovers over fruit trees or flower beds, its drifting golden pollen accelerates blossom pollination.
 

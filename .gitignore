@@ -2,6 +2,7 @@ bin/
 obj/
 run/
 dist/
+Aetherkin.csproj
 vs-aetherkin.csproj
 .vs/
 .vscode/

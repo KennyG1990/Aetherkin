@@ -1,0 +1,532 @@
+{
+  "packId": "aetherkin:wave4-frost-desert-dragons",
+  "priority": 106,
+  "requiredMods": [
+    "aetherkin"
+  ],
+  "dropProfiles": [
+    {
+      "entityPatterns": [
+        "aetherkin:borealdragon"
+      ],
+      "family": "aetherkin:boreal-draconidae",
+      "carvePulls": 3,
+      "suppressCrownOnBonded": true,
+      "scaleConfig": {
+        "scaleAttr": "aetherScale",
+        "minSpawnScale": 0.96,
+        "maxSpawnScale": 1.4,
+        "maxScale": 4.0,
+        "baseLengthBlocks": 4.2,
+        "indeterminate": true,
+        "silverThreshold": 2.0,
+        "goldThreshold": 3.1,
+        "miniThreshold": 1.0
+      },
+      "drops": [
+        {
+          "code": "aetherkin:boreal-frostscale",
+          "rarity": "common",
+          "qtyMin": 2,
+          "qtyMax": 4,
+          "chance": 1.0
+        },
+        {
+          "code": "aetherkin:boreal-frostclaw",
+          "rarity": "uncommon",
+          "qtyMin": 1,
+          "qtyMax": 2,
+          "chance": 0.8
+        },
+        {
+          "code": "aetherkin:boreal-cryogland",
+          "rarity": "rare",
+          "qtyMin": 1,
+          "qtyMax": 2,
+          "chance": 0.52
+        },
+        {
+          "code": "aetherkin:boreal-glacierhorn",
+          "rarity": "mantle",
+          "qtyMin": 1,
+          "qtyMax": 1,
+          "chance": 0.3,
+          "minCrown": "silver",
+          "stampTrophyRecord": true
+        }
+      ],
+      "partBreakDrops": [
+        {
+          "code": "aetherkin:boreal-frostclaw",
+          "rarity": "uncommon",
+          "qtyMin": 2,
+          "qtyMax": 2,
+          "chance": 1.0
+        }
+      ],
+      "combatProfile": {
+        "breakableZones": [
+          "head",
+          "wings",
+          "tail",
+          "limbs"
+        ],
+        "weaknesses": [
+          "fire",
+          "blunt"
+        ],
+        "zoneBreakDrops": {
+          "head": [
+            {
+              "code": "aetherkin:boreal-glacierhorn",
+              "rarity": "mantle",
+              "qtyMin": 1,
+              "qtyMax": 1,
+              "chance": 1.0,
+              "stampTrophyRecord": true
+            }
+          ],
+          "wings": [
+            {
+              "code": "aetherkin:boreal-frostscale",
+              "rarity": "common",
+              "qtyMin": 2,
+              "qtyMax": 4,
+              "chance": 1.0
+            },
+            {
+              "code": "aetherkin:boreal-cryogland",
+              "rarity": "rare",
+              "qtyMin": 1,
+              "qtyMax": 1,
+              "chance": 0.8
+            }
+          ],
+          "tail": [
+            {
+              "code": "aetherkin:boreal-frostscale",
+              "rarity": "common",
+              "qtyMin": 2,
+              "qtyMax": 3,
+              "chance": 1.0
+            },
+            {
+              "code": "aetherkin:boreal-frostclaw",
+              "rarity": "uncommon",
+              "qtyMin": 1,
+              "qtyMax": 2,
+              "chance": 0.85
+            }
+          ]
+        },
+        "captureDrops": [
+          {
+            "code": "aetherkin:boreal-frostscale",
+            "rarity": "common",
+            "qtyMin": 2,
+            "qtyMax": 4,
+            "chance": 1.0
+          },
+          {
+            "code": "aetherkin:boreal-cryogland",
+            "rarity": "rare",
+            "qtyMin": 1,
+            "qtyMax": 1,
+            "chance": 0.7
+          }
+        ]
+      }
+    },
+    {
+      "entityPatterns": [
+        "aetherkin:frostling"
+      ],
+      "family": "aetherkin:boreal-draconidae",
+      "carvePulls": 1,
+      "suppressCrownOnBonded": true,
+      "drops": [
+        {
+          "code": "aetherkin:boreal-frostscale",
+          "rarity": "common",
+          "qtyMin": 1,
+          "qtyMax": 2,
+          "chance": 1.0
+        },
+        {
+          "code": "aetherkin:boreal-frostclaw",
+          "rarity": "common",
+          "qtyMin": 1,
+          "qtyMax": 1,
+          "chance": 0.45
+        }
+      ]
+    },
+    {
+      "entityPatterns": [
+        "aetherkin:siroccodrake"
+      ],
+      "family": "aetherkin:sirocco-draconidae",
+      "carvePulls": 3,
+      "suppressCrownOnBonded": true,
+      "scaleConfig": {
+        "scaleAttr": "aetherScale",
+        "minSpawnScale": 0.95,
+        "maxSpawnScale": 1.36,
+        "maxScale": 3.2,
+        "baseLengthBlocks": 3.6,
+        "indeterminate": true,
+        "silverThreshold": 1.85,
+        "goldThreshold": 2.55,
+        "miniThreshold": 0.99
+      },
+      "drops": [
+        {
+          "code": "aetherkin:sirocco-sunscale",
+          "rarity": "common",
+          "qtyMin": 2,
+          "qtyMax": 4,
+          "chance": 1.0
+        },
+        {
+          "code": "aetherkin:sirocco-sailmembrane",
+          "rarity": "uncommon",
+          "qtyMin": 1,
+          "qtyMax": 2,
+          "chance": 0.82
+        },
+        {
+          "code": "aetherkin:sirocco-sandfang",
+          "rarity": "rare",
+          "qtyMin": 1,
+          "qtyMax": 2,
+          "chance": 0.55
+        },
+        {
+          "code": "aetherkin:sirocco-amberheart",
+          "rarity": "mantle",
+          "qtyMin": 1,
+          "qtyMax": 1,
+          "chance": 0.3,
+          "minCrown": "silver",
+          "stampTrophyRecord": true
+        }
+      ],
+      "partBreakDrops": [
+        {
+          "code": "aetherkin:sirocco-sandfang",
+          "rarity": "uncommon",
+          "qtyMin": 2,
+          "qtyMax": 2,
+          "chance": 1.0
+        }
+      ],
+      "combatProfile": {
+        "breakableZones": [
+          "head",
+          "wings",
+          "tail",
+          "limbs"
+        ],
+        "weaknesses": [
+          "pierce",
+          "frost"
+        ],
+        "zoneBreakDrops": {
+          "head": [
+            {
+              "code": "aetherkin:sirocco-sandfang",
+              "rarity": "rare",
+              "qtyMin": 1,
+              "qtyMax": 2,
+              "chance": 1.0
+            },
+            {
+              "code": "aetherkin:sirocco-amberheart",
+              "rarity": "mantle",
+              "qtyMin": 1,
+              "qtyMax": 1,
+              "chance": 0.65,
+              "stampTrophyRecord": true
+            }
+          ],
+          "wings": [
+            {
+              "code": "aetherkin:sirocco-sailmembrane",
+              "rarity": "uncommon",
+              "qtyMin": 2,
+              "qtyMax": 3,
+              "chance": 1.0
+            }
+          ],
+          "tail": [
+            {
+              "code": "aetherkin:sirocco-sunscale",
+              "rarity": "common",
+              "qtyMin": 2,
+              "qtyMax": 4,
+              "chance": 1.0
+            }
+          ]
+        },
+        "captureDrops": [
+          {
+            "code": "aetherkin:sirocco-sunscale",
+            "rarity": "common",
+            "qtyMin": 2,
+            "qtyMax": 4,
+            "chance": 1.0
+          },
+          {
+            "code": "aetherkin:sirocco-sailmembrane",
+            "rarity": "uncommon",
+            "qtyMin": 1,
+            "qtyMax": 2,
+            "chance": 0.75
+          }
+        ]
+      }
+    },
+    {
+      "entityPatterns": [
+        "aetherkin:duneskink"
+      ],
+      "family": "aetherkin:sirocco-draconidae",
+      "carvePulls": 1,
+      "suppressCrownOnBonded": true,
+      "drops": [
+        {
+          "code": "aetherkin:sirocco-sunscale",
+          "rarity": "common",
+          "qtyMin": 1,
+          "qtyMax": 2,
+          "chance": 1.0
+        },
+        {
+          "code": "aetherkin:sirocco-sandfang",
+          "rarity": "common",
+          "qtyMin": 1,
+          "qtyMax": 1,
+          "chance": 0.45
+        }
+      ]
+    }
+  ],
+  "armorSets": [
+    {
+      "setId": "aetherkin:boreal",
+      "displayName": "Boreal Frostguard",
+      "pieces": {
+        "head": "aetherkin:armor-head-boreal",
+        "body": "aetherkin:armor-body-boreal",
+        "legs": "aetherkin:armor-legs-boreal"
+      },
+      "upgradeParts": {
+        "lv2": "aetherkin:boreal-frostscale",
+        "lv3": "aetherkin:boreal-frostclaw",
+        "lv4": "aetherkin:boreal-cryogland",
+        "lv5": "aetherkin:boreal-glacierhorn"
+      },
+      "bonus2pc": {
+        "name": "Glacier Bulwark",
+        "summary": "+14% Melee Power & +6% Walk Speed on Ice/Snow",
+        "stats": {
+          "meleeWeaponsDamage": 0.14,
+          "walkspeed": 0.06
+        }
+      },
+      "bonus3pc": {
+        "name": "Boreal Blizzard Guard",
+        "summary": "+20% Melee & +14% Ranged Power + Physical Blizzard Thermal Insulation",
+        "stats": {
+          "meleeWeaponsDamage": 0.2,
+          "rangedWeaponsDamage": 0.14
+        },
+        "customHook": "aetherkin:boreal_3pc"
+      }
+    },
+    {
+      "setId": "aetherkin:sirocco",
+      "displayName": "Sirocco Sunscale",
+      "pieces": {
+        "head": "aetherkin:armor-head-sirocco",
+        "body": "aetherkin:armor-body-sirocco",
+        "legs": "aetherkin:armor-legs-sirocco"
+      },
+      "upgradeParts": {
+        "lv2": "aetherkin:sirocco-sunscale",
+        "lv3": "aetherkin:sirocco-sailmembrane",
+        "lv4": "aetherkin:sirocco-sandfang",
+        "lv5": "aetherkin:sirocco-amberheart"
+      },
+      "bonus2pc": {
+        "name": "Desert Strider",
+        "summary": "+10% Walk Speed & +14% Ranged/Spear Power",
+        "stats": {
+          "walkspeed": 0.1,
+          "rangedWeaponsDamage": 0.14
+        }
+      },
+      "bonus3pc": {
+        "name": "Sirocco Thermal Runner",
+        "summary": "+20% Ranged & +16% Melee Power + Physical Desert Heat-Venting",
+        "stats": {
+          "rangedWeaponsDamage": 0.2,
+          "meleeWeaponsDamage": 0.16
+        },
+        "customHook": "aetherkin:sirocco_3pc"
+      }
+    }
+  ],
+  "weaponLines": [
+    {
+      "code": "aetherkin:falx-boreal",
+      "weaponClass": "falx",
+      "ranks": [
+        {
+          "rank": 1,
+          "damage": 5.7,
+          "tier": 5,
+          "durability": 820,
+          "sockets": 1,
+          "majorSockets": 0
+        },
+        {
+          "rank": 2,
+          "damage": 6.6,
+          "tier": 5,
+          "durability": 1220,
+          "sockets": 2,
+          "majorSockets": 0
+        },
+        {
+          "rank": 3,
+          "damage": 7.6,
+          "tier": 6,
+          "durability": 1680,
+          "sockets": 2,
+          "majorSockets": 1
+        },
+        {
+          "rank": 4,
+          "damage": 8.7,
+          "tier": 6,
+          "durability": 2200,
+          "sockets": 3,
+          "majorSockets": 2
+        }
+      ],
+      "innateTraits": [
+        {
+          "type": "bonusDamageVsTags",
+          "tags": [
+            "drifter",
+            "shiver",
+            "bowtorn",
+            "bear"
+          ],
+          "multiplier": 1.28
+        }
+      ]
+    },
+    {
+      "code": "aetherkin:spear-sirocco",
+      "weaponClass": "spear",
+      "ranks": [
+        {
+          "rank": 1,
+          "damage": 5.6,
+          "tier": 5,
+          "durability": 840,
+          "sockets": 1,
+          "majorSockets": 0
+        },
+        {
+          "rank": 2,
+          "damage": 6.5,
+          "tier": 5,
+          "durability": 1240,
+          "sockets": 2,
+          "majorSockets": 0
+        },
+        {
+          "rank": 3,
+          "damage": 7.5,
+          "tier": 6,
+          "durability": 1700,
+          "sockets": 2,
+          "majorSockets": 1
+        },
+        {
+          "rank": 4,
+          "damage": 8.6,
+          "tier": 6,
+          "durability": 2220,
+          "sockets": 3,
+          "majorSockets": 2
+        }
+      ],
+      "innateTraits": [
+        {
+          "type": "bonusDamageVsTags",
+          "tags": [
+            "animal",
+            "hyena",
+            "locust",
+            "bowtorn"
+          ],
+          "multiplier": 1.26
+        }
+      ]
+    }
+  ],
+  "jewels": [
+    {
+      "code": "aetherkin:jewel-glacierfang",
+      "slotSize": "major",
+      "displayLabel": "Glacier-Fang",
+      "traits": [
+        {
+          "type": "bonusDamageVsTags",
+          "tags": [
+            "drifter",
+            "shiver",
+            "wolf",
+            "bear"
+          ],
+          "multiplier": 1.22
+        }
+      ]
+    },
+    {
+      "code": "aetherkin:jewel-siroccosun",
+      "slotSize": "major",
+      "displayLabel": "Sirocco-Sun",
+      "traits": [
+        {
+          "type": "bonusDamageVsTags",
+          "tags": [
+            "hyena",
+            "locust",
+            "bowtorn",
+            "animal"
+          ],
+          "multiplier": 1.22
+        }
+      ]
+    }
+  ],
+  "trophies": [
+    {
+      "itemCode": "aetherkin:boreal-glacierhorn",
+      "mountShape": "aetherkin:block/wave3trophy-strigidlantern",
+      "mountScale": 1.0,
+      "offsetY": 0.0
+    },
+    {
+      "itemCode": "aetherkin:sirocco-amberheart",
+      "mountShape": "aetherkin:block/wave3trophy-quartzgeode",
+      "mountScale": 1.0,
+      "offsetY": 0.0
+    }
+  ]
+}

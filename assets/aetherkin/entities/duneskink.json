@@ -1,0 +1,296 @@
+{
+  "code": "duneskink",
+  "class": "Aetherkin.EntityDuneSkink",
+  "tags": [
+    "animal",
+    "habitat-land",
+    "juvenile",
+    "aetherkin"
+  ],
+  "weight": 14,
+  "hitboxSize": {
+    "x": 0.68,
+    "y": 0.48
+  },
+  "deadHitboxSize": {
+    "x": 0.68,
+    "y": 0.24
+  },
+  "eyeHeight": 0.38,
+  "drops": [],
+  "attributes": {
+    "creatureDiet": {
+      "weightedFoodTags": [
+        {
+          "weight": 1.0,
+          "code": "meat"
+        },
+        {
+          "weight": 0.7,
+          "code": "fruit"
+        }
+      ]
+    }
+  },
+  "client": {
+    "renderer": "Shape",
+    "shape": {
+      "base": "aetherkin:entity/duneskink"
+    },
+    "textures": {
+      "skin": {
+        "base": "aetherkin:entity/duneskink"
+      }
+    },
+    "behaviors": [
+      {
+        "code": "repulseagents"
+      },
+      {
+        "code": "controlledphysics",
+        "stepHeight": 1.1251
+      },
+      {
+        "code": "interpolateposition"
+      },
+      {
+        "code": "floatupwhenstuck",
+        "onlyWhenDead": true
+      },
+      {
+        "code": "aethergrowth"
+      },
+      {
+        "code": "aetherecology"
+      }
+    ],
+    "animations": [
+      {
+        "code": "hurt",
+        "animation": "hurt",
+        "animationSpeed": 2.0,
+        "weight": 10,
+        "blendMode": "AddAverage"
+      },
+      {
+        "code": "die",
+        "animation": "die",
+        "animationSpeed": 1.2,
+        "weight": 10,
+        "blendMode": "Average",
+        "triggeredBy": {
+          "onControls": [
+            "dead"
+          ]
+        }
+      },
+      {
+        "code": "walk",
+        "animation": "walk",
+        "animationSpeed": 1.6,
+        "blendMode": "Average",
+        "easeOutSpeed": 4
+      },
+      {
+        "code": "run",
+        "animation": "run",
+        "animationSpeed": 1.95,
+        "blendMode": "Average",
+        "easeOutSpeed": 4
+      },
+      {
+        "code": "sit",
+        "animation": "sit",
+        "blendMode": "Average",
+        "easeInSpeed": 4,
+        "easeOutSpeed": 4
+      },
+      {
+        "code": "idle",
+        "animation": "idle",
+        "blendMode": "AddAverage",
+        "easeOutSpeed": 4,
+        "triggeredBy": {
+          "defaultAnim": true
+        }
+      }
+    ]
+  },
+  "server": {
+    "behaviors": [
+      {
+        "code": "repulseagents"
+      },
+      {
+        "code": "controlledphysics",
+        "stepHeight": 1.1251
+      },
+      {
+        "code": "health",
+        "currenthealth": 16,
+        "maxhealth": 16
+      },
+      {
+        "code": "floatupwhenstuck",
+        "onlyWhenDead": true
+      },
+      {
+        "code": "breathe"
+      },
+      {
+        "code": "emotionstates",
+        "states": [
+          {
+            "code": "fleeondamage",
+            "duration": 22,
+            "chance": 1.0,
+            "slot": 0,
+            "priority": 2,
+            "accumType": "max"
+          }
+        ]
+      },
+      {
+        "code": "taskai",
+        "aiCreatureType": "LandCreature",
+        "aitasks": [
+          {
+            "code": "fleeentity",
+            "entityCodes": [
+              "player",
+              "hyena-*",
+              "wolf-*",
+              "bear-*"
+            ],
+            "priority": 2.0,
+            "movespeed": 0.032,
+            "animationSpeed": 1.95,
+            "seekingRange": 9,
+            "instafleeOnDamageChance": 1.0,
+            "animation": "run",
+            "maxGeneration": 1
+          },
+          {
+            "code": "getoutofwater",
+            "priority": 1.6,
+            "movespeed": 0.017,
+            "animation": "walk",
+            "animationSpeed": 1.7
+          },
+          {
+            "code": "wander",
+            "priority": 1.0,
+            "movespeed": 0.008,
+            "animation": "walk",
+            "animationSpeed": 1.6
+          },
+          {
+            "code": "idle",
+            "priority": 0.9,
+            "minduration": 4000,
+            "maxduration": 12000,
+            "mincooldown": 4500,
+            "maxcooldown": 15000,
+            "animation": "sit"
+          },
+          {
+            "code": "lookaround",
+            "priority": 0.5
+          }
+        ]
+      },
+      {
+        "code": "pettable",
+        "minGeneration": 0
+      },
+      {
+        "code": "entitystatetags"
+      },
+      {
+        "code": "aethergrowth"
+      },
+      {
+        "code": "aetherecology"
+      }
+    ],
+    "spawnconditions": {
+      "worldgen": {
+        "TriesPerChunk": {
+          "avg": 0.034,
+          "var": 0
+        },
+        "tryOnlySurface": true,
+        "groupSize": {
+          "dist": "uniform",
+          "avg": 1.2,
+          "var": 1
+        },
+        "insideBlockCodes": [
+          "game:air",
+          "game:tallgrass-*",
+          "game:flower-*",
+          "game:cactus-*"
+        ],
+        "minTemp": 14,
+        "maxTemp": 46,
+        "minRain": 0.0,
+        "maxRain": 0.4
+      },
+      "runtime": {
+        "group": "neutral",
+        "tryOnlySurface": true,
+        "chance": 0.0032,
+        "maxQuantity": 4,
+        "groupSize": {
+          "dist": "uniform",
+          "avg": 1,
+          "var": 0
+        },
+        "insideBlockCodes": [
+          "game:air",
+          "game:tallgrass-*",
+          "game:flower-*",
+          "game:cactus-*"
+        ],
+        "minTemp": 14,
+        "maxTemp": 46,
+        "minRain": 0.0,
+        "maxRain": 0.4
+      }
+    }
+  },
+  "sounds": {
+    "hurt": "game:creature/fox/hurt",
+    "death": "game:creature/fox/die"
+  },
+  "idleSoundChance": 0.0,
+  "behaviorConfigs": {
+    "aethergrowth": {
+      "minSpawnScale": 0.85,
+      "maxSpawnScale": 1.15,
+      "maxScale": 1.24,
+      "growthPerYear": 0.09,
+      "growthPerFeeding": 0.011,
+      "baseLengthBlocks": 0.88,
+      "indeterminate": false
+    },
+    "aetherecology": {
+      "dietKeywords": [
+        "meat",
+        "poultry",
+        "redmeat",
+        "fruit",
+        "cactus",
+        "honey"
+      ],
+      "dietDisplay": "Desert Game, Cactus Fruit & Honey",
+      "ascendsTo": "aetherkin:siroccodrake",
+      "ascendCatalyst": "aetherkin:skyharness",
+      "perkKind": "sun_shed",
+      "circadian": "diurnal",
+      "bondTrustNeeded": 40,
+      "isJuvenile": true,
+      "mountainCoiler": false
+    }
+  }
+}

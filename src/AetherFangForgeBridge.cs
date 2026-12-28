@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Vintagestory.API.Common;
 using Vintagestory.API.Datastructures;
+using Vintagestory.GameContent;
 
 namespace Aetherkin
 {
@@ -12,8 +13,8 @@ namespace Aetherkin
     /// - Registers Aetherkin's custom weapon trait &amp; armor set bonus delegates into Fang &amp; Forge's
     ///   ObjectCache buses (`fangforge.weaponTraits`, `fangforge.armorBonuses`) with zero reference
     ///   to FangAndForge.dll.
-    /// - All 17 creature drop tables, Sovereign Stormguard set &amp; Aetherkin weapon lines are discovered
-    ///   automatically by Fang &amp; Forge from `assets/aetherkin/config/fangforge/packs/aetherkin.json`.
+    /// - All 25 creature drop tables, armor sets, weapon lines &amp; trophy jewels are discovered
+    ///   automatically by Fang &amp; Forge from `assets/aetherkin/config/fangforge/packs/*.json`.
     /// </summary>
     public sealed class AetherFangForgeBridge
     {
@@ -64,10 +65,34 @@ namespace Aetherkin
                         pl.WatchedAttributes.SetDouble("temporalStability", Math.Min(1.0, stab + 0.008));
                     }
                 };
+
+                // Physical arctic thermal insulation for Boreal Frostguard 3pc (safe EntityBehaviorBodyTemperature!)
+                armorHooks["aetherkin:boreal_3pc"] = ctx =>
+                {
+                    var pl = api.World?.PlayerByUid(ctx.GetString("playerUid"))?.Entity;
+                    var bt = pl?.GetBehavior<EntityBehaviorBodyTemperature>();
+                    if (bt == null) return;
+                    if (bt.CurBodyTemperature < 36.4f)
+                    {
+                        bt.CurBodyTemperature = Math.Min(36.9f, bt.CurBodyTemperature + 0.14f);
+                    }
+                };
+
+                // Physical desert heat-venting lining for Sirocco Sunscale 3pc (safe EntityBehaviorBodyTemperature!)
+                armorHooks["aetherkin:sirocco_3pc"] = ctx =>
+                {
+                    var pl = api.World?.PlayerByUid(ctx.GetString("playerUid"))?.Entity;
+                    var bt = pl?.GetBehavior<EntityBehaviorBodyTemperature>();
+                    if (bt == null) return;
+                    if (bt.CurBodyTemperature > 37.2f)
+                    {
+                        bt.CurBodyTemperature = Math.Max(36.9f, bt.CurBodyTemperature - 0.12f);
+                    }
+                };
             }
 
             api.Logger.Notification(
-                "[aetherkin] Fang & Forge ({0}) detected on {1} — 71 creature materials, Crown carving & Sovereign Stormguard hooks active.",
+                "[aetherkin] Fang & Forge ({0}) detected on {1} — 87 creature materials, Crown carving, Boreal/Sirocco/Sovereign armor hooks active.",
                 FangForgeModId, api.Side
             );
         }

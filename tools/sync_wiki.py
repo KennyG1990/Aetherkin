@@ -95,7 +95,17 @@ PAGE_MAP: dict[str, tuple[str, str | None]] = {
         f"| Concept Art | 3D Model Render |\n|---|---|\n"
         f"| ![Quartzback Concept]({RAW_BASE}/concept-wave3-cavern.jpg) | ![Quartzback 3D Render]({RAW_BASE}/render-quartzback.png) |\n",
     ),
-    # --- Stage I Juveniles (8) ---
+    "fauna/boreal-dragon.md": (
+        "Boreal-Dragon",
+        f"| Concept Art (Alpine Blizzard) | 3D Model Render |\n|---|---|\n"
+        f"| ![Boreal Dragon Concept]({RAW_BASE}/concept-wave4-frost.jpg) | ![Boreal Dragon 3D Render]({RAW_BASE}/render-borealdragon.png) |\n",
+    ),
+    "fauna/sirocco-drake.md": (
+        "Sirocco-Drake",
+        f"| Concept Art (Desert Sandstorm) | 3D Model Render |\n|---|---|\n"
+        f"| ![Sirocco Drake Concept]({RAW_BASE}/concept-wave4-desert.jpg) | ![Sirocco Drake 3D Render]({RAW_BASE}/render-siroccodrake.png) |\n",
+    ),
+    # --- Stage I Juveniles (12) ---
     "fauna/glimmerkit.md": (
         "Glimmerkit",
         f"| 3D Model Render | Twilight Bioluminescence |\n|---|---|\n"
@@ -145,6 +155,16 @@ PAGE_MAP: dict[str, tuple[str, str | None]] = {
         "Geode-Kit",
         f"| 3D Model Render | Wave 3 Twilight Glow |\n|---|---|\n"
         f"| ![Geode Kit 3D Render]({RAW_BASE}/render-geodekit.png) | ![Wave 3 Twilight Glow]({RAW_BASE}/render-wave3-twilight.png) |\n",
+    ),
+    "fauna/frostling.md": (
+        "Frostling",
+        f"| 3D Model Render | Wave 4 Twilight Glow |\n|---|---|\n"
+        f"| ![Frostling 3D Render]({RAW_BASE}/render-frostling.png) | ![Wave 4 Twilight Glow]({RAW_BASE}/render-wave4-twilight.png) |\n",
+    ),
+    "fauna/dune-skink.md": (
+        "Dune-Skink",
+        f"| 3D Model Render | Wave 4 Twilight Glow |\n|---|---|\n"
+        f"| ![Dune Skink 3D Render]({RAW_BASE}/render-duneskink.png) | ![Wave 4 Twilight Glow]({RAW_BASE}/render-wave4-twilight.png) |\n",
     ),
     # --- Herbarium (5 Symbiotic Flora) ---
     "flora/aetherbloom.md": (
@@ -223,6 +243,8 @@ def build_sidebar() -> str:
 
 ### Sky Mounts (Stage II)
 - **[Aurelung]({WIKI_BASE}/Aurelung)** ← [Cloudling]({WIKI_BASE}/Cloudling)
+- **[Boreal Dragon]({WIKI_BASE}/Boreal-Dragon)** ← [Frostling]({WIKI_BASE}/Frostling)
+- **[Sirocco Drake]({WIKI_BASE}/Sirocco-Drake)** ← [Dune Skink]({WIKI_BASE}/Dune-Skink)
 - **[Prism Wyvern]({WIKI_BASE}/Prism-Wyvern)** ← [Quartz Hatchling]({WIKI_BASE}/Quartz-Hatchling)
 - **[Galewing Manta]({WIKI_BASE}/Galewing-Manta)** ← [Drift Ray]({WIKI_BASE}/Drift-Ray)
 - **[Lumenmoth]({WIKI_BASE}/Lumenmoth)** ← [Silkgrub]({WIKI_BASE}/Silkgrub)

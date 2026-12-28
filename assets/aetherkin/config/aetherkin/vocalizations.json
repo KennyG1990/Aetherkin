@@ -20,7 +20,11 @@
     "rimeowlet": "glacial-strigidae",
     "glacierstrigid": "glacial-strigidae",
     "geodekit": "cavern-manidae",
-    "quartzback": "cavern-manidae"
+    "quartzback": "cavern-manidae",
+    "frostling": "boreal-draconidae",
+    "borealdragon": "boreal-draconidae",
+    "duneskink": "sirocco-draconidae",
+    "siroccodrake": "sirocco-draconidae"
   },
   "families": {
     "zephyr-lungidae": {
@@ -132,6 +136,28 @@
       "sad": ["game:sounds/creature/bear/hurt"],
       "mating": ["game:sounds/creature/bear/growl2"],
       "contact": ["game:sounds/creature/bear/growl1"]
+    },
+    "boreal-draconidae": {
+      "basePitch": 0.76,
+      "juvenilePitchOffset": 0.44,
+      "range": 36.0,
+      "random": ["game:sounds/creature/erel/call1", "game:sounds/creature/bear/growl1"],
+      "happy": ["aetherkin:sounds/effect/prism-bond", "game:sounds/creature/erel/call2"],
+      "angry": ["aetherkin:sounds/creature/sovereignwyrm-storm", "game:sounds/creature/bear/aggro"],
+      "sad": ["game:sounds/creature/erel/hurt"],
+      "mating": ["game:sounds/creature/erel/call2", "aetherkin:sounds/effect/prism-bond"],
+      "contact": ["game:sounds/creature/erel/call1", "game:sounds/creature/erel/call2"]
+    },
+    "sirocco-draconidae": {
+      "basePitch": 0.94,
+      "juvenilePitchOffset": 0.40,
+      "range": 34.0,
+      "random": ["game:sounds/creature/erel/glide", "game:sounds/creature/erel/call1"],
+      "happy": ["aetherkin:sounds/effect/prism-bond", "game:sounds/creature/erel/call1"],
+      "angry": ["aetherkin:sounds/creature/kilndrake-fire", "game:sounds/creature/erel/dive"],
+      "sad": ["game:sounds/creature/erel/hurt"],
+      "mating": ["game:sounds/creature/erel/call2", "game:sounds/creature/erel/glide"],
+      "contact": ["game:sounds/creature/erel/call1", "game:sounds/creature/erel/call2"]
     }
   }
 }

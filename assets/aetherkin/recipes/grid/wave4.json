@@ -1,0 +1,267 @@
+[
+  {
+    "ingredientPattern": "SSS,SHS",
+    "ingredients": {
+      "S": {
+        "type": "item",
+        "code": "aetherkin:boreal-frostscale",
+        "quantity": 1
+      },
+      "H": {
+        "type": "item",
+        "code": "aetherkin:boreal-glacierhorn",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 2,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:armor-head-boreal",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": "SGS,SSS,SCS",
+    "ingredients": {
+      "S": {
+        "type": "item",
+        "code": "aetherkin:boreal-frostscale",
+        "quantity": 1
+      },
+      "G": {
+        "type": "item",
+        "code": "aetherkin:boreal-cryogland",
+        "quantity": 1
+      },
+      "C": {
+        "type": "item",
+        "code": "aetherkin:boreal-frostclaw",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:armor-body-boreal",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": "SSS,S S,C C",
+    "ingredients": {
+      "S": {
+        "type": "item",
+        "code": "aetherkin:boreal-frostscale",
+        "quantity": 1
+      },
+      "C": {
+        "type": "item",
+        "code": "aetherkin:boreal-frostclaw",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:armor-legs-boreal",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": " CH,CGW, W ",
+    "ingredients": {
+      "C": {
+        "type": "item",
+        "code": "aetherkin:boreal-frostclaw",
+        "quantity": 1
+      },
+      "H": {
+        "type": "item",
+        "code": "aetherkin:boreal-glacierhorn",
+        "quantity": 1
+      },
+      "G": {
+        "type": "item",
+        "code": "aetherkin:boreal-cryogland",
+        "quantity": 1
+      },
+      "W": {
+        "type": "item",
+        "code": "game:stick",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:falx-boreal",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": " G ,HQH, G ",
+    "ingredients": {
+      "G": {
+        "type": "item",
+        "code": "aetherkin:boreal-cryogland",
+        "quantity": 1
+      },
+      "H": {
+        "type": "item",
+        "code": "aetherkin:boreal-glacierhorn",
+        "quantity": 1
+      },
+      "Q": {
+        "type": "item",
+        "code": "game:clearquartz",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:jewel-glacierfang",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": "SSS,SAS",
+    "ingredients": {
+      "S": {
+        "type": "item",
+        "code": "aetherkin:sirocco-sunscale",
+        "quantity": 1
+      },
+      "A": {
+        "type": "item",
+        "code": "aetherkin:sirocco-amberheart",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 2,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:armor-head-sirocco",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": "SMS,SSS,SFS",
+    "ingredients": {
+      "S": {
+        "type": "item",
+        "code": "aetherkin:sirocco-sunscale",
+        "quantity": 1
+      },
+      "M": {
+        "type": "item",
+        "code": "aetherkin:sirocco-sailmembrane",
+        "quantity": 1
+      },
+      "F": {
+        "type": "item",
+        "code": "aetherkin:sirocco-sandfang",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:armor-body-sirocco",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": "SSS,M M,F F",
+    "ingredients": {
+      "S": {
+        "type": "item",
+        "code": "aetherkin:sirocco-sunscale",
+        "quantity": 1
+      },
+      "M": {
+        "type": "item",
+        "code": "aetherkin:sirocco-sailmembrane",
+        "quantity": 1
+      },
+      "F": {
+        "type": "item",
+        "code": "aetherkin:sirocco-sandfang",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:armor-legs-sirocco",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": " FA, MW,W  ",
+    "ingredients": {
+      "F": {
+        "type": "item",
+        "code": "aetherkin:sirocco-sandfang",
+        "quantity": 1
+      },
+      "A": {
+        "type": "item",
+        "code": "aetherkin:sirocco-amberheart",
+        "quantity": 1
+      },
+      "M": {
+        "type": "item",
+        "code": "aetherkin:sirocco-sailmembrane",
+        "quantity": 1
+      },
+      "W": {
+        "type": "item",
+        "code": "game:stick",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:spear-sirocco",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": " F ,AQA, F ",
+    "ingredients": {
+      "F": {
+        "type": "item",
+        "code": "aetherkin:sirocco-sandfang",
+        "quantity": 1
+      },
+      "A": {
+        "type": "item",
+        "code": "aetherkin:sirocco-amberheart",
+        "quantity": 1
+      },
+      "Q": {
+        "type": "item",
+        "code": "game:clearquartz",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:jewel-siroccosun",
+      "quantity": 1
+    }
+  }
+]

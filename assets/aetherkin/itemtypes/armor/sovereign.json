@@ -1,0 +1,97 @@
+{
+  "code": "armor",
+  "heldTpIdleAnimation": "holdunderarm",
+  "variantgroups": [
+    {
+      "code": "bodypart",
+      "states": [
+        "head",
+        "body",
+        "legs"
+      ]
+    },
+    {
+      "code": "set",
+      "states": [
+        "sovereign"
+      ]
+    }
+  ],
+  "shapeByType": {
+    "armor-head-*": {
+      "base": "game:entity/humanoid/seraph/armor/scale/head-steel"
+    },
+    "armor-*": {
+      "base": "game:entity/humanoid/seraph/armor/scale/{bodypart}"
+    }
+  },
+  "texturesByType": {
+    "*": {
+      "seraph": {
+        "base": "game:block/transparent"
+      },
+      "material": {
+        "base": "aetherkin:entity/armor/sovereign"
+      }
+    }
+  },
+  "behaviors": [
+    {
+      "name": "Wearable"
+    }
+  ],
+  "attributes": {
+    "visibleDamageEffect": true,
+    "footStepSound": "game:wearable/scale*",
+    "clothesCategoryByType": {
+      "armor-head-*": "armorhead",
+      "armor-body-*": "armorbody",
+      "armor-legs-*": "armorlegs"
+    },
+    "warmth": 2.0,
+    "attachableToEntity": {
+      "texturePrefixCode": "aetherkin-armor-{bodypart}-{set}",
+      "categoryCodeByType": {
+        "armor-head-*": "armorhead",
+        "armor-body-*": "armorbody",
+        "armor-legs-*": "armorlegs"
+      }
+    },
+    "protectionModifiers": {
+      "protectionTier": 4,
+      "relativeProtection": 0.9,
+      "flatDamageReduction": 1.6,
+      "perTierRelativeProtectionLoss": [
+        0.015,
+        0.06
+      ],
+      "perTierFlatDamageReductionLoss": [
+        0.015,
+        0.06
+      ]
+    },
+    "statModifiers": {
+      "rangedWeaponsAcc": -0.01,
+      "healingeffectivness": -0.02,
+      "hungerrate": 0.02,
+      "walkSpeed": 0.02
+    }
+  },
+  "storageFlags": 128,
+  "creativeinventory": {
+    "general": [
+      "*"
+    ],
+    "items": [
+      "*"
+    ],
+    "clothing": [
+      "*"
+    ],
+    "aetherkin": [
+      "*"
+    ]
+  },
+  "renderAlphaTest": 0.25,
+  "durability": 1400
+}

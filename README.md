@@ -60,6 +60,17 @@ All seventeen creatures (8 Stage I juveniles, 8 Stage II adults, plus the coloss
 
 ---
 
+## Fang & Forge Monster Hunter Plug-In Integration
+
+**Aetherkin** pairs natively with **[Fang & Forge](https://github.com/KennyG1990/FangAndForge)** (`fangforge`) with **zero compile-time DLL dependency** in either direction:
+
+- **Automatic Pack Discovery (`assets/aetherkin/config/fangforge/packs/aetherkin.json`):** Registers all **17 Aetherkin species** into Fang & Forge's `IHarvestableDrops` Crown-size carving engine (including **71 distinct creature materials** and 6-pull Elder Dragon carving for Ancient Mountain-Coiler Sovereign Wyrms scaled directly by `aetherScale`).
+- **Standalone-Safe Conditional Patches (`assets/aetherkin/patches/fangforge-compat.json`):** Activates knife carving, Rank I–IV weapon upgrades, and Lv 1–5 Armor Sphere upgrades automatically when `fangforge` is installed (`0` warnings when running Aetherkin alone!).
+- **Phase 1 Creature Gear & Zero-DLL Bridge (`src/AetherFangForgeBridge.cs`):** Ships **Sovereign Stormguard** armor (with live 2pc/3pc bonuses), **Chrono-Edge Falx** (restores temporal stability on kill), **Sovereign Storm-Glaive**, and species-authentic daily ethical sheds for bonded companions.
+- **Full 6-Part Specification:** Browse [`docs/specs/hunting-craft/INDEX.md`](docs/specs/hunting-craft/INDEX.md) for all 71 materials, 9 armor sets, 18 weapon upgrade lines, 14 Resonance Jewels, 8 resonant architectural suites, and Five-Affinity Resonance Magic specs.
+
+---
+
 ## Kin & Craft + Society Sim Plug-In Integration
 
 **Aetherkin** runs 100% standalone, and **automatically plugs into [Kin & Craft](https://github.com/KennyG1990/kin-and-craft) (`villagersample`) + Society Sim** whenever both mods are enabled (zero hard DLL dependency):

@@ -1,0 +1,35 @@
+{
+  "code": "moss",
+  "maxstacksize": 64,
+  "variantgroups": [
+    {
+      "code": "part",
+      "states": [
+        "scute",
+        "carapace",
+        "sporecap",
+        "resinsap",
+        "bogclaw",
+        "rootplate",
+        "barkmantle",
+        "heartgem"
+      ]
+    }
+  ],
+  "textures": {
+    "all": {
+      "base": "aetherkin:item/materials/moss-{part}"
+    }
+  },
+  "creativeinventory": {
+    "general": [
+      "*"
+    ],
+    "items": [
+      "*"
+    ],
+    "aetherkin": [
+      "*"
+    ]
+  }
+}

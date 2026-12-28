@@ -1,0 +1,142 @@
+[
+  {
+    "ingredientPattern": "PPP,GAG",
+    "ingredients": {
+      "P": {
+        "type": "item",
+        "code": "aetherkin:wyrm-jadeplate",
+        "quantity": 1
+      },
+      "G": {
+        "type": "item",
+        "code": "aetherkin:lung-cloudwhisker",
+        "quantity": 1
+      },
+      "A": {
+        "type": "item",
+        "code": "aetherkin:wyrm-antlercrown",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 2,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:armor-head-sovereign",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": "PMP,PSP,PPP",
+    "ingredients": {
+      "P": {
+        "type": "item",
+        "code": "aetherkin:wyrm-jadeplate",
+        "quantity": 1
+      },
+      "M": {
+        "type": "item",
+        "code": "aetherkin:lung-cloudmane",
+        "quantity": 1
+      },
+      "S": {
+        "type": "item",
+        "code": "aetherkin:wyrm-skygem",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:armor-body-sovereign",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": "PMP,P P,F F",
+    "ingredients": {
+      "P": {
+        "type": "item",
+        "code": "aetherkin:wyrm-jadeplate",
+        "quantity": 1
+      },
+      "M": {
+        "type": "item",
+        "code": "aetherkin:lung-cloudwhisker",
+        "quantity": 1
+      },
+      "F": {
+        "type": "item",
+        "code": "aetherkin:lung-stormfin",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:armor-legs-sovereign",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": " FH,FTB, B ",
+    "ingredients": {
+      "F": {
+        "type": "item",
+        "code": "aetherkin:fox-fang",
+        "quantity": 1
+      },
+      "H": {
+        "type": "item",
+        "code": "aetherkin:fox-hourglass",
+        "quantity": 1
+      },
+      "T": {
+        "type": "item",
+        "code": "aetherkin:fox-phasetuft",
+        "quantity": 1
+      },
+      "B": {
+        "type": "item",
+        "code": "game:ingot-brass",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:falx-chrono",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": "  A, G ,P  ",
+    "ingredients": {
+      "A": {
+        "type": "item",
+        "code": "aetherkin:wyrm-antlercrown",
+        "quantity": 1
+      },
+      "G": {
+        "type": "item",
+        "code": "aetherkin:wyrm-skygem",
+        "quantity": 1
+      },
+      "P": {
+        "type": "item",
+        "code": "aetherkin:wyrm-jadeplate",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:spear-sovereign",
+      "quantity": 1
+    }
+  }
+]

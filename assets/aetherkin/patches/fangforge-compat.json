@@ -1,0 +1,534 @@
+[
+  {
+    "file": "aetherkin:entities/sovereignwyrm.json",
+    "op": "add",
+    "path": "/client/behaviors/-",
+    "value": {
+      "code": "harvestable"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/sovereignwyrm.json",
+    "op": "add",
+    "path": "/server/behaviors/-",
+    "value": {
+      "code": "harvestable",
+      "duration": 3.5,
+      "fixedweight": true,
+      "drops": []
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/aurelung.json",
+    "op": "add",
+    "path": "/client/behaviors/-",
+    "value": {
+      "code": "harvestable"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/aurelung.json",
+    "op": "add",
+    "path": "/server/behaviors/-",
+    "value": {
+      "code": "harvestable",
+      "duration": 3.5,
+      "fixedweight": true,
+      "drops": []
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/prismwyvern.json",
+    "op": "add",
+    "path": "/client/behaviors/-",
+    "value": {
+      "code": "harvestable"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/prismwyvern.json",
+    "op": "add",
+    "path": "/server/behaviors/-",
+    "value": {
+      "code": "harvestable",
+      "duration": 3.5,
+      "fixedweight": true,
+      "drops": []
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/galewingmanta.json",
+    "op": "add",
+    "path": "/client/behaviors/-",
+    "value": {
+      "code": "harvestable"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/galewingmanta.json",
+    "op": "add",
+    "path": "/server/behaviors/-",
+    "value": {
+      "code": "harvestable",
+      "duration": 3.5,
+      "fixedweight": true,
+      "drops": []
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/lumenmoth.json",
+    "op": "add",
+    "path": "/client/behaviors/-",
+    "value": {
+      "code": "harvestable"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/lumenmoth.json",
+    "op": "add",
+    "path": "/server/behaviors/-",
+    "value": {
+      "code": "harvestable",
+      "duration": 3.5,
+      "fixedweight": true,
+      "drops": []
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/chronofox.json",
+    "op": "add",
+    "path": "/client/behaviors/-",
+    "value": {
+      "code": "harvestable"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/chronofox.json",
+    "op": "add",
+    "path": "/server/behaviors/-",
+    "value": {
+      "code": "harvestable",
+      "duration": 3.5,
+      "fixedweight": true,
+      "drops": []
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/kilndrake.json",
+    "op": "add",
+    "path": "/client/behaviors/-",
+    "value": {
+      "code": "harvestable"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/kilndrake.json",
+    "op": "add",
+    "path": "/server/behaviors/-",
+    "value": {
+      "code": "harvestable",
+      "duration": 3.5,
+      "fixedweight": true,
+      "drops": []
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/tidehound.json",
+    "op": "add",
+    "path": "/client/behaviors/-",
+    "value": {
+      "code": "harvestable"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/tidehound.json",
+    "op": "add",
+    "path": "/server/behaviors/-",
+    "value": {
+      "code": "harvestable",
+      "duration": 3.5,
+      "fixedweight": true,
+      "drops": []
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/mossback.json",
+    "op": "add",
+    "path": "/client/behaviors/-",
+    "value": {
+      "code": "harvestable"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/mossback.json",
+    "op": "add",
+    "path": "/server/behaviors/-",
+    "value": {
+      "code": "harvestable",
+      "duration": 3.5,
+      "fixedweight": true,
+      "drops": []
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/cloudling.json",
+    "op": "add",
+    "path": "/client/behaviors/-",
+    "value": {
+      "code": "harvestable"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/cloudling.json",
+    "op": "add",
+    "path": "/server/behaviors/-",
+    "value": {
+      "code": "harvestable",
+      "duration": 3.5,
+      "fixedweight": true,
+      "drops": []
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/quartzhatchling.json",
+    "op": "add",
+    "path": "/client/behaviors/-",
+    "value": {
+      "code": "harvestable"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/quartzhatchling.json",
+    "op": "add",
+    "path": "/server/behaviors/-",
+    "value": {
+      "code": "harvestable",
+      "duration": 3.5,
+      "fixedweight": true,
+      "drops": []
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/driftray.json",
+    "op": "add",
+    "path": "/client/behaviors/-",
+    "value": {
+      "code": "harvestable"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/driftray.json",
+    "op": "add",
+    "path": "/server/behaviors/-",
+    "value": {
+      "code": "harvestable",
+      "duration": 3.5,
+      "fixedweight": true,
+      "drops": []
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/silkgrub.json",
+    "op": "add",
+    "path": "/client/behaviors/-",
+    "value": {
+      "code": "harvestable"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/silkgrub.json",
+    "op": "add",
+    "path": "/server/behaviors/-",
+    "value": {
+      "code": "harvestable",
+      "duration": 3.5,
+      "fixedweight": true,
+      "drops": []
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/glimmerkit.json",
+    "op": "add",
+    "path": "/client/behaviors/-",
+    "value": {
+      "code": "harvestable"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/glimmerkit.json",
+    "op": "add",
+    "path": "/server/behaviors/-",
+    "value": {
+      "code": "harvestable",
+      "duration": 3.5,
+      "fixedweight": true,
+      "drops": []
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/cindernewt.json",
+    "op": "add",
+    "path": "/client/behaviors/-",
+    "value": {
+      "code": "harvestable"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/cindernewt.json",
+    "op": "add",
+    "path": "/server/behaviors/-",
+    "value": {
+      "code": "harvestable",
+      "duration": 3.5,
+      "fixedweight": true,
+      "drops": []
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/kelppup.json",
+    "op": "add",
+    "path": "/client/behaviors/-",
+    "value": {
+      "code": "harvestable"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/kelppup.json",
+    "op": "add",
+    "path": "/server/behaviors/-",
+    "value": {
+      "code": "harvestable",
+      "duration": 3.5,
+      "fixedweight": true,
+      "drops": []
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/pebbleshell.json",
+    "op": "add",
+    "path": "/client/behaviors/-",
+    "value": {
+      "code": "harvestable"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/pebbleshell.json",
+    "op": "add",
+    "path": "/server/behaviors/-",
+    "value": {
+      "code": "harvestable",
+      "duration": 3.5,
+      "fixedweight": true,
+      "drops": []
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:itemtypes/weapons/aetherblade.json",
+    "op": "add",
+    "path": "/behaviors/-",
+    "value": {
+      "name": "fangforgeweapon"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:itemtypes/weapons/aetherspear.json",
+    "op": "add",
+    "path": "/behaviors/-",
+    "value": {
+      "name": "fangforgeweapon"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:itemtypes/armor/sovereign.json",
+    "op": "add",
+    "path": "/behaviors/-",
+    "value": {
+      "name": "fangforgearmor"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  }
+]

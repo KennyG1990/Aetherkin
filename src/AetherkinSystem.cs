@@ -7,6 +7,7 @@ namespace Aetherkin
     public class AetherkinSystem : ModSystem
     {
         AetherSocietyBridge societyBridge;
+        AetherFangForgeBridge fangForgeBridge;
 
         // Run after Kin & Craft's LinkedMods.Decide() so api.ObjectCache["villagers.off"] is populated.
         public override double ExecuteOrder() => 0.5;
@@ -44,6 +45,10 @@ namespace Aetherkin
             api.RegisterEntityBehaviorClass("aetherflight", typeof(EntityBehaviorAetherFlight));
             api.RegisterEntityBehaviorClass("aethergrowth", typeof(EntityBehaviorAetherGrowth));
             api.RegisterEntityBehaviorClass("aetherecology", typeof(EntityBehaviorAetherEcology));
+
+            fangForgeBridge = new AetherFangForgeBridge();
+            fangForgeBridge.Register(api);
+
             api.Logger.Notification("[aetherkin] Registered 17 Aetherkin creatures + dynamic growth, ecology & flight behaviors on {0}.", api.Side);
         }
 

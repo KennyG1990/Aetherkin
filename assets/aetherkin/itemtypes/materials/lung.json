@@ -1,0 +1,35 @@
+{
+  "code": "lung",
+  "maxstacksize": 64,
+  "variantgroups": [
+    {
+      "code": "part",
+      "states": [
+        "jadescale",
+        "cloudwhisker",
+        "stormfin",
+        "antlerspur",
+        "barobladder",
+        "cloudmane",
+        "jadegem",
+        "imperialplate"
+      ]
+    }
+  ],
+  "textures": {
+    "all": {
+      "base": "aetherkin:item/materials/lung-{part}"
+    }
+  },
+  "creativeinventory": {
+    "general": [
+      "*"
+    ],
+    "items": [
+      "*"
+    ],
+    "aetherkin": [
+      "*"
+    ]
+  }
+}

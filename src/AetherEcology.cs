@@ -97,6 +97,7 @@ namespace Aetherkin
                 lastSyncedSat = simSatiety;
                 lastSyncedEng = simEnergy;
                 lastSyncedActivity = Activity;
+                AetherBreeding.EnsureMorphAssigned(entity);
             }
         }
 
@@ -419,6 +420,8 @@ namespace Aetherkin
         bool MatchesDiet(ItemStack stack)
         {
             if (stack?.Collectible == null) return false;
+            string full = stack.Collectible.Code?.ToString()?.ToLowerInvariant() ?? "";
+            if (full.StartsWith("aetherkin:botanical-", StringComparison.Ordinal)) return true;
             string code = stack.Collectible.Code?.Path?.ToLowerInvariant() ?? "";
             var nut = stack.Collectible.NutritionProps;
             for (int i = 0; i < dietKeywords.Length; i++)
@@ -438,27 +441,36 @@ namespace Aetherkin
 
         void HandleFeed(IServerPlayer player, ItemSlot slot)
         {
+            bool isSymbioticFlora = slot?.Itemstack?.Collectible?.Code?.ToString()
+                ?.StartsWith("aetherkin:botanical-", StringComparison.OrdinalIgnoreCase) == true;
             slot.TakeOut(1);
             slot.MarkDirty();
 
-            float newSat = Math.Min(1.0f, Satiety + 0.38f);
-            float newTrust = Math.Min(100f, Trust + 22f);
+            float newSat = Math.Min(1.0f, Satiety + (isSymbioticFlora ? 0.50f : 0.38f));
+            float trustGain = isSymbioticFlora ? 32f : 22f;
+            float newTrust = Math.Min(100f, Trust + trustGain);
             simSatiety = newSat;
             lastSyncedSat = newSat;
             entity.WatchedAttributes.SetFloat(AttrSatiety, newSat);
             entity.WatchedAttributes.SetFloat(AttrTrust, newTrust);
-            entity.GetBehavior<EntityBehaviorAetherGrowth>()?.NotifyFed(1.0f);
+            entity.GetBehavior<EntityBehaviorAetherGrowth>()?.NotifyFed(isSymbioticFlora ? 1.35f : 1.0f);
 
-            SpawnBurst(ColorUtil.ToRgba(220, 128, 250, 232), 14);
+            SpawnBurst(ColorUtil.ToRgba(220, 128, 250, 232), isSymbioticFlora ? 20 : 14);
             entity.World.PlaySoundAt(new AssetLocation("game:sounds/player/eat"), entity, null, true, 12f);
             AetherVocalizer.EmitCall(entity, AetherVocalMood.Happy, allowFamilyResponse: true, minCooldownSec: 3.0);
 
+            string floraNote = isSymbioticFlora ? " (Symbiotic Flora resonance +32 Trust!)" : "";
             string bondHint = IsBonded
-                ? $"Satiety {(int)(newSat * 100)}% — growing stronger!"
+                ? $"Satiety {(int)(newSat * 100)}% — growing stronger!{floraNote}"
                 : newTrust >= bondTrustNeeded
-                    ? $"Trust {(int)newTrust}/100 — ready to bond with a Resonance Prism!"
-                    : $"Trust {(int)newTrust}/{bondTrustNeeded} (favorite diet: {dietDisplay}).";
+                    ? $"Trust {(int)newTrust}/100 — ready to bond with a Resonance Prism!{floraNote}"
+                    : $"Trust {(int)newTrust}/{bondTrustNeeded} (favorite diet: {dietDisplay}).{floraNote}";
             player.SendMessage(0, $"[Aetherkin] Fed {entity.GetName()}. {bondHint}", EnumChatType.Notification);
+
+            if (IsBonded && !isJuvenile && newSat >= 0.78f)
+            {
+                AetherBreeding.TryCourtshipAndLayEgg(entity, player, out _);
+            }
         }
 
         void HandlePrismInteract(IServerPlayer player, string prismCode)
@@ -509,6 +521,8 @@ namespace Aetherkin
             adult.WatchedAttributes.SetFloat(AttrTrust, 100f);
             adult.WatchedAttributes.SetFloat(AttrSatiety, 1.0f);
             adult.WatchedAttributes.SetInt("generation", Math.Max(2, entity.WatchedAttributes.GetInt("generation", 0)));
+            string morph = entity.WatchedAttributes.GetString(AetherBreeding.AttrMorph, "standard");
+            adult.WatchedAttributes.SetString(AetherBreeding.AttrMorph, morph);
             adult.Attributes.SetBool("tamed", true);
 
             // Always consume 1 Ascension catalyst cleanly!
@@ -677,6 +691,11 @@ namespace Aetherkin
         public override void GetInfoText(StringBuilder infotext)
         {
             base.GetInfoText(infotext);
+            string morph = entity.WatchedAttributes.GetString(AetherBreeding.AttrMorph, "standard");
+            if (!string.IsNullOrEmpty(morph) && !string.Equals(morph, "standard", StringComparison.OrdinalIgnoreCase))
+            {
+                infotext.AppendLine($"Coat Morph: {AetherBreeding.FormatMorphLabel(morph)}");
+            }
             infotext.AppendLine($"Diet: {dietDisplay} · Satiety {(int)(Satiety * 100)}%");
             if (IsBonded)
             {

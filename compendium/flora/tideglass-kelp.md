@@ -6,7 +6,7 @@ division: Aquatic
 affinity: Zephyr / Tidal
 growth_stages: 4
 cultivable: true
-status: Designed (Compendium Anchor)
+status: Live Prototype
 ---
 
 # Tideglass Kelp (*Laminaria vitrea*)
@@ -17,7 +17,7 @@ status: Designed (Compendium Anchor)
 
 | Field | Value |
 |---|---|
-| **Mod ID** | `aetherkin:tideglasskelp` |
+| **Mod ID** | `aetherkin:aetherkelp-tideglass` (submerged `BlockWaterPlant`) · `aetherkin:botanical-tideglasskelp` (harvested frond) |
 | **Scientific Name** | *Laminaria vitrea* |
 | **Division & Habit** | Marine / coastal luminous macroalgae |
 | **Resonance Affinity** | Zephyr / Tidal (dual affinity) |
@@ -29,7 +29,7 @@ status: Designed (Compendium Anchor)
 | **Harvest & Yield** | Knife or Scythe (top fronds only) → `2–4` Tideglass Fronds + `1–2` Buoyant Gas-Bladders (leaves holdfast intact to regrow!) |
 | **Primary Fauna Synergies** | [Galewing Manta](../fauna/galewing-manta.md), *(Planned)* Reef Tidehound, Aurelung |
 | **Key Craft Outputs** | Luminous Kelp Lure, Tideglass Sky-Lantern Oil, Zephyr Prism Oil, Waterproof Saddle Polish |
-| **Implementation Status** | **Designed** (Core marine flora specification for Phase 2 Flora & Sky-Mount Taming update) |
+| **Implementation Status** | **Live Prototype** (spawns naturally underwater in VS `1.22.8` via `worldgen/blockpatches/aetherflora.json` `UnderSeaWater` patch, renders cleanly with `JSONAndWater`, emits aqua glow `HSV [31,6,10]`, grants `+32` symbiotic flora Trust bonus, and crafts Tideglass Sky-Harnesses) |
 
 ---
 

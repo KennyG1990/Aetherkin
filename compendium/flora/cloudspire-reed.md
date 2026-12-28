@@ -6,7 +6,7 @@ division: Graminoid / Alpine Reed
 affinity: Zephyr / Storm
 growth_stages: 4
 cultivable: true
-status: Designed (Compendium Anchor)
+status: Live Prototype
 ---
 
 # Cloudspire Reed (*Ventusgramen altum*)
@@ -17,7 +17,7 @@ status: Designed (Compendium Anchor)
 
 | Field | Value |
 |---|---|
-| **Mod ID** | `aetherkin:cloudspirereed` |
+| **Mod ID** | `aetherkin:aetherflora-cloudspirereed` (block) · `aetherkin:botanical-cloudspirereed` (harvested stalk) |
 | **Scientific Name** | *Ventusgramen altum* |
 | **Division & Habit** | Tall alpine wind-pollinated resonant reed |
 | **Resonance Affinity** | Zephyr / Storm |
@@ -29,7 +29,7 @@ status: Designed (Compendium Anchor)
 | **Harvest & Yield** | Knife or Scythe → `2–3` Hollow Wind-Stalks + `1` Jade Plume Tuft (perennial root regrows) |
 | **Primary Fauna Synergies** | [Aurelung](../fauna/aurelung.md), [Galewing Manta](../fauna/galewing-manta.md), [Prism Wyvern](../fauna/prism-wyvern.md) |
 | **Key Craft Outputs** | Wind-Chime Sky Beacon, Storm-Zephyr Prism Oil, Aurelung Whisker-Ribbon, High-Altitude Tether Cord |
-| **Implementation Status** | **Designed** (Core Alpine Zephyr flora specification for Phase 2 Flora & Sky-Mount update) |
+| **Implementation Status** | **Live Prototype** (spawns naturally on cold alpine peaks via `worldgen/blockpatches/aetherflora.json`, emits pale storm-gold light `HSV [10,4,9]`, grants `+32` symbiotic flora Trust bonus, and crafts Resonant Nesting Beds) |
 
 ---
 

@@ -1,0 +1,384 @@
+{
+  "textureWidth": 32,
+  "textureHeight": 32,
+  "textures": {
+    "nest": "aetherkin:block/eggs/nestbed"
+  },
+  "elements": [
+    {
+      "name": "NestFloor",
+      "from": [
+        1.0,
+        0.0,
+        1.0
+      ],
+      "to": [
+        15.0,
+        2.2,
+        15.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#nest",
+          "uv": [
+            0,
+            16,
+            32,
+            32
+          ],
+          "glow": 40
+        },
+        "east": {
+          "texture": "#nest",
+          "uv": [
+            0,
+            16,
+            32,
+            32
+          ],
+          "glow": 40
+        },
+        "south": {
+          "texture": "#nest",
+          "uv": [
+            0,
+            16,
+            32,
+            32
+          ],
+          "glow": 40
+        },
+        "west": {
+          "texture": "#nest",
+          "uv": [
+            0,
+            16,
+            32,
+            32
+          ],
+          "glow": 40
+        },
+        "up": {
+          "texture": "#nest",
+          "uv": [
+            0,
+            16,
+            32,
+            32
+          ],
+          "glow": 40
+        },
+        "down": {
+          "texture": "#nest",
+          "uv": [
+            0,
+            16,
+            32,
+            32
+          ],
+          "glow": 40
+        }
+      }
+    },
+    {
+      "name": "RimN",
+      "from": [
+        0.5,
+        1.8,
+        0.5
+      ],
+      "to": [
+        15.5,
+        5.0,
+        2.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#nest",
+          "uv": [
+            0,
+            0,
+            32,
+            16
+          ],
+          "glow": 90
+        },
+        "east": {
+          "texture": "#nest",
+          "uv": [
+            0,
+            0,
+            32,
+            16
+          ],
+          "glow": 90
+        },
+        "south": {
+          "texture": "#nest",
+          "uv": [
+            0,
+            0,
+            32,
+            16
+          ],
+          "glow": 90
+        },
+        "west": {
+          "texture": "#nest",
+          "uv": [
+            0,
+            0,
+            32,
+            16
+          ],
+          "glow": 90
+        },
+        "up": {
+          "texture": "#nest",
+          "uv": [
+            0,
+            0,
+            32,
+            16
+          ],
+          "glow": 90
+        },
+        "down": {
+          "texture": "#nest",
+          "uv": [
+            0,
+            0,
+            32,
+            16
+          ],
+          "glow": 90
+        }
+      }
+    },
+    {
+      "name": "RimS",
+      "from": [
+        0.5,
+        1.8,
+        13.2
+      ],
+      "to": [
+        15.5,
+        5.0,
+        15.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#nest",
+          "uv": [
+            0,
+            0,
+            32,
+            16
+          ],
+          "glow": 90
+        },
+        "east": {
+          "texture": "#nest",
+          "uv": [
+            0,
+            0,
+            32,
+            16
+          ],
+          "glow": 90
+        },
+        "south": {
+          "texture": "#nest",
+          "uv": [
+            0,
+            0,
+            32,
+            16
+          ],
+          "glow": 90
+        },
+        "west": {
+          "texture": "#nest",
+          "uv": [
+            0,
+            0,
+            32,
+            16
+          ],
+          "glow": 90
+        },
+        "up": {
+          "texture": "#nest",
+          "uv": [
+            0,
+            0,
+            32,
+            16
+          ],
+          "glow": 90
+        },
+        "down": {
+          "texture": "#nest",
+          "uv": [
+            0,
+            0,
+            32,
+            16
+          ],
+          "glow": 90
+        }
+      }
+    },
+    {
+      "name": "RimW",
+      "from": [
+        0.5,
+        1.8,
+        2.8
+      ],
+      "to": [
+        2.8,
+        5.0,
+        13.2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#nest",
+          "uv": [
+            0,
+            0,
+            32,
+            16
+          ],
+          "glow": 90
+        },
+        "east": {
+          "texture": "#nest",
+          "uv": [
+            0,
+            0,
+            32,
+            16
+          ],
+          "glow": 90
+        },
+        "south": {
+          "texture": "#nest",
+          "uv": [
+            0,
+            0,
+            32,
+            16
+          ],
+          "glow": 90
+        },
+        "west": {
+          "texture": "#nest",
+          "uv": [
+            0,
+            0,
+            32,
+            16
+          ],
+          "glow": 90
+        },
+        "up": {
+          "texture": "#nest",
+          "uv": [
+            0,
+            0,
+            32,
+            16
+          ],
+          "glow": 90
+        },
+        "down": {
+          "texture": "#nest",
+          "uv": [
+            0,
+            0,
+            32,
+            16
+          ],
+          "glow": 90
+        }
+      }
+    },
+    {
+      "name": "RimE",
+      "from": [
+        13.2,
+        1.8,
+        2.8
+      ],
+      "to": [
+        15.5,
+        5.0,
+        13.2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#nest",
+          "uv": [
+            0,
+            0,
+            32,
+            16
+          ],
+          "glow": 90
+        },
+        "east": {
+          "texture": "#nest",
+          "uv": [
+            0,
+            0,
+            32,
+            16
+          ],
+          "glow": 90
+        },
+        "south": {
+          "texture": "#nest",
+          "uv": [
+            0,
+            0,
+            32,
+            16
+          ],
+          "glow": 90
+        },
+        "west": {
+          "texture": "#nest",
+          "uv": [
+            0,
+            0,
+            32,
+            16
+          ],
+          "glow": 90
+        },
+        "up": {
+          "texture": "#nest",
+          "uv": [
+            0,
+            0,
+            32,
+            16
+          ],
+          "glow": 90
+        },
+        "down": {
+          "texture": "#nest",
+          "uv": [
+            0,
+            0,
+            32,
+            16
+          ],
+          "glow": 90
+        }
+      }
+    }
+  ]
+}

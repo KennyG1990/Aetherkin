@@ -205,5 +205,28 @@
       "code": "fangforge:harpoongun-{branch}",
       "quantity": 1
     }
+  },
+  {
+    "enabled": false,
+    "ingredientPattern": "WJ",
+    "shapeless": true,
+    "ingredients": {
+      "W": {
+        "type": "item",
+        "code": "fangforge:bow-*",
+        "name": "branch"
+      },
+      "J": {
+        "type": "item",
+        "code": "aetherkin:jewel-*"
+      }
+    },
+    "width": 2,
+    "height": 1,
+    "output": {
+      "type": "item",
+      "code": "fangforge:bow-{branch}",
+      "quantity": 1
+    }
   }
 ]

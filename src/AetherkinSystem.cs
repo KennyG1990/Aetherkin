@@ -67,6 +67,9 @@ namespace Aetherkin
             api.RegisterEntity("Aetherkin.EntityBrambleKit", typeof(EntityBrambleKit));
             api.RegisterEntity("Aetherkin.EntityCanopyStag", typeof(EntityCanopyStag));
 
+            api.RegisterBlockClass("BlockAetherEgg", typeof(BlockAetherEgg));
+            api.RegisterBlockEntityClass("AetherEgg", typeof(BlockEntityAetherEgg));
+
             api.RegisterEntityBehaviorClass("aetherflight", typeof(EntityBehaviorAetherFlight));
             api.RegisterEntityBehaviorClass("aethergrowth", typeof(EntityBehaviorAetherGrowth));
             api.RegisterEntityBehaviorClass("aetherecology", typeof(EntityBehaviorAetherEcology));

@@ -1,0 +1,262 @@
+[
+  {
+    "ingredientPattern": "SSS,SFS",
+    "ingredients": {
+      "S": {
+        "type": "item",
+        "code": "aetherkin:tempest-seascale",
+        "quantity": 1
+      },
+      "F": {
+        "type": "item",
+        "code": "aetherkin:tempest-fincrest",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 2,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:armor-head-tempest",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": "SGS,SSS,SBS",
+    "ingredients": {
+      "S": {
+        "type": "item",
+        "code": "aetherkin:tempest-seascale",
+        "quantity": 1
+      },
+      "G": {
+        "type": "item",
+        "code": "aetherkin:tempest-brinegland",
+        "quantity": 1
+      },
+      "B": {
+        "type": "item",
+        "code": "aetherkin:tempest-coralbarb",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:armor-body-tempest",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": "SSS,S S,B B",
+    "ingredients": {
+      "S": {
+        "type": "item",
+        "code": "aetherkin:tempest-seascale",
+        "quantity": 1
+      },
+      "B": {
+        "type": "item",
+        "code": "aetherkin:tempest-coralbarb",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:armor-legs-tempest",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": " BF, GW,W  ",
+    "ingredients": {
+      "B": {
+        "type": "item",
+        "code": "aetherkin:tempest-coralbarb",
+        "quantity": 1
+      },
+      "F": {
+        "type": "item",
+        "code": "aetherkin:tempest-fincrest",
+        "quantity": 1
+      },
+      "G": {
+        "type": "item",
+        "code": "aetherkin:tempest-brinegland",
+        "quantity": 1
+      },
+      "W": {
+        "type": "item",
+        "code": "game:stick",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:spear-tempest",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": " G ,FQF, G ",
+    "ingredients": {
+      "G": {
+        "type": "item",
+        "code": "aetherkin:tempest-brinegland",
+        "quantity": 1
+      },
+      "F": {
+        "type": "item",
+        "code": "aetherkin:tempest-fincrest",
+        "quantity": 1
+      },
+      "Q": {
+        "type": "item",
+        "code": "game:clearquartz",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:jewel-tidestorm",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": "PPP,PAP",
+    "ingredients": {
+      "P": {
+        "type": "item",
+        "code": "aetherkin:bog-barkplate",
+        "quantity": 1
+      },
+      "A": {
+        "type": "item",
+        "code": "aetherkin:bog-reedantler",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 2,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:armor-head-bogveil",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": "PLP,PPP,PFP",
+    "ingredients": {
+      "P": {
+        "type": "item",
+        "code": "aetherkin:bog-barkplate",
+        "quantity": 1
+      },
+      "L": {
+        "type": "item",
+        "code": "aetherkin:bog-lanternsac",
+        "quantity": 1
+      },
+      "F": {
+        "type": "item",
+        "code": "aetherkin:bog-mirefang",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:armor-body-bogveil",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": "PPP,P P,F F",
+    "ingredients": {
+      "P": {
+        "type": "item",
+        "code": "aetherkin:bog-barkplate",
+        "quantity": 1
+      },
+      "F": {
+        "type": "item",
+        "code": "aetherkin:bog-mirefang",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:armor-legs-bogveil",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": " FA,FLW, W ",
+    "ingredients": {
+      "F": {
+        "type": "item",
+        "code": "aetherkin:bog-mirefang",
+        "quantity": 1
+      },
+      "A": {
+        "type": "item",
+        "code": "aetherkin:bog-reedantler",
+        "quantity": 1
+      },
+      "L": {
+        "type": "item",
+        "code": "aetherkin:bog-lanternsac",
+        "quantity": 1
+      },
+      "W": {
+        "type": "item",
+        "code": "game:stick",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:falx-mire",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": " L ,AQA, L ",
+    "ingredients": {
+      "L": {
+        "type": "item",
+        "code": "aetherkin:bog-lanternsac",
+        "quantity": 1
+      },
+      "A": {
+        "type": "item",
+        "code": "aetherkin:bog-reedantler",
+        "quantity": 1
+      },
+      "Q": {
+        "type": "item",
+        "code": "game:clearquartz",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:jewel-boglantern",
+      "quantity": 1
+    }
+  }
+]

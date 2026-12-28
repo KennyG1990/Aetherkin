@@ -224,7 +224,7 @@ namespace Aetherkin
 
                 // Keep unmounted giant wild flyers gracefully soaring well above village roofs
                 if (creature.Properties?.Habitat == EnumHabitat.Air &&
-                    (species is "sovereignwyrm" or "aurelung" or "prismwyvern" or "galewingmanta" or "glacierstrigid" or "borealdragon" or "siroccodrake"))
+                    (species is "sovereignwyrm" or "aurelung" or "prismwyvern" or "galewingmanta" or "glacierstrigid" or "borealdragon" or "siroccodrake" or "tempestleviathan"))
                 {
                     double roofClearY = nearestVillager.Pos.Y + Math.Max(10.0, 8.0 + scale * 2.2);
                     if (creature.Pos.Y < roofClearY && creature.Pos.Motion.Y < 0.04)

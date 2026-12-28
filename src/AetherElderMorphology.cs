@@ -35,6 +35,8 @@ namespace Aetherkin
                 "mossback" => scale >= 1.80f ? 3 : scale >= 1.50f ? 2 : scale >= 1.25f ? 1 : 0,
                 "borealdragon" => scale >= 3.10f ? 3 : scale >= 2.00f ? 2 : scale >= 1.35f ? 1 : 0,
                 "siroccodrake" => scale >= 2.55f ? 3 : scale >= 1.85f ? 2 : scale >= 1.30f ? 1 : 0,
+                "tempestleviathan" => scale >= 3.20f ? 3 : scale >= 2.05f ? 2 : scale >= 1.35f ? 1 : 0,
+                "bogstalker" => scale >= 2.25f ? 3 : scale >= 1.70f ? 2 : scale >= 1.30f ? 1 : 0,
                 _ => 0
             };
         }
@@ -86,6 +88,18 @@ namespace Aetherkin
                     2 => "Elder Sirocco Wyvern (extended wing-sails · twin tail streamers)",
                     _ => "Ancient Dune Monarch (towering sun-crest · double rudder vane)"
                 },
+                "tempestleviathan" => tier switch
+                {
+                    1 => "Prime Tide-Dragon (branched sea-crown · swept glowing barbels)",
+                    2 => "Elder Monsoon Leviathan (hydrofoil wing-spurs · tall dorsal sea-sails)",
+                    _ => "Ancient Maelstrom Sovereign (royal sea-crown · triple-vane rudder fluke)"
+                },
+                "bogstalker" => tier switch
+                {
+                    1 => "Prime Fen Basilisk (branched reed-antlers · double lantern throat sacs)",
+                    2 => "Elder Bogstalker (mossy shoulder frills · armored tail ridge)",
+                    _ => "Ancient Fen Patriarch (crowned reed-antlers · twin glowing marsh-lanterns)"
+                },
                 _ => null
             };
         }
@@ -102,6 +116,8 @@ namespace Aetherkin
                 "mossback" => MorphMossback(shape, tier),
                 "borealdragon" => MorphBorealDragon(shape, tier),
                 "siroccodrake" => MorphSiroccoDrake(shape, tier),
+                "tempestleviathan" => MorphTempestLeviathan(shape, tier),
+                "bogstalker" => MorphBogstalker(shape, tier),
                 _ => false
             };
 
@@ -581,6 +597,191 @@ namespace Aetherkin
                 strR.RotationY = -28.0;
                 TranslateElement(strR, 0.2, 0.1, -1.1);
                 AddChildren(tail4, strL, strR);
+            }
+
+            return true;
+        }
+
+        // ------------------------------------------------------------------
+        // 8. TEMPEST LEVIATHAN: Sea-Crown Horns + Swept Barbels + Hydrofoil Spurs + Multi-Vane Fluke
+        // ------------------------------------------------------------------
+        static bool MorphTempestLeviathan(Shape shape, int tier)
+        {
+            var body = FindElement(shape.Elements, "Body");
+            var head = FindElement(shape.Elements, "Head");
+            var barbelL = FindElement(shape.Elements, "BarbelL");
+            var barbelR = FindElement(shape.Elements, "BarbelR");
+            var backFin = FindElement(shape.Elements, "BackFin1");
+            var wingMidL = FindElement(shape.Elements, "WingL_Mid");
+            var wingMidR = FindElement(shape.Elements, "WingR_Mid");
+            var tail1 = FindElement(shape.Elements, "Tail1");
+            var tail4 = FindElement(shape.Elements, "Tail4");
+            var tailFluke = FindElement(shape.Elements, "TailFluke");
+
+            // Tier 1+: Branched aqua sea-crown horns + swept glowing ocean-crest barbels
+            GrowDragonAntlerCrown(shape, "HornL", "HornR", tier);
+
+            if (head != null && barbelL != null && barbelR != null)
+            {
+                var bL = CloneWithPrefix(barbelL, "ElderBarbelL");
+                TranslateElement(bL, -0.8, -0.9, 0.6);
+                ScaleBoxInPlace(bL, 1.1, 1.45, 1.0);
+                bL.RotationZ += 16.0;
+
+                var bR = CloneWithPrefix(barbelR, "ElderBarbelR");
+                TranslateElement(bR, -0.8, -0.9, -0.6);
+                ScaleBoxInPlace(bR, 1.1, 1.45, 1.0);
+                bR.RotationZ += 16.0;
+                AddChildren(head, bL, bR);
+            }
+
+            // Tier 2+: Symmetric hydrofoil wing-fin spurs (positive local Z in WingR_Mid!) + tall dorsal sea-sails clear of Saddle (x=4.2..12.8)
+            if (tier >= 2 && wingMidL != null && wingMidR != null && backFin != null)
+            {
+                var spurL = CloneWithPrefix(backFin, "ElderHydroSpurL");
+                SetBoxAt(spurL, -2.6, 0.4, 6.0, 4.8, 1.3, 2.4);
+                spurL.RotationY = 22.0;
+                AddChildren(wingMidL, spurL);
+
+                var spurR = CloneWithPrefix(backFin, "ElderHydroSpurR");
+                // WingR_Mid spans local Z [0.0, 14.8]; mirror WingL_Mid [6.0, 8.4] cleanly to [6.4, 8.8]
+                SetBoxAt(spurR, -2.6, 0.4, 6.4, 4.8, 1.3, 2.4);
+                spurR.RotationY = -22.0;
+                AddChildren(wingMidR, spurR);
+            }
+
+            if (tier >= 2 && body != null && backFin != null)
+            {
+                // Keep every dorsal sea-sail strictly outside Saddle footprint (x=4.2..12.8)!
+                double[] sailX = { 0.4, 13.4 };
+                for (int i = 0; i < sailX.Length; i++)
+                {
+                    var crest = CloneWithPrefix(backFin, $"ElderSeaSail{i}");
+                    SetBoxAt(crest, sailX[i], 6.4, 3.3, 3.0, 4.6 + tier * 0.5, 1.8);
+                    crest.RotationZ = 24.0 + i * 4.0;
+                    AddChildren(body, crest);
+                }
+            }
+
+            // Tier 3: Ancient Maelstrom Sovereign — elevated dorsal tail-sail on Tail1 + triple-vane rudder fluke!
+            if (tier >= 3 && tail1 != null && backFin != null)
+            {
+                var tSail = CloneWithPrefix(backFin, "ElderTailSeaSail");
+                SetBoxAt(tSail, 1.6, 4.0, 1.7, 3.8, 4.8, 1.6);
+                tSail.RotationZ = 26.0;
+                AddChildren(tail1, tSail);
+            }
+
+            if (tier >= 3 && tail4 != null && tailFluke != null)
+            {
+                var flukeL = CloneWithPrefix(tailFluke, "ElderFlukeL");
+                flukeL.RotationY = 28.0;
+                TranslateElement(flukeL, 0.2, 0.2, 1.2);
+
+                var flukeR = CloneWithPrefix(tailFluke, "ElderFlukeR");
+                flukeR.RotationY = -28.0;
+                TranslateElement(flukeR, 0.2, 0.2, -1.2);
+                AddChildren(tail4, flukeL, flukeR);
+            }
+
+            return true;
+        }
+
+        // ------------------------------------------------------------------
+        // 9. BOGSTALKER: Branched Reed-Antlers + Double Lantern Throat Sacs + Moss Frills + Armored Tail
+        // ------------------------------------------------------------------
+        static bool MorphBogstalker(Shape shape, int tier)
+        {
+            var body = FindElement(shape.Elements, "Body");
+            var neck = FindElement(shape.Elements, "Neck");
+            var lanternL = FindElement(shape.Elements, "ThroatLanternL");
+            var lanternR = FindElement(shape.Elements, "ThroatLanternR");
+            var backCrest = FindElement(shape.Elements, "BackCrest1");
+            var tail1 = FindElement(shape.Elements, "Tail1");
+            var tail2 = FindElement(shape.Elements, "Tail2");
+            var tail3 = FindElement(shape.Elements, "Tail3");
+            var tailBud = FindElement(shape.Elements, "TailGlowBud");
+
+            // Tier 1+: Branched elder reed-antlers + double-tiered glowing marsh-lantern throat sacs
+            GrowDragonAntlerCrown(shape, "AntlerL", "AntlerR", tier);
+
+            if (neck != null && lanternL != null && lanternR != null)
+            {
+                var sacL = CloneWithPrefix(lanternL, "ElderLanternL");
+                TranslateElement(sacL, -1.2, -1.2, 0.5);
+                ScaleBoxInPlace(sacL, 1.12, 1.18, 1.05);
+
+                var sacR = CloneWithPrefix(lanternR, "ElderLanternR");
+                TranslateElement(sacR, -1.2, -1.2, -0.5);
+                ScaleBoxInPlace(sacR, 1.12, 1.18, 1.05);
+                AddChildren(neck, sacL, sacR);
+            }
+
+            // Tier 2+: Paired lateral moss-frills strictly clear of Saddle (x=5.0..13.4) + armored dorsal tail ridge
+            if (tier >= 2 && body != null && backCrest != null)
+            {
+                var frillL = CloneWithPrefix(backCrest, "ElderMossFrillL");
+                SetBoxAt(frillL, 0.6, 5.4, 8.4, 3.4, 3.6, 1.8);
+                frillL.RotationX = 24.0;
+                frillL.RotationZ = 14.0;
+
+                var frillR = CloneWithPrefix(backCrest, "ElderMossFrillR");
+                SetBoxAt(frillR, 0.6, 5.4, -0.2, 3.4, 3.6, 1.8);
+                frillR.RotationX = -24.0;
+                frillR.RotationZ = 14.0;
+
+                var shoulderCrest = CloneWithPrefix(backCrest, "ElderShoulderMoss");
+                SetBoxAt(shoulderCrest, 0.8, 8.2, 3.6, 3.2, 3.6 + tier * 0.4, 2.8);
+                shoulderCrest.RotationZ = 16.0;
+
+                var rumpCrest = CloneWithPrefix(backCrest, "ElderRumpMoss");
+                SetBoxAt(rumpCrest, 13.8, 8.0, 3.6, 2.6, 3.4 + tier * 0.4, 2.8);
+                rumpCrest.RotationZ = 22.0;
+
+                AddChildren(body, frillL, frillR, shoulderCrest, rumpCrest);
+            }
+
+            if (tier >= 2 && backCrest != null)
+            {
+                if (tail1 != null)
+                {
+                    var tr1 = CloneWithPrefix(backCrest, "ElderTailRidge1");
+                    SetBoxAt(tr1, 2.0, 5.0, 1.9, 4.4, 3.0, 2.2);
+                    tr1.RotationZ = 18.0;
+                    AddChildren(tail1, tr1);
+                }
+                if (tail2 != null)
+                {
+                    var tr2 = CloneWithPrefix(backCrest, "ElderTailRidge2");
+                    SetBoxAt(tr2, 1.8, 3.6, 1.3, 4.0, 2.6, 1.7);
+                    tr2.RotationZ = 20.0;
+                    AddChildren(tail2, tr2);
+                }
+            }
+
+            // Tier 3: Ancient Fen Patriarch — twin glowing rump lantern buds (clear of Saddle x=5.0..13.4) + twin glowing tail-tip lanterns!
+            if (tier >= 3 && body != null && tailBud != null)
+            {
+                var rBudL = CloneWithPrefix(tailBud, "ElderRumpLanternL");
+                SetBoxAt(rBudL, 14.0, 7.6, 6.4, 2.4, 2.8, 1.6);
+                rBudL.RotationX = 18.0;
+
+                var rBudR = CloneWithPrefix(tailBud, "ElderRumpLanternR");
+                SetBoxAt(rBudR, 14.0, 7.6, 2.0, 2.4, 2.8, 1.6);
+                rBudR.RotationX = -18.0;
+                AddChildren(body, rBudL, rBudR);
+            }
+
+            if (tier >= 3 && tail3 != null && tailBud != null)
+            {
+                var tBudL = CloneWithPrefix(tailBud, "ElderTailBudL");
+                tBudL.RotationY = 26.0;
+                TranslateElement(tBudL, 0.2, 0.3, 0.9);
+
+                var tBudR = CloneWithPrefix(tailBud, "ElderTailBudR");
+                tBudR.RotationY = -26.0;
+                TranslateElement(tBudR, 0.2, 0.3, -0.9);
+                AddChildren(tail3, tBudL, tBudR);
             }
 
             return true;

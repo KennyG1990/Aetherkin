@@ -1,0 +1,29 @@
+{
+  "code": "jewel",
+  "maxstacksize": 16,
+  "variantgroups": [
+    {
+      "code": "trait",
+      "states": [
+        "tidestorm",
+        "boglantern"
+      ]
+    }
+  ],
+  "textures": {
+    "all": {
+      "base": "aetherkin:item/upgrades/jewel-{trait}"
+    }
+  },
+  "creativeinventory": {
+    "general": [
+      "*"
+    ],
+    "items": [
+      "*"
+    ],
+    "aetherkin": [
+      "*"
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 # Aetherkin Localized Weather-Forcing & Zero-DLL Weather Visualization Bus (`v1.0`)
 
-Elemental and apex Aetherkin creatures physically shape localized atmospheric microclimates around themselves (for example, a **Boreal Frost Dragon** supercooling moist alpine air into a freezing localized **blizzard**, a **Sovereign Wyrm** amplifying **thunderstorm** updrafts, a **Sirocco Drake** spinning a dry desert **sandstorm**, and a **Kiln Drake** radiating a volcanic **heatwave**).
+Elemental and apex Aetherkin creatures physically shape localized atmospheric microclimates around themselves (for example, a **Boreal Frost Dragon** supercooling moist alpine air into a freezing localized **blizzard**, a **Tempest Leviathan** sweeping a coastal monsoon **squall**, a **Bogstalker** exhaling a dense wetland **bog-mist**, a **Sovereign Wyrm** amplifying **thunderstorm** updrafts, a **Sirocco Drake** spinning a dry desert **sandstorm**, and a **Kiln Drake** radiating a volcanic **heatwave**).
 
 Aetherkin deliberately does **not** inject custom volumetric cloud/weather shaders — full atmospheric visualization belongs to dedicated lighting/weather visualization mods (such as **Sunbreak** or a future weather renderer). Instead, Aetherkin publishes a clean, zero-DLL runtime bus on `ICoreServerAPI.ObjectCache` and synced per-entity `WatchedAttributes`.
 
@@ -59,5 +59,5 @@ All attributes clear to `""` / `0` immediately upon entity death or despawn, and
 Even with no weather visualization mod installed, creature weather zones have real physical impact:
 
 1. **Flight Physics Coupling (`AetherAtmosphere.SampleAt`):** `tempDeltaC` feeds directly into the ideal-gas air density equation (`Density(outsideC, aboveSea)`), so a Boreal Frost Dragon's `-24°C` blizzard physically thickens alpine air for stronger wing lift while buffeting nearby aircraft and flyers with swirling crosswinds (`windX/Z`) and updrafts/downdrafts.
-2. **Safe Thermal Exposure:** Unshielded players caught inside a Boreal Frost Dragon's blizzard experience gradual body-temperature chill via `EntityBehaviorBodyTemperature.CurBodyTemperature` (mitigated up to `85%` by cold-resistant Boreal/Glacier/Ursine armor); players near a Kiln Drake's heat-dome experience gentle warmth.
+2. **Safe Thermal Exposure:** Unshielded players caught inside a Boreal Frost Dragon's blizzard or Tempest Leviathan's cold monsoon squall experience gradual body-temperature chill via `EntityBehaviorBodyTemperature.CurBodyTemperature` (mitigated up to `85%` by cold/storm-resistant Boreal/Glacier/Tempest/Bogveil/Ursine armor); players near a Kiln Drake's heat-dome experience gentle warmth.
 3. **Lightweight Local Particles:** Broadcasts bounded vanilla snow, dust, storm-rain, and ember particles inside active radii when players are nearby.

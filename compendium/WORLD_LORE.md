@@ -1,0 +1,68 @@
+---
+id: world-lore
+title: The Resonance Awakening
+category: lore
+version: 1.0
+---
+
+# World Lore: The Resonance Awakening
+
+## 1. Why Aetherkin Exist
+
+The world of Vintage Story is scarred by **Temporal Instability** — violent rifts, rust storms, and clockwork relics left behind by an age that fractured time itself. Yet not every seam of temporal energy tears the world open.
+
+Deep beneath quartz-bearing granite, limestone shelves, and ancient basalt flows, trace currents of **Latent Temporal Resonance** seep gently to the surface. Where these quiet currents pass through mineral-rich groundwater, tidal salt, or high-altitude storm air, they do not corrupt living tissue into rust. Instead, over centuries of slow adaptation, **biological systems learned to harmonize with them**:
+
+- **Resonant Flora** began precipitating microscopic quartz and barometric salts inside their sap, producing faint twilight bioluminescence, buoyant air bladders, and aromatic nectars that stabilize local temporal drift.
+- **Aetherkin Fauna** evolved alongside those plants. Grazing on resonant flora, nesting in quartz burrows, or riding ionized coastal thermals gave rise to creatures with harmonic nervous systems, luminescent markings, and mineral-bonded plumage, scales, or collars.
+
+Because every Aetherkin species is bound to real geology, climate, and plant life, **no creature appears at random**. If you find an Aetherbloom meadow near exposed quartz, you are already inside Chronofox territory; if you smell ozone and glass-kelp along a windswept coast, look up for Galewing Mantas riding the ridge lift.
+
+---
+
+## 2. The Five Resonance Affinities
+
+Every species in the Compendium belongs to one primary **Resonance Affinity**, tying its habitat, diet, Prism tuning, and Ascension catalyst to Vintage Story's natural progression:
+
+| Affinity | Geological Driver | Signature Biomes | Representative Fauna | Representative Flora |
+|---|---|---|---|---|
+| **Temporal / Quartz** | Clear quartz veins, calm rift margins, granite/chalk clearings | Temperate meadows, birch & pine woods | [Glimmerkit](fauna/glimmerkit.md), [Chronofox](fauna/chronofox.md), Prism Wyvern | [Aetherbloom](flora/aetherbloom.md) |
+| **Zephyr / Barometric** | Ridge thermals, coastal sea-breezes, high-pressure fronts | Open valleys, sea cliffs, alpine passes | [Galewing Manta](fauna/galewing-manta.md), Aurelung | [Tideglass Kelp](flora/tideglass-kelp.md) |
+| **Lumen / Sylvan** | Old-growth canopy humus, peat hollows, amber resin | Redwood, oak, and damp mossy forests | Lumenmoth, Mossback Tortoise | *(Vol. II)* Canopy Glowmoss |
+| **Pyroclastic / Kiln** | Basalt fissures, olivine/kimberlite vents, hot springs | Volcanic badlands, deep slag caverns | Kiln Drake | *(Vol. II)* Cinderwort |
+| **Tidal / Haline** | Halite shelves, cold ocean currents, estuary reefs | Salt marshes, tide pools, coastal bays | Tidehound | [Tideglass Kelp](flora/tideglass-kelp.md) |
+
+---
+
+## 3. Resonance Prisms (The Philosophy of Bonding)
+
+Early seraph chroniclers discovered that Aetherkin cannot be broken with ropes or cages; cornered creatures simply disperse their stored resonance and flee (or turn defensive). True taming relies on **attunement**, centered on a crafted **Resonance Prism**:
+
+1. **Core:** Cut **clear quartz** (or higher-tier olivine/diamond lenses for apex species) ground on a grindstone to hold a steady harmonic frequency.
+2. **Housing:** Hammered **copper, tin bronze, or brass** fittings that channel warmth without grounding out the crystal's charge.
+3. **Botanical Oil:** An infusion pressed from the target creature's **symbiotic flora** (for example, Aetherbloom nectar oil for Temporal foxes, or Tideglass Kelp oil for Zephyr mantas).
+
+To form a bond, a naturalist reads the creature's **body language** — ear swivel, tail sway, wing-flare posture, and gaze tracking — approaches calmly with preferred forage, and raises a tuned Prism only once trust is established. Once attuned, the Prism acts as both a **harmonic call** and a **safe tether** for long journeys without turning living animals into disposable pocket items.
+
+---
+
+## 4. Ascension & Natural Maturation
+
+Aetherkin do not "level up" from arbitrary violence. Instead, juvenile forms (**Stage I**) mature into adult (**Stage II**) or rare apex forms (**Stage III**) through **Ascension** — a deliberate convergence of four real-world survival conditions:
+
+1. **Trust & Time Together:** Sustained feeding, grooming/petting, and shared travel in the world.
+2. **Seasonal & Climatic Readiness:** Certain species only shed or ascend during specific seasons, altitudes, or twilight hours.
+3. **Botanical Nutrition:** Regular intake of their symbiotic flora builds internal mineral resonance.
+4. **Crafted Ascension Catalyst:** A tailored item (such as a brass-and-quartz Temporal Collar for a Glimmerkit, or a Tideglass Sky-Harness for a juvenile Manta) that anchors the creature's maturing resonance into its adult form.
+
+Some Stage I creatures support **branched Ascension**, maturing into distinct regional or elemental variants depending on the catalyst and climate in which they ascend.
+
+---
+
+## 5. How to Read Compendium Infoboxes
+
+- **Mod ID:** The exact Vintage Story entity or block code (`aetherkin:...`).
+- **Climate Window:** Worldgen and runtime temperature (`°C`) and precipitation (`0.0` arid – `1.0` rainforest) bounds directly matching the live entity configuration.
+- **Rarity (`TriesPerChunk`):** Approximate natural encounter density per generated chunk (`~0.04–0.05` = uncommon specialist wildlife; never floods vanilla animal spawns).
+- **Locomotion Profile:** The `AetherProceduralRig` motion preset driving the creature's natural body language, spine curving, banking, and secondary spring chains in-game.
+- **Status:** Distinguishes **Live Prototype** (spawns naturally and verified in VS `1.22`) from **Designed / Planned** entries.

@@ -27,7 +27,7 @@ namespace Aetherkin
         public override void OnTesselation(ref Shape entityShape, string shapePathForLogging)
         {
             base.OnTesselation(ref entityShape, shapePathForLogging);
-            EnsureProceduralRig();
+            EnsureProceduralRig(forceRebind: true);
         }
 
         public override void OnGameTick(float dt)
@@ -35,14 +35,14 @@ namespace Aetherkin
             base.OnGameTick(dt);
             if (Api?.Side == EnumAppSide.Client)
             {
-                EnsureProceduralRig();
+                EnsureProceduralRig(forceRebind: false);
             }
         }
 
-        void EnsureProceduralRig()
+        void EnsureProceduralRig(bool forceRebind)
         {
             if (Api?.Side != EnumAppSide.Client || AnimManager?.Animator == null) return;
-            if (AnimManager.HeadController is AetherProceduralRig) return;
+            if (!forceRebind && AnimManager.HeadController is AetherProceduralRig) return;
 
             var rig = new AetherProceduralRig(AnimManager, this, CreateRigProfile());
             AnimManager.HeadController = rig;

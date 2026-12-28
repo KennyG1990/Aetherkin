@@ -1,0 +1,714 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Vintagestory.API.Common;
+
+namespace Aetherkin
+{
+    /// <summary>
+    /// Procedural Elder Morphology engine invoked during Vintage Story 1.22's per-entity
+    /// `EntityBehavior.OnTesselation`. Dynamically mutates a cloned `Shape` and its `Animations`
+    /// based on `ElderTier` (0..3):
+    ///
+    /// - Multi-legged serpentine elongation (`sovereignwyrm`, `aurelung`): procedurally inserts
+    ///   articulated `ElderSeg1..N` body segments, sprouts additional balanced pairs of clawed
+    ///   dragon legs (4 -> 6 -> 8 -> 10/12 legs!) so massive long dragons stay anatomically
+    ///   grounded, grows branching Elder antler crowns &amp; taller crests, and injects wave keyframes!
+    /// - Elder Forge-Titan (`kilndrake`): sprouts mid-flank titan legs (6 legs), glowing magma vents,
+    ///   volcanic shoulder chimneys, and double caldera horns.
+    /// - Elder Crystal Sovereign (`prismwyvern`): sprouts tiered amethyst crown-shards, extended wing
+    ///   crystal spurs, and a 3-pronged tail-crystal fan.
+    /// - Ancient Living-Grove Tortoise (`mossback`): sprouts mid-shell pillar legs (6 legs), branched
+    ///   horns, and a towering glowing miniature mushroom-grove crown on its carapace.
+    /// </summary>
+    public static class AetherElderMorphology
+    {
+        public static int ComputeElderTier(string species, float scale, bool indeterminate)
+        {
+            if (!indeterminate) return 0;
+            return species switch
+            {
+                "sovereignwyrm" => scale >= 4.20f ? 3 : scale >= 3.20f ? 2 : scale >= 2.50f ? 1 : 0,
+                "aurelung" => scale >= 2.80f ? 3 : scale >= 1.80f ? 2 : scale >= 1.25f ? 1 : 0,
+                "kilndrake" => scale >= 2.10f ? 3 : scale >= 1.65f ? 2 : scale >= 1.25f ? 1 : 0,
+                "prismwyvern" => scale >= 2.30f ? 3 : scale >= 1.65f ? 2 : scale >= 1.25f ? 1 : 0,
+                "mossback" => scale >= 1.80f ? 3 : scale >= 1.50f ? 2 : scale >= 1.25f ? 1 : 0,
+                _ => 0
+            };
+        }
+
+        public static string DescribeMorphology(string species, int tier)
+        {
+            if (tier <= 0) return null;
+            return species switch
+            {
+                "sovereignwyrm" => tier switch
+                {
+                    1 => "Elder Spine (12 segments · 6 legs · branched crown)",
+                    2 => "Great Elder Spine (14 segments · 8 legs · royal antlers)",
+                    _ => "Ancient Mountain-Coiler (16 segments · 12 legs · twin crowns)"
+                },
+                "aurelung" => tier switch
+                {
+                    1 => "Prime Serpent (5 tail segments · 6 legs)",
+                    2 => "Elder Serpent (7 tail segments · 8 legs · royal crown)",
+                    _ => "Great Elder Serpent (9 tail segments · 10 legs · imperial crown)"
+                },
+                "kilndrake" => tier switch
+                {
+                    1 => "Prime Forge-Drake (brow-horns · magma vents)",
+                    2 => "Elder Forge-Titan (6 legs · volcanic chimneys)",
+                    _ => "Ancient Forge-Colossus (6 legs · twin caldera crown)"
+                },
+                "prismwyvern" => tier switch
+                {
+                    1 => "Prime Crystal-Wing (tiered amethyst crest)",
+                    2 => "Elder Prism-Wing (crystal wing-spurs · 3-prong tail fan)",
+                    _ => "Ancient Prism Monarch (halo crystal crown)"
+                },
+                "mossback" => tier switch
+                {
+                    1 => "Prime Grove-Shell (expanded glowing fungi)",
+                    2 => "Elder Grove-Shell (6 pillar legs · terraced mushroom grove)",
+                    _ => "Ancient World-Shell (6 pillar legs · towering living canopy)"
+                },
+                _ => null
+            };
+        }
+
+        public static bool Apply(Shape shape, string species, int tier, float scale)
+        {
+            if (shape?.Elements == null || tier <= 0) return false;
+            bool changed = species switch
+            {
+                "sovereignwyrm" => MorphSovereignWyrm(shape, tier),
+                "aurelung" => MorphAurelung(shape, tier),
+                "kilndrake" => MorphKilnDrake(shape, tier),
+                "prismwyvern" => MorphPrismWyvern(shape, tier),
+                "mossback" => MorphMossback(shape, tier),
+                _ => false
+            };
+
+            if (changed)
+            {
+                for (int i = 0; i < shape.Elements.Length; i++)
+                {
+                    shape.Elements[i].ResolveReferences();
+                }
+            }
+            return changed;
+        }
+
+        // ------------------------------------------------------------------
+        // 1. SOVEREIGN WYRM: Elongated 12->16 segment spine + 6->12 legs + Royal Antlers
+        // ------------------------------------------------------------------
+        static bool MorphSovereignWyrm(Shape shape, int tier)
+        {
+            var legDonorL = FindElement(shape.Elements, "LegFL");
+            var legDonorR = FindElement(shape.Elements, "LegFR");
+            var seg10 = FindElement(shape.Elements, "Seg10");
+            var seg8 = FindElement(shape.Elements, "Seg8");
+            var ribbonL = FindElement(shape.Elements, "ShoulderManeL");
+            var ribbonR = FindElement(shape.Elements, "ShoulderManeR");
+
+            // A. Procedurally elongate articulated spine (+2 / +4 / +6 segments before TailPlume!)
+            int extraSegs = tier * 2; // 2, 4, or 6 extra segments -> 12, 14, or 16 total!
+            var addedSegNames = new List<string>();
+            if (seg10 != null && seg8 != null)
+            {
+                addedSegNames = InsertSerpentineSegments(shape, seg10, "TailPlume", donorSeg: seg8, count: extraSegs, basePhaseOffset: 10);
+            }
+
+            // B. Procedurally sprout extra balanced pairs of clawed legs based on Elder Tier!
+            // Base has 2 pairs: Body (pair 1) + Seg4 (pair 2) = 4 legs.
+            string[] legHostSegments = tier switch
+            {
+                1 => new[] { "Seg8" },                                        // +1 pair = 6 legs total
+                2 => new[] { "Seg2", "Seg7", "Seg10" },                       // +3? Wait: Body + Seg2 + Seg4 + Seg7 -> pick clean balanced hosts!
+                _ => new[] { "Seg2", "Seg6", "Seg8", "ElderSeg2" }            // Body + Seg2 + Seg4 + Seg6 + Seg8 + ElderSeg2 = 6 pairs = 12 legs!
+            };
+            if (tier == 2)
+            {
+                // Body + Seg4 (existing 2 pairs) + Seg7 + ElderSeg1 = 4 pairs = 8 balanced legs!
+                legHostSegments = new[] { "Seg7", "ElderSeg1" };
+            }
+
+            if (legDonorL != null && legDonorR != null)
+            {
+                for (int i = 0; i < legHostSegments.Length; i++)
+                {
+                    var host = FindElement(shape.Elements, legHostSegments[i]);
+                    if (host == null) continue;
+                    AttachBalancedLegPair(host, legDonorL, legDonorR, $"ElderLeg{i + 3}", legScale: Math.Max(0.76, 0.96 - i * 0.05));
+                }
+            }
+
+            // C. Branching Elder Antler Crown tines + extra billowing golden cloud-ribbons
+            GrowDragonAntlerCrown(shape, "AntlerL", "AntlerR", tier);
+
+            if (tier >= 2 && ribbonL != null && ribbonR != null)
+            {
+                var hostRibbon = FindElement(shape.Elements, tier >= 3 ? "ElderSeg1" : "Seg9");
+                if (hostRibbon != null)
+                {
+                    AttachFlankRibbons(hostRibbon, ribbonL, ribbonR, "ElderRibbon");
+                }
+            }
+
+            // D. Inject smooth S-wave animation keyframes for all newly grown ElderSegs!
+            if (addedSegNames.Count > 0)
+            {
+                InjectSerpentineWaveAnimations(shape, addedSegNames, baseIndex: 11);
+            }
+
+            return true;
+        }
+
+        // ------------------------------------------------------------------
+        // 2. AURELUNG: Elongated 5->9 tail segments + 6->10 legs + Imperial Antlers
+        // ------------------------------------------------------------------
+        static bool MorphAurelung(Shape shape, int tier)
+        {
+            var legDonorL = FindElement(shape.Elements, "LegFL");
+            var legDonorR = FindElement(shape.Elements, "LegFR");
+            var tail4 = FindElement(shape.Elements, "TailSeg4");
+            var tail2 = FindElement(shape.Elements, "TailSeg2");
+
+            int extraSegs = tier switch { 1 => 1, 2 => 3, _ => 5 };
+            var addedSegNames = new List<string>();
+            if (tail4 != null && tail2 != null)
+            {
+                addedSegNames = InsertSerpentineSegments(shape, tail4, "TailPlume", donorSeg: tail2, count: extraSegs, basePhaseOffset: 4);
+            }
+
+            // Base Aurelung has 4 legs (Body + TailSeg2). Add balanced pairs down the elongated spine!
+            string[] legHosts = tier switch
+            {
+                1 => new[] { "TailSeg4" },                                // 6 legs (3 pairs)
+                2 => new[] { "TailSeg4", "ElderSeg2" },                   // 8 legs (4 pairs)
+                _ => new[] { "TailSeg3", "ElderSeg1", "ElderSeg3" }       // 10 legs (5 pairs)
+            };
+
+            if (legDonorL != null && legDonorR != null)
+            {
+                for (int i = 0; i < legHosts.Length; i++)
+                {
+                    var host = FindElement(shape.Elements, legHosts[i]);
+                    if (host == null) continue;
+                    AttachBalancedLegPair(host, legDonorL, legDonorR, $"AureElderLeg{i + 3}", legScale: Math.Max(0.72, 0.90 - i * 0.06));
+                }
+            }
+
+            GrowDragonAntlerCrown(shape, "AntlerL", "AntlerR", tier);
+
+            if (addedSegNames.Count > 0)
+            {
+                InjectSerpentineWaveAnimations(shape, addedSegNames, baseIndex: 5);
+            }
+
+            return true;
+        }
+
+        // ------------------------------------------------------------------
+        // 3. KILN DRAKE: 6 Titan Legs + Volcanic Chimneys + Caldera Horn-Crown
+        // ------------------------------------------------------------------
+        static bool MorphKilnDrake(Shape shape, int tier)
+        {
+            var body = FindElement(shape.Elements, "Body");
+            var head = FindElement(shape.Elements, "Head");
+            var hornL = FindElement(shape.Elements, "HornL");
+            var hornR = FindElement(shape.Elements, "HornR");
+            var tail1 = FindElement(shape.Elements, "Tail1");
+            var tailSpike = FindElement(shape.Elements, "TailSpike");
+
+            // Tier 1+: Paired secondary swept brow-horns + glowing dorsal vents on Tail1
+            if (head != null && hornL != null && hornR != null)
+            {
+                var h2L = CloneWithPrefix(hornL, "ElderHorn2L");
+                TranslateElement(h2L, 1.4, 0.6, 0.9);
+                h2L.RotationX += 18.0;
+                h2L.RotationZ += 22.0;
+                ScaleBoxInPlace(h2L, 0.85, 1.15, 0.85);
+
+                var h2R = CloneWithPrefix(hornR, "ElderHorn2R");
+                TranslateElement(h2R, 1.4, 0.6, -0.9);
+                h2R.RotationX -= 18.0;
+                h2R.RotationZ += 22.0;
+                ScaleBoxInPlace(h2R, 0.85, 1.15, 0.85);
+                AddChildren(head, h2L, h2R);
+
+                if (tier >= 3)
+                {
+                    // Ancient Forge-Colossus: towering twin caldera crown spires!
+                    var crownL = CloneWithPrefix(hornL, "ElderCalderaL");
+                    TranslateElement(crownL, -0.8, 1.4, 0.2);
+                    ScaleBoxInPlace(crownL, 1.1, 1.45, 1.1);
+                    crownL.RotationZ -= 14.0;
+
+                    var crownR = CloneWithPrefix(hornR, "ElderCalderaR");
+                    TranslateElement(crownR, -0.8, 1.4, -0.2);
+                    ScaleBoxInPlace(crownR, 1.1, 1.45, 1.1);
+                    crownR.RotationZ -= 14.0;
+                    AddChildren(head, crownL, crownR);
+                }
+            }
+
+            // Tier 2+: Sprout 3rd pair of heavy mid-flank titan legs (6 legs total!) + volcanic shoulder chimneys
+            if (tier >= 2 && body != null)
+            {
+                var legL = FindElement(shape.Elements, "LegFL");
+                var legR = FindElement(shape.Elements, "LegFR");
+                if (legL != null && legR != null)
+                {
+                    var midL = CloneWithPrefix(legL, "ElderMidLegL");
+                    var midR = CloneWithPrefix(legR, "ElderMidLegR");
+                    TranslateElement(midL, 4.6, 0.0, 0.3);
+                    TranslateElement(midR, 4.6, 0.0, -0.3);
+                    AddChildren(body, midL, midR);
+                }
+
+                if (hornL != null)
+                {
+                    // Volcanic basalt dorsal chimney stacks along back!
+                    for (int i = 0; i < (tier >= 3 ? 3 : 2); i++)
+                    {
+                        var ventL = CloneWithPrefix(hornL, $"ElderChimneyL{i}");
+                        SetBoxAt(ventL, 2.2 + i * 4.4, 6.8, 7.6, 2.0, 3.6 + (tier - 1) * 0.8, 2.0);
+                        ventL.RotationX = 16.0;
+                        ventL.RotationZ = 18.0;
+
+                        var ventR = CloneWithPrefix(hornL, $"ElderChimneyR{i}");
+                        SetBoxAt(ventR, 2.2 + i * 4.4, 6.8, 0.2, 2.0, 3.6 + (tier - 1) * 0.8, 2.0);
+                        ventR.RotationX = -16.0;
+                        ventR.RotationZ = 18.0;
+                        AddChildren(body, ventL, ventR);
+                    }
+                }
+            }
+
+            // Tier 3: Double tail club-spikes on Tail1 & Tail3!
+            if (tier >= 3 && tail1 != null && tailSpike != null)
+            {
+                var sp1 = CloneWithPrefix(tailSpike, "ElderTailCrest");
+                SetBoxAt(sp1, 1.8, 4.0, 1.6, 3.6, 2.6, 2.2);
+                sp1.RotationZ = 24.0;
+                AddChildren(tail1, sp1);
+            }
+
+            return true;
+        }
+
+        // ------------------------------------------------------------------
+        // 4. PRISM WYVERN: Tiered Amethyst Crown + Wing Crystal Spurs + 3-Prong Tail Fan
+        // ------------------------------------------------------------------
+        static bool MorphPrismWyvern(Shape shape, int tier)
+        {
+            var body = FindElement(shape.Elements, "Body");
+            var head = FindElement(shape.Elements, "Head");
+            var shard = FindElement(shape.Elements, "BackShard1");
+            var tail3 = FindElement(shape.Elements, "Tail3");
+            var tailCrys = FindElement(shape.Elements, "TailCrystal");
+            var wingMidL = FindElement(shape.Elements, "WingL_Mid");
+            var wingMidR = FindElement(shape.Elements, "WingR_Mid");
+
+            if (head != null && shard != null)
+            {
+                var cL = CloneWithPrefix(shard, "ElderHeadPrismL");
+                SetBoxAt(cL, 2.2, 3.6, 4.0, 2.6, 3.4, 1.4);
+                cL.RotationX = 24.0;
+                cL.RotationZ = 34.0;
+
+                var cR = CloneWithPrefix(shard, "ElderHeadPrismR");
+                SetBoxAt(cR, 2.2, 3.6, -0.2, 2.6, 3.4, 1.4);
+                cR.RotationX = -24.0;
+                cR.RotationZ = 34.0;
+                AddChildren(head, cL, cR);
+            }
+
+            if (tier >= 2 && tail3 != null && tailCrys != null)
+            {
+                var fanL = CloneWithPrefix(tailCrys, "ElderTailFanL");
+                fanL.RotationY = 34.0;
+                TranslateElement(fanL, 0.0, 0.2, 1.2);
+
+                var fanR = CloneWithPrefix(tailCrys, "ElderTailFanR");
+                fanR.RotationY = -34.0;
+                TranslateElement(fanR, 0.0, 0.2, -1.2);
+                AddChildren(tail3, fanL, fanR);
+            }
+
+            if (tier >= 2 && wingMidL != null && wingMidR != null && shard != null)
+            {
+                var spurL = CloneWithPrefix(shard, "ElderWingSpurL");
+                SetBoxAt(spurL, -2.4, 0.4, 5.2, 4.6, 1.4, 2.2);
+                spurL.RotationY = 22.0;
+                AddChildren(wingMidL, spurL);
+
+                var spurR = CloneWithPrefix(shard, "ElderWingSpurR");
+                SetBoxAt(spurR, -2.4, 0.4, -7.4, 4.6, 1.4, 2.2);
+                spurR.RotationY = -22.0;
+                AddChildren(wingMidR, spurR);
+            }
+
+            if (tier >= 3 && body != null && shard != null)
+            {
+                // Ancient Prism Monarch: luminous dorsal crystal crown ridge along Body!
+                for (int i = 0; i < 3; i++)
+                {
+                    var crest = CloneWithPrefix(shard, $"ElderMonarchShard{i}");
+                    SetBoxAt(crest, 2.0 + i * 4.0, 5.8, 2.7, 3.2, 4.8 - i * 0.4, 2.0);
+                    crest.RotationZ = 28.0 + i * 5.0;
+                    AddChildren(body, crest);
+                }
+            }
+
+            return true;
+        }
+
+        // ------------------------------------------------------------------
+        // 5. MOSSBACK: 6 Pillar Legs + Towering Living Mushroom-Tree Grove on Shell!
+        // ------------------------------------------------------------------
+        static bool MorphMossback(Shape shape, int tier)
+        {
+            var body = FindElement(shape.Elements, "Body");
+            var head = FindElement(shape.Elements, "Head");
+            var shroom = FindElement(shape.Elements, "ShroomBig_Stem");
+            var fern = FindElement(shape.Elements, "Fern1");
+            var legFL = FindElement(shape.Elements, "LegFL");
+            var legFR = FindElement(shape.Elements, "LegFR");
+            var hornL = FindElement(shape.Elements, "HornL");
+            var hornR = FindElement(shape.Elements, "HornR");
+
+            if (body == null) return false;
+
+            // Tier 1+: Extra glowing shell mushrooms & fern ring
+            if (shroom != null)
+            {
+                var s1 = CloneWithPrefix(shroom, "ElderShroomA");
+                TranslateElement(s1, -3.4, -0.4, 1.6);
+                ScaleBoxInPlace(s1, 1.15, 1.25, 1.15);
+
+                var s2 = CloneWithPrefix(shroom, "ElderShroomB");
+                TranslateElement(s2, 2.4, -0.6, -3.2);
+                ScaleBoxInPlace(s2, 1.10, 1.15, 1.10);
+                AddChildren(body, s1, s2);
+            }
+            if (fern != null)
+            {
+                var f1 = CloneWithPrefix(fern, "ElderFernA");
+                TranslateElement(f1, 6.4, -0.2, 5.2);
+                var f2 = CloneWithPrefix(fern, "ElderFernB");
+                TranslateElement(f2, -1.2, -0.4, 4.6);
+                AddChildren(body, f1, f2);
+            }
+
+            // Tier 2+: Sprout 3rd pair of heavy mid-shell pillar legs (6 legs total!) + branched elder horns
+            if (tier >= 2 && legFL != null && legFR != null)
+            {
+                var midL = CloneWithPrefix(legFL, "ElderMidLegL");
+                var midR = CloneWithPrefix(legFR, "ElderMidLegR");
+                TranslateElement(midL, 4.7, 0.0, 0.2);
+                TranslateElement(midR, 4.7, 0.0, -0.2);
+                AddChildren(body, midL, midR);
+            }
+
+            if (tier >= 2 && head != null && hornL != null && hornR != null)
+            {
+                var h2L = CloneWithPrefix(hornL, "ElderBrowHornL");
+                TranslateElement(h2L, 1.4, 0.8, 0.6);
+                h2L.RotationX = 24.0;
+                var h2R = CloneWithPrefix(hornR, "ElderBrowHornR");
+                TranslateElement(h2R, 1.4, 0.8, -0.6);
+                h2R.RotationX = -24.0;
+                AddChildren(head, h2L, h2R);
+            }
+
+            // Tier 3 (Ancient World-Shell): Towering centerpiece glowing canopy mushroom-tree on ShellDome2!
+            if (tier >= 3 && shroom != null)
+            {
+                var giant = CloneWithPrefix(shroom, "ElderWorldTree");
+                SetBoxAt(giant, 6.2, 11.2, 5.2, 2.2, 5.6, 2.2);
+                if (giant.Children != null && giant.Children.Length > 0)
+                {
+                    var cap = giant.Children[0];
+                    SetBoxAt(cap, -2.8, 5.2, -2.8, 7.8, 2.6, 7.8);
+                }
+                AddChildren(body, giant);
+            }
+
+            return true;
+        }
+
+        // ------------------------------------------------------------------
+        // Shared Procedural Geometry Helpers
+        // ------------------------------------------------------------------
+
+        static List<string> InsertSerpentineSegments(
+            Shape shape,
+            ShapeElement lastBaseSeg,
+            string plumeName,
+            ShapeElement donorSeg,
+            int count,
+            int basePhaseOffset)
+        {
+            var addedNames = new List<string>();
+            if (count <= 0 || lastBaseSeg.Children == null) return addedNames;
+
+            // Detach TailPlume from lastBaseSeg so we can splice ElderSeg1..N smoothly in front of it!
+            ShapeElement plume = null;
+            var keptChildren = new List<ShapeElement>();
+            foreach (var ch in lastBaseSeg.Children)
+            {
+                if (ch.Name == plumeName) plume = ch;
+                else keptChildren.Add(ch);
+            }
+            if (plume == null) return addedNames;
+
+            // Find dorsal fin donor child inside donorSeg (e.g. Fin_Seg8 or Fin2)
+            ShapeElement finDonor = donorSeg.Children?.FirstOrDefault(c =>
+                c.Name != null && (c.Name.StartsWith("Fin", StringComparison.OrdinalIgnoreCase)));
+
+            double curLen = SizeX(lastBaseSeg);
+            double curH = SizeY(lastBaseSeg);
+            double curW = SizeZ(lastBaseSeg);
+            ShapeElement parent = lastBaseSeg;
+            parent.Children = keptChildren.ToArray();
+
+            for (int k = 1; k <= count; k++)
+            {
+                string segName = $"ElderSeg{k}";
+                addedNames.Add(segName);
+
+                // Gently taper each newly grown segment for a graceful serpentine tail
+                double newLen = Math.Max(5.8, curLen * 0.96);
+                double newH = Math.Max(2.2, curH * 0.95);
+                double newW = Math.Max(2.0, curW * 0.94);
+
+                double yOff = (curH - newH) * 0.45;
+                double zOff = (curW - newW) * 0.50;
+                double xStart = curLen - 0.8;
+
+                var seg = CloneSingleBoxOnly(donorSeg, segName);
+                seg.From = new[] { xStart, yOff, zOff };
+                seg.To = new[] { xStart + newLen, yOff + newH, zOff + newW };
+                seg.RotationOrigin = new[] { xStart + 0.4, yOff + newH * 0.5, zOff + newW * 0.5 };
+                seg.RotationX = 0.0;
+                seg.RotationY = 0.0;
+                seg.RotationZ = 0.0;
+
+                if (finDonor != null)
+                {
+                    var fin = CloneSingleBoxOnly(finDonor, $"Fin_{segName}");
+                    fin.From = new[] { 0.6, newH - 0.6, newW * 0.36 };
+                    fin.To = new[] { newLen + 0.4, newH + Math.Max(1.4, newH * 0.72), newW * 0.64 };
+                    fin.RotationOrigin = new[] { 1.0, newH - 0.3, newW * 0.5 };
+                    fin.RotationZ = -18.0;
+                    AddChildren(seg, fin);
+                }
+
+                AddChildren(parent, seg);
+                parent = seg;
+                curLen = newLen;
+                curH = newH;
+                curW = newW;
+            }
+
+            // Re-attach TailPlume cleanly at the tip of the final newly grown ElderSeg!
+            double pLen = SizeX(plume);
+            double pH = SizeY(plume);
+            double pW = SizeZ(plume);
+            double pX = curLen - 0.5;
+            double pY = (curH - pH) * 0.35;
+            double pZ = (curW - pW) * 0.5;
+            plume.From = new[] { pX, pY, pZ };
+            plume.To = new[] { pX + pLen, pY + pH, pZ + pW };
+            plume.RotationOrigin = new[] { pX + 0.3, pY + pH * 0.5, pZ + pW * 0.5 };
+            AddChildren(parent, plume);
+
+            return addedNames;
+        }
+
+        static void AttachBalancedLegPair(ShapeElement hostSeg, ShapeElement legDonorL, ShapeElement legDonorR, string prefix, double legScale)
+        {
+            double slen = SizeX(hostSeg);
+            double sw = SizeZ(hostSeg);
+            double xBase = Math.Max(0.8, slen * 0.25);
+
+            double donorW = SizeZ(legDonorL);
+            double inset = Math.Min(1.2, donorW * 0.48);
+
+            var legL = CloneWithPrefix(legDonorL, prefix + "L");
+            double dxL = xBase - (legL.From?[0] ?? 0.0);
+            double dzL = (sw - inset) - (legL.From?[2] ?? 0.0);
+            TranslateElement(legL, dxL, 0.0, dzL);
+            legL.ScaleX = legL.ScaleY = legL.ScaleZ = legScale;
+
+            var legR = CloneWithPrefix(legDonorR, prefix + "R");
+            double dxR = xBase - (legR.From?[0] ?? 0.0);
+            double dzR = (-donorW + inset) - (legR.From?[2] ?? 0.0);
+            TranslateElement(legR, dxR, 0.0, dzR);
+            legR.ScaleX = legR.ScaleY = legR.ScaleZ = legScale;
+
+            AddChildren(hostSeg, legL, legR);
+        }
+
+        static void GrowDragonAntlerCrown(Shape shape, string antlerLName, string antlerRName, int tier)
+        {
+            var antL = FindElement(shape.Elements, antlerLName);
+            var antR = FindElement(shape.Elements, antlerRName);
+            if (antL == null || antR == null) return;
+
+            var head = antL.ParentElement ?? FindElement(shape.Elements, "Head");
+            if (head == null) return;
+
+            // Sprout sweeping swept-back Elder antler forks!
+            for (int b = 1; b <= Math.Min(2, tier); b++)
+            {
+                var forkL = CloneWithPrefix(antL, $"ElderCrownL{b}");
+                TranslateElement(forkL, b * 1.1, b * 0.5, b * 0.6);
+                forkL.RotationX += 16.0 * b;
+                forkL.RotationZ += 16.0 * b;
+                ScaleBoxInPlace(forkL, 0.9, 1.12 + 0.12 * b, 0.9);
+
+                var forkR = CloneWithPrefix(antR, $"ElderCrownR{b}");
+                TranslateElement(forkR, b * 1.1, b * 0.5, -b * 0.6);
+                forkR.RotationX -= 16.0 * b;
+                forkR.RotationZ += 16.0 * b;
+                ScaleBoxInPlace(forkR, 0.9, 1.12 + 0.12 * b, 0.9);
+
+                AddChildren(head, forkL, forkR);
+            }
+        }
+
+        static void AttachFlankRibbons(ShapeElement host, ShapeElement donorL, ShapeElement donorR, string prefix)
+        {
+            double sw = SizeZ(host);
+            double sh = SizeY(host);
+            var rL = CloneSingleBoxOnly(donorL, prefix + "L");
+            SetBoxAt(rL, 0.8, sh * 0.35, sw - 0.2, 8.2, 2.2, 1.6);
+            rL.RotationX = 16.0;
+            rL.RotationY = -12.0;
+
+            var rR = CloneSingleBoxOnly(donorR, prefix + "R");
+            SetBoxAt(rR, 0.8, sh * 0.35, -1.4, 8.2, 2.2, 1.6);
+            rR.RotationX = -16.0;
+            rR.RotationY = 12.0;
+            AddChildren(host, rL, rR);
+        }
+
+        static void InjectSerpentineWaveAnimations(Shape shape, List<string> segNames, int baseIndex)
+        {
+            if (shape.Animations == null) return;
+            foreach (var anim in shape.Animations)
+            {
+                if (anim?.KeyFrames == null) continue;
+                bool isHover = string.Equals(anim.Code, "hover", StringComparison.OrdinalIgnoreCase);
+                bool isFly = string.Equals(anim.Code, "fly", StringComparison.OrdinalIgnoreCase);
+                if (!isHover && !isFly) continue;
+
+                double ampY = isFly ? 15.0 : 11.0;
+                double ampZ = isFly ? 7.5 : 5.5;
+                int totalFrames = Math.Max(1, anim.QuantityFrames);
+
+                for (int f = 0; f < anim.KeyFrames.Length; f++)
+                {
+                    var kf = anim.KeyFrames[f];
+                    if (kf.Elements == null) continue;
+                    double phaseDeg = (kf.Frame / (double)totalFrames) * 360.0;
+                    for (int idx = 0; idx < segNames.Count; idx++)
+                    {
+                        double rad = (phaseDeg - (baseIndex + idx) * 36.0) * (Math.PI / 180.0);
+                        kf.Elements[segNames[idx]] = new AnimationKeyFrameElement
+                        {
+                            RotationX = 0.0,
+                            RotationY = Math.Sin(rad) * ampY,
+                            RotationZ = Math.Cos(rad) * ampZ
+                        };
+                    }
+                }
+            }
+        }
+
+        static ShapeElement FindElement(ShapeElement[] roots, string name)
+        {
+            if (roots == null) return null;
+            for (int i = 0; i < roots.Length; i++)
+            {
+                var el = roots[i];
+                if (el == null) continue;
+                if (string.Equals(el.Name, name, StringComparison.Ordinal)) return el;
+                var hit = FindElement(el.Children, name);
+                if (hit != null) return hit;
+            }
+            return null;
+        }
+
+        static ShapeElement CloneSingleBoxOnly(ShapeElement src, string newName)
+        {
+            var c = src.Clone();
+            c.Name = newName;
+            c.Children = null;
+            c.AttachmentPoints = null;
+            return c;
+        }
+
+        static ShapeElement CloneWithPrefix(ShapeElement src, string prefix)
+        {
+            var c = src.Clone();
+            RenameRecursive(c, prefix, isRoot: true);
+            return c;
+        }
+
+        static void RenameRecursive(ShapeElement el, string prefix, bool isRoot)
+        {
+            el.Name = isRoot ? prefix : $"{prefix}_{el.Name}";
+            el.AttachmentPoints = null;
+            if (el.Children == null) return;
+            for (int i = 0; i < el.Children.Length; i++)
+            {
+                RenameRecursive(el.Children[i], prefix, isRoot: false);
+            }
+        }
+
+        static void AddChildren(ShapeElement parent, params ShapeElement[] toAdd)
+        {
+            var list = parent.Children != null ? new List<ShapeElement>(parent.Children) : new List<ShapeElement>();
+            foreach (var el in toAdd)
+            {
+                if (el == null) continue;
+                el.ParentElement = parent;
+                list.Add(el);
+            }
+            parent.Children = list.ToArray();
+        }
+
+        static void TranslateElement(ShapeElement el, double dx, double dy, double dz)
+        {
+            if (el.From != null) { el.From[0] += dx; el.From[1] += dy; el.From[2] += dz; }
+            if (el.To != null) { el.To[0] += dx; el.To[1] += dy; el.To[2] += dz; }
+            if (el.RotationOrigin != null) { el.RotationOrigin[0] += dx; el.RotationOrigin[1] += dy; el.RotationOrigin[2] += dz; }
+        }
+
+        static void SetBoxAt(ShapeElement el, double x, double y, double z, double sx, double sy, double sz)
+        {
+            el.From = new[] { x, y, z };
+            el.To = new[] { x + sx, y + sy, z + sz };
+            el.RotationOrigin = new[] { x + sx * 0.5, y + sy * 0.5, z + sz * 0.5 };
+        }
+
+        static void ScaleBoxInPlace(ShapeElement el, double fx, double fy, double fz)
+        {
+            if (el.From == null || el.To == null) return;
+            double sx = (el.To[0] - el.From[0]) * fx;
+            double sy = (el.To[1] - el.From[1]) * fy;
+            double sz = (el.To[2] - el.From[2]) * fz;
+            el.To[0] = el.From[0] + sx;
+            el.To[1] = el.From[1] + sy;
+            el.To[2] = el.From[2] + sz;
+        }
+
+        static double SizeX(ShapeElement el) => (el?.To != null && el?.From != null) ? Math.Abs(el.To[0] - el.From[0]) : 6.0;
+        static double SizeY(ShapeElement el) => (el?.To != null && el?.From != null) ? Math.Abs(el.To[1] - el.From[1]) : 4.0;
+        static double SizeZ(ShapeElement el) => (el?.To != null && el?.From != null) ? Math.Abs(el.To[2] - el.From[2]) : 4.0;
+    }
+}

@@ -1,0 +1,97 @@
+{
+  "code": "aetheregg",
+  "class": "BlockAetherEgg",
+  "entityClass": "AetherEgg",
+  "variantgroups": [
+    {
+      "code": "affinity",
+      "states": [
+        "storm",
+        "quartz",
+        "pyro",
+        "sylvan",
+        "tidal",
+        "glacial"
+      ]
+    }
+  ],
+  "shape": {
+    "base": "aetherkin:block/aetheregg"
+  },
+  "textures": {
+    "egg": {
+      "base": "aetherkin:block/eggs/egg-{affinity}"
+    }
+  },
+  "blockmaterial": "Ceramic",
+  "drawtype": "JSON",
+  "sideopaque": {
+    "all": false
+  },
+  "sidesolid": {
+    "all": false
+  },
+  "lightAbsorption": 0,
+  "resistance": 0.8,
+  "lightHsvByType": {
+    "*-storm": [
+      10,
+      5,
+      10
+    ],
+    "*-quartz": [
+      36,
+      5,
+      10
+    ],
+    "*-pyro": [
+      5,
+      7,
+      12
+    ],
+    "*-sylvan": [
+      18,
+      5,
+      9
+    ],
+    "*-tidal": [
+      31,
+      6,
+      10
+    ],
+    "*-glacial": [
+      34,
+      4,
+      10
+    ]
+  },
+  "collisionbox": {
+    "x1": 0.22,
+    "y1": 0.0,
+    "z1": 0.22,
+    "x2": 0.78,
+    "y2": 0.82,
+    "z2": 0.78
+  },
+  "selectionbox": {
+    "x1": 0.22,
+    "y1": 0.0,
+    "z1": 0.22,
+    "x2": 0.78,
+    "y2": 0.82,
+    "z2": 0.78
+  },
+  "sounds": {
+    "place": "game:block/ceramicplace",
+    "break": "game:block/ceramicbreak",
+    "hit": "game:block/ceramicplace"
+  },
+  "creativeinventory": {
+    "general": [
+      "*"
+    ],
+    "aetherkin": [
+      "*"
+    ]
+  }
+}

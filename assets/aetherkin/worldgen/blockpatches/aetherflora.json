@@ -1,0 +1,101 @@
+[
+  {
+    "comment": "Aetherbloom \u2014 twilight-glowing quartz meadows",
+    "blockCodes": [
+      "aetherkin:aetherflora-aetherbloom"
+    ],
+    "minTemp": 4,
+    "maxTemp": 24,
+    "minForest": 0.0,
+    "maxForest": 0.55,
+    "minRain": 0.32,
+    "maxRain": 0.88,
+    "quantity": {
+      "dist": "invexp",
+      "avg": 5,
+      "var": 6
+    },
+    "chance": 0.08
+  },
+  {
+    "comment": "Tideglass Kelp \u2014 luminous coastal/ocean seabed fronds",
+    "blockCodes": [
+      "aetherkin:aetherkelp-tideglass"
+    ],
+    "minTemp": 0,
+    "maxTemp": 34,
+    "minRain": 0.0,
+    "maxRain": 1.0,
+    "minWaterDepth": 2,
+    "maxWaterDepth": 12,
+    "quantity": {
+      "avg": 8,
+      "var": 6
+    },
+    "offsetX": {
+      "avg": 0,
+      "var": 6
+    },
+    "offsetZ": {
+      "avg": 0,
+      "var": 6
+    },
+    "chance": 0.45,
+    "placement": "UnderSeaWater"
+  },
+  {
+    "comment": "Canopy Glowmoss \u2014 humid old-growth forest floors",
+    "blockCodes": [
+      "aetherkin:aetherflora-canopyglowmoss"
+    ],
+    "minTemp": 4,
+    "maxTemp": 26,
+    "minForest": 0.38,
+    "maxForest": 1.0,
+    "minRain": 0.42,
+    "maxRain": 1.0,
+    "quantity": {
+      "dist": "invexp",
+      "avg": 7,
+      "var": 8
+    },
+    "chance": 0.12
+  },
+  {
+    "comment": "Cinderwort \u2014 arid volcanic highlands and scree ridges",
+    "blockCodes": [
+      "aetherkin:aetherflora-cinderwort"
+    ],
+    "minTemp": 8,
+    "maxTemp": 44,
+    "minForest": 0.0,
+    "maxForest": 0.35,
+    "minRain": 0.0,
+    "maxRain": 0.5,
+    "quantity": {
+      "dist": "invexp",
+      "avg": 5,
+      "var": 6
+    },
+    "chance": 0.09
+  },
+  {
+    "comment": "Cloudspire Reed \u2014 cold alpine peaks and windswept ridges",
+    "blockCodes": [
+      "aetherkin:aetherflora-cloudspirereed"
+    ],
+    "minTemp": -20,
+    "maxTemp": 11,
+    "minForest": 0.0,
+    "maxForest": 0.45,
+    "minRain": 0.25,
+    "maxRain": 0.95,
+    "minY": 0.52,
+    "quantity": {
+      "dist": "invexp",
+      "avg": 6,
+      "var": 7
+    },
+    "chance": 0.1
+  }
+]

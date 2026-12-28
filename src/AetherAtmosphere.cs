@@ -86,7 +86,9 @@ namespace Aetherkin
             out double outsideC,
             out double airDensity,
             out Vec3d windVel,
-            out double ridgeUpdraft)
+            out double ridgeUpdraft,
+            int dimension = 0,
+            long excludeWeatherEntityId = 0)
         {
             outsideC = 15.0;
             airDensity = SeaLevelRefDensity;
@@ -122,6 +124,17 @@ namespace Aetherkin
             }
             catch { }
 
+            // Blend active localized creature microclimates (excluding self so dragons don't ride their own storm!)
+            var weatherMod = AetherWeatherManager.SampleAt(pos, dimension, excludeWeatherEntityId);
+            if (weatherMod.Active)
+            {
+                outsideC += weatherMod.TempDeltaC;
+                airDensity = Density(outsideC, aboveSea);
+                windVel.X += weatherMod.WindX;
+                windVel.Z += weatherMod.WindZ;
+                ridgeUpdraft = GameMath.Clamp(ridgeUpdraft + weatherMod.WindY, -5.0, 6.5);
+            }
+
             // Orographic ridge updraft: wind blowing uphill pushes air upward over ridges & mountain slopes!
             double wMag = Math.Sqrt(windVel.X * windVel.X + windVel.Z * windVel.Z);
             if (wMag > 0.35)
@@ -136,7 +149,7 @@ namespace Aetherkin
                 if (slope > 0.08 && agl < 42.0)
                 {
                     double heightFade = 1.0 - agl / 42.0;
-                    ridgeUpdraft = GameMath.Clamp(wMag * slope * 0.55 * heightFade, 0.0, 4.5);
+                    ridgeUpdraft = GameMath.Clamp(ridgeUpdraft + wMag * slope * 0.55 * heightFade, -5.0, 6.5);
                 }
             }
         }
@@ -145,6 +158,8 @@ namespace Aetherkin
         public static AetherAeroProfile GetProfile(string speciesPath) => (speciesPath ?? "").ToLowerInvariant() switch
         {
             // Class I: True Aerodynamic Winged Flyers (pneumatic hollow bones + high-camber feathered/membrane airfoils)
+            "borealdragon" => new(AetherFlightMode.AerodynamicWing, 310, 68.0, 6.6, 0.040, 2.30, 0.0, 2.35, 11.0),
+            "siroccodrake" => new(AetherFlightMode.AerodynamicWing, 195, 56.0, 8.2, 0.032, 2.40, 0.0, 2.20, 11.8),
             "prismwyvern" => new(AetherFlightMode.AerodynamicWing, 180, 44.0, 6.2, 0.042, 2.25, 0.0, 2.25, 10.5),
             "glacierstrigid" => new(AetherFlightMode.AerodynamicWing, 155, 46.0, 7.6, 0.036, 2.35, 0.0, 2.45, 9.8),
             "galewingmanta" => new(AetherFlightMode.AerodynamicWing, 170, 62.0, 5.4, 0.040, 2.40, 0.0, 2.40, 8.8),
@@ -167,6 +182,8 @@ namespace Aetherkin
             "cindernewt" => new(AetherFlightMode.Terrestrial, 16, 0, 0, 0, 0, 0, 0, 0),
             "pebbleshell" => new(AetherFlightMode.Terrestrial, 22, 0, 0, 0, 0, 0, 0, 0),
             "geodekit" => new(AetherFlightMode.Terrestrial, 15, 0, 0, 0, 0, 0, 0, 0),
+            "frostling" => new(AetherFlightMode.Terrestrial, 16, 0, 0, 0, 0, 0, 0, 0),
+            "duneskink" => new(AetherFlightMode.Terrestrial, 14, 0, 0, 0, 0, 0, 0, 0),
             "kelppup" => new(AetherFlightMode.Terrestrial, 12, 0, 0, 0, 0, 0, 0, 0),
             "glimmerkit" => new(AetherFlightMode.Terrestrial, 7, 0, 0, 0, 0, 0, 0, 0),
             "silkgrub" => new(AetherFlightMode.Terrestrial, 6, 0, 0, 0, 0, 0, 0, 0),

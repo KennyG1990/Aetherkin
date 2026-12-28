@@ -591,6 +591,14 @@ namespace Aetherkin
                     giftText = "shared 2 resonant molted materials with you";
                     break;
                 }
+                case "frost_shed":
+                    granted = GiveItem(player, "aetherkin:boreal-frostscale", 2) || GiveItem(player, "game:clearquartz", 1);
+                    giftText = "shed 2 crystalline Boreal Frost-Scales";
+                    break;
+                case "sun_shed":
+                    granted = GiveItem(player, "aetherkin:sirocco-sunscale", 2) || GiveItem(player, "game:clearquartz", 1);
+                    giftText = "shed 2 warm gilded Sirocco Sun-Scales";
+                    break;
             }
 
             if (granted)

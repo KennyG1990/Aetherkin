@@ -1,0 +1,31 @@
+{
+  "code": "boreal",
+  "maxstacksize": 64,
+  "variantgroups": [
+    {
+      "code": "part",
+      "states": [
+        "frostscale",
+        "glacierhorn",
+        "cryogland",
+        "frostclaw"
+      ]
+    }
+  ],
+  "textures": {
+    "all": {
+      "base": "aetherkin:item/materials/boreal-{part}"
+    }
+  },
+  "creativeinventory": {
+    "general": [
+      "*"
+    ],
+    "items": [
+      "*"
+    ],
+    "aetherkin": [
+      "*"
+    ]
+  }
+}

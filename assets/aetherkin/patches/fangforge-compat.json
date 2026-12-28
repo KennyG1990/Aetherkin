@@ -732,5 +732,251 @@
         "modid": "fangforge"
       }
     ]
+  },
+  {
+    "file": "aetherkin:entities/borealdragon.json",
+    "op": "add",
+    "path": "/client/behaviors/-",
+    "value": {
+      "code": "harvestable"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/borealdragon.json",
+    "op": "add",
+    "path": "/server/behaviors/-",
+    "value": {
+      "code": "harvestable",
+      "duration": 3.5,
+      "fixedweight": true,
+      "drops": []
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/frostling.json",
+    "op": "add",
+    "path": "/client/behaviors/-",
+    "value": {
+      "code": "harvestable"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/frostling.json",
+    "op": "add",
+    "path": "/server/behaviors/-",
+    "value": {
+      "code": "harvestable",
+      "duration": 3.5,
+      "fixedweight": true,
+      "drops": []
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/siroccodrake.json",
+    "op": "add",
+    "path": "/client/behaviors/-",
+    "value": {
+      "code": "harvestable"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/siroccodrake.json",
+    "op": "add",
+    "path": "/server/behaviors/-",
+    "value": {
+      "code": "harvestable",
+      "duration": 3.5,
+      "fixedweight": true,
+      "drops": []
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/duneskink.json",
+    "op": "add",
+    "path": "/client/behaviors/-",
+    "value": {
+      "code": "harvestable"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/duneskink.json",
+    "op": "add",
+    "path": "/server/behaviors/-",
+    "value": {
+      "code": "harvestable",
+      "duration": 3.5,
+      "fixedweight": true,
+      "drops": []
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:itemtypes/weapons/borealfalx.json",
+    "op": "add",
+    "path": "/behaviors/-",
+    "value": {
+      "name": "fangforgeweapon"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:itemtypes/weapons/siroccospear.json",
+    "op": "add",
+    "path": "/behaviors/-",
+    "value": {
+      "name": "fangforgeweapon"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:itemtypes/armor/boreal.json",
+    "op": "add",
+    "path": "/behaviors/-",
+    "value": {
+      "name": "fangforgearmor"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:itemtypes/armor/sirocco.json",
+    "op": "add",
+    "path": "/behaviors/-",
+    "value": {
+      "name": "fangforgearmor"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:itemtypes/materials/boreal.json",
+    "op": "add",
+    "path": "/behaviorsByType",
+    "value": {
+      "@.*(glacierhorn)$": [
+        {
+          "name": "fangforgetrophy"
+        }
+      ]
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:itemtypes/materials/sirocco.json",
+    "op": "add",
+    "path": "/behaviorsByType",
+    "value": {
+      "@.*(amberheart)$": [
+        {
+          "name": "fangforgetrophy"
+        }
+      ]
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:recipes/grid/fangforge-upgrades.json",
+    "op": "replace",
+    "path": "/6/enabled",
+    "value": true,
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:recipes/grid/fangforge-upgrades.json",
+    "op": "replace",
+    "path": "/7/enabled",
+    "value": true,
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:recipes/grid/fangforge-upgrades.json",
+    "op": "replace",
+    "path": "/8/enabled",
+    "value": true,
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:recipes/grid/fangforge-upgrades.json",
+    "op": "replace",
+    "path": "/9/enabled",
+    "value": true,
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
   }
 ]

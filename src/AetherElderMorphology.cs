@@ -33,6 +33,8 @@ namespace Aetherkin
                 "kilndrake" => scale >= 2.10f ? 3 : scale >= 1.65f ? 2 : scale >= 1.25f ? 1 : 0,
                 "prismwyvern" => scale >= 2.30f ? 3 : scale >= 1.65f ? 2 : scale >= 1.25f ? 1 : 0,
                 "mossback" => scale >= 1.80f ? 3 : scale >= 1.50f ? 2 : scale >= 1.25f ? 1 : 0,
+                "borealdragon" => scale >= 3.10f ? 3 : scale >= 2.00f ? 2 : scale >= 1.35f ? 1 : 0,
+                "siroccodrake" => scale >= 2.55f ? 3 : scale >= 1.85f ? 2 : scale >= 1.30f ? 1 : 0,
                 _ => 0
             };
         }
@@ -72,6 +74,18 @@ namespace Aetherkin
                     2 => "Elder Grove-Shell (6 pillar legs · terraced mushroom grove)",
                     _ => "Ancient World-Shell (6 pillar legs · towering living canopy)"
                 },
+                "borealdragon" => tier switch
+                {
+                    1 => "Prime Glacier Dragon (branched frost-crown antlers)",
+                    2 => "Elder Frost Wyrm (glacial wing-spurs · icy tail spikes)",
+                    _ => "Ancient Blizzard Sovereign (royal frost crown · triple ice-plume tail)"
+                },
+                "siroccodrake" => tier switch
+                {
+                    1 => "Prime Sun-Sail Drake (curved canyon horns · tall solar sail)",
+                    2 => "Elder Sirocco Wyvern (extended wing-sails · twin tail streamers)",
+                    _ => "Ancient Dune Monarch (towering sun-crest · double rudder vane)"
+                },
                 _ => null
             };
         }
@@ -86,6 +100,8 @@ namespace Aetherkin
                 "kilndrake" => MorphKilnDrake(shape, tier),
                 "prismwyvern" => MorphPrismWyvern(shape, tier),
                 "mossback" => MorphMossback(shape, tier),
+                "borealdragon" => MorphBorealDragon(shape, tier),
+                "siroccodrake" => MorphSiroccoDrake(shape, tier),
                 _ => false
             };
 
@@ -434,6 +450,137 @@ namespace Aetherkin
                     SetBoxAt(cap, -2.8, 5.2, -2.8, 7.8, 2.6, 7.8);
                 }
                 AddChildren(body, giant);
+            }
+
+            return true;
+        }
+
+        // ------------------------------------------------------------------
+        // 6. BOREAL DRAGON: Branching Frost-Crystal Crown + Glacial Wing-Spurs + Icy Tail Spikes
+        // ------------------------------------------------------------------
+        static bool MorphBorealDragon(Shape shape, int tier)
+        {
+            var body = FindElement(shape.Elements, "Body");
+            var ridge = FindElement(shape.Elements, "BackRidge1");
+            var wingMidL = FindElement(shape.Elements, "WingL_Mid");
+            var wingMidR = FindElement(shape.Elements, "WingR_Mid");
+            var tail3 = FindElement(shape.Elements, "Tail3");
+            var tail4 = FindElement(shape.Elements, "Tail4");
+            var tailPlume = FindElement(shape.Elements, "TailPlume");
+
+            // Tier 1+: Branching translucent frost-crown antler tines!
+            GrowDragonAntlerCrown(shape, "AntlerL", "AntlerR", tier);
+
+            // Tier 2+: Glacial wing-spurs along mid-wing spars + serrated icy tail spikes!
+            if (tier >= 2 && wingMidL != null && wingMidR != null && ridge != null)
+            {
+                var spurL = CloneWithPrefix(ridge, "ElderFrostWingSpurL");
+                SetBoxAt(spurL, -2.6, 0.4, 5.6, 4.8, 1.4, 2.4);
+                spurL.RotationY = 24.0;
+                AddChildren(wingMidL, spurL);
+
+                var spurR = CloneWithPrefix(ridge, "ElderFrostWingSpurR");
+                // WingR_Mid spans local Z [0.0, 14.4]; mirror WingL_Mid [5.6, 8.0] cleanly to [6.4, 8.8]
+                SetBoxAt(spurR, -2.6, 0.4, 6.4, 4.8, 1.4, 2.4);
+                spurR.RotationY = -24.0;
+                AddChildren(wingMidR, spurR);
+            }
+
+            if (tier >= 2 && tail3 != null && ridge != null)
+            {
+                var spL = CloneWithPrefix(ridge, "ElderIceTailSpikeL");
+                SetBoxAt(spL, 2.2, 2.2, 2.6, 3.6, 2.8, 1.3);
+                spL.RotationX = 28.0;
+                spL.RotationZ = 30.0;
+
+                var spR = CloneWithPrefix(ridge, "ElderIceTailSpikeR");
+                SetBoxAt(spR, 2.2, 2.2, -0.7, 3.6, 2.8, 1.3);
+                spR.RotationX = -28.0;
+                spR.RotationZ = 30.0;
+                AddChildren(tail3, spL, spR);
+            }
+
+            // Tier 3: Ancient Blizzard Sovereign — towering dorsal glacial crests placed clear of Saddle (x=4.4..13.2) + triple frost-plume tail fan!
+            if (tier >= 3 && body != null && ridge != null)
+            {
+                double[] crestX = { 0.8, 13.6, 16.4 };
+                for (int i = 0; i < crestX.Length; i++)
+                {
+                    var crest = CloneWithPrefix(ridge, $"ElderGlacierCrest{i}");
+                    SetBoxAt(crest, crestX[i], 7.2, 3.5, 3.2, 5.2 - i * 0.4, 2.2);
+                    crest.RotationZ = 24.0 + i * 5.0;
+                    AddChildren(body, crest);
+                }
+            }
+
+            if (tier >= 3 && tail4 != null && tailPlume != null)
+            {
+                var fanL = CloneWithPrefix(tailPlume, "ElderFrostFanL");
+                fanL.RotationY = 32.0;
+                TranslateElement(fanL, 0.0, 0.2, 1.2);
+
+                var fanR = CloneWithPrefix(tailPlume, "ElderFrostFanR");
+                fanR.RotationY = -32.0;
+                TranslateElement(fanR, 0.0, 0.2, -1.2);
+                AddChildren(tail4, fanL, fanR);
+            }
+
+            return true;
+        }
+
+        // ------------------------------------------------------------------
+        // 7. SIROCCO DRAKE: Curved Canyon Horns + Tall Solar Sail-Crests + Twin Tail Streamers
+        // ------------------------------------------------------------------
+        static bool MorphSiroccoDrake(Shape shape, int tier)
+        {
+            var body = FindElement(shape.Elements, "Body");
+            var sail = FindElement(shape.Elements, "BackSail1");
+            var wingMidL = FindElement(shape.Elements, "WingL_Mid");
+            var wingMidR = FindElement(shape.Elements, "WingR_Mid");
+            var tail4 = FindElement(shape.Elements, "Tail4");
+            var tailSail = FindElement(shape.Elements, "TailSail");
+
+            // Tier 1+: Sweeping branched desert canyon horns + taller solar dorsal crest
+            GrowDragonAntlerCrown(shape, "HornL", "HornR", tier);
+
+            if (body != null && sail != null)
+            {
+                // Keep solar crests strictly clear of Saddle / Rider seat footprint (x=3.4..11.8)!
+                double[] sailX = tier >= 3 ? new[] { 0.2, 12.2, 15.0 } : new[] { 0.2, 12.2 };
+                for (int i = 0; i < sailX.Length; i++)
+                {
+                    var crest = CloneWithPrefix(sail, $"ElderSunSail{i}");
+                    SetBoxAt(crest, sailX[i], 5.8, 3.0, 3.0, 4.4 + tier * 0.6 - i * 0.3, 1.6);
+                    crest.RotationZ = 22.0 + i * 4.0;
+                    AddChildren(body, crest);
+                }
+            }
+
+            // Tier 2+: Extended golden desert wing-sails & twin tail streamers!
+            if (tier >= 2 && wingMidL != null && wingMidR != null && sail != null)
+            {
+                var wL = CloneWithPrefix(sail, "ElderSunWingSpurL");
+                SetBoxAt(wL, -2.4, 0.3, 6.4, 4.4, 1.2, 2.2);
+                wL.RotationY = 20.0;
+                AddChildren(wingMidL, wL);
+
+                var wR = CloneWithPrefix(sail, "ElderSunWingSpurR");
+                // WingR_Mid spans local Z [0.0, 14.8]; mirror WingL_Mid [6.4, 8.6] cleanly to [6.2, 8.4]
+                SetBoxAt(wR, -2.4, 0.3, 6.2, 4.4, 1.2, 2.2);
+                wR.RotationY = -20.0;
+                AddChildren(wingMidR, wR);
+            }
+
+            if (tier >= 2 && tail4 != null && tailSail != null)
+            {
+                var strL = CloneWithPrefix(tailSail, "ElderTailStreamerL");
+                strL.RotationY = 28.0;
+                TranslateElement(strL, 0.2, 0.1, 1.1);
+
+                var strR = CloneWithPrefix(tailSail, "ElderTailStreamerR");
+                strR.RotationY = -28.0;
+                TranslateElement(strR, 0.2, 0.1, -1.1);
+                AddChildren(tail4, strL, strR);
             }
 
             return true;

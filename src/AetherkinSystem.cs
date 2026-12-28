@@ -6,6 +6,7 @@ namespace Aetherkin
 {
     public class AetherkinSystem : ModSystem
     {
+        ICoreServerAPI serverApi;
         AetherSocietyBridge societyBridge;
         AetherFangForgeBridge fangForgeBridge;
 
@@ -42,11 +43,17 @@ namespace Aetherkin
             api.RegisterEntity("Aetherkin.EntityKelpPup", typeof(EntityKelpPup));
             api.RegisterEntity("Aetherkin.EntityPebbleShell", typeof(EntityPebbleShell));
 
-            // Wave 3 Alpine Tundra & Deep Cavern Families (21 total creatures)
+            // Wave 3 Alpine Tundra & Deep Cavern Families
             api.RegisterEntity("Aetherkin.EntityRimeOwlet", typeof(EntityRimeOwlet));
             api.RegisterEntity("Aetherkin.EntityGlacierStrigid", typeof(EntityGlacierStrigid));
             api.RegisterEntity("Aetherkin.EntityGeodeKit", typeof(EntityGeodeKit));
             api.RegisterEntity("Aetherkin.EntityQuartzback", typeof(EntityQuartzback));
+
+            // Wave 4 Climate-Shaping Boreal Frost & Sirocco Desert Dragon Families (25 total creatures)
+            api.RegisterEntity("Aetherkin.EntityFrostling", typeof(EntityFrostling));
+            api.RegisterEntity("Aetherkin.EntityBorealDragon", typeof(EntityBorealDragon));
+            api.RegisterEntity("Aetherkin.EntityDuneSkink", typeof(EntityDuneSkink));
+            api.RegisterEntity("Aetherkin.EntitySiroccoDrake", typeof(EntitySiroccoDrake));
 
             api.RegisterEntityBehaviorClass("aetherflight", typeof(EntityBehaviorAetherFlight));
             api.RegisterEntityBehaviorClass("aethergrowth", typeof(EntityBehaviorAetherGrowth));
@@ -55,7 +62,7 @@ namespace Aetherkin
             fangForgeBridge = new AetherFangForgeBridge();
             fangForgeBridge.Register(api);
 
-            api.Logger.Notification("[aetherkin] Registered 21 Aetherkin creatures + Atlas-parity physics flight, 6-mood vocalizer, growth & ecology on {0}.", api.Side);
+            api.Logger.Notification("[aetherkin] Registered 25 Aetherkin creatures + Atlas-parity physics flight, weather-forcing, 6-mood vocalizer, growth & ecology on {0}.", api.Side);
         }
 
         public override void AssetsFinalize(ICoreAPI api)
@@ -67,18 +74,25 @@ namespace Aetherkin
         public override void StartServerSide(ICoreServerAPI api)
         {
             base.StartServerSide(api);
+            serverApi = api;
             if (AetherAtlasBridge.IsInstalled(api))
             {
                 api.Logger.Notification("[aetherkin] Atlas Core detected (atlasphysics.api) — zero-DLL airship deck & physics bridge active.");
             }
+            AetherWeatherManager.Start(api);
             societyBridge = new AetherSocietyBridge(api);
             societyBridge.Start();
         }
 
         public override void Dispose()
         {
-            AetherVocalizer.ClearRuntimeState();
-            AetherAtlasBridge.ClearCache();
+            if (serverApi != null)
+            {
+                AetherWeatherManager.Clear(serverApi);
+                AetherVocalizer.ClearRuntimeState();
+                AetherAtlasBridge.ClearCache();
+                serverApi = null;
+            }
             societyBridge?.Dispose();
             societyBridge = null;
             base.Dispose();

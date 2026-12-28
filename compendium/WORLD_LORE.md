@@ -63,7 +63,7 @@ Some Stage I creatures support **branched Ascension**, maturing into distinct re
 
 No Aetherkin stays airborne because a flag tells it to ignore gravity. Across both standalone worlds and worlds running **Atlas Core** (`atlasphysics`), every flying creature obeys the exact same atmospheric physics as airships and gliders: real gravity ($g = 9.81\text{ m/s}^2$, `1 block = 1 m`), altitude-thinning air (`25 m/block` barometric lapse), an upper-world **warm thermal inversion ceiling** (`y > MapSizeY - 56`, mirroring `Air.Outside`), real **atmospheric wind & true airspeed** (`StiffWind = 15.0 blocks/s`), and **real biological + rider + armor payload mass**. Every airborne species earns its lift through one of two grounded biological mechanisms — zero player magic, zero levitation spells:
 
-### Class I — True Aerodynamic Winged Flyers (*Prism Wyvern, Glacier Strigid, Galewing Manta, Lumenmoth*)
+### Class I — True Aerodynamic Winged Flyers (*Boreal Dragon, Sirocco Drake, Prism Wyvern, Glacier Strigid, Galewing Manta, Lumenmoth*)
 
 Winged Aetherkin generate lift and drag from true airspeed ($\vec{v}_{\text{air}} = \vec{v}_{\text{entity}} - \vec{v}_{\text{wind}}$) across real wing area $S$ and aspect ratio $AR$:
 
@@ -89,7 +89,7 @@ Eastern Lung dragons ([Cloudling](fauna/cloudling.md), [Aurelung](fauna/aurelung
 
 ## 6. Indeterminate Resonant Growth & The Mountain-Coil Phenomenon
 
-Not every creature in the Vintage Story frontier stops growing at adulthood. Across all twenty-one species, **Aetherkin** models individual genetic size variation and age-driven maturation (`EntityBehaviorAetherGrowth`) — and in **Great Draconids** ([Sovereign Wyrm](fauna/sovereign-wyrm.md), [Aurelung](fauna/aurelung.md), [Prism Wyvern](fauna/prism-wyvern.md), [Kiln Drake](fauna/kiln-drake.md)), [Glacier Strigids](fauna/glacier-strigid.md), [Quartzbacks](fauna/quartzback.md), and ancient [Mossbacks](fauna/mossback.md), growth is **indeterminate**:
+Not every creature in the Vintage Story frontier stops growing at adulthood. Across all twenty-five species, **Aetherkin** models individual genetic size variation and age-driven maturation (`EntityBehaviorAetherGrowth`) — and in **Great Draconids** ([Sovereign Wyrm](fauna/sovereign-wyrm.md), [Boreal Dragon](fauna/boreal-dragon.md), [Sirocco Drake](fauna/sirocco-drake.md), [Aurelung](fauna/aurelung.md), [Prism Wyvern](fauna/prism-wyvern.md), [Kiln Drake](fauna/kiln-drake.md)), [Glacier Strigids](fauna/glacier-strigid.md), [Quartzbacks](fauna/quartzback.md), and ancient [Mossbacks](fauna/mossback.md), growth is **indeterminate**:
 
 - **Biological Cause:** Because draconid and elder bones incorporate trace resonant quartz from their diet and barometric air, their growth plates never fully seal. As in-game seasons pass and a creature feeds, its body expands smoothly along a logarithmic curve — rapid in youth, stately across decades, slowing gracefully toward colossal ancient proportions without ever snapping abruptly.
 - **Procedural Elder Morphology (`AetherElderMorphology`):** Growth is never mere uniform balloon scaling. As indeterminate elders cross **Prime**, **Elder**, **Great Elder**, and **Ancient** thresholds, their 3D skeleton and model procedurally mutate per individual — Lung dragons grow extra articulated body segments (`10 → 16` segments) housing additional lifting-gas swim-bladders, sprout balanced pairs of legs (`4 → 6 → 8 → 12` legs!), and branch out imperial antler crowns; Elder Kiln Drakes sprout 6 titan legs and volcanic dorsal chimneys; Elder Prism Wyverns sprout crystal wing-spurs and 3-pronged tail fans; and Ancient Mossbacks grow 6 pillar legs supporting a towering living mushroom-tree canopy on their shell.
@@ -107,14 +107,26 @@ Every Aetherkin species has a real ecological diet, live `Satiety` and `Energy` 
 
 ### Social Vocalizations & Kin Communication
 
-All ten Aetherkin families communicate through a live **6-mood vocalization system** (`AetherVocalizer`), giving each lineage an unmistakable acoustic signature — from deep alpine dragon throat-chimes and whale-like manta bellows to crisp glacial owl hoots, crystalline wyvern rings, velvety moth chirrups, and subterranean pangolin snuffles:
+All twelve Aetherkin families communicate through a live **6-mood vocalization system** (`AetherVocalizer`), giving each lineage an unmistakable acoustic signature — from deep alpine dragon throat-chimes, crystalline blizzard dragon bellows, and whale-like manta calls to crisp glacial owl hoots, dry desert drake shrieks, crystalline wyvern rings, velvety moth chirrups, and subterranean pangolin snuffles:
 
 - **Six Emotional & Social Moods:** Creatures naturally vocalize across **Angry** (territorial warnings and combat retaliation), **Sad** (wounded or hungry distress calls), **Happy** (well-fed bonded trills and feeding responses), **Mating** (well-fed adult courtship duets when a same-family adult is nearby), **Random** (ambient frontier chatter), and **Contact** (kin call-and-response).
 - **Organic Call-and-Response & Scale Pitching:** When a creature calls out, nearby same-family kin within `28` blocks answer back naturally `0.9–2.2` seconds later — letting juvenile packs, alpine flocks, and paired mates converse across valleys. Pitch scales dynamically with real age and size: Stage I juveniles chirp distinctly brighter and higher, while colossal Indeterminate Elders rumble deep across mountain passes.
 
 ---
 
-## 8. How to Read Compendium Infoboxes
+## 8. Resonant Microclimates & Localized Creature Weather
+
+The largest elemental and apex Aetherkin do not merely endure frontier weather — their thermoregulation, wing-vortices, and quartz-lined lungs actively bend the air around them into localized microclimates (`AetherWeatherManager`):
+
+- **Boreal Blizzards (`Boreal Dragon`, `Frostling`, `Glacier Strigid`):** A mature **Boreal Frost Dragon** vents endothermic cryogenic vapor through its crystalline gill-slits and frost-crowned antlers, chilling surrounding alpine air by up to **`-24°C` to `-36°C`** across a `30–65` block squall radius. The cold snap physically thickens local air density (granting the dragon stronger aerodynamic wing lift) while burying unshielded hunters in biting wind-chill unless insulated in **Boreal Frostguard** or fur-lined armor.
+- **Badlands Sandstorms (`Sirocco Drake`, `Dune Skink`):** Sun-baked **Sirocco Drakes** radiate stored solar heat from their broad amber wing-sails (`+17°C` thermal core) and whip swirling desert dust-squalls (`10–18 b/s` crosswinds) with powerful dry convective updrafts that let them soar effortlessly over arid mesas.
+- **Mountain-Coiler Thunderstorms (`Sovereign Wyrm`, `Aurelung`):** Colossal **Sovereign Wyrms** generate towering barometric updraft columns and static storm-front discharges around high summits.
+- **Forge Heat-Domes (`Kiln Drake`):** Heavy basalt **Kiln Drakes** radiate a dry `+19°C` hearth-warmth radius that wards off winter chill around settlements and smithies.
+- **External Weather Visualization Bus:** Aetherkin publishes every active creature storm zone over a zero-DLL runtime bus (`ObjectCache["aetherkin.weather.influences"]` + `aetherkin.weather.sample` + synced `aetherWeather*` entity attributes) so dedicated shader and weather visualization mods can render volumetric blizzards, storm clouds, and dust fronts natively.
+
+---
+
+## 9. How to Read Compendium Infoboxes
 
 - **Mod ID:** The exact Vintage Story entity or block code (`aetherkin:...`).
 - **Climate Window:** Worldgen and runtime temperature (`°C`) and precipitation (`0.0` arid – `1.0` rainforest) bounds directly matching the live entity configuration.

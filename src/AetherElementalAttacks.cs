@@ -147,6 +147,26 @@ namespace Aetherkin
                         cooldown = 4.8f;
                     }
                     break;
+
+                case "borealdragon":
+                    // Cryogenic frost-breath burst (strictly wild creature biology, zero player magic!)
+                    if (dist <= 12.5)
+                    {
+                        PerformBreathAttack(self, target, EnumDamageType.Frost, 8.5f, 0.26,
+                            ColorUtil.ToRgba(245, 198, 248, 255), 34, "game:sounds/weather/wind-leafy", 0.38f);
+                        cooldown = 4.4f;
+                    }
+                    break;
+
+                case "siroccodrake":
+                    // Scorching sand-squall gust (strictly wild creature biology, zero player magic!)
+                    if (dist <= 12.0)
+                    {
+                        PerformBreathAttack(self, target, EnumDamageType.Fire, 7.5f, 0.38,
+                            ColorUtil.ToRgba(240, 246, 184, 88), 32, "game:sounds/weather/wind-leafy", 0.38f);
+                        cooldown = 4.2f;
+                    }
+                    break;
             }
         }
 

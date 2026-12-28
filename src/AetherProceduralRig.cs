@@ -674,6 +674,113 @@ namespace Aetherkin
                 new[] { "Tail1", "Tail2", "Tail3" },
             },
         };
+
+        // --- Wave 4 Boreal Frost Dragon & Sirocco Desert Dragon Rig Profiles ---
+
+        public static AetherRigProfile Frostling() => new()
+        {
+            IsFlyer = false,
+            AlignToTerrainSlope = true,
+            SampleHalfLength = 0.42f,
+            SpineTurnGain = 0.28f,
+            BankRollGain = 0.07f,
+            MaxBankDeg = 8f,
+            BreathAmpDeg = 2.0f,
+            BreathFreqHz = 0.56f,
+            GazeRangeBlocks = 10f,
+            AbdomenBone = null,
+            NeckBone = null,
+            LeftEarBone = null,
+            RightEarBone = null,
+            CollarBone = null,
+            LeftWingBones = new[] { "WingL_Inner" },
+            RightWingBones = new[] { "WingR_Inner" },
+            TailChains = new[]
+            {
+                new[] { "Tail1", "Tail2" },
+            },
+            HeadChains = new[]
+            {
+                new[] { "AntlerL" },
+                new[] { "AntlerR" },
+            },
+        };
+
+        public static AetherRigProfile BorealDragon() => new()
+        {
+            IsFlyer = true,
+            AlignToTerrainSlope = false,
+            SpineTurnGain = 0.18f,
+            BankRollGain = 0.44f,
+            MaxBankDeg = 32f,
+            BreathAmpDeg = 1.4f,
+            BreathFreqHz = 0.30f,
+            GazeRangeBlocks = 20f,
+            AbdomenBone = null,
+            LeftEarBone = null,
+            RightEarBone = null,
+            CollarBone = null,
+            LeftWingBones = new[] { "WingL_Inner", "WingL_Mid", "WingL_Tip" },
+            RightWingBones = new[] { "WingR_Inner", "WingR_Mid", "WingR_Tip" },
+            TailChains = new[]
+            {
+                new[] { "Tail1", "Tail2", "Tail3", "Tail4" },
+            },
+            HeadChains = new[]
+            {
+                new[] { "AntlerL" },
+                new[] { "AntlerR" },
+            },
+        };
+
+        public static AetherRigProfile DuneSkink() => new()
+        {
+            IsFlyer = false,
+            AlignToTerrainSlope = true,
+            SampleHalfLength = 0.40f,
+            SpineTurnGain = 0.30f,
+            BankRollGain = 0.08f,
+            MaxBankDeg = 9f,
+            BreathAmpDeg = 1.9f,
+            BreathFreqHz = 0.62f,
+            GazeRangeBlocks = 10f,
+            AbdomenBone = null,
+            NeckBone = null,
+            LeftEarBone = null,
+            RightEarBone = null,
+            CollarBone = null,
+            TailChains = new[]
+            {
+                new[] { "Tail1", "Tail2" },
+            },
+        };
+
+        public static AetherRigProfile SiroccoDrake() => new()
+        {
+            IsFlyer = true,
+            AlignToTerrainSlope = false,
+            SpineTurnGain = 0.22f,
+            BankRollGain = 0.50f,
+            MaxBankDeg = 36f,
+            BreathAmpDeg = 1.3f,
+            BreathFreqHz = 0.36f,
+            GazeRangeBlocks = 18f,
+            AbdomenBone = null,
+            LeftEarBone = null,
+            RightEarBone = null,
+            CollarBone = null,
+            LeftWingBones = new[] { "WingL_Inner", "WingL_Mid", "WingL_Tip" },
+            RightWingBones = new[] { "WingR_Inner", "WingR_Mid", "WingR_Tip" },
+            TailChains = new[]
+            {
+                new[] { "Tail1", "Tail2", "Tail3", "Tail4" },
+            },
+            HeadChains = new[]
+            {
+                new[] { "HornL" },
+                new[] { "HornR" },
+            },
+        };
     }
 
     /// <summary>

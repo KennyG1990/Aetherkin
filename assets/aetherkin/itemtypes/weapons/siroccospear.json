@@ -1,0 +1,78 @@
+{
+  "code": "spear",
+  "class": "ItemSpear",
+  "tags": [
+    "weapon",
+    "weapon-melee",
+    "weapon-spear"
+  ],
+  "damagedby": [
+    "attacking"
+  ],
+  "tool": "spear",
+  "variantgroups": [
+    {
+      "code": "branch",
+      "states": [
+        "sirocco"
+      ]
+    }
+  ],
+  "behaviors": [
+    {
+      "name": "AnimationAuthoritative"
+    }
+  ],
+  "shape": {
+    "base": "game:item/tool/spear/metal-steel"
+  },
+  "textures": {
+    "ingot": {
+      "base": "aetherkin:item/weapons/sirocco-spear"
+    }
+  },
+  "heldTpIdleAnimation": "spearidle",
+  "heldRightReadyAnimation": "spearidle",
+  "heldTpHitAnimation": "spearhit",
+  "attackRange": 4.2,
+  "attackpower": 5.6,
+  "durability": 840,
+  "tooltier": 5,
+  "creativeinventory": {
+    "general": [
+      "*"
+    ],
+    "items": [
+      "*"
+    ],
+    "tools": [
+      "*"
+    ],
+    "aetherkin": [
+      "*"
+    ]
+  },
+  "attributes": {
+    "heldItemPitchFollow": 1,
+    "damage": 8.4,
+    "spearEntityCode": "game:spear-generic-steel"
+  },
+  "guiTransform": {
+    "translation": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "rotation": {
+      "x": -48,
+      "y": 40,
+      "z": -38
+    },
+    "origin": {
+      "x": 0.5,
+      "y": 0.5,
+      "z": 0.5
+    },
+    "scale": 1.15
+  }
+}

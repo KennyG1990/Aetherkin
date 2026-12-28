@@ -17,9 +17,9 @@ Unlike isolated monster packs, every creature and plant in **Aetherkin** belongs
 
 ---
 
-## Fauna Registry (Bestiary — 21 Live Species · 10 Families + Ancient Mountain-Coiler)
+## Fauna Registry (Bestiary — 25 Live Species · 12 Families + Ancient Mountain-Coiler)
 
-All twenty-one creatures are built with native Vintage Story `1.22` cuboid JSON shapes, painterly `128×128` atlases, emissive `"glow"` bioluminescence, **dynamic per-entity size scaling** (including indeterminate ancient dragons & elders), **live diets, bonding, Ascension, tactical combat & natural elemental defense, and ethical perks**, natural worldgen & runtime spawning, and tailored 5-layer `AetherProceduralRig` profiles:
+All twenty-five creatures are built with native Vintage Story `1.22` cuboid JSON shapes, painterly `128×128` atlases, emissive `"glow"` bioluminescence, **Atlas Core-parity flight physics & localized microclimate weather-forcing**, **6-mood social vocalizations**, **dynamic per-entity size scaling** (including indeterminate ancient dragons & elders), **live diets, bonding, Ascension, tactical combat & natural creature elemental defense, and ethical perks**, natural worldgen & runtime spawning, and tailored 5-layer `AetherProceduralRig` profiles:
 
 ### Stage III Ancient Colossus
 
@@ -41,6 +41,8 @@ All twenty-one creatures are built with native Vintage Story `1.22` cuboid JSON 
 | **Sylvan Testudinidae** | [Pebble Shell](fauna/pebble-shell.md) (`pebbleshell`) | [Mossback](fauna/mossback.md) (`mossback`) | Lumen / Sylvan | Surface | Pack Garden |
 | **Glacial Strigidae** | [Rime Owlet](fauna/rime-owlet.md) (`rimeowlet`) | [Glacier Strigid](fauna/glacier-strigid.md) (`glacierstrigid`) | Zephyr / Glacial | Alpine Tundra → Sky | **Yes (Sky-Mount)** |
 | **Cavern Manidae** | [Geode Kit](fauna/geode-kit.md) (`geodekit`) | [Quartzback Pangolin](fauna/quartzback.md) (`quartzback`) | Temporal / Karst | Limestone Caverns | **Yes (Land Mount)** |
+| **Boreal Draconidae** | [Frostling](fauna/frostling.md) (`frostling`) | [Boreal Dragon](fauna/boreal-dragon.md) (`borealdragon`) | Zephyr / Glacial | Glacial Peaks → Sky *(Blizzard)* | **Yes (Sky-Mount)** |
+| **Sirocco Draconidae** | [Dune Skink](fauna/dune-skink.md) (`duneskink`) | [Sirocco Drake](fauna/sirocco-drake.md) (`siroccodrake`) | Pyroclastic / Zephyr | Arid Badlands → Sky *(Sandstorm)* | **Yes (Sky-Mount)** |
 
 ---
 

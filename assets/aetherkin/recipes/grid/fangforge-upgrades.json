@@ -146,5 +146,97 @@
       "code": "fangforge:harpoonbolt-elder",
       "quantity": 6
     }
+  },
+  {
+    "enabled": false,
+    "ingredientPattern": "AS",
+    "shapeless": true,
+    "ingredients": {
+      "A": {
+        "type": "item",
+        "code": "aetherkin:armor-*-boreal",
+        "name": "part"
+      },
+      "S": {
+        "type": "item",
+        "code": "fangforge:armorsphere-*"
+      }
+    },
+    "width": 2,
+    "height": 1,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:armor-{part}-boreal",
+      "quantity": 1
+    }
+  },
+  {
+    "enabled": false,
+    "ingredientPattern": "AS",
+    "shapeless": true,
+    "ingredients": {
+      "A": {
+        "type": "item",
+        "code": "aetherkin:armor-*-sirocco",
+        "name": "part"
+      },
+      "S": {
+        "type": "item",
+        "code": "fangforge:armorsphere-*"
+      }
+    },
+    "width": 2,
+    "height": 1,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:armor-{part}-sirocco",
+      "quantity": 1
+    }
+  },
+  {
+    "enabled": false,
+    "ingredientPattern": "WJ",
+    "shapeless": true,
+    "ingredients": {
+      "W": {
+        "type": "item",
+        "code": "aetherkin:falx-*",
+        "name": "branch"
+      },
+      "J": {
+        "type": "item",
+        "code": "aetherkin:jewel-*"
+      }
+    },
+    "width": 2,
+    "height": 1,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:falx-{branch}",
+      "quantity": 1
+    }
+  },
+  {
+    "enabled": false,
+    "ingredientPattern": "WJ",
+    "shapeless": true,
+    "ingredients": {
+      "W": {
+        "type": "item",
+        "code": "aetherkin:spear-*",
+        "name": "branch"
+      },
+      "J": {
+        "type": "item",
+        "code": "aetherkin:jewel-*"
+      }
+    },
+    "width": 2,
+    "height": 1,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:spear-{branch}",
+      "quantity": 1
+    }
   }
 ]

@@ -677,6 +677,94 @@ namespace Aetherkin
         }
     }
 
+    // --- Wave 4 Climate-Shaping Boreal Frost & Sirocco Desert Dragon Families ---
+
+    /// <summary>Stage I frost-maned glacier drakeling (ascends to Boreal Dragon).</summary>
+    public class EntityFrostling : EntityAetherBase
+    {
+        float frostAccum;
+        protected override AetherRigProfile CreateRigProfile() => AetherRigProfile.Frostling();
+
+        public override void OnGameTick(float dt)
+        {
+            base.OnGameTick(dt);
+            if (Api?.Side != EnumAppSide.Client || !Alive) return;
+            if ((frostAccum += dt) < 0.30f) return;
+            frostAccum = 0f;
+            var p = new SimpleParticleProperties(1, 2, ColorUtil.ToRgba(195, 196, 248, 255),
+                new Vec3d(Pos.X - 0.32, Pos.Y + 0.22, Pos.Z - 0.32), new Vec3d(Pos.X + 0.32, Pos.Y + 0.56, Pos.Z + 0.32),
+                new Vec3f(-0.06f, -0.03f, -0.06f), new Vec3f(0.06f, 0.12f, 0.06f), 0.85f, 0.01f, 0.12f, 0.22f, EnumParticleModel.Quad);
+            p.VertexFlags = 215;
+            Api.World.SpawnParticles(p);
+        }
+    }
+
+    /// <summary>Stage II/Elder 4-legged winged Boreal Frost Dragon sky-mount &amp; blizzard-maker.</summary>
+    public class EntityBorealDragon : EntityAetherBase
+    {
+        float frostAccum;
+        public override bool ApplyGravity => !Alive;
+        protected override AetherRigProfile CreateRigProfile() => AetherRigProfile.BorealDragon();
+
+        public override void OnGameTick(float dt)
+        {
+            base.OnGameTick(dt);
+            if (Api?.Side != EnumAppSide.Client || !Alive) return;
+            if ((frostAccum += dt) < 0.16f) return;
+            frostAccum = 0f;
+            float s = Math.Max(1f, GetBehavior<EntityBehaviorAetherGrowth>()?.CurrentScale ?? 1.0f);
+            double spread = Math.Min(3.4, 0.95 * s);
+            var p = new SimpleParticleProperties(2, 3, ColorUtil.ToRgba(205, 198, 248, 255),
+                new Vec3d(Pos.X - spread, Pos.Y + 0.25, Pos.Z - spread), new Vec3d(Pos.X + spread, Pos.Y + 1.15, Pos.Z + spread),
+                new Vec3f(-0.14f, -0.06f, -0.14f), new Vec3f(0.14f, 0.14f, 0.14f), 1.15f, 0.02f, 0.16f, 0.32f, EnumParticleModel.Quad);
+            p.VertexFlags = 225;
+            Api.World.SpawnParticles(p);
+        }
+    }
+
+    /// <summary>Stage I copper heat-finned desert drakeling (ascends to Sirocco Drake).</summary>
+    public class EntityDuneSkink : EntityAetherBase
+    {
+        float dustAccum;
+        protected override AetherRigProfile CreateRigProfile() => AetherRigProfile.DuneSkink();
+
+        public override void OnGameTick(float dt)
+        {
+            base.OnGameTick(dt);
+            if (Api?.Side != EnumAppSide.Client || !Alive) return;
+            if ((dustAccum += dt) < 0.32f) return;
+            dustAccum = 0f;
+            var p = new SimpleParticleProperties(1, 2, ColorUtil.ToRgba(185, 242, 188, 96),
+                new Vec3d(Pos.X - 0.30, Pos.Y + 0.18, Pos.Z - 0.30), new Vec3d(Pos.X + 0.30, Pos.Y + 0.48, Pos.Z + 0.30),
+                new Vec3f(-0.07f, 0.06f, -0.07f), new Vec3f(0.07f, 0.20f, 0.07f), 0.78f, -0.01f, 0.12f, 0.22f, EnumParticleModel.Quad);
+            p.VertexFlags = 180;
+            Api.World.SpawnParticles(p);
+        }
+    }
+
+    /// <summary>Stage II/Elder high-aspect sun-sail Sirocco Desert Dragon sky-mount &amp; sandstorm-maker.</summary>
+    public class EntitySiroccoDrake : EntityAetherBase
+    {
+        float sandAccum;
+        public override bool ApplyGravity => !Alive;
+        protected override AetherRigProfile CreateRigProfile() => AetherRigProfile.SiroccoDrake();
+
+        public override void OnGameTick(float dt)
+        {
+            base.OnGameTick(dt);
+            if (Api?.Side != EnumAppSide.Client || !Alive) return;
+            if ((sandAccum += dt) < 0.18f) return;
+            sandAccum = 0f;
+            float s = Math.Max(1f, GetBehavior<EntityBehaviorAetherGrowth>()?.CurrentScale ?? 1.0f);
+            double spread = Math.Min(3.2, 0.90 * s);
+            var p = new SimpleParticleProperties(2, 3, ColorUtil.ToRgba(195, 248, 198, 102),
+                new Vec3d(Pos.X - spread, Pos.Y + 0.20, Pos.Z - spread), new Vec3d(Pos.X + spread, Pos.Y + 1.05, Pos.Z + spread),
+                new Vec3f(-0.16f, 0.05f, -0.16f), new Vec3f(0.16f, 0.22f, 0.16f), 1.05f, -0.01f, 0.16f, 0.32f, EnumParticleModel.Quad);
+            p.VertexFlags = 200;
+            Api.World.SpawnParticles(p);
+        }
+    }
+
     /// <summary>
     /// Atlas Core-parity physics-integrated flight controller for all flying Aetherkin:
     ///   - Class I (`AerodynamicWing`): True aerodynamic wing lift, induced drag, real stall speed,
@@ -816,8 +904,8 @@ namespace Aetherkin
                 return;
             }
 
-            // Check external harpoon/rope tether forces (Atlas Core #81 or Fang & Forge)
-            bool hasExternalTether = AetherAtlasBridge.TryReadExternalTetherForce(entity, out Vec3d tetherForceN, out float tetherStrain, out Vec3d tetherAnchor);
+            // Check external harpoon/rope tether forces (shipped Atlas Core #81 `atlasTetherFx/Fy/Fz/N` or Fang & Forge)
+            bool hasExternalTether = AetherAtlasBridge.TryReadExternalTetherForce(entity, out Vec3d tetherForceN, out float tetherStrain, out Vec3d tetherAnchor, out bool tetherAppliedByAtlas);
             if (tetherRoarCooldown > 0f) tetherRoarCooldown -= stepDt;
 
             // Classic passive rope hanging (no dynamic tether force): yield cleanly to Atlas Core RopeYard
@@ -828,10 +916,11 @@ namespace Aetherkin
             }
 
             // 1. Sample exact Atlas Core parity atmosphere (throttled ~4 Hz + shared ship atmosphere when aboard!)
+            // Exclude own entityId from localized weather sampling so a dragon never rides a perpetual-motion self-updraft!
             if ((atmoSampleAccum += stepDt) >= 0.25f)
             {
                 atmoSampleAccum = 0f;
-                AetherAtmosphere.SampleAt(entity.World, entity.Pos.XYZ, out cachedOutsideC, out cachedAirDensity, out cachedWind, out cachedRidgeUpdraft);
+                AetherAtmosphere.SampleAt(entity.World, entity.Pos.XYZ, out cachedOutsideC, out cachedAirDensity, out cachedWind, out cachedRidgeUpdraft, entity.Pos.Dimension, entity.EntityId);
                 if (AetherAtlasBridge.TryGetAboardShip(entity, out _, out double shipRho, out var shipWind))
                 {
                     if (!double.IsNaN(shipRho)) cachedAirDensity = shipRho;
@@ -918,7 +1007,7 @@ namespace Aetherkin
                 else if (provokedTarget != null)
                 {
                     string sp = entity.Code?.Path ?? "";
-                    bool isApexFlyer = sp is "sovereignwyrm" or "aurelung" or "prismwyvern" or "glacierstrigid";
+                    bool isApexFlyer = sp is "sovereignwyrm" or "aurelung" or "prismwyvern" or "glacierstrigid" or "borealdragon" or "siroccodrake";
                     if (isApexFlyer)
                     {
                         double combatOrbit = Math.Max(6.5, 4.5 + scale * 1.4);
@@ -1155,33 +1244,42 @@ namespace Aetherkin
             }
 
             // 5. Quadratic aerodynamic drag opposing relative airflow (exact Atlas Core q = 0.5 * rho * v^2 * C_D * S!)
+            // Torn/grounded wings have reduced canopy area and cannot parachute on weak updrafts!
             if (totalAirspeed > 0.05)
             {
+                double dragArea = (wingsShredded || combatGrounded) ? areaEff * 0.42 : areaEff;
                 double inducedDragCoeff = aero.AspectRatio > 0.5 ? (0.35 / (Math.PI * 0.85 * aero.AspectRatio)) : 0.02;
                 double cd = aero.DragCoeff + inducedDragCoeff;
-                double dragMag = 0.5 * rho * totalAirspeed * (totalAirspeed + 0.5) * areaEff * cd;
+                double dragMag = 0.5 * rho * totalAirspeed * (totalAirspeed + 0.5) * dragArea * cd;
                 // Stability cap so drag never overshoots zero airspeed in one tick (mirrors AtlasCore Forces.Drag)
                 double maxDrag = totalMassKg * totalAirspeed / Math.Max(0.02, stepDt) * 0.45;
                 if (dragMag > maxDrag) dragMag = maxDrag;
                 fxN -= dragMag * (relVx / totalAirspeed);
-                fyN -= dragMag * (relVy / totalAirspeed);
+                double vertDragN = -dragMag * (relVy / totalAirspeed);
+                if ((wingsShredded || combatGrounded) && vertDragN > 0.0) vertDragN *= 0.25;
+                fyN += vertDragN;
                 fzN -= dragMag * (relVz / totalAirspeed);
             }
 
             // 5.5. External Harpoon / Rope Tether Force (Newton's 3rd-Law coupling with Atlas Core ships & Fang & Forge winches!)
+            // When Atlas Core #81 RopeYard already integrated dv directly into Pos.Motion (`tetherAppliedByAtlas == true`),
+            // avoid double-applying F/m while still driving struggle effort & procedural rig tension!
             if (hasExternalTether && tetherForceN != null)
             {
-                double maxTetherAccel = 22.0; // Anti-Clang bound: real tether pull cannot exceed 22 m/s^2 on the flyer
-                double maxTetherForceN = totalMassKg * maxTetherAccel;
-                double mag = tetherForceN.Length();
-                if (mag > 1e-3 && double.IsFinite(mag))
+                if (!tetherAppliedByAtlas)
                 {
-                    double scaleF = mag > maxTetherForceN ? (maxTetherForceN / mag) : 1.0;
-                    fxN += tetherForceN.X * scaleF;
-                    fyN += tetherForceN.Y * scaleF;
-                    fzN += tetherForceN.Z * scaleF;
-                    effortOut = Math.Max(effortOut, Math.Clamp(tetherStrain, 0.35, 1.0));
+                    double maxTetherAccel = 22.0; // Anti-Clang bound: real tether pull cannot exceed 22 m/s^2 on the flyer
+                    double maxTetherForceN = totalMassKg * maxTetherAccel;
+                    double mag = tetherForceN.Length();
+                    if (mag > 1e-3 && double.IsFinite(mag))
+                    {
+                        double scaleF = mag > maxTetherForceN ? (maxTetherForceN / mag) : 1.0;
+                        fxN += tetherForceN.X * scaleF;
+                        fyN += tetherForceN.Y * scaleF;
+                        fzN += tetherForceN.Z * scaleF;
+                    }
                 }
+                effortOut = Math.Max(effortOut, Math.Clamp(tetherStrain, 0.35, 1.0));
             }
 
             // 6. Integrate real acceleration a = F / m into VS Motion

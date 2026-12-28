@@ -1,0 +1,2825 @@
+{
+  "editor": {
+    "collapsedPaths": "",
+    "allAngles": true,
+    "entityTextureMode": false
+  },
+  "textureWidth": 128,
+  "textureHeight": 128,
+  "textureSizes": {
+    "skin": [
+      128,
+      128
+    ]
+  },
+  "textures": {
+    "skin": "aetherkin:entity/lumenmoth"
+  },
+  "elements": [
+    {
+      "name": "Origin",
+      "from": [
+        8.0,
+        0.0,
+        8.0
+      ],
+      "to": [
+        8.0,
+        0.0,
+        8.0
+      ],
+      "rotationOrigin": [
+        8.0,
+        0.0,
+        8.0
+      ],
+      "faces": {},
+      "children": [
+        {
+          "name": "Body",
+          "from": [
+            -5.4,
+            8.2,
+            -3.8
+          ],
+          "to": [
+            5.8,
+            14.2,
+            3.8
+          ],
+          "rotationOrigin": [
+            0.2,
+            11.2,
+            0.0
+          ],
+          "faces": {
+            "north": {
+              "texture": "#skin",
+              "uv": [
+                1,
+                1,
+                15,
+                15
+              ]
+            },
+            "east": {
+              "texture": "#skin",
+              "uv": [
+                1,
+                1,
+                15,
+                15
+              ]
+            },
+            "south": {
+              "texture": "#skin",
+              "uv": [
+                1,
+                1,
+                15,
+                15
+              ]
+            },
+            "west": {
+              "texture": "#skin",
+              "uv": [
+                1,
+                1,
+                15,
+                15
+              ]
+            },
+            "up": {
+              "texture": "#skin",
+              "uv": [
+                1,
+                1,
+                15,
+                15
+              ]
+            },
+            "down": {
+              "texture": "#skin",
+              "uv": [
+                1,
+                1,
+                15,
+                15
+              ]
+            }
+          },
+          "attachmentpoints": [
+            {
+              "code": "Center",
+              "posX": "5.6",
+              "posY": "3.0",
+              "posZ": "3.8",
+              "rotationX": "0.0",
+              "rotationY": "0.0",
+              "rotationZ": "0.0"
+            }
+          ],
+          "children": [
+            {
+              "name": "FluffCollar",
+              "from": [
+                -1.0,
+                -0.4,
+                -0.5
+              ],
+              "to": [
+                3.4,
+                6.4,
+                8.1
+              ],
+              "rotationOrigin": [
+                1.2,
+                3.0,
+                3.8
+              ],
+              "faces": {
+                "north": {
+                  "texture": "#skin",
+                  "uv": [
+                    1,
+                    1,
+                    15,
+                    15
+                  ]
+                },
+                "east": {
+                  "texture": "#skin",
+                  "uv": [
+                    1,
+                    1,
+                    15,
+                    15
+                  ]
+                },
+                "south": {
+                  "texture": "#skin",
+                  "uv": [
+                    1,
+                    1,
+                    15,
+                    15
+                  ]
+                },
+                "west": {
+                  "texture": "#skin",
+                  "uv": [
+                    1,
+                    1,
+                    15,
+                    15
+                  ]
+                },
+                "up": {
+                  "texture": "#skin",
+                  "uv": [
+                    1,
+                    1,
+                    15,
+                    15
+                  ]
+                },
+                "down": {
+                  "texture": "#skin",
+                  "uv": [
+                    1,
+                    1,
+                    15,
+                    15
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Leg1L",
+              "from": [
+                1.6,
+                -2.6,
+                5.2
+              ],
+              "to": [
+                3.0,
+                0.6,
+                6.6
+              ],
+              "rotationOrigin": [
+                2.3,
+                -1.0,
+                5.9
+              ],
+              "faces": {
+                "north": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                },
+                "east": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                },
+                "south": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                },
+                "west": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                },
+                "up": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                },
+                "down": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                }
+              },
+              "rotationX": 14.0,
+              "rotationZ": -18.0
+            },
+            {
+              "name": "Leg1R",
+              "from": [
+                1.6,
+                -2.6,
+                1.0
+              ],
+              "to": [
+                3.0,
+                0.6,
+                2.4
+              ],
+              "rotationOrigin": [
+                2.3,
+                -1.0,
+                1.7
+              ],
+              "faces": {
+                "north": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                },
+                "east": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                },
+                "south": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                },
+                "west": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                },
+                "up": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                },
+                "down": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                }
+              },
+              "rotationX": -14.0,
+              "rotationZ": -18.0
+            },
+            {
+              "name": "Leg2L",
+              "from": [
+                4.8,
+                -2.8,
+                5.2
+              ],
+              "to": [
+                6.2,
+                0.6,
+                6.6
+              ],
+              "rotationOrigin": [
+                5.5,
+                -1.1,
+                5.9
+              ],
+              "faces": {
+                "north": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                },
+                "east": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                },
+                "south": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                },
+                "west": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                },
+                "up": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                },
+                "down": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                }
+              },
+              "rotationX": 14.0,
+              "rotationZ": 12.0
+            },
+            {
+              "name": "Leg2R",
+              "from": [
+                4.8,
+                -2.8,
+                1.0
+              ],
+              "to": [
+                6.2,
+                0.6,
+                2.4
+              ],
+              "rotationOrigin": [
+                5.5,
+                -1.1,
+                1.7
+              ],
+              "faces": {
+                "north": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                },
+                "east": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                },
+                "south": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                },
+                "west": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                },
+                "up": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                },
+                "down": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                }
+              },
+              "rotationX": -14.0,
+              "rotationZ": 12.0
+            },
+            {
+              "name": "Leg3L",
+              "from": [
+                7.8,
+                -2.6,
+                5.0
+              ],
+              "to": [
+                9.2,
+                0.6,
+                6.4
+              ],
+              "rotationOrigin": [
+                8.5,
+                -1.0,
+                5.7
+              ],
+              "faces": {
+                "north": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                },
+                "east": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                },
+                "south": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                },
+                "west": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                },
+                "up": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                },
+                "down": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                }
+              },
+              "rotationX": 14.0,
+              "rotationZ": 26.0
+            },
+            {
+              "name": "Leg3R",
+              "from": [
+                7.8,
+                -2.6,
+                1.2
+              ],
+              "to": [
+                9.2,
+                0.6,
+                2.6
+              ],
+              "rotationOrigin": [
+                8.5,
+                -1.0,
+                1.9
+              ],
+              "faces": {
+                "north": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                },
+                "east": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                },
+                "south": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                },
+                "west": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                },
+                "up": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                },
+                "down": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                }
+              },
+              "rotationX": -14.0,
+              "rotationZ": 26.0
+            },
+            {
+              "name": "WingL_Inner",
+              "from": [
+                -1.2,
+                3.4,
+                7.6
+              ],
+              "to": [
+                8.6,
+                4.4,
+                21.6
+              ],
+              "rotationOrigin": [
+                2.6,
+                3.9,
+                7.8
+              ],
+              "faces": {
+                "north": {
+                  "texture": "#skin",
+                  "uv": [
+                    33,
+                    1,
+                    47,
+                    15
+                  ]
+                },
+                "east": {
+                  "texture": "#skin",
+                  "uv": [
+                    33,
+                    1,
+                    47,
+                    15
+                  ]
+                },
+                "south": {
+                  "texture": "#skin",
+                  "uv": [
+                    33,
+                    1,
+                    47,
+                    15
+                  ]
+                },
+                "west": {
+                  "texture": "#skin",
+                  "uv": [
+                    33,
+                    1,
+                    47,
+                    15
+                  ]
+                },
+                "up": {
+                  "texture": "#skin",
+                  "uv": [
+                    33,
+                    1,
+                    47,
+                    15
+                  ]
+                },
+                "down": {
+                  "texture": "#skin",
+                  "uv": [
+                    33,
+                    1,
+                    47,
+                    15
+                  ]
+                }
+              },
+              "rotationX": -14.0,
+              "rotationY": 6.0,
+              "children": [
+                {
+                  "name": "WingL_Outer",
+                  "from": [
+                    -1.4,
+                    -0.1,
+                    13.4
+                  ],
+                  "to": [
+                    8.4,
+                    0.85,
+                    26.0
+                  ],
+                  "rotationOrigin": [
+                    2.4,
+                    0.4,
+                    13.6
+                  ],
+                  "faces": {
+                    "north": {
+                      "texture": "#skin",
+                      "uv": [
+                        49,
+                        1,
+                        63,
+                        15
+                      ]
+                    },
+                    "east": {
+                      "texture": "#skin",
+                      "uv": [
+                        49,
+                        1,
+                        63,
+                        15
+                      ]
+                    },
+                    "south": {
+                      "texture": "#skin",
+                      "uv": [
+                        49,
+                        1,
+                        63,
+                        15
+                      ]
+                    },
+                    "west": {
+                      "texture": "#skin",
+                      "uv": [
+                        49,
+                        1,
+                        63,
+                        15
+                      ]
+                    },
+                    "up": {
+                      "texture": "#skin",
+                      "uv": [
+                        49,
+                        1,
+                        63,
+                        15
+                      ]
+                    },
+                    "down": {
+                      "texture": "#skin",
+                      "uv": [
+                        49,
+                        1,
+                        63,
+                        15
+                      ]
+                    }
+                  },
+                  "rotationX": -10.0,
+                  "rotationY": 12.0,
+                  "children": [
+                    {
+                      "name": "EyeSpotL",
+                      "from": [
+                        2.4,
+                        -0.12,
+                        4.2
+                      ],
+                      "to": [
+                        5.8,
+                        1.0,
+                        8.0
+                      ],
+                      "rotationOrigin": [
+                        4.1,
+                        0.44,
+                        6.1
+                      ],
+                      "faces": {
+                        "north": {
+                          "texture": "#skin",
+                          "uv": [
+                            65,
+                            1,
+                            79,
+                            15
+                          ],
+                          "glow": 225
+                        },
+                        "east": {
+                          "texture": "#skin",
+                          "uv": [
+                            65,
+                            1,
+                            79,
+                            15
+                          ],
+                          "glow": 225
+                        },
+                        "south": {
+                          "texture": "#skin",
+                          "uv": [
+                            65,
+                            1,
+                            79,
+                            15
+                          ],
+                          "glow": 225
+                        },
+                        "west": {
+                          "texture": "#skin",
+                          "uv": [
+                            65,
+                            1,
+                            79,
+                            15
+                          ],
+                          "glow": 225
+                        },
+                        "up": {
+                          "texture": "#skin",
+                          "uv": [
+                            65,
+                            1,
+                            79,
+                            15
+                          ],
+                          "glow": 225
+                        },
+                        "down": {
+                          "texture": "#skin",
+                          "uv": [
+                            65,
+                            1,
+                            79,
+                            15
+                          ],
+                          "glow": 225
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "WingR_Inner",
+              "from": [
+                -1.2,
+                3.4,
+                -14.0
+              ],
+              "to": [
+                8.6,
+                4.4,
+                0.0
+              ],
+              "rotationOrigin": [
+                2.6,
+                3.9,
+                -0.2
+              ],
+              "faces": {
+                "north": {
+                  "texture": "#skin",
+                  "uv": [
+                    33,
+                    1,
+                    47,
+                    15
+                  ]
+                },
+                "east": {
+                  "texture": "#skin",
+                  "uv": [
+                    33,
+                    1,
+                    47,
+                    15
+                  ]
+                },
+                "south": {
+                  "texture": "#skin",
+                  "uv": [
+                    33,
+                    1,
+                    47,
+                    15
+                  ]
+                },
+                "west": {
+                  "texture": "#skin",
+                  "uv": [
+                    33,
+                    1,
+                    47,
+                    15
+                  ]
+                },
+                "up": {
+                  "texture": "#skin",
+                  "uv": [
+                    33,
+                    1,
+                    47,
+                    15
+                  ]
+                },
+                "down": {
+                  "texture": "#skin",
+                  "uv": [
+                    33,
+                    1,
+                    47,
+                    15
+                  ]
+                }
+              },
+              "rotationX": 14.0,
+              "rotationY": -6.0,
+              "children": [
+                {
+                  "name": "WingR_Outer",
+                  "from": [
+                    -1.4,
+                    -0.1,
+                    -12.0
+                  ],
+                  "to": [
+                    8.4,
+                    0.85,
+                    0.6
+                  ],
+                  "rotationOrigin": [
+                    2.4,
+                    0.4,
+                    0.2
+                  ],
+                  "faces": {
+                    "north": {
+                      "texture": "#skin",
+                      "uv": [
+                        49,
+                        1,
+                        63,
+                        15
+                      ]
+                    },
+                    "east": {
+                      "texture": "#skin",
+                      "uv": [
+                        49,
+                        1,
+                        63,
+                        15
+                      ]
+                    },
+                    "south": {
+                      "texture": "#skin",
+                      "uv": [
+                        49,
+                        1,
+                        63,
+                        15
+                      ]
+                    },
+                    "west": {
+                      "texture": "#skin",
+                      "uv": [
+                        49,
+                        1,
+                        63,
+                        15
+                      ]
+                    },
+                    "up": {
+                      "texture": "#skin",
+                      "uv": [
+                        49,
+                        1,
+                        63,
+                        15
+                      ]
+                    },
+                    "down": {
+                      "texture": "#skin",
+                      "uv": [
+                        49,
+                        1,
+                        63,
+                        15
+                      ]
+                    }
+                  },
+                  "rotationX": 10.0,
+                  "rotationY": -12.0,
+                  "children": [
+                    {
+                      "name": "EyeSpotR",
+                      "from": [
+                        2.4,
+                        -0.12,
+                        4.2
+                      ],
+                      "to": [
+                        5.8,
+                        1.0,
+                        8.0
+                      ],
+                      "rotationOrigin": [
+                        4.1,
+                        0.44,
+                        6.1
+                      ],
+                      "faces": {
+                        "north": {
+                          "texture": "#skin",
+                          "uv": [
+                            65,
+                            1,
+                            79,
+                            15
+                          ],
+                          "glow": 225
+                        },
+                        "east": {
+                          "texture": "#skin",
+                          "uv": [
+                            65,
+                            1,
+                            79,
+                            15
+                          ],
+                          "glow": 225
+                        },
+                        "south": {
+                          "texture": "#skin",
+                          "uv": [
+                            65,
+                            1,
+                            79,
+                            15
+                          ],
+                          "glow": 225
+                        },
+                        "west": {
+                          "texture": "#skin",
+                          "uv": [
+                            65,
+                            1,
+                            79,
+                            15
+                          ],
+                          "glow": 225
+                        },
+                        "up": {
+                          "texture": "#skin",
+                          "uv": [
+                            65,
+                            1,
+                            79,
+                            15
+                          ],
+                          "glow": 225
+                        },
+                        "down": {
+                          "texture": "#skin",
+                          "uv": [
+                            65,
+                            1,
+                            79,
+                            15
+                          ],
+                          "glow": 225
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "HindWingL",
+              "from": [
+                7.4,
+                2.8,
+                7.2
+              ],
+              "to": [
+                16.2,
+                3.6,
+                21.7
+              ],
+              "rotationOrigin": [
+                8.2,
+                3.2,
+                7.4
+              ],
+              "faces": {
+                "north": {
+                  "texture": "#skin",
+                  "uv": [
+                    49,
+                    1,
+                    63,
+                    15
+                  ]
+                },
+                "east": {
+                  "texture": "#skin",
+                  "uv": [
+                    49,
+                    1,
+                    63,
+                    15
+                  ]
+                },
+                "south": {
+                  "texture": "#skin",
+                  "uv": [
+                    49,
+                    1,
+                    63,
+                    15
+                  ]
+                },
+                "west": {
+                  "texture": "#skin",
+                  "uv": [
+                    49,
+                    1,
+                    63,
+                    15
+                  ]
+                },
+                "up": {
+                  "texture": "#skin",
+                  "uv": [
+                    49,
+                    1,
+                    63,
+                    15
+                  ]
+                },
+                "down": {
+                  "texture": "#skin",
+                  "uv": [
+                    49,
+                    1,
+                    63,
+                    15
+                  ]
+                }
+              },
+              "rotationX": -6.0,
+              "rotationY": 18.0,
+              "children": [
+                {
+                  "name": "HindSpotL",
+                  "from": [
+                    2.8,
+                    -0.1,
+                    6.2
+                  ],
+                  "to": [
+                    5.6,
+                    0.9,
+                    9.2
+                  ],
+                  "rotationOrigin": [
+                    4.2,
+                    0.4,
+                    7.7
+                  ],
+                  "faces": {
+                    "north": {
+                      "texture": "#skin",
+                      "uv": [
+                        65,
+                        1,
+                        79,
+                        15
+                      ],
+                      "glow": 210
+                    },
+                    "east": {
+                      "texture": "#skin",
+                      "uv": [
+                        65,
+                        1,
+                        79,
+                        15
+                      ],
+                      "glow": 210
+                    },
+                    "south": {
+                      "texture": "#skin",
+                      "uv": [
+                        65,
+                        1,
+                        79,
+                        15
+                      ],
+                      "glow": 210
+                    },
+                    "west": {
+                      "texture": "#skin",
+                      "uv": [
+                        65,
+                        1,
+                        79,
+                        15
+                      ],
+                      "glow": 210
+                    },
+                    "up": {
+                      "texture": "#skin",
+                      "uv": [
+                        65,
+                        1,
+                        79,
+                        15
+                      ],
+                      "glow": 210
+                    },
+                    "down": {
+                      "texture": "#skin",
+                      "uv": [
+                        65,
+                        1,
+                        79,
+                        15
+                      ],
+                      "glow": 210
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "name": "HindWingR",
+              "from": [
+                7.4,
+                2.8,
+                -14.1
+              ],
+              "to": [
+                16.2,
+                3.6,
+                0.4
+              ],
+              "rotationOrigin": [
+                8.2,
+                3.2,
+                0.2
+              ],
+              "faces": {
+                "north": {
+                  "texture": "#skin",
+                  "uv": [
+                    49,
+                    1,
+                    63,
+                    15
+                  ]
+                },
+                "east": {
+                  "texture": "#skin",
+                  "uv": [
+                    49,
+                    1,
+                    63,
+                    15
+                  ]
+                },
+                "south": {
+                  "texture": "#skin",
+                  "uv": [
+                    49,
+                    1,
+                    63,
+                    15
+                  ]
+                },
+                "west": {
+                  "texture": "#skin",
+                  "uv": [
+                    49,
+                    1,
+                    63,
+                    15
+                  ]
+                },
+                "up": {
+                  "texture": "#skin",
+                  "uv": [
+                    49,
+                    1,
+                    63,
+                    15
+                  ]
+                },
+                "down": {
+                  "texture": "#skin",
+                  "uv": [
+                    49,
+                    1,
+                    63,
+                    15
+                  ]
+                }
+              },
+              "rotationX": 6.0,
+              "rotationY": -18.0,
+              "children": [
+                {
+                  "name": "HindSpotR",
+                  "from": [
+                    2.8,
+                    -0.1,
+                    5.3
+                  ],
+                  "to": [
+                    5.6,
+                    0.9,
+                    8.3
+                  ],
+                  "rotationOrigin": [
+                    4.2,
+                    0.4,
+                    6.8
+                  ],
+                  "faces": {
+                    "north": {
+                      "texture": "#skin",
+                      "uv": [
+                        65,
+                        1,
+                        79,
+                        15
+                      ],
+                      "glow": 210
+                    },
+                    "east": {
+                      "texture": "#skin",
+                      "uv": [
+                        65,
+                        1,
+                        79,
+                        15
+                      ],
+                      "glow": 210
+                    },
+                    "south": {
+                      "texture": "#skin",
+                      "uv": [
+                        65,
+                        1,
+                        79,
+                        15
+                      ],
+                      "glow": 210
+                    },
+                    "west": {
+                      "texture": "#skin",
+                      "uv": [
+                        65,
+                        1,
+                        79,
+                        15
+                      ],
+                      "glow": 210
+                    },
+                    "up": {
+                      "texture": "#skin",
+                      "uv": [
+                        65,
+                        1,
+                        79,
+                        15
+                      ],
+                      "glow": 210
+                    },
+                    "down": {
+                      "texture": "#skin",
+                      "uv": [
+                        65,
+                        1,
+                        79,
+                        15
+                      ],
+                      "glow": 210
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Saddle",
+              "from": [
+                2.4,
+                5.6,
+                0.6
+              ],
+              "to": [
+                9.4,
+                7.0,
+                7.0
+              ],
+              "rotationOrigin": [
+                5.9,
+                6.3,
+                3.8
+              ],
+              "faces": {
+                "north": {
+                  "texture": "#skin",
+                  "uv": [
+                    113,
+                    1,
+                    127,
+                    15
+                  ]
+                },
+                "east": {
+                  "texture": "#skin",
+                  "uv": [
+                    113,
+                    1,
+                    127,
+                    15
+                  ]
+                },
+                "south": {
+                  "texture": "#skin",
+                  "uv": [
+                    113,
+                    1,
+                    127,
+                    15
+                  ]
+                },
+                "west": {
+                  "texture": "#skin",
+                  "uv": [
+                    113,
+                    1,
+                    127,
+                    15
+                  ]
+                },
+                "up": {
+                  "texture": "#skin",
+                  "uv": [
+                    113,
+                    1,
+                    127,
+                    15
+                  ]
+                },
+                "down": {
+                  "texture": "#skin",
+                  "uv": [
+                    113,
+                    1,
+                    127,
+                    15
+                  ]
+                }
+              },
+              "attachmentpoints": [
+                {
+                  "code": "Rider",
+                  "posX": "3.5",
+                  "posY": "1.8",
+                  "posZ": "3.2",
+                  "rotationX": "0.0",
+                  "rotationY": "0.0",
+                  "rotationZ": "0.0"
+                }
+              ]
+            },
+            {
+              "name": "Head",
+              "from": [
+                -4.2,
+                0.8,
+                1.5
+              ],
+              "to": [
+                0.6,
+                5.2,
+                6.1
+              ],
+              "rotationOrigin": [
+                0.2,
+                2.8,
+                3.8
+              ],
+              "faces": {
+                "north": {
+                  "texture": "#skin",
+                  "uv": [
+                    1,
+                    1,
+                    15,
+                    15
+                  ]
+                },
+                "east": {
+                  "texture": "#skin",
+                  "uv": [
+                    1,
+                    1,
+                    15,
+                    15
+                  ]
+                },
+                "south": {
+                  "texture": "#skin",
+                  "uv": [
+                    1,
+                    1,
+                    15,
+                    15
+                  ]
+                },
+                "west": {
+                  "texture": "#skin",
+                  "uv": [
+                    1,
+                    1,
+                    15,
+                    15
+                  ]
+                },
+                "up": {
+                  "texture": "#skin",
+                  "uv": [
+                    1,
+                    1,
+                    15,
+                    15
+                  ]
+                },
+                "down": {
+                  "texture": "#skin",
+                  "uv": [
+                    1,
+                    1,
+                    15,
+                    15
+                  ]
+                }
+              },
+              "children": [
+                {
+                  "name": "EyeL",
+                  "from": [
+                    -0.5,
+                    1.1,
+                    3.8
+                  ],
+                  "to": [
+                    1.7,
+                    3.3,
+                    5.0
+                  ],
+                  "rotationOrigin": [
+                    0.6,
+                    2.2,
+                    4.4
+                  ],
+                  "faces": {
+                    "north": {
+                      "texture": "#skin",
+                      "uv": [
+                        97,
+                        1,
+                        111,
+                        15
+                      ],
+                      "glow": 165
+                    },
+                    "east": {
+                      "texture": "#skin",
+                      "uv": [
+                        97,
+                        1,
+                        111,
+                        15
+                      ],
+                      "glow": 165
+                    },
+                    "south": {
+                      "texture": "#skin",
+                      "uv": [
+                        97,
+                        1,
+                        111,
+                        15
+                      ],
+                      "glow": 165
+                    },
+                    "west": {
+                      "texture": "#skin",
+                      "uv": [
+                        97,
+                        1,
+                        111,
+                        15
+                      ],
+                      "glow": 165
+                    },
+                    "up": {
+                      "texture": "#skin",
+                      "uv": [
+                        97,
+                        1,
+                        111,
+                        15
+                      ],
+                      "glow": 165
+                    },
+                    "down": {
+                      "texture": "#skin",
+                      "uv": [
+                        97,
+                        1,
+                        111,
+                        15
+                      ],
+                      "glow": 165
+                    }
+                  }
+                },
+                {
+                  "name": "EyeR",
+                  "from": [
+                    -0.5,
+                    1.1,
+                    -0.4
+                  ],
+                  "to": [
+                    1.7,
+                    3.3,
+                    0.8
+                  ],
+                  "rotationOrigin": [
+                    0.6,
+                    2.2,
+                    0.2
+                  ],
+                  "faces": {
+                    "north": {
+                      "texture": "#skin",
+                      "uv": [
+                        97,
+                        1,
+                        111,
+                        15
+                      ],
+                      "glow": 165
+                    },
+                    "east": {
+                      "texture": "#skin",
+                      "uv": [
+                        97,
+                        1,
+                        111,
+                        15
+                      ],
+                      "glow": 165
+                    },
+                    "south": {
+                      "texture": "#skin",
+                      "uv": [
+                        97,
+                        1,
+                        111,
+                        15
+                      ],
+                      "glow": 165
+                    },
+                    "west": {
+                      "texture": "#skin",
+                      "uv": [
+                        97,
+                        1,
+                        111,
+                        15
+                      ],
+                      "glow": 165
+                    },
+                    "up": {
+                      "texture": "#skin",
+                      "uv": [
+                        97,
+                        1,
+                        111,
+                        15
+                      ],
+                      "glow": 165
+                    },
+                    "down": {
+                      "texture": "#skin",
+                      "uv": [
+                        97,
+                        1,
+                        111,
+                        15
+                      ],
+                      "glow": 165
+                    }
+                  }
+                },
+                {
+                  "name": "AntennaL_Base",
+                  "from": [
+                    0.2,
+                    3.2,
+                    3.1
+                  ],
+                  "to": [
+                    1.2,
+                    7.6,
+                    4.5
+                  ],
+                  "rotationOrigin": [
+                    0.7,
+                    3.4,
+                    3.8
+                  ],
+                  "faces": {
+                    "north": {
+                      "texture": "#skin",
+                      "uv": [
+                        81,
+                        1,
+                        95,
+                        15
+                      ]
+                    },
+                    "east": {
+                      "texture": "#skin",
+                      "uv": [
+                        81,
+                        1,
+                        95,
+                        15
+                      ]
+                    },
+                    "south": {
+                      "texture": "#skin",
+                      "uv": [
+                        81,
+                        1,
+                        95,
+                        15
+                      ]
+                    },
+                    "west": {
+                      "texture": "#skin",
+                      "uv": [
+                        81,
+                        1,
+                        95,
+                        15
+                      ]
+                    },
+                    "up": {
+                      "texture": "#skin",
+                      "uv": [
+                        81,
+                        1,
+                        95,
+                        15
+                      ]
+                    },
+                    "down": {
+                      "texture": "#skin",
+                      "uv": [
+                        81,
+                        1,
+                        95,
+                        15
+                      ]
+                    }
+                  },
+                  "rotationX": 26.0,
+                  "rotationY": -14.0,
+                  "rotationZ": -24.0,
+                  "children": [
+                    {
+                      "name": "AntennaL_Tip",
+                      "from": [
+                        -0.2,
+                        4.1,
+                        -0.3
+                      ],
+                      "to": [
+                        1.1,
+                        7.8,
+                        1.8
+                      ],
+                      "rotationOrigin": [
+                        0.5,
+                        4.3,
+                        0.7
+                      ],
+                      "faces": {
+                        "north": {
+                          "texture": "#skin",
+                          "uv": [
+                            81,
+                            1,
+                            95,
+                            15
+                          ]
+                        },
+                        "east": {
+                          "texture": "#skin",
+                          "uv": [
+                            81,
+                            1,
+                            95,
+                            15
+                          ]
+                        },
+                        "south": {
+                          "texture": "#skin",
+                          "uv": [
+                            81,
+                            1,
+                            95,
+                            15
+                          ]
+                        },
+                        "west": {
+                          "texture": "#skin",
+                          "uv": [
+                            81,
+                            1,
+                            95,
+                            15
+                          ]
+                        },
+                        "up": {
+                          "texture": "#skin",
+                          "uv": [
+                            81,
+                            1,
+                            95,
+                            15
+                          ]
+                        },
+                        "down": {
+                          "texture": "#skin",
+                          "uv": [
+                            81,
+                            1,
+                            95,
+                            15
+                          ]
+                        }
+                      },
+                      "rotationX": 14.0,
+                      "rotationZ": -16.0
+                    }
+                  ]
+                },
+                {
+                  "name": "AntennaR_Base",
+                  "from": [
+                    0.2,
+                    3.2,
+                    0.1
+                  ],
+                  "to": [
+                    1.2,
+                    7.6,
+                    1.5
+                  ],
+                  "rotationOrigin": [
+                    0.7,
+                    3.4,
+                    0.8
+                  ],
+                  "faces": {
+                    "north": {
+                      "texture": "#skin",
+                      "uv": [
+                        81,
+                        1,
+                        95,
+                        15
+                      ]
+                    },
+                    "east": {
+                      "texture": "#skin",
+                      "uv": [
+                        81,
+                        1,
+                        95,
+                        15
+                      ]
+                    },
+                    "south": {
+                      "texture": "#skin",
+                      "uv": [
+                        81,
+                        1,
+                        95,
+                        15
+                      ]
+                    },
+                    "west": {
+                      "texture": "#skin",
+                      "uv": [
+                        81,
+                        1,
+                        95,
+                        15
+                      ]
+                    },
+                    "up": {
+                      "texture": "#skin",
+                      "uv": [
+                        81,
+                        1,
+                        95,
+                        15
+                      ]
+                    },
+                    "down": {
+                      "texture": "#skin",
+                      "uv": [
+                        81,
+                        1,
+                        95,
+                        15
+                      ]
+                    }
+                  },
+                  "rotationX": -26.0,
+                  "rotationY": 14.0,
+                  "rotationZ": -24.0,
+                  "children": [
+                    {
+                      "name": "AntennaR_Tip",
+                      "from": [
+                        -0.2,
+                        4.1,
+                        -0.3
+                      ],
+                      "to": [
+                        1.1,
+                        7.8,
+                        1.8
+                      ],
+                      "rotationOrigin": [
+                        0.5,
+                        4.3,
+                        0.7
+                      ],
+                      "faces": {
+                        "north": {
+                          "texture": "#skin",
+                          "uv": [
+                            81,
+                            1,
+                            95,
+                            15
+                          ]
+                        },
+                        "east": {
+                          "texture": "#skin",
+                          "uv": [
+                            81,
+                            1,
+                            95,
+                            15
+                          ]
+                        },
+                        "south": {
+                          "texture": "#skin",
+                          "uv": [
+                            81,
+                            1,
+                            95,
+                            15
+                          ]
+                        },
+                        "west": {
+                          "texture": "#skin",
+                          "uv": [
+                            81,
+                            1,
+                            95,
+                            15
+                          ]
+                        },
+                        "up": {
+                          "texture": "#skin",
+                          "uv": [
+                            81,
+                            1,
+                            95,
+                            15
+                          ]
+                        },
+                        "down": {
+                          "texture": "#skin",
+                          "uv": [
+                            81,
+                            1,
+                            95,
+                            15
+                          ]
+                        }
+                      },
+                      "rotationX": -14.0,
+                      "rotationZ": -16.0
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Abdomen",
+              "from": [
+                10.6,
+                0.6,
+                1.0
+              ],
+              "to": [
+                20.4,
+                5.4,
+                6.6
+              ],
+              "rotationOrigin": [
+                11.0,
+                3.0,
+                3.8
+              ],
+              "faces": {
+                "north": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                },
+                "east": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                },
+                "south": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                },
+                "west": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                },
+                "up": {
+                  "texture": "#skin",
+                  "uv": [
+                    17,
+                    1,
+                    31,
+                    15
+                  ]
+                },
+                "down": {
+                  "texture": "#skin",
+                  "uv": [
+                    65,
+                    1,
+                    79,
+                    15
+                  ],
+                  "glow": 180
+                }
+              },
+              "rotationZ": 8.0,
+              "children": [
+                {
+                  "name": "AbdomenTip",
+                  "from": [
+                    9.4,
+                    0.7,
+                    0.9
+                  ],
+                  "to": [
+                    13.6,
+                    4.1,
+                    4.7
+                  ],
+                  "rotationOrigin": [
+                    11.5,
+                    2.4,
+                    2.8
+                  ],
+                  "faces": {
+                    "north": {
+                      "texture": "#skin",
+                      "uv": [
+                        1,
+                        1,
+                        15,
+                        15
+                      ]
+                    },
+                    "east": {
+                      "texture": "#skin",
+                      "uv": [
+                        1,
+                        1,
+                        15,
+                        15
+                      ]
+                    },
+                    "south": {
+                      "texture": "#skin",
+                      "uv": [
+                        1,
+                        1,
+                        15,
+                        15
+                      ]
+                    },
+                    "west": {
+                      "texture": "#skin",
+                      "uv": [
+                        1,
+                        1,
+                        15,
+                        15
+                      ]
+                    },
+                    "up": {
+                      "texture": "#skin",
+                      "uv": [
+                        1,
+                        1,
+                        15,
+                        15
+                      ]
+                    },
+                    "down": {
+                      "texture": "#skin",
+                      "uv": [
+                        1,
+                        1,
+                        15,
+                        15
+                      ]
+                    }
+                  },
+                  "rotationZ": 8.0
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "name": "hover",
+      "code": "hover",
+      "version": 1,
+      "quantityframes": 44,
+      "onActivityStopped": "EaseOut",
+      "onAnimationEnd": "Repeat",
+      "keyframes": [
+        {
+          "frame": 0,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "WingL_Inner": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": -18.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "WingL_Outer": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": -10.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "WingR_Inner": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": 18.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "WingR_Outer": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": 10.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "HindWingL": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": -12.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "HindWingR": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": 12.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            }
+          }
+        },
+        {
+          "frame": 11,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": 0.7,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "WingL_Inner": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": 14.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "WingL_Outer": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": -12.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "WingR_Inner": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": -14.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "WingR_Outer": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": 12.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "HindWingL": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": 10.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "HindWingR": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": -10.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            }
+          }
+        },
+        {
+          "frame": 22,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": 0.2,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "WingL_Inner": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": 24.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "WingL_Outer": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": 12.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "WingR_Inner": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": -24.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "WingR_Outer": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": -12.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "HindWingL": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": 18.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "HindWingR": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": -18.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            }
+          }
+        },
+        {
+          "frame": 33,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.5,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "WingL_Inner": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": -6.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "WingL_Outer": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": 12.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "WingR_Inner": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": 6.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "WingR_Outer": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": -12.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "HindWingL": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": -4.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "HindWingR": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": 4.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "fly",
+      "code": "fly",
+      "version": 1,
+      "quantityframes": 30,
+      "onActivityStopped": "EaseOut",
+      "onAnimationEnd": "Repeat",
+      "keyframes": [
+        {
+          "frame": 0,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.2,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 4.0
+            },
+            "WingL_Inner": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": -26.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "WingL_Outer": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": -14.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "WingR_Inner": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": 26.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "WingR_Outer": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": 14.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "HindWingL": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": -18.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "HindWingR": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": 18.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            }
+          }
+        },
+        {
+          "frame": 8,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": 0.9,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 2.0
+            },
+            "WingL_Inner": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": 18.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "WingL_Outer": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": -16.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "WingR_Inner": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": -18.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "WingR_Outer": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": 16.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "HindWingL": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": 14.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "HindWingR": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": -14.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            }
+          }
+        },
+        {
+          "frame": 15,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": 0.3,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 5.0
+            },
+            "WingL_Inner": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": 30.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "WingL_Outer": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": 16.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "WingR_Inner": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": -30.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "WingR_Outer": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": -16.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "HindWingL": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": 24.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "HindWingR": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": -24.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            }
+          }
+        },
+        {
+          "frame": 23,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.5,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 6.0
+            },
+            "WingL_Inner": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": -8.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "WingL_Outer": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": 16.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "WingR_Inner": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": 8.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "WingR_Outer": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": -16.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "HindWingL": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": -6.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "HindWingR": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": 6.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "hurt",
+      "code": "hurt",
+      "version": 1,
+      "quantityframes": 12,
+      "onActivityStopped": "EaseOut",
+      "onAnimationEnd": "Stop",
+      "keyframes": [
+        {
+          "frame": 0,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            }
+          }
+        },
+        {
+          "frame": 5,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": 0.7,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": -12.0
+            }
+          }
+        },
+        {
+          "frame": 11,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "die",
+      "code": "die",
+      "version": 1,
+      "quantityframes": 16,
+      "onActivityStopped": "EaseOut",
+      "onAnimationEnd": "Hold",
+      "keyframes": [
+        {
+          "frame": 0,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": 0.0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            }
+          }
+        },
+        {
+          "frame": 14,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -7.0,
+              "offsetZ": 0.0,
+              "rotationX": 165.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

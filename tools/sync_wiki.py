@@ -4,7 +4,7 @@
 - Maps modular compendium files to clean, flat GitHub Wiki page names (Home, World-Lore, Chronofox, etc.).
 - Strips YAML frontmatter so GitHub Wiki renders clean pages with zero raw metadata blocks.
 - Rewrites relative compendium Markdown links into native GitHub Wiki page links.
-- Injects curated artwork/screenshot banners (hosted on main branch raw URL) at the top of pages.
+- Injects curated artwork/render/screenshot banners (hosted on main branch raw URL) at the top of pages.
 - Generates _Sidebar.md and _Footer.md for Wikipedia-style navigation across every wiki page.
 
 Usage:
@@ -35,21 +35,53 @@ PAGE_MAP: dict[str, tuple[str, str | None]] = {
     ),
     "templates/FAUNA_TEMPLATE.md": ("Fauna-Template", None),
     "templates/FLORA_TEMPLATE.md": ("Flora-Template", None),
-    "fauna/chronofox.md": (
-        "Chronofox",
-        f"| In-Game (VS 1.22 Natural Spawn) | 3D Model Render |\n|---|---|\n"
-        f"| ![Chronofox In-Game]({RAW_BASE}/ingame-chronofox.png) | ![Chronofox 3D Render]({RAW_BASE}/render-chronofox.png) |\n",
-    ),
+    # --- Bestiary (9 Live Fauna) ---
     "fauna/glimmerkit.md": (
         "Glimmerkit",
         f"| 3D Model Render | Twilight Bioluminescence |\n|---|---|\n"
         f"| ![Glimmerkit 3D Render]({RAW_BASE}/render-glimmerkit.png) | ![Twilight Glow]({RAW_BASE}/render-twilight-glow.png) |\n",
+    ),
+    "fauna/chronofox.md": (
+        "Chronofox",
+        f"| In-Game (VS 1.22 Natural Spawn) | 3D Model Render |\n|---|---|\n"
+        f"| ![Chronofox In-Game]({RAW_BASE}/ingame-chronofox.png) | ![Chronofox 3D Render]({RAW_BASE}/render-chronofox.png) |\n",
     ),
     "fauna/galewing-manta.md": (
         "Galewing-Manta",
         f"| In-Game (VS 1.22 Natural Spawn) | 3D Model Render |\n|---|---|\n"
         f"| ![Galewing Manta In-Game]({RAW_BASE}/ingame-galewingmanta.png) | ![Galewing Manta 3D Render]({RAW_BASE}/render-galewingmanta.png) |\n",
     ),
+    "fauna/aurelung.md": (
+        "Aurelung",
+        f"| In-Game (VS 1.22 Natural Spawn) | 3D Model Render |\n|---|---|\n"
+        f"| ![Aurelung In-Game]({RAW_BASE}/ingame-aurelung.png) | ![Aurelung 3D Render]({RAW_BASE}/render-aurelung.png) |\n",
+    ),
+    "fauna/prism-wyvern.md": (
+        "Prism-Wyvern",
+        f"| In-Game (VS 1.22 Natural Spawn) | 3D Model Render |\n|---|---|\n"
+        f"| ![Prism Wyvern In-Game]({RAW_BASE}/ingame-prismwyvern.png) | ![Prism Wyvern 3D Render]({RAW_BASE}/render-prismwyvern.png) |\n",
+    ),
+    "fauna/lumenmoth.md": (
+        "Lumenmoth",
+        f"| In-Game (VS 1.22 Natural Spawn) | 3D Model Render |\n|---|---|\n"
+        f"| ![Lumenmoth In-Game]({RAW_BASE}/ingame-lumenmoth.png) | ![Lumenmoth 3D Render]({RAW_BASE}/render-lumenmoth.png) |\n",
+    ),
+    "fauna/kiln-drake.md": (
+        "Kiln-Drake",
+        f"| In-Game (VS 1.22 Natural Spawn) | 3D Model Render |\n|---|---|\n"
+        f"| ![Kiln Drake In-Game]({RAW_BASE}/ingame-kilndrake.png) | ![Kiln Drake 3D Render]({RAW_BASE}/render-kilndrake.png) |\n",
+    ),
+    "fauna/tidehound.md": (
+        "Tidehound",
+        f"| In-Game (VS 1.22 Natural Spawn) | 3D Model Render |\n|---|---|\n"
+        f"| ![Tidehound In-Game]({RAW_BASE}/ingame-tidehound.png) | ![Tidehound 3D Render]({RAW_BASE}/render-tidehound.png) |\n",
+    ),
+    "fauna/mossback.md": (
+        "Mossback",
+        f"| In-Game (VS 1.22 Natural Spawn) | 3D Model Render |\n|---|---|\n"
+        f"| ![Mossback In-Game]({RAW_BASE}/ingame-mossback.png) | ![Mossback 3D Render]({RAW_BASE}/render-mossback.png) |\n",
+    ),
+    # --- Herbarium (5 Symbiotic Flora) ---
     "flora/aetherbloom.md": (
         "Aetherbloom",
         f"![Companion Forest Concept]({RAW_BASE}/concept-companions.jpg)\n",
@@ -58,9 +90,20 @@ PAGE_MAP: dict[str, tuple[str, str | None]] = {
         "Tideglass-Kelp",
         f"![Sky & Coastal Concept]({RAW_BASE}/concept-sky-mounts.jpg)\n",
     ),
+    "flora/canopy-glowmoss.md": (
+        "Canopy-Glowmoss",
+        f"![Wave 2 Twilight Glow]({RAW_BASE}/render-wave2-twilight.png)\n",
+    ),
+    "flora/cinderwort.md": (
+        "Cinderwort",
+        f"![Kiln Drake Concept]({RAW_BASE}/concept-dragons.jpg)\n",
+    ),
+    "flora/cloudspire-reed.md": (
+        "Cloudspire-Reed",
+        f"![Aurelung Highland Concept]({RAW_BASE}/concept-aurelung.jpg)\n",
+    ),
 }
 
-# Link stem lookup from basename -> GitHub Wiki page stem
 BASENAME_TO_WIKI: dict[str, str] = {
     Path(rel).name: wiki_stem for rel, (wiki_stem, _) in PAGE_MAP.items()
 }
@@ -94,7 +137,6 @@ def insert_banner_after_h1(text: str, banner: str) -> str:
     lines = text.splitlines(keepends=True)
     for i, line in enumerate(lines):
         if line.startswith("# "):
-            # Insert right after H1 (and optional blockquote epigraph directly beneath H1)
             j = i + 1
             while j < len(lines) and (lines[j].strip() == "" or lines[j].startswith(">")):
                 j += 1
@@ -110,14 +152,25 @@ def build_sidebar() -> str:
 - **[Home & Registry]({WIKI_BASE}/Home)**
 - **[World Lore]({WIKI_BASE}/World-Lore)**
 
-### Bestiary (Fauna)
-- **[Glimmerkit]({WIKI_BASE}/Glimmerkit)** *(Stage I)*
-- **[Chronofox]({WIKI_BASE}/Chronofox)** *(Stage II)*
-- **[Galewing Manta]({WIKI_BASE}/Galewing-Manta)** *(Sky Mount)*
+### Sky Mounts (Rideable)
+- **[Aurelung]({WIKI_BASE}/Aurelung)** *(Zephyr / Storm)*
+- **[Prism Wyvern]({WIKI_BASE}/Prism-Wyvern)** *(Temporal / Quartz)*
+- **[Galewing Manta]({WIKI_BASE}/Galewing-Manta)** *(Zephyr / Coastal)*
+- **[Lumenmoth]({WIKI_BASE}/Lumenmoth)** *(Lumen / Sylvan)*
+
+### Companions & Guardians
+- **[Glimmerkit]({WIKI_BASE}/Glimmerkit)** *(Stage I Starter)*
+- **[Chronofox]({WIKI_BASE}/Chronofox)** *(Stage II Temporal)*
+- **[Kiln Drake]({WIKI_BASE}/Kiln-Drake)** *(Pyroclastic Forge)*
+- **[Tidehound]({WIKI_BASE}/Tidehound)** *(Tidal / Coastal)*
+- **[Mossback]({WIKI_BASE}/Mossback)** *(Living Garden)*
 
 ### Herbarium (Flora)
 - **[Aetherbloom]({WIKI_BASE}/Aetherbloom)** *(Temporal)*
 - **[Tideglass Kelp]({WIKI_BASE}/Tideglass-Kelp)** *(Zephyr / Tidal)*
+- **[Canopy Glowmoss]({WIKI_BASE}/Canopy-Glowmoss)** *(Lumen / Sylvan)*
+- **[Cinderwort]({WIKI_BASE}/Cinderwort)** *(Pyroclastic)*
+- **[Cloudspire Reed]({WIKI_BASE}/Cloudspire-Reed)** *(Zephyr / Storm)*
 
 ### Encyclopedia Standards
 - **[Fauna Entry Template]({WIKI_BASE}/Fauna-Template)**

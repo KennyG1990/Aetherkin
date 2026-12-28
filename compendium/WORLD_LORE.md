@@ -26,11 +26,11 @@ Every species in the Compendium belongs to one primary **Resonance Affinity**, t
 
 | Affinity | Geological Driver | Signature Biomes | Representative Fauna | Representative Flora |
 |---|---|---|---|---|
-| **Temporal / Quartz** | Clear quartz veins, calm rift margins, granite/chalk clearings | Temperate meadows, birch & pine woods | [Glimmerkit](fauna/glimmerkit.md), [Chronofox](fauna/chronofox.md), Prism Wyvern | [Aetherbloom](flora/aetherbloom.md) |
-| **Zephyr / Barometric** | Ridge thermals, coastal sea-breezes, high-pressure fronts | Open valleys, sea cliffs, alpine passes | [Galewing Manta](fauna/galewing-manta.md), Aurelung | [Tideglass Kelp](flora/tideglass-kelp.md) |
-| **Lumen / Sylvan** | Old-growth canopy humus, peat hollows, amber resin | Redwood, oak, and damp mossy forests | Lumenmoth, Mossback Tortoise | *(Vol. II)* Canopy Glowmoss |
-| **Pyroclastic / Kiln** | Basalt fissures, olivine/kimberlite vents, hot springs | Volcanic badlands, deep slag caverns | Kiln Drake | *(Vol. II)* Cinderwort |
-| **Tidal / Haline** | Halite shelves, cold ocean currents, estuary reefs | Salt marshes, tide pools, coastal bays | Tidehound | [Tideglass Kelp](flora/tideglass-kelp.md) |
+| **Temporal / Quartz** | Clear quartz veins, calm rift margins, granite/chalk clearings | Temperate meadows, birch & pine woods | [Glimmerkit](fauna/glimmerkit.md), [Chronofox](fauna/chronofox.md), [Prism Wyvern](fauna/prism-wyvern.md) | [Aetherbloom](flora/aetherbloom.md) |
+| **Zephyr / Barometric** | Ridge thermals, coastal sea-breezes, high-pressure fronts | Open valleys, sea cliffs, alpine passes | [Galewing Manta](fauna/galewing-manta.md), [Aurelung](fauna/aurelung.md) | [Cloudspire Reed](flora/cloudspire-reed.md), [Tideglass Kelp](flora/tideglass-kelp.md) |
+| **Lumen / Sylvan** | Old-growth canopy humus, peat hollows, amber resin | Redwood, oak, and damp mossy forests | [Lumenmoth](fauna/lumenmoth.md), [Mossback](fauna/mossback.md) | [Canopy Glowmoss](flora/canopy-glowmoss.md) |
+| **Pyroclastic / Kiln** | Basalt fissures, olivine/kimberlite vents, hot springs | Volcanic badlands, dry rocky ridges | [Kiln Drake](fauna/kiln-drake.md) | [Cinderwort](flora/cinderwort.md) |
+| **Tidal / Haline** | Halite shelves, cold ocean currents, estuary reefs | Salt marshes, tide pools, coastal bays | [Tidehound](fauna/tidehound.md) | [Tideglass Kelp](flora/tideglass-kelp.md) |
 
 ---
 

@@ -1,0 +1,138 @@
+---
+id: aetherkin:lumenmoth
+common_name: Lumenmoth
+binomial: Phalaena lucerna
+family: Sylvan Saturniidae
+stage: Stage II (Giant Canopy Glider)
+affinity: Lumen / Sylvan
+habitat_tier: Canopy
+tameable: true
+rideable: true
+status: Live Prototype
+---
+
+# Lumenmoth (*Phalaena lucerna*)
+
+> *Four velvety teal-and-gold wings parting the dark redwood canopy, trailing warm golden pollen like a living twilight lantern.*
+
+## Infobox
+
+| Field | Value |
+|---|---|
+| **Mod ID** | `aetherkin:lumenmoth` |
+| **Scientific Name** | *Phalaena lucerna* |
+| **Family & Stage** | Sylvan Saturniidae — Stage II (Giant Canopy Glider) |
+| **Resonance Affinity** | Lumen / Sylvan |
+| **Role** | Gentle Forest Sky-Glider, Night Pollinator & Safe Beginner Flying Mount |
+| **Size & Weight** | Hitbox `1.4 × 0.95` blocks (`1.4 × 0.45` prone) · `110 kg` · Eye Height `0.78` |
+| **Vitality** | `32` HP · Fall Damage Multiplier `0.0` (immune to fall damage) |
+| **Procedural Rig** | `AetherRigProfile.Lumenmoth()` — dual forewing + trailing hindwing elastic flex, twin golden feathery antenna spring chains, gentle canopy banking up to `26°`, `AirbrakeFlare` |
+| **Spawn Climate** | `-10°C` to `34°C` · Rain `0.15–1.0` |
+| **Natural Density** | Worldgen `0.04` tries/chunk · Solitary (`groupSize 1`) · Runtime max `5` (chance `0.004`) |
+| **Activity Peak** | Crepuscular & Nocturnal (glides serenely around forest canopies and mossy clearings) |
+| **Diet** | Sweet flower nectar, tree sap, and [Canopy Glowmoss](../flora/canopy-glowmoss.md) golden spore-caps |
+| **Taming Requirement** | *(Planned full-mod loop)* [Canopy Glowmoss](../flora/canopy-glowmoss.md) Basket Lure + Copper/Bronze Sylvan Resonance Prism *(currently directly rideable in prototype)* |
+| **Ascension Line** | *(Planned Stage I)* Silkgrub → **Lumenmoth** (Stage II) |
+| **Implementation Status** | **Live Prototype** (spawns naturally, glides cleanly, rideable with 3D flight + 5-layer `AetherProceduralRig` in VS `1.22`) |
+
+---
+
+## 1. Overview & Field Identification
+
+The **Lumenmoth** is a plush, gentle giant silk-moth prized by forest travelers as the calmest, most forgiving early flying mount in Vintage Story.
+
+- **Silhouette & Coloration:** Thick fluffy **ivory-cream fur thorax collar** over a segmented sage-green abdomen with a softly glowing golden underside (`"glow": 180`), oversized glossy dark-emerald eyes, **twin sweeping golden-amber feathery antennae**, and **four broad velvety teal-and-seafoam wings** edged in gold with **glowing amber eye-spots** (`"glow": 210–225`).
+- **Vocalizations & Ambient Tells:** Flies in velvet silence (`idleSoundChance: 0.0`), raining delicate drifting **golden-amber lantern pollen** beneath its four wings.
+- **Lookalikes:** Unmistakable — far fuzzier and more butterfly-silhouetted than the sleek coastal [Galewing Manta](galewing-manta.md) or angular [Prism Wyvern](prism-wyvern.md).
+
+---
+
+## 2. Lore & Ecological Origins
+
+In damp old-growth oak and redwood hollows where [Canopy Glowmoss](../flora/canopy-glowmoss.md) traps gentle **Latent Temporal Resonance** (see [World Lore](../WORLD_LORE.md)), giant nocturnal silk-moths adapted to harvest luminous spore-nectar straight from the upper boughs. Concentrated Sylvan oils in their wing scales give them effortless buoyancy (`ApplyGravity => !Alive`) and warm natural bioluminescence that attracts mates across dense midnight fog.
+
+Woodland homesteaders love Lumenmoths not just as peaceful canopy gliders, but as unmatched farm helpers: wherever a Lumenmoth hovers over fruit trees or flower beds, its drifting golden pollen accelerates blossom pollination.
+
+---
+
+## 3. Anatomy, Motion & Behavior
+
+Built on a 28-cuboid four-winged moth skeleton driven by `AetherProceduralRig`:
+
+- **Anatomical Adaptations:** Dual articulated forewings (`WingL/R_Inner` → `WingL/R_Outer`) paired with independently flexing trailing hindwings (`HindWingL/R`); twin 2-segment feathery antennae (`AntennaL/R_Base` → `Tip`) sample wind gusts and sweet scents.
+- **Wild Routine:** Cruises lazily at `~3.8` blocks clearance (`wildGlideSpeed: 0.04`) above woodlands, flower glades, and forest edges.
+- **Readable Body Language (Live Procedural Rig):**
+  - **Four-Wing Flutter Cascade:** Forewings flex dynamically into climbs and dives while trailing hindwings follow smoothly with slightly looser spring damping.
+  - **Expressive Feathery Antennae:** Both golden antennae sway continuously on head-mounted spring chains, sweeping backward during flight and curling forward curiously when hovering near a player.
+  - **Soft Canopy Banking & `AirbrakeFlare`:** Banks gently (up to `26°`) with zero sudden snaps, cupping all four wings forward softly when slowing to a hover.
+- **Temperament:** Utterly docile and curious; drawn peacefully to warm lantern light and Glowmoss scent.
+
+---
+
+## 4. Habitat & Natural Spawning
+
+Synced directly to `assets/aetherkin/entities/lumenmoth.json`:
+
+- **Terrain & Cover:** `habitat: "Air"` (`tryOnlySurface: true`); spawns cleanly in open air, tall grass, flower clearings, and forest leaf canopies (`game:air`, `game:tallgrass-*`, `game:flower-*`, `game:leaves-*`).
+- **Climate Window:** Cool-to-warm moist woodlands (`-10°C` to `34°C`, rainfall `0.15–1.0`).
+- **Social Structure:** Solitary canopy gliders (`TriesPerChunk: 0.04`, `groupSize: 1`, runtime cap `5`).
+
+---
+
+## 5. Ecology, Diet & Food Web
+
+- **Wild Diet:** Feeds gently on luminous [Canopy Glowmoss](../flora/canopy-glowmoss.md) spore-dew, wildflower nectar, and sweet fruit blossoms.
+- **Symbiotic Flora:** Anchored to [Canopy Glowmoss](../flora/canopy-glowmoss.md) for diet, lures, and Sylvan Prism oil; shares damp woodland ranges with grounded [Mossbacks](mossback.md).
+- **Ecological Role:** Prime nocturnal forest pollinator and gentle spore distributor.
+
+---
+
+## 6. Taming & Resonance Bonding
+
+> **Prototype Note:** Live prototype Lumenmoths carry `attributes.tamed: true` and their compact leather saddle so you can **right-click to mount and test-fly immediately**. The full bonding loop below defines the target survival progression.
+
+- **Preparation *(Designed)*:** Gather `4–6` fresh [Canopy Glowmoss](../flora/canopy-glowmoss.md) Tufts (or a **Hanging Glowmoss Basket**) and craft a **Copper or Tin-Bronze Sylvan Resonance Prism** oiled with Sylvan Glow-Oil.
+- **Approach & Trust Protocol *(Designed)*:**
+  1. Walk into a forest clearing at dusk holding a fresh Glowmoss tuft or lantern.
+  2. Stand calmly as the Lumenmoth glides down on silent wings; watch its golden antennae sweep forward in curiosity.
+  3. Hand-offer `3` Glowmoss tufts, wait for its golden eye-spots to brighten warmly, and raise your **Sylvan Resonance Prism** to complete the bond.
+- **What Breaks Trust:** Swinging weapons, bright explosive fire nearby, or sprinting through brush while it tries to land.
+- **Bond Confirmation:** Emits a shower of warm golden pollen sparkles and settles gently to shoulder height for mounting.
+
+---
+
+## 7. Breeding, Rearing & Ascension
+
+- **Courtship & Pairing *(Designed)*:** Two bonded Lumenmoths fed fresh Glowmoss near planted oak/birch trees during Spring or Summer perform a twin lantern-dance above the canopy.
+- **Nesting & Hatching *(Designed)*:** Attaches a silky golden **Canopy Cocoon-Clutch** to wood or leaves (`10` days incubation), hatching a plump bioluminescent Stage I *Silkgrub*.
+- **Juvenile Rearing & Ascension *(Planned)*:** Feed a *Silkgrub* sweet leaves and Glowmoss tufts; wrapping a **Golden Spore-Silk Catalyst** during damp twilight triggers its final cocoon metamorphosis into a rideable **Lumenmoth**.
+
+---
+
+## 8. Partner Utility, Riding & Combat
+
+- **Live Flight Controls (`EntityBehaviorAetherFlight`):**
+  - **Mount:** Right-click the saddle (`Rider` AP).
+  - **Steer:** `W / A / S / D` steers smoothly with the gentlest turn control in the fleet (`cruiseSpeed: 0.24`, sprint boost `1.45×` = `0.348`).
+  - **Altitude:** `Space` ascends (`0.14`); `Shift`/`Ctrl` descends (`0.13`); `fallDamageMultiplier: 0.0`.
+- **Homestead & Orchard Utility *(Designed)*:** Hovering near berry bushes, skeps, or fruit trees boosts pollination and provides warm eye-spot illumination through dark forests.
+- **Combat Profile:** Fragile (`32` HP) peaceful mount; avoid aerial skirmishes and use vertical canopy cover to evade grounded predators.
+
+---
+
+## 9. Rare Morphs, Seasonal Variations & Ethical Forage
+
+- **Coat & Glow Morphs *(Planned)*:**
+  - *Luna-Frost Moth* (cool birch highlands): pale moon-silver wings with turquoise eye-spots.
+  - *Autumn-Amber Moth* (larch/maple groves): warm russet-gold wings mirroring autumn leaves.
+- **Non-Lethal Forage *(Designed)*:** Grooming a bonded Lumenmoth gently collects **Luminous Moth Silk** (woven into lightweight twilight gliding cloaks and lantern wicks).
+
+---
+
+## 10. Field Notes & Cross-References
+
+> *"If heights make your knees shake on a Wyvern or Aurelung, start with a Lumenmoth. It climbs like thistledown, hovers like a warm lantern, and lands softer than falling snow."* — Forest Apiary & Mounts Guide
+
+- **Evolution Line:** *(Planned Stage I)* Silkgrub → **Stage II Lumenmoth**
+- **Symbiotic Flora:** [Canopy Glowmoss](../flora/canopy-glowmoss.md)
+- **World Context:** [World Lore — The Resonance Awakening](../WORLD_LORE.md)

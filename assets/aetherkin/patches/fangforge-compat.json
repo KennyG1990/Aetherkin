@@ -721,5 +721,16 @@
         "modid": "fangforge"
       }
     ]
+  },
+  {
+    "file": "aetherkin:recipes/grid/fangforge-upgrades.json",
+    "op": "replace",
+    "path": "/5/enabled",
+    "value": true,
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
   }
 ]

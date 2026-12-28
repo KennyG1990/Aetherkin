@@ -78,6 +78,7 @@ namespace Aetherkin
         public override void Dispose()
         {
             AetherVocalizer.ClearRuntimeState();
+            AetherAtlasBridge.ClearCache();
             societyBridge?.Dispose();
             societyBridge = null;
             base.Dispose();

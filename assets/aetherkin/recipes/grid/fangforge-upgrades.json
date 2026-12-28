@@ -113,5 +113,38 @@
       "code": "aetherkin:armor-{part}-sovereign",
       "quantity": 1
     }
+  },
+  {
+    "enabled": false,
+    "ingredientPattern": " J ,SCS, F ",
+    "ingredients": {
+      "J": {
+        "type": "item",
+        "code": "aetherkin:wyrm-jadeplate",
+        "quantity": 1
+      },
+      "S": {
+        "type": "item",
+        "code": "game:ingot-steel",
+        "quantity": 1
+      },
+      "C": {
+        "type": "item",
+        "code": "game:metalchain-steel",
+        "quantity": 1
+      },
+      "F": {
+        "type": "item",
+        "code": "aetherkin:lung-stormfin",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "fangforge:harpoonbolt-elder",
+      "quantity": 6
+    }
   }
 ]

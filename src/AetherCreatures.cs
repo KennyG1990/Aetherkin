@@ -692,6 +692,7 @@ namespace Aetherkin
         public const string AttrFlightState = "aetherFlightState";
         public const string AttrAirDensity = "aetherAirDensity";
         public const string AttrBuoyancyTrim = "aetherBuoyancyTrim";
+        public const string AttrTetherStrain = "aetherTetherStrain";
 
         const double VsTickRate = 60.0;
         const double HydrogenDensity = 0.089;
@@ -715,6 +716,8 @@ namespace Aetherkin
         string lastSyncedState = "";
         float lastSyncedRho = -1f;
         float lastSyncedTrim = -1f;
+        float lastSyncedTetherStrain = -1f;
+        float tetherRoarCooldown;
 
         public EntityBehaviorAetherFlight(Entity entity) : base(entity) { }
 
@@ -736,7 +739,7 @@ namespace Aetherkin
             turnDir = (entity.EntityId % 2 == 0) ? 1f : -1f;
         }
 
-        void SyncTelemetry(float effort, string state, double rho, double trim)
+        void SyncTelemetry(float effort, string state, double rho, double trim, float tetherStrain = 0f)
         {
             effort = GameMath.Clamp(effort, 0f, 1f);
             if (Math.Abs(effort - lastSyncedEffort) >= 0.06f)
@@ -760,6 +763,12 @@ namespace Aetherkin
             {
                 lastSyncedTrim = fTrim;
                 entity.WatchedAttributes.SetFloat(AttrBuoyancyTrim, fTrim);
+            }
+            float fStrain = GameMath.Clamp(tetherStrain, 0f, 1f);
+            if (Math.Abs(fStrain - lastSyncedTetherStrain) >= 0.04f || (fStrain == 0f && lastSyncedTetherStrain > 0f))
+            {
+                lastSyncedTetherStrain = fStrain;
+                entity.WatchedAttributes.SetFloat(AttrTetherStrain, fStrain);
             }
         }
 
@@ -807,10 +816,14 @@ namespace Aetherkin
                 return;
             }
 
-            // Respect Atlas Core / RopeWerks tethers cleanly when hooked on a rope!
-            if (AetherAtlasBridge.IsOnAtlasRope(entity))
+            // Check external harpoon/rope tether forces (Atlas Core #81 or Fang & Forge)
+            bool hasExternalTether = AetherAtlasBridge.TryReadExternalTetherForce(entity, out Vec3d tetherForceN, out float tetherStrain, out Vec3d tetherAnchor);
+            if (tetherRoarCooldown > 0f) tetherRoarCooldown -= stepDt;
+
+            // Classic passive rope hanging (no dynamic tether force): yield cleanly to Atlas Core RopeYard
+            if (AetherAtlasBridge.IsOnAtlasRope(entity) && !hasExternalTether)
             {
-                SyncTelemetry(0.15f, "tethered", cachedAirDensity, 0.0);
+                SyncTelemetry(0.15f, "tethered", cachedAirDensity, 0.0, 0.25f);
                 return;
             }
 
@@ -888,7 +901,21 @@ namespace Aetherkin
                 double wildEffort = 0.65;
 
                 var provokedTarget = AetherElementalAttacks.GetActiveProvokedTarget(entity);
-                if (provokedTarget != null)
+                if (hasExternalTether && tetherAnchor != null)
+                {
+                    // Harpooned wild flyers physically fight the tether line! Massive dragons surge outward to break free or drag boats!
+                    double dx = entity.Pos.X - tetherAnchor.X;
+                    double dz = entity.Pos.Z - tetherAnchor.Z;
+                    if (dx * dx + dz * dz > 0.25) desiredYaw = Math.Atan2(dx, dz);
+                    desiredY = Math.Max(groundY + 5.0, tetherAnchor.Y + 6.5 + Math.Sin(bobPhase * 2.2) * 1.4);
+                    wildEffort = 1.0;
+                    if (tetherRoarCooldown <= 0f)
+                    {
+                        tetherRoarCooldown = 4.2f;
+                        AetherVocalizer.EmitCall(entity, AetherVocalMood.Angry, allowFamilyResponse: true, minCooldownSec: 2.5);
+                    }
+                }
+                else if (provokedTarget != null)
                 {
                     string sp = entity.Code?.Path ?? "";
                     bool isApexFlyer = sp is "sovereignwyrm" or "aurelung" or "prismwyvern" or "glacierstrigid";
@@ -1141,6 +1168,22 @@ namespace Aetherkin
                 fzN -= dragMag * (relVz / totalAirspeed);
             }
 
+            // 5.5. External Harpoon / Rope Tether Force (Newton's 3rd-Law coupling with Atlas Core ships & Fang & Forge winches!)
+            if (hasExternalTether && tetherForceN != null)
+            {
+                double maxTetherAccel = 22.0; // Anti-Clang bound: real tether pull cannot exceed 22 m/s^2 on the flyer
+                double maxTetherForceN = totalMassKg * maxTetherAccel;
+                double mag = tetherForceN.Length();
+                if (mag > 1e-3 && double.IsFinite(mag))
+                {
+                    double scaleF = mag > maxTetherForceN ? (maxTetherForceN / mag) : 1.0;
+                    fxN += tetherForceN.X * scaleF;
+                    fyN += tetherForceN.Y * scaleF;
+                    fzN += tetherForceN.Z * scaleF;
+                    effortOut = Math.Max(effortOut, Math.Clamp(tetherStrain, 0.35, 1.0));
+                }
+            }
+
             // 6. Integrate real acceleration a = F / m into VS Motion
             vx += (fxN / totalMassKg) * stepDt;
             vy += (fyN / totalMassKg) * stepDt;
@@ -1163,7 +1206,7 @@ namespace Aetherkin
             entity.Pos.Motion.Y = vy / VsTickRate;
             entity.Pos.Motion.Z = vz / VsTickRate;
 
-            SyncTelemetry((float)effortOut, flightStateOut, rho, buoyancyTrimOut);
+            SyncTelemetry((float)effortOut, flightStateOut, rho, buoyancyTrimOut, hasExternalTether ? tetherStrain : 0f);
         }
 
         public override void GetInfoText(StringBuilder infotext)
@@ -1173,14 +1216,16 @@ namespace Aetherkin
             float rho = entity.WatchedAttributes.GetFloat(AttrAirDensity, (float)AetherAtmosphere.SeaLevelRefDensity);
             string state = entity.WatchedAttributes.GetString(AttrFlightState, "gliding");
             float mass = entity.WatchedAttributes.GetFloat(AetherAtlasBridge.AttrMassKg, (float)aero.BaseMassKg);
+            float strain = entity.WatchedAttributes.GetFloat(AttrTetherStrain, 0f);
+            string tetherNote = strain > 0.04f ? $" · Tethered ({(int)Math.Round(strain * 100f)}% strain)" : "";
             if (aero.Mode == AetherFlightMode.BarometricSerpentine)
             {
                 int trimPct = (int)Math.Round(entity.WatchedAttributes.GetFloat(AttrBuoyancyTrim, (float)aero.SeaLevelBuoyancy) * 100f);
-                infotext.AppendLine($"Flight: Barometric Aero-Swimming ({state}) · Swim-Bladder Trim {trimPct}% · Air {rho:0.00} kg/m³ · {mass:0} kg");
+                infotext.AppendLine($"Flight: Barometric Aero-Swimming ({state}) · Swim-Bladder Trim {trimPct}% · Air {rho:0.00} kg/m³ · {mass:0} kg{tetherNote}");
             }
             else
             {
-                infotext.AppendLine($"Flight: Aerodynamic Wings ({state}) · Air {rho:0.00} kg/m³ · {mass:0} kg");
+                infotext.AppendLine($"Flight: Aerodynamic Wings ({state}) · Air {rho:0.00} kg/m³ · {mass:0} kg{tetherNote}");
             }
         }
 

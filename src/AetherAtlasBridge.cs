@@ -18,6 +18,7 @@ namespace Aetherkin
         public const string AtlasApiCacheKey = "atlasphysics.api";
         public const string AetherMassMapCacheKey = "aetherkin.entityMassKg";
         public const string AttrMassKg = "aetherMassKg";
+        public const string AttrAtlasMassKg = "atlasMassKg";
 
         static object cachedApi;
         static Type cachedApiType;
@@ -27,6 +28,18 @@ namespace Aetherkin
         static PropertyInfo piBodyAirDensity;
         static PropertyInfo piBodyOutsideCelsius;
         static PropertyInfo piBodyWind;
+
+        public static void ClearCache()
+        {
+            cachedApi = null;
+            cachedApiType = null;
+            miAboard = null;
+            miIsOnRope = null;
+            piBodyLinearVelocity = null;
+            piBodyAirDensity = null;
+            piBodyOutsideCelsius = null;
+            piBodyWind = null;
+        }
 
         static object ResolveApi(ICoreAPI api)
         {
@@ -114,6 +127,11 @@ namespace Aetherkin
                 if (Math.Abs(cur - (float)massKg) >= 1.0f)
                 {
                     entity.WatchedAttributes.SetFloat(AttrMassKg, (float)massKg);
+                    entity.WatchedAttributes.SetDouble(AttrAtlasMassKg, massKg);
+                }
+                else if (!entity.WatchedAttributes.HasAttribute(AttrAtlasMassKg))
+                {
+                    entity.WatchedAttributes.SetDouble(AttrAtlasMassKg, massKg);
                 }
 
                 if (entity.Api.ObjectCache != null)
@@ -127,6 +145,75 @@ namespace Aetherkin
                 }
             }
             return massKg;
+        }
+
+        /// <summary>
+        /// Zero-DLL hook reading live harpoon/rope tether force vectors (Newtons) acting on a creature.
+        /// Prefers native Atlas Core `#81` attributes (`atlasTetherForceX/Y/Z`) when present, and falls back
+        /// seamlessly to Fang &amp; Forge's mass-ratio harpoon solver (`fangforgeTetherForceX/Y/Z`).
+        /// </summary>
+        public static bool TryReadExternalTetherForce(Entity entity, out Vec3d forceN, out float strain, out Vec3d anchorPos)
+        {
+            forceN = new Vec3d();
+            strain = 0f;
+            anchorPos = null;
+            if (entity == null) return false;
+
+            // 1. Future native Atlas Core #81 (`RopeTie.Entity`) attributes (accept explicit flag OR finite non-zero force!)
+            double ax = entity.WatchedAttributes.GetDouble("atlasTetherForceX", 0.0);
+            double ay = entity.WatchedAttributes.GetDouble("atlasTetherForceY", 0.0);
+            double az = entity.WatchedAttributes.GetDouble("atlasTetherForceZ", 0.0);
+            if (!double.IsFinite(ax)) ax = 0.0;
+            if (!double.IsFinite(ay)) ay = 0.0;
+            if (!double.IsFinite(az)) az = 0.0;
+            bool hasAtlasForce = (ax * ax + ay * ay + az * az) > 1e-4;
+            if (entity.WatchedAttributes.GetBool("atlasTetherActive", false) || hasAtlasForce)
+            {
+                forceN.Set(ax, ay, az);
+                float rawStrain = entity.WatchedAttributes.GetFloat("atlasTetherStrain", hasAtlasForce ? 0.25f : 0f);
+                strain = float.IsFinite(rawStrain) ? GameMath.Clamp(rawStrain, 0f, 1f) : 0f;
+                if (entity.WatchedAttributes.HasAttribute("atlasTetherAnchorX"))
+                {
+                    double anx = entity.WatchedAttributes.GetDouble("atlasTetherAnchorX", entity.Pos.X);
+                    double any = entity.WatchedAttributes.GetDouble("atlasTetherAnchorY", entity.Pos.Y);
+                    double anz = entity.WatchedAttributes.GetDouble("atlasTetherAnchorZ", entity.Pos.Z);
+                    if (double.IsFinite(anx) && double.IsFinite(any) && double.IsFinite(anz))
+                    {
+                        anchorPos = new Vec3d(anx, any, anz);
+                    }
+                }
+                return true;
+            }
+
+            // 2. Live Fang & Forge harpoon tether attributes (works on Atlas Core v0.3.0-rc.9 & standalone!)
+            double nowH = entity.World?.Calendar?.TotalHours ?? 0.0;
+            double maxPlausible = Math.Max(0.25, (20.0 * Math.Max(1.0, entity.World?.Calendar?.SpeedOfTime ?? 60.0)) / 3600.0);
+            double ffUntil = entity.WatchedAttributes.GetDouble("fangforgeTetherUntil", 0.0);
+            if (double.IsFinite(ffUntil) && ffUntil > nowH && ffUntil <= nowH + maxPlausible)
+            {
+                double fx = entity.WatchedAttributes.GetDouble("fangforgeTetherForceX", 0.0);
+                double fy = entity.WatchedAttributes.GetDouble("fangforgeTetherForceY", 0.0);
+                double fz = entity.WatchedAttributes.GetDouble("fangforgeTetherForceZ", 0.0);
+                if (!double.IsFinite(fx)) fx = 0.0;
+                if (!double.IsFinite(fy)) fy = 0.0;
+                if (!double.IsFinite(fz)) fz = 0.0;
+                forceN.Set(fx, fy, fz);
+                float rawStrain = entity.WatchedAttributes.GetFloat("fangforgeTetherStrain", 0.05f);
+                strain = float.IsFinite(rawStrain) ? GameMath.Clamp(rawStrain, 0f, 1f) : 0f;
+                if (entity.WatchedAttributes.HasAttribute("fangforgeTetherAnchorX"))
+                {
+                    double anx = entity.WatchedAttributes.GetDouble("fangforgeTetherAnchorX", entity.Pos.X);
+                    double any = entity.WatchedAttributes.GetDouble("fangforgeTetherAnchorY", entity.Pos.Y);
+                    double anz = entity.WatchedAttributes.GetDouble("fangforgeTetherAnchorZ", entity.Pos.Z);
+                    if (double.IsFinite(anx) && double.IsFinite(any) && double.IsFinite(anz))
+                    {
+                        anchorPos = new Vec3d(anx, any, anz);
+                    }
+                }
+                return true;
+            }
+
+            return false;
         }
 
         public static void RemoveEntity(Entity entity)

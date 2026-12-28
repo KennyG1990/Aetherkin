@@ -90,7 +90,8 @@ namespace Aetherkin
                     {
                         int tier = ElderTier;
                         string morph = AetherElderMorphology.DescribeMorphology(entity.Code?.Path ?? "", tier) ?? GetSizeTier();
-                        entity.Api.Logger.Notification(
+                        // Keep worldgen Entity.Initialize() free of synchronous disk-log flushes (avoids VS PhysicsManager race!)
+                        entity.Api.Logger.VerboseDebug(
                             "[aetherkin] DynamicGrowth spawned {0} (id={1}) at {2:0.00}x (~{3:0.0} blocks, tier={4}: {5})",
                             entity.Code, entity.EntityId, initial, EstimatedLengthBlocks, tier, morph
                         );

@@ -893,7 +893,8 @@ namespace Aetherkin
 
             // 5. Drive cascading secondary-motion spring chains (tails / ribbons / whiskers / antennae)
             float speedRatio = GameMath.Clamp(smoothedSpeedXZ * 10f, 0f, 1.5f);
-            float aeroEffort = GameMath.Clamp(entity.WatchedAttributes.GetFloat("aetherFlightEffort", 0f), 0f, 1f);
+            float tetherStrain = GameMath.Clamp(entity.WatchedAttributes.GetFloat("aetherTetherStrain", 0f), 0f, 1f);
+            float aeroEffort = Math.Max(GameMath.Clamp(entity.WatchedAttributes.GetFloat("aetherFlightEffort", 0f), 0f, 1f), tetherStrain);
             bool ventingDive = entity.WatchedAttributes.GetString("aetherFlightState", "") == "venting";
             for (int i = 0; i < tailChains.Count; i++)
             {
@@ -1121,18 +1122,19 @@ namespace Aetherkin
                 }
             }
 
-            // Velocity-reactive aerodynamic wing sweep, flap effort, glide lock & stall buffet shudder
-            float aeroEffort = GameMath.Clamp(entity.WatchedAttributes.GetFloat("aetherFlightEffort", 0f), 0f, 1f);
+            // Velocity-reactive aerodynamic wing sweep, flap effort, glide lock, stall buffet & harpoon struggle thrash
+            float tetherStrain = GameMath.Clamp(entity.WatchedAttributes.GetFloat("aetherTetherStrain", 0f), 0f, 1f);
+            float aeroEffort = Math.Max(GameMath.Clamp(entity.WatchedAttributes.GetFloat("aetherFlightEffort", 0f), 0f, 1f), tetherStrain);
             string flightState = entity.WatchedAttributes.GetString("aetherFlightState", "");
             bool isStalling = flightState == "stalling";
-            bool isGliding = flightState == "gliding";
-            bool isFlapping = flightState == "flapping";
+            bool isGliding = flightState == "gliding" && tetherStrain < 0.15f;
+            bool isFlapping = flightState == "flapping" || tetherStrain >= 0.15f;
 
             float speedSweep = GameMath.Clamp(smoothedSpeedXZ * 55f, 0f, 16f) + (isGliding ? 5f : 0f);
             float diveFlex = GameMath.Clamp(smoothedVertVel * 55f, -12f, 12f);
             float flareCup = CurrentState == AetherFlowState.AirbrakeFlare ? -10f : 0f;
             float activeFlap = isFlapping ? (float)Math.Sin(elapsed * (11f + aeroEffort * 7f)) * (7f + aeroEffort * 9f) : 0f;
-            float stallBuffet = isStalling ? (float)Math.Sin(elapsed * 29f) * 4.5f : 0f;
+            float stallBuffet = (isStalling ? (float)Math.Sin(elapsed * 29f) * 4.5f : 0f) + (tetherStrain > 0.25f ? (float)Math.Sin(elapsed * 23f) * (tetherStrain * 6.5f) : 0f);
 
             for (int i = 0; i < wingL.Length; i++)
             {

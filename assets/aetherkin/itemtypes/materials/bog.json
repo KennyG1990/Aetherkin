@@ -1,0 +1,31 @@
+{
+  "code": "bog",
+  "maxstacksize": 64,
+  "variantgroups": [
+    {
+      "code": "part",
+      "states": [
+        "barkplate",
+        "reedantler",
+        "lanternsac",
+        "mirefang"
+      ]
+    }
+  ],
+  "textures": {
+    "all": {
+      "base": "aetherkin:item/materials/bog-{part}"
+    }
+  },
+  "creativeinventory": {
+    "general": [
+      "*"
+    ],
+    "items": [
+      "*"
+    ],
+    "aetherkin": [
+      "*"
+    ]
+  }
+}

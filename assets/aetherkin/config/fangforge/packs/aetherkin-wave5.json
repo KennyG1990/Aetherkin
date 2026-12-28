@@ -1,0 +1,532 @@
+{
+  "packId": "aetherkin:wave5-monsoon-bog-families",
+  "priority": 107,
+  "requiredMods": [
+    "aetherkin"
+  ],
+  "dropProfiles": [
+    {
+      "entityPatterns": [
+        "aetherkin:tempestleviathan"
+      ],
+      "family": "aetherkin:maelstrom-draconidae",
+      "carvePulls": 3,
+      "suppressCrownOnBonded": true,
+      "scaleConfig": {
+        "scaleAttr": "aetherScale",
+        "minSpawnScale": 0.96,
+        "maxSpawnScale": 1.4,
+        "maxScale": 4.2,
+        "baseLengthBlocks": 4.4,
+        "indeterminate": true,
+        "silverThreshold": 2.05,
+        "goldThreshold": 3.2,
+        "miniThreshold": 1.0
+      },
+      "drops": [
+        {
+          "code": "aetherkin:tempest-seascale",
+          "rarity": "common",
+          "qtyMin": 2,
+          "qtyMax": 4,
+          "chance": 1.0
+        },
+        {
+          "code": "aetherkin:tempest-coralbarb",
+          "rarity": "uncommon",
+          "qtyMin": 1,
+          "qtyMax": 2,
+          "chance": 0.82
+        },
+        {
+          "code": "aetherkin:tempest-brinegland",
+          "rarity": "rare",
+          "qtyMin": 1,
+          "qtyMax": 2,
+          "chance": 0.54
+        },
+        {
+          "code": "aetherkin:tempest-fincrest",
+          "rarity": "mantle",
+          "qtyMin": 1,
+          "qtyMax": 1,
+          "chance": 0.3,
+          "minCrown": "silver",
+          "stampTrophyRecord": true
+        }
+      ],
+      "partBreakDrops": [
+        {
+          "code": "aetherkin:tempest-coralbarb",
+          "rarity": "uncommon",
+          "qtyMin": 2,
+          "qtyMax": 2,
+          "chance": 1.0
+        }
+      ],
+      "combatProfile": {
+        "breakableZones": [
+          "head",
+          "wings",
+          "tail",
+          "limbs"
+        ],
+        "weaknesses": [
+          "pierce",
+          "frost"
+        ],
+        "zoneBreakDrops": {
+          "head": [
+            {
+              "code": "aetherkin:tempest-fincrest",
+              "rarity": "mantle",
+              "qtyMin": 1,
+              "qtyMax": 1,
+              "chance": 1.0,
+              "stampTrophyRecord": true
+            }
+          ],
+          "wings": [
+            {
+              "code": "aetherkin:tempest-seascale",
+              "rarity": "common",
+              "qtyMin": 2,
+              "qtyMax": 4,
+              "chance": 1.0
+            },
+            {
+              "code": "aetherkin:tempest-brinegland",
+              "rarity": "rare",
+              "qtyMin": 1,
+              "qtyMax": 1,
+              "chance": 0.8
+            }
+          ],
+          "tail": [
+            {
+              "code": "aetherkin:tempest-seascale",
+              "rarity": "common",
+              "qtyMin": 2,
+              "qtyMax": 3,
+              "chance": 1.0
+            },
+            {
+              "code": "aetherkin:tempest-coralbarb",
+              "rarity": "uncommon",
+              "qtyMin": 1,
+              "qtyMax": 2,
+              "chance": 0.85
+            }
+          ]
+        },
+        "captureDrops": [
+          {
+            "code": "aetherkin:tempest-seascale",
+            "rarity": "common",
+            "qtyMin": 2,
+            "qtyMax": 4,
+            "chance": 1.0
+          },
+          {
+            "code": "aetherkin:tempest-brinegland",
+            "rarity": "rare",
+            "qtyMin": 1,
+            "qtyMax": 1,
+            "chance": 0.72
+          }
+        ]
+      }
+    },
+    {
+      "entityPatterns": [
+        "aetherkin:tidenewt"
+      ],
+      "family": "aetherkin:maelstrom-draconidae",
+      "carvePulls": 1,
+      "suppressCrownOnBonded": true,
+      "drops": [
+        {
+          "code": "aetherkin:tempest-seascale",
+          "rarity": "common",
+          "qtyMin": 1,
+          "qtyMax": 2,
+          "chance": 1.0
+        },
+        {
+          "code": "aetherkin:tempest-coralbarb",
+          "rarity": "common",
+          "qtyMin": 1,
+          "qtyMax": 1,
+          "chance": 0.45
+        }
+      ]
+    },
+    {
+      "entityPatterns": [
+        "aetherkin:bogstalker"
+      ],
+      "family": "aetherkin:fen-basiliscidae",
+      "carvePulls": 3,
+      "suppressCrownOnBonded": true,
+      "scaleConfig": {
+        "scaleAttr": "aetherScale",
+        "minSpawnScale": 0.94,
+        "maxSpawnScale": 1.35,
+        "maxScale": 2.8,
+        "baseLengthBlocks": 2.9,
+        "indeterminate": true,
+        "silverThreshold": 1.7,
+        "goldThreshold": 2.25,
+        "miniThreshold": 0.98
+      },
+      "drops": [
+        {
+          "code": "aetherkin:bog-barkplate",
+          "rarity": "common",
+          "qtyMin": 2,
+          "qtyMax": 4,
+          "chance": 1.0
+        },
+        {
+          "code": "aetherkin:bog-mirefang",
+          "rarity": "uncommon",
+          "qtyMin": 1,
+          "qtyMax": 2,
+          "chance": 0.82
+        },
+        {
+          "code": "aetherkin:bog-lanternsac",
+          "rarity": "rare",
+          "qtyMin": 1,
+          "qtyMax": 2,
+          "chance": 0.56
+        },
+        {
+          "code": "aetherkin:bog-reedantler",
+          "rarity": "mantle",
+          "qtyMin": 1,
+          "qtyMax": 1,
+          "chance": 0.3,
+          "minCrown": "silver",
+          "stampTrophyRecord": true
+        }
+      ],
+      "partBreakDrops": [
+        {
+          "code": "aetherkin:bog-mirefang",
+          "rarity": "uncommon",
+          "qtyMin": 2,
+          "qtyMax": 2,
+          "chance": 1.0
+        }
+      ],
+      "combatProfile": {
+        "breakableZones": [
+          "head",
+          "back",
+          "tail",
+          "limbs"
+        ],
+        "weaknesses": [
+          "fire",
+          "slash"
+        ],
+        "zoneBreakDrops": {
+          "head": [
+            {
+              "code": "aetherkin:bog-reedantler",
+              "rarity": "mantle",
+              "qtyMin": 1,
+              "qtyMax": 1,
+              "chance": 1.0,
+              "stampTrophyRecord": true
+            },
+            {
+              "code": "aetherkin:bog-mirefang",
+              "rarity": "uncommon",
+              "qtyMin": 1,
+              "qtyMax": 2,
+              "chance": 0.9
+            }
+          ],
+          "back": [
+            {
+              "code": "aetherkin:bog-barkplate",
+              "rarity": "common",
+              "qtyMin": 2,
+              "qtyMax": 4,
+              "chance": 1.0
+            }
+          ],
+          "tail": [
+            {
+              "code": "aetherkin:bog-lanternsac",
+              "rarity": "rare",
+              "qtyMin": 1,
+              "qtyMax": 2,
+              "chance": 0.85
+            }
+          ]
+        },
+        "captureDrops": [
+          {
+            "code": "aetherkin:bog-barkplate",
+            "rarity": "common",
+            "qtyMin": 2,
+            "qtyMax": 4,
+            "chance": 1.0
+          },
+          {
+            "code": "aetherkin:bog-lanternsac",
+            "rarity": "rare",
+            "qtyMin": 1,
+            "qtyMax": 2,
+            "chance": 0.75
+          }
+        ]
+      }
+    },
+    {
+      "entityPatterns": [
+        "aetherkin:mireling"
+      ],
+      "family": "aetherkin:fen-basiliscidae",
+      "carvePulls": 1,
+      "suppressCrownOnBonded": true,
+      "drops": [
+        {
+          "code": "aetherkin:bog-barkplate",
+          "rarity": "common",
+          "qtyMin": 1,
+          "qtyMax": 2,
+          "chance": 1.0
+        },
+        {
+          "code": "aetherkin:bog-lanternsac",
+          "rarity": "common",
+          "qtyMin": 1,
+          "qtyMax": 1,
+          "chance": 0.5
+        }
+      ]
+    }
+  ],
+  "armorSets": [
+    {
+      "setId": "aetherkin:tempest",
+      "displayName": "Monsoon Tideplate",
+      "pieces": {
+        "head": "aetherkin:armor-head-tempest",
+        "body": "aetherkin:armor-body-tempest",
+        "legs": "aetherkin:armor-legs-tempest"
+      },
+      "upgradeParts": {
+        "lv2": "aetherkin:tempest-seascale",
+        "lv3": "aetherkin:tempest-coralbarb",
+        "lv4": "aetherkin:tempest-brinegland",
+        "lv5": "aetherkin:tempest-fincrest"
+      },
+      "bonus2pc": {
+        "name": "Storm-Scale Stride",
+        "summary": "+14% Ranged/Spear Power & +8% Walk Speed",
+        "stats": {
+          "rangedWeaponsDamage": 0.14,
+          "walkspeed": 0.08
+        }
+      },
+      "bonus3pc": {
+        "name": "Monsoon Squall Guard",
+        "summary": "+20% Ranged/Spear & +16% Melee Power + Physical Storm-Sealed Sea-Scale Insulation",
+        "stats": {
+          "rangedWeaponsDamage": 0.2,
+          "meleeWeaponsDamage": 0.16
+        },
+        "customHook": "aetherkin:tempest_3pc"
+      }
+    },
+    {
+      "setId": "aetherkin:bogveil",
+      "displayName": "Bogveil Scale",
+      "pieces": {
+        "head": "aetherkin:armor-head-bogveil",
+        "body": "aetherkin:armor-body-bogveil",
+        "legs": "aetherkin:armor-legs-bogveil"
+      },
+      "upgradeParts": {
+        "lv2": "aetherkin:bog-barkplate",
+        "lv3": "aetherkin:bog-mirefang",
+        "lv4": "aetherkin:bog-lanternsac",
+        "lv5": "aetherkin:bog-reedantler"
+      },
+      "bonus2pc": {
+        "name": "Mire Bastion",
+        "summary": "+16% Melee Power & +6% Walk Speed",
+        "stats": {
+          "meleeWeaponsDamage": 0.16,
+          "walkspeed": 0.06
+        }
+      },
+      "bonus3pc": {
+        "name": "Fen-Walker Plate",
+        "summary": "+22% Melee & +12% Ranged Power + Physical Wax-Sealed Bog Warmth",
+        "stats": {
+          "meleeWeaponsDamage": 0.22,
+          "rangedWeaponsDamage": 0.12
+        },
+        "customHook": "aetherkin:bogveil_3pc"
+      }
+    }
+  ],
+  "weaponLines": [
+    {
+      "code": "aetherkin:spear-tempest",
+      "weaponClass": "spear",
+      "ranks": [
+        {
+          "rank": 1,
+          "damage": 5.7,
+          "tier": 5,
+          "durability": 860,
+          "sockets": 1,
+          "majorSockets": 0
+        },
+        {
+          "rank": 2,
+          "damage": 6.6,
+          "tier": 5,
+          "durability": 1260,
+          "sockets": 2,
+          "majorSockets": 0
+        },
+        {
+          "rank": 3,
+          "damage": 7.6,
+          "tier": 6,
+          "durability": 1720,
+          "sockets": 2,
+          "majorSockets": 1
+        },
+        {
+          "rank": 4,
+          "damage": 8.7,
+          "tier": 6,
+          "durability": 2250,
+          "sockets": 3,
+          "majorSockets": 2
+        }
+      ],
+      "innateTraits": [
+        {
+          "type": "bonusDamageVsTags",
+          "tags": [
+            "animal",
+            "drifter",
+            "bowtorn",
+            "shiver"
+          ],
+          "multiplier": 1.27
+        }
+      ]
+    },
+    {
+      "code": "aetherkin:falx-mire",
+      "weaponClass": "falx",
+      "ranks": [
+        {
+          "rank": 1,
+          "damage": 5.8,
+          "tier": 5,
+          "durability": 840,
+          "sockets": 1,
+          "majorSockets": 0
+        },
+        {
+          "rank": 2,
+          "damage": 6.7,
+          "tier": 5,
+          "durability": 1240,
+          "sockets": 2,
+          "majorSockets": 0
+        },
+        {
+          "rank": 3,
+          "damage": 7.7,
+          "tier": 6,
+          "durability": 1700,
+          "sockets": 2,
+          "majorSockets": 1
+        },
+        {
+          "rank": 4,
+          "damage": 8.8,
+          "tier": 6,
+          "durability": 2240,
+          "sockets": 3,
+          "majorSockets": 2
+        }
+      ],
+      "innateTraits": [
+        {
+          "type": "bonusDamageVsTags",
+          "tags": [
+            "drifter",
+            "shiver",
+            "wolf",
+            "bear"
+          ],
+          "multiplier": 1.28
+        }
+      ]
+    }
+  ],
+  "jewels": [
+    {
+      "code": "aetherkin:jewel-tidestorm",
+      "slotSize": "major",
+      "displayLabel": "Tidestorm",
+      "traits": [
+        {
+          "type": "bonusDamageVsTags",
+          "tags": [
+            "animal",
+            "bowtorn",
+            "drifter",
+            "locust"
+          ],
+          "multiplier": 1.22
+        }
+      ]
+    },
+    {
+      "code": "aetherkin:jewel-boglantern",
+      "slotSize": "major",
+      "displayLabel": "Bog-Lantern",
+      "traits": [
+        {
+          "type": "bonusDamageVsTags",
+          "tags": [
+            "drifter",
+            "shiver",
+            "bear",
+            "wolf"
+          ],
+          "multiplier": 1.22
+        }
+      ]
+    }
+  ],
+  "trophies": [
+    {
+      "itemCode": "aetherkin:tempest-fincrest",
+      "mountShape": "aetherkin:block/wave3trophy-strigidlantern",
+      "mountScale": 1.0,
+      "offsetY": 0.0
+    },
+    {
+      "itemCode": "aetherkin:bog-reedantler",
+      "mountShape": "aetherkin:block/wave3trophy-quartzgeode",
+      "mountScale": 1.0,
+      "offsetY": 0.0
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "code": "tempest",
+  "maxstacksize": 64,
+  "variantgroups": [
+    {
+      "code": "part",
+      "states": [
+        "seascale",
+        "fincrest",
+        "brinegland",
+        "coralbarb"
+      ]
+    }
+  ],
+  "textures": {
+    "all": {
+      "base": "aetherkin:item/materials/tempest-{part}"
+    }
+  },
+  "creativeinventory": {
+    "general": [
+      "*"
+    ],
+    "items": [
+      "*"
+    ],
+    "aetherkin": [
+      "*"
+    ]
+  }
+}

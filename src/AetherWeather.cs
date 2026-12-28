@@ -218,6 +218,22 @@ namespace Aetherkin
                     // Basalt pyroclastic drake: dry forge heat-dome & rising ember column
                     profile = new AetherWeatherProfile("heatwave", 17.0, 19.0, 3.6, 0.9, 0.0, 0.24, 0.0);
                     return true;
+                case "tempestleviathan":
+                    // Coastal ocean Monsoon Sea-Dragon: wind-whipped monsoon squall, driving spray & storm lightning
+                    profile = new AetherWeatherProfile("squall", 32.0, -4.5, 11.0, 1.2, 0.88, 0.65, 0.22);
+                    return true;
+                case "tidenewt":
+                    // Coastal amphibious drakeling: damp sea-spray mist eddy
+                    profile = new AetherWeatherProfile("squall", 10.0, -1.5, 2.6, 0.2, 0.35, 0.24, 0.0);
+                    return true;
+                case "bogstalker":
+                    // Heavy peat-bog Fen Basilisk: dense low-lying marsh fogbank & clammy drizzle
+                    profile = new AetherWeatherProfile("squall", 24.0, -2.5, 2.2, 0.1, 0.32, 0.86, 0.0);
+                    return true;
+                case "mireling":
+                    // Juvenile wetland bog hatchling: clinging marsh-mist pocket
+                    profile = new AetherWeatherProfile("squall", 10.0, -1.0, 1.0, 0.0, 0.15, 0.45, 0.0);
+                    return true;
                 default:
                     profile = default;
                     return false;
@@ -472,7 +488,7 @@ namespace Aetherkin
             {
                 string path = slot?.Itemstack?.Collectible?.Code?.Path?.ToLowerInvariant() ?? "";
                 if (!path.Contains("armor")) continue;
-                if (isCold && (path.Contains("boreal") || path.Contains("glacier") || path.Contains("strigid") || path.Contains("ursine") || path.Contains("fur")))
+                if (isCold && (path.Contains("boreal") || path.Contains("glacier") || path.Contains("strigid") || path.Contains("tempest") || path.Contains("bogveil") || path.Contains("ursine") || path.Contains("fur")))
                     mit += 0.28;
                 else if (!isCold && (path.Contains("sirocco") || path.Contains("kiln") || path.Contains("sovereign")))
                     mit += 0.25;

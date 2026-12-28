@@ -765,6 +765,93 @@ namespace Aetherkin
         }
     }
 
+    // --- Wave 5 Coastal Monsoon Sea-Dragon & Peat Bog Basilisk Families ---
+
+    /// <summary>Stage I coral-frilled amphibious coastal drakeling (ascends to Tempest Leviathan).</summary>
+    public class EntityTideNewt : EntityAetherBase
+    {
+        float sprayAccum;
+        protected override AetherRigProfile CreateRigProfile() => AetherRigProfile.TideNewt();
+
+        public override void OnGameTick(float dt)
+        {
+            base.OnGameTick(dt);
+            if (Api?.Side != EnumAppSide.Client || !Alive) return;
+            if ((sprayAccum += dt) < 0.32f) return;
+            sprayAccum = 0f;
+            var p = new SimpleParticleProperties(1, 2, ColorUtil.ToRgba(190, 142, 246, 248),
+                new Vec3d(Pos.X - 0.30, Pos.Y + 0.20, Pos.Z - 0.30), new Vec3d(Pos.X + 0.30, Pos.Y + 0.50, Pos.Z + 0.30),
+                new Vec3f(-0.06f, 0.04f, -0.06f), new Vec3f(0.06f, 0.14f, 0.06f), 0.80f, 0.02f, 0.11f, 0.20f, EnumParticleModel.Quad);
+            p.VertexFlags = 205;
+            Api.World.SpawnParticles(p);
+        }
+    }
+
+    /// <summary>Stage II/Elder wave-skimming hydrofoil Monsoon Sea-Dragon sky-mount &amp; coastal squall-maker.</summary>
+    public class EntityTempestLeviathan : EntityAetherBase
+    {
+        float sprayAccum;
+        public override bool ApplyGravity => !Alive;
+        protected override AetherRigProfile CreateRigProfile() => AetherRigProfile.TempestLeviathan();
+
+        public override void OnGameTick(float dt)
+        {
+            base.OnGameTick(dt);
+            if (Api?.Side != EnumAppSide.Client || !Alive) return;
+            if ((sprayAccum += dt) < 0.16f) return;
+            sprayAccum = 0f;
+            float s = Math.Max(1f, GetBehavior<EntityBehaviorAetherGrowth>()?.CurrentScale ?? 1.0f);
+            double spread = Math.Min(3.6, 1.0 * s);
+            var p = new SimpleParticleProperties(2, 3, ColorUtil.ToRgba(200, 144, 248, 250),
+                new Vec3d(Pos.X - spread, Pos.Y + 0.20, Pos.Z - spread), new Vec3d(Pos.X + spread, Pos.Y + 1.15, Pos.Z + spread),
+                new Vec3f(-0.15f, -0.04f, -0.15f), new Vec3f(0.15f, 0.16f, 0.15f), 1.10f, 0.03f, 0.16f, 0.30f, EnumParticleModel.Quad);
+            p.VertexFlags = 220;
+            Api.World.SpawnParticles(p);
+        }
+    }
+
+    /// <summary>Stage I mossy willow-green bog hatchling (ascends to Bogstalker).</summary>
+    public class EntityMireling : EntityAetherBase
+    {
+        float mistAccum;
+        protected override AetherRigProfile CreateRigProfile() => AetherRigProfile.Mireling();
+
+        public override void OnGameTick(float dt)
+        {
+            base.OnGameTick(dt);
+            if (Api?.Side != EnumAppSide.Client || !Alive) return;
+            if ((mistAccum += dt) < 0.34f) return;
+            mistAccum = 0f;
+            var p = new SimpleParticleProperties(1, 2, ColorUtil.ToRgba(185, 224, 248, 122),
+                new Vec3d(Pos.X - 0.30, Pos.Y + 0.18, Pos.Z - 0.30), new Vec3d(Pos.X + 0.30, Pos.Y + 0.48, Pos.Z + 0.30),
+                new Vec3f(-0.04f, 0.04f, -0.04f), new Vec3f(0.04f, 0.14f, 0.04f), 0.90f, -0.01f, 0.11f, 0.20f, EnumParticleModel.Quad);
+            p.VertexFlags = 215;
+            Api.World.SpawnParticles(p);
+        }
+    }
+
+    /// <summary>Stage II/Elder heavy amphibious Fen Basilisk land mount with glowing marsh-lantern throat sacs.</summary>
+    public class EntityBogstalker : EntityAetherBase
+    {
+        float lanternAccum;
+        protected override AetherRigProfile CreateRigProfile() => AetherRigProfile.Bogstalker();
+
+        public override void OnGameTick(float dt)
+        {
+            base.OnGameTick(dt);
+            if (Api?.Side != EnumAppSide.Client || !Alive) return;
+            if ((lanternAccum += dt) < 0.22f) return;
+            lanternAccum = 0f;
+            float s = Math.Max(1f, GetBehavior<EntityBehaviorAetherGrowth>()?.CurrentScale ?? 1.0f);
+            double spread = Math.Min(2.4, 0.72 * s);
+            var p = new SimpleParticleProperties(1, 3, ColorUtil.ToRgba(195, 234, 250, 128),
+                new Vec3d(Pos.X - spread, Pos.Y + 0.40, Pos.Z - spread), new Vec3d(Pos.X + spread, Pos.Y + 1.15, Pos.Z + spread),
+                new Vec3f(-0.06f, 0.04f, -0.06f), new Vec3f(0.06f, 0.18f, 0.06f), 1.15f, -0.01f, 0.14f, 0.28f, EnumParticleModel.Quad);
+            p.VertexFlags = 225;
+            Api.World.SpawnParticles(p);
+        }
+    }
+
     /// <summary>
     /// Atlas Core-parity physics-integrated flight controller for all flying Aetherkin:
     ///   - Class I (`AerodynamicWing`): True aerodynamic wing lift, induced drag, real stall speed,
@@ -1007,7 +1094,7 @@ namespace Aetherkin
                 else if (provokedTarget != null)
                 {
                     string sp = entity.Code?.Path ?? "";
-                    bool isApexFlyer = sp is "sovereignwyrm" or "aurelung" or "prismwyvern" or "glacierstrigid" or "borealdragon" or "siroccodrake";
+                    bool isApexFlyer = sp is "sovereignwyrm" or "aurelung" or "prismwyvern" or "glacierstrigid" or "borealdragon" or "siroccodrake" or "tempestleviathan";
                     if (isApexFlyer)
                     {
                         double combatOrbit = Math.Max(6.5, 4.5 + scale * 1.4);

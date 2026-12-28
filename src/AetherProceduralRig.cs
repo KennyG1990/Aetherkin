@@ -781,6 +781,112 @@ namespace Aetherkin
                 new[] { "HornR" },
             },
         };
+
+        // --- Wave 5 Coastal Monsoon Sea-Dragon & Peat Bog Basilisk Rig Profiles ---
+
+        public static AetherRigProfile TideNewt() => new()
+        {
+            IsFlyer = false,
+            AlignToTerrainSlope = true,
+            SampleHalfLength = 0.40f,
+            SpineTurnGain = 0.30f,
+            BankRollGain = 0.08f,
+            MaxBankDeg = 9f,
+            BreathAmpDeg = 1.9f,
+            BreathFreqHz = 0.60f,
+            GazeRangeBlocks = 10f,
+            AbdomenBone = null,
+            NeckBone = null,
+            LeftEarBone = null,
+            RightEarBone = null,
+            CollarBone = null,
+            TailChains = new[]
+            {
+                new[] { "Tail1", "Tail2" },
+            },
+        };
+
+        public static AetherRigProfile TempestLeviathan() => new()
+        {
+            IsFlyer = true,
+            AlignToTerrainSlope = false,
+            SpineTurnGain = 0.20f,
+            BankRollGain = 0.48f,
+            MaxBankDeg = 35f,
+            BreathAmpDeg = 1.4f,
+            BreathFreqHz = 0.32f,
+            GazeRangeBlocks = 20f,
+            AbdomenBone = null,
+            LeftEarBone = null,
+            RightEarBone = null,
+            CollarBone = null,
+            LeftWingBones = new[] { "WingL_Inner", "WingL_Mid", "WingL_Tip" },
+            RightWingBones = new[] { "WingR_Inner", "WingR_Mid", "WingR_Tip" },
+            TailChains = new[]
+            {
+                new[] { "Tail1", "Tail2", "Tail3", "Tail4" },
+            },
+            HeadChains = new[]
+            {
+                new[] { "HornL" },
+                new[] { "HornR" },
+                new[] { "BarbelL" },
+                new[] { "BarbelR" },
+            },
+        };
+
+        public static AetherRigProfile Mireling() => new()
+        {
+            IsFlyer = false,
+            AlignToTerrainSlope = true,
+            SampleHalfLength = 0.40f,
+            SpineTurnGain = 0.28f,
+            BankRollGain = 0.07f,
+            MaxBankDeg = 8f,
+            BreathAmpDeg = 2.0f,
+            BreathFreqHz = 0.56f,
+            GazeRangeBlocks = 10f,
+            AbdomenBone = null,
+            NeckBone = null,
+            LeftEarBone = null,
+            RightEarBone = null,
+            CollarBone = null,
+            TailChains = new[]
+            {
+                new[] { "Tail1", "Tail2" },
+            },
+            HeadChains = new[]
+            {
+                new[] { "AntlerL" },
+                new[] { "AntlerR" },
+            },
+        };
+
+        public static AetherRigProfile Bogstalker() => new()
+        {
+            IsFlyer = false,
+            AlignToTerrainSlope = true,
+            SampleHalfLength = 0.92f,
+            SpineTurnGain = 0.16f,
+            BankRollGain = 0.05f,
+            MaxBankDeg = 6f,
+            BreathAmpDeg = 1.6f,
+            BreathFreqHz = 0.28f,
+            GazeRangeBlocks = 14f,
+            AbdomenBone = null,
+            LeftEarBone = null,
+            RightEarBone = null,
+            CollarBone = null,
+            TailChains = new[]
+            {
+                new[] { "Tail1", "Tail2", "Tail3" },
+            },
+            HeadChains = new[]
+            {
+                new[] { "AntlerL" },
+                new[] { "AntlerR" },
+            },
+        };
     }
 
     /// <summary>

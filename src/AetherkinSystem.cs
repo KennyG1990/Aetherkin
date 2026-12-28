@@ -49,11 +49,17 @@ namespace Aetherkin
             api.RegisterEntity("Aetherkin.EntityGeodeKit", typeof(EntityGeodeKit));
             api.RegisterEntity("Aetherkin.EntityQuartzback", typeof(EntityQuartzback));
 
-            // Wave 4 Climate-Shaping Boreal Frost & Sirocco Desert Dragon Families (25 total creatures)
+            // Wave 4 Climate-Shaping Boreal Frost & Sirocco Desert Dragon Families
             api.RegisterEntity("Aetherkin.EntityFrostling", typeof(EntityFrostling));
             api.RegisterEntity("Aetherkin.EntityBorealDragon", typeof(EntityBorealDragon));
             api.RegisterEntity("Aetherkin.EntityDuneSkink", typeof(EntityDuneSkink));
             api.RegisterEntity("Aetherkin.EntitySiroccoDrake", typeof(EntitySiroccoDrake));
+
+            // Wave 5 Coastal Monsoon Sea-Dragon & Peat Bog Basilisk Families (29 total creatures)
+            api.RegisterEntity("Aetherkin.EntityTideNewt", typeof(EntityTideNewt));
+            api.RegisterEntity("Aetherkin.EntityTempestLeviathan", typeof(EntityTempestLeviathan));
+            api.RegisterEntity("Aetherkin.EntityMireling", typeof(EntityMireling));
+            api.RegisterEntity("Aetherkin.EntityBogstalker", typeof(EntityBogstalker));
 
             api.RegisterEntityBehaviorClass("aetherflight", typeof(EntityBehaviorAetherFlight));
             api.RegisterEntityBehaviorClass("aethergrowth", typeof(EntityBehaviorAetherGrowth));
@@ -62,7 +68,7 @@ namespace Aetherkin
             fangForgeBridge = new AetherFangForgeBridge();
             fangForgeBridge.Register(api);
 
-            api.Logger.Notification("[aetherkin] Registered 25 Aetherkin creatures + Atlas-parity physics flight, weather-forcing, 6-mood vocalizer, growth & ecology on {0}.", api.Side);
+            api.Logger.Notification("[aetherkin] Registered 29 Aetherkin creatures + Atlas-parity physics flight, weather-forcing, 6-mood vocalizer, growth & ecology on {0}.", api.Side);
         }
 
         public override void AssetsFinalize(ICoreAPI api)

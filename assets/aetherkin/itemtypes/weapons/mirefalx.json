@@ -1,0 +1,95 @@
+{
+  "code": "falx",
+  "tags": [
+    "weapon",
+    "weapon-melee",
+    "weapon-sword",
+    "tool-sword"
+  ],
+  "damagedby": [
+    "blockbreaking",
+    "attacking"
+  ],
+  "tool": "sword",
+  "variantgroups": [
+    {
+      "code": "branch",
+      "states": [
+        "mire"
+      ]
+    }
+  ],
+  "behaviors": [],
+  "shape": {
+    "base": "game:item/tool/blade/falx"
+  },
+  "textures": {
+    "falxstring": {
+      "base": "game:block/transparent"
+    },
+    "thongs": {
+      "base": "game:block/transparent"
+    },
+    "woodguard": {
+      "base": "game:block/transparent"
+    },
+    "handle": {
+      "base": "game:block/wood/debarked/oak"
+    },
+    "falxblade": {
+      "base": "aetherkin:item/weapons/mire-blade"
+    },
+    "cloth": {
+      "base": "game:block/transparent"
+    },
+    "handguard": {
+      "base": "game:block/metal/sheet/steel1"
+    },
+    "spinerivet": {
+      "base": "game:block/metal/sheet/steel1"
+    },
+    "pips": {
+      "base": "game:block/transparent"
+    }
+  },
+  "heldTpHitAnimation": "falxhit",
+  "attackRange": 3.05,
+  "attackpower": 5.8,
+  "durability": 840,
+  "tooltier": 5,
+  "creativeinventory": {
+    "general": [
+      "*"
+    ],
+    "items": [
+      "*"
+    ],
+    "tools": [
+      "*"
+    ],
+    "aetherkin": [
+      "*"
+    ]
+  },
+  "attributes": {
+    "heldItemPitchFollow": 0.9
+  },
+  "guiTransform": {
+    "translation": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "rotation": {
+      "x": -89,
+      "y": 47,
+      "z": 33
+    },
+    "origin": {
+      "x": 0.37,
+      "y": 0,
+      "z": 0.48
+    },
+    "scale": 1.48
+  }
+}

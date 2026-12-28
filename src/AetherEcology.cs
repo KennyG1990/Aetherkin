@@ -599,6 +599,14 @@ namespace Aetherkin
                     granted = GiveItem(player, "aetherkin:sirocco-sunscale", 2) || GiveItem(player, "game:clearquartz", 1);
                     giftText = "shed 2 warm gilded Sirocco Sun-Scales";
                     break;
+                case "brine_shed":
+                    granted = GiveItem(player, "aetherkin:tempest-seascale", 2) || GiveItem(player, "game:salt", 2);
+                    giftText = "shed 2 iridescent Tempest Sea-Scales";
+                    break;
+                case "mire_shed":
+                    granted = GiveItem(player, "aetherkin:bog-lanternsac", 2) || GiveItem(player, "game:mushroom-bolete-normal", 2);
+                    giftText = "shared 2 luminous Marsh-Lantern Sacs";
+                    break;
             }
 
             if (granted)

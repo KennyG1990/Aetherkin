@@ -13,7 +13,7 @@ namespace Aetherkin
     /// - Registers Aetherkin's custom weapon trait &amp; armor set bonus delegates into Fang &amp; Forge's
     ///   ObjectCache buses (`fangforge.weaponTraits`, `fangforge.armorBonuses`) with zero reference
     ///   to FangAndForge.dll.
-    /// - All 25 creature drop tables, armor sets, weapon lines &amp; trophy jewels are discovered
+    /// - All 29 creature drop tables, armor sets, weapon lines &amp; trophy jewels are discovered
     ///   automatically by Fang &amp; Forge from `assets/aetherkin/config/fangforge/packs/*.json`.
     /// </summary>
     public sealed class AetherFangForgeBridge
@@ -89,10 +89,34 @@ namespace Aetherkin
                         bt.CurBodyTemperature = Math.Max(36.9f, bt.CurBodyTemperature - 0.12f);
                     }
                 };
+
+                // Physical storm-sealed sea-scale insulation for Monsoon Tideplate 3pc (safe EntityBehaviorBodyTemperature!)
+                armorHooks["aetherkin:tempest_3pc"] = ctx =>
+                {
+                    var pl = api.World?.PlayerByUid(ctx.GetString("playerUid"))?.Entity;
+                    var bt = pl?.GetBehavior<EntityBehaviorBodyTemperature>();
+                    if (bt == null) return;
+                    if (bt.CurBodyTemperature < 36.5f)
+                    {
+                        bt.CurBodyTemperature = Math.Min(36.9f, bt.CurBodyTemperature + 0.11f);
+                    }
+                };
+
+                // Physical wax-sealed bog-bark warmth for Bogveil Scale 3pc (safe EntityBehaviorBodyTemperature!)
+                armorHooks["aetherkin:bogveil_3pc"] = ctx =>
+                {
+                    var pl = api.World?.PlayerByUid(ctx.GetString("playerUid"))?.Entity;
+                    var bt = pl?.GetBehavior<EntityBehaviorBodyTemperature>();
+                    if (bt == null) return;
+                    if (bt.CurBodyTemperature < 36.4f)
+                    {
+                        bt.CurBodyTemperature = Math.Min(36.8f, bt.CurBodyTemperature + 0.09f);
+                    }
+                };
             }
 
             api.Logger.Notification(
-                "[aetherkin] Fang & Forge ({0}) detected on {1} — 87 creature materials, Crown carving, Boreal/Sirocco/Sovereign armor hooks active.",
+                "[aetherkin] Fang & Forge ({0}) detected on {1} — 95 creature materials, Crown carving, Boreal/Sirocco/Tempest/Bogveil/Sovereign armor hooks active.",
                 FangForgeModId, api.Side
             );
         }

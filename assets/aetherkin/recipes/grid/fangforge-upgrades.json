@@ -238,5 +238,51 @@
       "code": "aetherkin:spear-{branch}",
       "quantity": 1
     }
+  },
+  {
+    "enabled": false,
+    "ingredientPattern": "AS",
+    "shapeless": true,
+    "ingredients": {
+      "A": {
+        "type": "item",
+        "code": "aetherkin:armor-*-tempest",
+        "name": "part"
+      },
+      "S": {
+        "type": "item",
+        "code": "fangforge:armorsphere-*"
+      }
+    },
+    "width": 2,
+    "height": 1,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:armor-{part}-tempest",
+      "quantity": 1
+    }
+  },
+  {
+    "enabled": false,
+    "ingredientPattern": "AS",
+    "shapeless": true,
+    "ingredients": {
+      "A": {
+        "type": "item",
+        "code": "aetherkin:armor-*-bogveil",
+        "name": "part"
+      },
+      "S": {
+        "type": "item",
+        "code": "fangforge:armorsphere-*"
+      }
+    },
+    "width": 2,
+    "height": 1,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:armor-{part}-bogveil",
+      "quantity": 1
+    }
   }
 ]

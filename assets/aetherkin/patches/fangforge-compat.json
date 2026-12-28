@@ -978,5 +978,229 @@
         "modid": "fangforge"
       }
     ]
+  },
+  {
+    "file": "aetherkin:entities/tempestleviathan.json",
+    "op": "add",
+    "path": "/client/behaviors/-",
+    "value": {
+      "code": "harvestable"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/tempestleviathan.json",
+    "op": "add",
+    "path": "/server/behaviors/-",
+    "value": {
+      "code": "harvestable",
+      "duration": 3.5,
+      "fixedweight": true,
+      "drops": []
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/tidenewt.json",
+    "op": "add",
+    "path": "/client/behaviors/-",
+    "value": {
+      "code": "harvestable"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/tidenewt.json",
+    "op": "add",
+    "path": "/server/behaviors/-",
+    "value": {
+      "code": "harvestable",
+      "duration": 3.5,
+      "fixedweight": true,
+      "drops": []
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/bogstalker.json",
+    "op": "add",
+    "path": "/client/behaviors/-",
+    "value": {
+      "code": "harvestable"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/bogstalker.json",
+    "op": "add",
+    "path": "/server/behaviors/-",
+    "value": {
+      "code": "harvestable",
+      "duration": 3.5,
+      "fixedweight": true,
+      "drops": []
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/mireling.json",
+    "op": "add",
+    "path": "/client/behaviors/-",
+    "value": {
+      "code": "harvestable"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/mireling.json",
+    "op": "add",
+    "path": "/server/behaviors/-",
+    "value": {
+      "code": "harvestable",
+      "duration": 3.5,
+      "fixedweight": true,
+      "drops": []
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:itemtypes/weapons/tempestspear.json",
+    "op": "add",
+    "path": "/behaviors/-",
+    "value": {
+      "name": "fangforgeweapon"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:itemtypes/weapons/mirefalx.json",
+    "op": "add",
+    "path": "/behaviors/-",
+    "value": {
+      "name": "fangforgeweapon"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:itemtypes/armor/tempest.json",
+    "op": "add",
+    "path": "/behaviors/-",
+    "value": {
+      "name": "fangforgearmor"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:itemtypes/armor/bogveil.json",
+    "op": "add",
+    "path": "/behaviors/-",
+    "value": {
+      "name": "fangforgearmor"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:itemtypes/materials/tempest.json",
+    "op": "add",
+    "path": "/behaviorsByType",
+    "value": {
+      "@.*(fincrest)$": [
+        {
+          "name": "fangforgetrophy"
+        }
+      ]
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:itemtypes/materials/bog.json",
+    "op": "add",
+    "path": "/behaviorsByType",
+    "value": {
+      "@.*(reedantler)$": [
+        {
+          "name": "fangforgetrophy"
+        }
+      ]
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:recipes/grid/fangforge-upgrades.json",
+    "op": "replace",
+    "path": "/10/enabled",
+    "value": true,
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:recipes/grid/fangforge-upgrades.json",
+    "op": "replace",
+    "path": "/11/enabled",
+    "value": true,
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
   }
 ]

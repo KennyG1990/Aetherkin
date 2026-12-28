@@ -24,7 +24,11 @@
     "frostling": "boreal-draconidae",
     "borealdragon": "boreal-draconidae",
     "duneskink": "sirocco-draconidae",
-    "siroccodrake": "sirocco-draconidae"
+    "siroccodrake": "sirocco-draconidae",
+    "tidenewt": "maelstrom-draconidae",
+    "tempestleviathan": "maelstrom-draconidae",
+    "mireling": "fen-basiliscidae",
+    "bogstalker": "fen-basiliscidae"
   },
   "families": {
     "zephyr-lungidae": {
@@ -158,6 +162,28 @@
       "sad": ["game:sounds/creature/erel/hurt"],
       "mating": ["game:sounds/creature/erel/call2", "game:sounds/creature/erel/glide"],
       "contact": ["game:sounds/creature/erel/call1", "game:sounds/creature/erel/call2"]
+    },
+    "maelstrom-draconidae": {
+      "basePitch": 0.80,
+      "juvenilePitchOffset": 0.42,
+      "range": 36.0,
+      "random": ["game:sounds/creature/erel/call2", "game:sounds/creature/erel/glide"],
+      "happy": ["aetherkin:sounds/effect/prism-bond", "game:sounds/creature/erel/call1"],
+      "angry": ["aetherkin:sounds/creature/sovereignwyrm-storm", "game:sounds/creature/erel/annoyed"],
+      "sad": ["game:sounds/creature/erel/hurt"],
+      "mating": ["game:sounds/creature/erel/call2", "aetherkin:sounds/effect/prism-bond"],
+      "contact": ["game:sounds/creature/erel/call1", "game:sounds/creature/erel/call2"]
+    },
+    "fen-basiliscidae": {
+      "basePitch": 0.72,
+      "juvenilePitchOffset": 0.46,
+      "range": 24.0,
+      "random": ["game:sounds/creature/bear/growl1", "game:sounds/creature/animal/mammal/hooved/deer/elk-bellow1"],
+      "happy": ["game:sounds/creature/bear/growl2", "aetherkin:sounds/effect/prism-bond"],
+      "angry": ["game:sounds/creature/bear/aggro", "game:sounds/creature/bear/attack"],
+      "sad": ["game:sounds/creature/bear/hurt"],
+      "mating": ["game:sounds/creature/animal/mammal/hooved/deer/elk-bellow2"],
+      "contact": ["game:sounds/creature/bear/growl1"]
     }
   }
 }

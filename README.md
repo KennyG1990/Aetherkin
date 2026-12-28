@@ -6,7 +6,7 @@
 
 ![Aetherkin Hero Banner](docs/media/aetherkin-banner.jpg)
 
-**[Bestiary & Flora Wiki](https://github.com/KennyG1990/Aetherkin/wiki)** · **[World Lore](https://github.com/KennyG1990/Aetherkin/wiki/World-Lore)** · **[Kin & Craft Bridge](https://github.com/KennyG1990/Aetherkin/wiki/Society-Integration)** · **[25 Creatures](#live-creatures-25-species--12-families--ancient-mountain-coiler)** · **[Build & Play](#build--play)**
+**[Bestiary & Flora Wiki](https://github.com/KennyG1990/Aetherkin/wiki)** · **[World Lore](https://github.com/KennyG1990/Aetherkin/wiki/World-Lore)** · **[Kin & Craft Bridge](https://github.com/KennyG1990/Aetherkin/wiki/Society-Integration)** · **[29 Creatures](#live-creatures-29-species--14-families--ancient-mountain-coiler)** · **[Build & Play](#build--play)**
 
 </div>
 
@@ -18,9 +18,9 @@ Every creature and plant in **Aetherkin** belongs to a shared ecological web sha
   <img src="docs/media/aetherkin-emblem.png" alt="Aetherkin Mod Emblem" width="260" />
 </p>
 
-## Live Creatures (25 Species · 12 Families + Ancient Mountain-Coiler)
+## Live Creatures (29 Species · 14 Families + Ancient Mountain-Coiler)
 
-All twenty-five creatures (12 Stage I juveniles, 12 Stage II adults, plus the colossal Stage III **Sovereign Wyrm**, including 8 rideable flying mounts + 1 armored cavern land mount) use native Vintage Story `1.22` cuboid JSON shapes, painterly `128×128` pixel atlases, native per-face `"glow"` bioluminescence, **localized creature weather-forcing (blizzards, sandstorms, thunderstorms, heatwaves)**, **dynamic per-entity size variance & indeterminate elder growth**, **live species diets, hand-feeding, Resonance Prism bonding, Stage I → II Ascension, tactical combat & natural creature elemental retaliation, and daily ethical perks**, **natural worldgen + runtime + family companion spawning** (zero spawn commands), and tailored 5-layer `AetherProceduralRig` profiles:
+All twenty-nine creatures (14 Stage I juveniles, 14 Stage II adults, plus the colossal Stage III **Sovereign Wyrm**, including 9 rideable flying mounts + 2 armored heavy land mounts) use native Vintage Story `1.22` cuboid JSON shapes, painterly `128×128` pixel atlases, native per-face `"glow"` bioluminescence, **localized creature weather-forcing (blizzards, sandstorms, coastal monsoon squalls, dense peat bog-mists, thunderstorms, heatwaves)**, **dynamic per-entity size variance & indeterminate elder growth**, **live species diets, hand-feeding, Resonance Prism bonding, Stage I → II Ascension, tactical combat & natural creature elemental retaliation, and daily ethical perks**, **natural worldgen + runtime + family companion spawning** (zero spawn commands), and tailored 5-layer `AetherProceduralRig` profiles:
 
 | Family | Stage I (Juvenile) | Stage II (Adult) | Stage III / Colossus | Affinity | Role |
 |---|---|---|---|---|---|
@@ -36,6 +36,8 @@ All twenty-five creatures (12 Stage I juveniles, 12 Stage II adults, plus the co
 | **Cavern Manidae** | [Geode Kit](https://github.com/KennyG1990/Aetherkin/wiki/Geode-Kit) | [Quartzback](https://github.com/KennyG1990/Aetherkin/wiki/Quartzback) *(indeterminate → 2.30×)* | — | Temporal / Karst | **Rideable subterranean armored pangolin** |
 | **Boreal Draconidae** | [Frostling](https://github.com/KennyG1990/Aetherkin/wiki/Frostling) | [Boreal Dragon](https://github.com/KennyG1990/Aetherkin/wiki/Boreal-Dragon) *(indeterminate → 4.00×)* | — | Zephyr / Glacial | **Rideable frost dragon & alpine blizzard-maker** |
 | **Sirocco Draconidae** | [Dune Skink](https://github.com/KennyG1990/Aetherkin/wiki/Dune-Skink) | [Sirocco Drake](https://github.com/KennyG1990/Aetherkin/wiki/Sirocco-Drake) *(indeterminate → 3.20×)* | — | Pyroclastic / Zephyr | **Rideable sun-sail desert dragon & sandstorm-maker** |
+| **Maelstrom Draconidae** | [Tide Newt](https://github.com/KennyG1990/Aetherkin/wiki/Tide-Newt) | [Tempest Leviathan](https://github.com/KennyG1990/Aetherkin/wiki/Tempest-Leviathan) *(indeterminate → 4.20×)* | — | Tidal / Zephyr | **Rideable monsoon sea-dragon & coastal squall-maker** |
+| **Fen Basiliscidae** | [Mireling](https://github.com/KennyG1990/Aetherkin/wiki/Mireling) | [Bogstalker](https://github.com/KennyG1990/Aetherkin/wiki/Bogstalker) *(indeterminate → 2.80×)* | — | Lumen / Sylvan | **Rideable amphibious fen basilisk & bog-mist maker** |
 
 ### Live In-Game & Studio Showcases
 
@@ -54,6 +56,12 @@ All twenty-five creatures (12 Stage I juveniles, 12 Stage II adults, plus the co
 | ![Boreal Dragon Render](docs/media/render-borealdragon.png) | ![Sirocco Drake Render](docs/media/render-siroccodrake.png) |
 | Frostling & Dune Skink (Wave 4 Twilight Glow) | Wave 3 Alpine & Cavern (Twilight Glow) |
 | ![Wave 4 Twilight Glow](docs/media/render-wave4-twilight.png) | ![Wave 3 Twilight Glow](docs/media/render-wave3-twilight.png) |
+| Wave 5 Coastal Monsoon — Tempest Leviathan & Tide Newt | Wave 5 Misty Peat Bog — Bogstalker & Mireling |
+| ![Wave 5 Coastal Ocean Concept](docs/media/concept-wave5-ocean.jpg) | ![Wave 5 Peat Bog Concept](docs/media/concept-wave5-bog.jpg) |
+| Tempest Leviathan (3D Studio Render) | Bogstalker (3D Studio Render) |
+| ![Tempest Leviathan Render](docs/media/render-tempestleviathan.png) | ![Bogstalker Render](docs/media/render-bogstalker.png) |
+| Tide Newt & Mireling (Wave 5 Twilight Glow) | Tide Newt (3D Studio Render) |
+| ![Wave 5 Twilight Glow](docs/media/render-wave5-twilight.png) | ![Tide Newt Render](docs/media/render-tidenewt.png) |
 
 | Aurelung (Natural Sky Spawn) | Prism Wyvern (Soaring in Rain) | Lumenmoth (Canopy Glider) |
 |---|---|---|
@@ -65,12 +73,12 @@ All twenty-five creatures (12 Stage I juveniles, 12 Stage II adults, plus the co
 
 ## Dynamic Growth, Live Diets & Interactive Gameplay
 
-- **Localized Creature Weather-Forcing & Zero-DLL Weather Bus (`src/AetherWeather.cs`):** Elemental & apex Aetherkin physically reshape local microclimates — **Boreal Dragons** drive freezing `-24°C` alpine **blizzards**, **Sirocco Drakes** spin dry `+17.5°C` badlands **sandstorms** with `+1.3 b/s` thermal updrafts, **Sovereign Wyrms** amplify **thunderstorms**, and **Kiln Drakes** radiate dry **heatwaves**. Weather zones feed directly into `AetherAtmosphere.SampleAt` (densifying cold air for stronger lift & adding real swirling crosswinds), safely affect unshielded player body temperature (mitigated by Boreal/Glacier/Sirocco/Ursine hunter armor), and publish zero-DLL snapshots on `ObjectCache["aetherkin.weather.influences"]`, `aetherkin.weather.sample`, and per-entity `aetherWeather*` attributes. See [`docs/specs/WEATHER_INFLUENCE_API.md`](docs/specs/WEATHER_INFLUENCE_API.md).
+- **Localized Creature Weather-Forcing & Zero-DLL Weather Bus (`src/AetherWeather.cs`):** Elemental & apex Aetherkin physically reshape local microclimates — **Boreal Dragons** drive freezing `-24.0°C` alpine **blizzards**, **Sirocco Drakes** spin dry `+17.5°C` badlands **sandstorms** with `+1.3 b/s` thermal updrafts, **Tempest Leviathans** sweep `-4.5°C` coastal **monsoon squalls** (`11.0 b/s` wind, `+1.2 b/s` updraft, `0.88` rain, `0.22` lightning), **Bogstalkers** blanket wetlands in dense `0.86`-fog **peat bog-mists** (`-2.5°C`), **Sovereign Wyrms** amplify **thunderstorms**, and **Kiln Drakes** radiate dry `+19.0°C` **heatwaves**. Weather zones feed directly into `AetherAtmosphere.SampleAt` (densifying cold air for stronger lift & adding real swirling crosswinds), safely affect unshielded player body temperature (mitigated by Boreal/Glacier/Tempest/Bogveil/Sirocco/Ursine hunter armor), and publish zero-DLL snapshots on `ObjectCache["aetherkin.weather.influences"]`, `aetherkin.weather.sample`, and per-entity `aetherWeather*` attributes. See [`docs/specs/WEATHER_INFLUENCE_API.md`](docs/specs/WEATHER_INFLUENCE_API.md).
 - **Atlas Core Physics-Respecting Flight (`src/AetherAtmosphere.cs` + `src/AetherAtlasBridge.cs`):** Every flying creature earns its lift under real gravity ($g = 9.81\text{ m/s}^2$), altitude-thinning air (`25 m/block` lapse), wind & true airspeed (`StiffWind = 15.0 b/s`), real rider & armor payload mass, and **Atlas Core's** top-of-world warm thermal inversion ceiling (`y > MapSizeY - 56`) — with zero player magic and an optional zero-DLL bridge to `atlasphysics` for moving airship decks and real biological hull mass:
-  - **Class I — Aerodynamic Winged Flyers** (*Boreal Dragon, Sirocco Drake, Prism Wyvern, Glacier Strigid, Galewing Manta, Lumenmoth*): real wing area, aspect-ratio glide vs. stall speed, powered flapping stamina, orographic mountain ridge updrafts, storm crosswind buffeting, and **Fang & Forge** wing-shred gravity drops.
+  - **Class I — Aerodynamic Winged Flyers** (*Tempest Leviathan, Boreal Dragon, Sirocco Drake, Prism Wyvern, Glacier Strigid, Galewing Manta, Lumenmoth*): real wing area, aspect-ratio glide vs. stall speed, powered flapping stamina, orographic mountain ridge updrafts, storm crosswind buffeting, and **Fang & Forge** wing-shred gravity drops.
   - **Class II — Wingless Sky Dragons** (*Cloudling → Aurelung → Sovereign Wyrm*): **Archimedes-Assisted Serpentine Aero-Swimming** via hollow quartz-lattice bones, segmented internal **Zephyr Swim-Bladders** (symbiotic $\text{H}_2$ offsetting `82%–92%` of dry weight), *Chrysopelea* flattened lifting-body ribs & **Storm-Crest Fin** S-wave thrust, cold alpine air advantage, venting dives, and bladder-vent grounding.
-- **6-Mood Social Vocalizations & Kin Call-and-Response (`src/AetherVocalizer.cs`):** All 12 creature families express distinct species-authentic voices across **6 moods** (`angry`, `sad`, `happy`, `mating` courtship duets, `random` ambient chatter, and kin `contact` calls), with nearby same-family creatures answering back organically within `28` blocks and dynamic pitch scaling from bright juvenile chirps to deep colossal Elder rumbles.
-- **Dynamic Sizes & Procedural Elder Morphology (`src/AetherGrowth.cs` + `src/AetherElderMorphology.cs`):** Every creature rolls a distinct genetic size and grows over time and feedings. Great Draconids (`Sovereign Wyrm`, `Boreal Dragon`, `Sirocco Drake`, `Aurelung`, `Prism Wyvern`, `Kiln Drake`) and `Mossback` exhibit **Indeterminate Resonant Growth** AND **live procedural 3D morphology mutations** via VS `1.22` per-entity `OnTesselation` (zero Harmony) — growing extra articulated spine segments (`10 → 16`), sprouting extra leg pairs (`4 → 6 → 8 → 12` legs on ancient Sovereign Wyrms, `6` pillar legs on Elder Kiln Drakes & Mossbacks), branching frost-crystal & antler crowns, solar dorsal sail-crests, volcanic magma chimneys, crystal/glacial wing-spurs, and living shell groves. See [`docs/specs/ELDER_MORPHOLOGY.md`](docs/specs/ELDER_MORPHOLOGY.md).
+- **6-Mood Social Vocalizations & Kin Call-and-Response (`src/AetherVocalizer.cs`):** All 14 creature families express distinct species-authentic voices across **6 moods** (`angry`, `sad`, `happy`, `mating` courtship duets, `random` ambient chatter, and kin `contact` calls), with nearby same-family creatures answering back organically within `28` blocks and dynamic pitch scaling from bright juvenile chirps to deep colossal Elder rumbles.
+- **Dynamic Sizes & Procedural Elder Morphology (`src/AetherGrowth.cs` + `src/AetherElderMorphology.cs`):** Every creature rolls a distinct genetic size and grows over time and feedings. Great Draconids (`Sovereign Wyrm`, `Tempest Leviathan`, `Boreal Dragon`, `Sirocco Drake`, `Aurelung`, `Prism Wyvern`, `Kiln Drake`), `Bogstalker`, and `Mossback` exhibit **Indeterminate Resonant Growth** AND **live procedural 3D morphology mutations** via VS `1.22` per-entity `OnTesselation` (zero Harmony) — growing extra articulated spine segments (`10 → 16`), sprouting extra leg pairs (`4 → 6 → 8 → 12` legs on ancient Sovereign Wyrms, `6` pillar legs on Elder Kiln Drakes & Mossbacks), branching frost-crystal, sea-crown, reed-antler & dragon antler crowns, hydrofoil wing-spurs & triple-vane rudder flukes, double marsh-lantern throat sacs, solar dorsal sail-crests, volcanic magma chimneys, crystal/glacial wing-spurs, and living shell groves. See [`docs/specs/ELDER_MORPHOLOGY.md`](docs/specs/ELDER_MORPHOLOGY.md).
 - **Diet-Aware Hand-Feeding, Bonding & Live Ascension (`src/AetherEcology.cs`):**
   - Hover over any Aetherkin to inspect its **Size Tier & block length**, **Diet & Satiety**, **Trust / Bond owner**, and live **Activity**.
   - Right-click with a species' favorite foods to feed, build Trust, and fuel growth.
@@ -83,7 +91,7 @@ All twenty-five creatures (12 Stage I juveniles, 12 Stage II adults, plus the co
 
 **Aetherkin** pairs natively with **[Fang & Forge](https://github.com/KennyG1990/FangAndForge)** (`fangforge`) with **zero compile-time DLL dependency** in either direction:
 
-- **Automatic Pack Discovery (`assets/aetherkin/config/fangforge/packs/*.json`):** Registers all **25 Aetherkin species** into Fang & Forge's `IHarvestableDrops` Crown-size carving engine (including **87 distinct creature materials**, 6-pull Elder Dragon carving for Ancient Mountain-Coiler Sovereign Wyrms scaled directly by `aetherScale`, Wave 3's **Glacier Down Mantle**, **Quartzback Bastion**, **Glacier Strigid Lance-Spear**, and **Quartzback Cleaver-Falx**, plus Wave 4's **Boreal Frostguard**, **Sirocco Sunscale**, **Boreal Frost-Falx**, **Sirocco Sand-Lance**, and craftable **Glacier-Fang** & **Sirocco-Sun Trophy Jewels**).
+- **Automatic Pack Discovery (`assets/aetherkin/config/fangforge/packs/*.json`):** Registers all **29 Aetherkin species** into Fang & Forge's `IHarvestableDrops` Crown-size carving engine (including **95 distinct creature materials**, 6-pull Elder Dragon carving for Ancient Mountain-Coiler Sovereign Wyrms scaled directly by `aetherScale`, Wave 3's **Glacier Down Mantle**, **Quartzback Bastion**, **Glacier Strigid Lance-Spear**, and **Quartzback Cleaver-Falx**, Wave 4's **Boreal Frostguard**, **Sirocco Sunscale**, **Boreal Frost-Falx**, **Sirocco Sand-Lance**, and **Glacier-Fang** & **Sirocco-Sun Trophy Jewels**, plus Wave 5's **Monsoon Tideplate**, **Bogveil Scale**, **Tempest Halberd-Spear**, **Mire Cleaver-Falx**, and craftable **Tidestorm** & **Bog-Lantern Trophy Jewels**).
 - **Standalone-Safe Conditional Patches (`assets/aetherkin/patches/fangforge-compat.json`):** Activates knife carving, Rank I–IV weapon upgrades, and Lv 1–5 Armor Sphere upgrades automatically when `fangforge` is installed (`0` warnings when running Aetherkin alone!).
 - **Phase 1 Creature Gear & Zero-DLL Bridge (`src/AetherFangForgeBridge.cs`):** Ships **Sovereign Stormguard** armor (with live 2pc/3pc bonuses), **Chrono-Edge Falx** (restores temporal stability on kill), **Sovereign Storm-Glaive**, and species-authentic daily ethical sheds for bonded companions.
 - **Full Hunting & Craft Specification:** Browse [`docs/specs/hunting-craft/INDEX.md`](docs/specs/hunting-craft/INDEX.md) for creature materials, armor sets, physical weapon upgrade lines, Trophy Jewels, resonant architectural suites, creature elemental attacks, and explosive hunter ordnance (strictly zero player magic).
@@ -104,7 +112,7 @@ Read the full integration specification on the **[Society Integration Wiki Page]
 
 ## Procedural Animation (`src/AetherProceduralRig.cs`)
 
-Zero-Harmony, reusable `IHeadController` rig driving Vintage Story's per-bone `ElementPose.degOffX/Y/Z` every client render frame across all 25 species:
+Zero-Harmony, reusable `IHeadController` rig driving Vintage Story's per-bone `ElementPose.degOffX/Y/Z` every client render frame across all 29 species:
 
 1. **Context-Aware Flow Bridges:** `Run → PlantStop → Idle`, `Sit → StandUp → Walk`, `Fly → AirbrakeFlare → Hover`, plus `walk ↔ run` stride phase-syncing.
 2. **Per-Bone Pose Inertialization:** Critically damped residual springs eliminate transition pops across every driven bone.
@@ -114,12 +122,12 @@ Zero-Harmony, reusable `IHeadController` rig driving Vintage Story's per-bone `E
 
 ---
 
-## Bestiary & Flora Encyclopedia (35-Page GitHub Wiki)
+## Bestiary & Flora Encyclopedia (39-Page GitHub Wiki)
 
-Browse all **35 encyclopedia pages** on the **[Aetherkin GitHub Wiki](https://github.com/KennyG1990/Aetherkin/wiki)** (mirrored from [`compendium/`](compendium/INDEX.md)):
+Browse all **39 encyclopedia pages** on the **[Aetherkin GitHub Wiki](https://github.com/KennyG1990/Aetherkin/wiki)** (mirrored from [`compendium/`](compendium/INDEX.md)):
 
 - **[Home & Master Registry](https://github.com/KennyG1990/Aetherkin/wiki/Home)** · **[World Lore](https://github.com/KennyG1990/Aetherkin/wiki/World-Lore)** · **[Kin & Craft Integration](https://github.com/KennyG1990/Aetherkin/wiki/Society-Integration)**
-- **25 Fauna Entries** (Stage III Sovereign Wyrm + all 12 Stage II adults + all 12 Stage I juveniles)
+- **29 Fauna Entries** (Stage III Sovereign Wyrm + all 14 Stage II adults + all 14 Stage I juveniles)
 - **5 Symbiotic Flora Entries** ([Aetherbloom](https://github.com/KennyG1990/Aetherkin/wiki/Aetherbloom), [Tideglass Kelp](https://github.com/KennyG1990/Aetherkin/wiki/Tideglass-Kelp), [Canopy Glowmoss](https://github.com/KennyG1990/Aetherkin/wiki/Canopy-Glowmoss), [Cinderwort](https://github.com/KennyG1990/Aetherkin/wiki/Cinderwort), [Cloudspire Reed](https://github.com/KennyG1990/Aetherkin/wiki/Cloudspire-Reed))
 - **Standardized Entry Schemas:** [Fauna Template](https://github.com/KennyG1990/Aetherkin/wiki/Fauna-Template) · [Flora Template](https://github.com/KennyG1990/Aetherkin/wiki/Flora-Template)
 
@@ -131,16 +139,17 @@ Browse all **35 encyclopedia pages** on the **[Aetherkin GitHub Wiki](https://gi
 # Compile the mod
 dotnet build AetherkinMod.csproj
 
-# Regenerate cuboid shapes, painterly atlases & item icons (Waves 1–4)
+# Regenerate cuboid shapes, painterly atlases & item icons (Waves 1–5)
 python tools/build_creatures.py
 python tools/creatures_wave3.py
 python tools/creatures_wave4.py
+python tools/creatures_wave5.py
 
 # Sync compendium/ -> cloned Aetherkin.wiki repository
 python tools/sync_wiki.py path/to/Aetherkin.wiki
 ```
 
-### Flying & Rideable Mount Controls (Sovereign Wyrm · Boreal Dragon · Sirocco Drake · Aurelung · Prism Wyvern · Galewing Manta · Lumenmoth · Glacier Strigid · Quartzback)
+### Flying & Rideable Mount Controls (Sovereign Wyrm · Tempest Leviathan · Boreal Dragon · Sirocco Drake · Aurelung · Prism Wyvern · Galewing Manta · Lumenmoth · Glacier Strigid · Quartzback · Bogstalker)
 - **Bond First:** Feed favorite foods to build Trust, then attune a Resonance Prism to bond before riding.
 - **Mount / Dismount:** Right-click your bonded mount to ride · `Shift` to dismount cleanly · `Sneak + Right-Click` while on foot for daily ethical shed / Follow toggle.
 - **Steer:** `W / A / S / D` (`Sprint` for `1.45×` boost)

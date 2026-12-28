@@ -158,6 +158,7 @@ namespace Aetherkin
         public static AetherAeroProfile GetProfile(string speciesPath) => (speciesPath ?? "").ToLowerInvariant() switch
         {
             // Class I: True Aerodynamic Winged Flyers (pneumatic hollow bones + high-camber feathered/membrane airfoils)
+            "tempestleviathan" => new(AetherFlightMode.AerodynamicWing, 335, 70.0, 7.0, 0.038, 2.35, 0.0, 2.30, 11.4),
             "borealdragon" => new(AetherFlightMode.AerodynamicWing, 310, 68.0, 6.6, 0.040, 2.30, 0.0, 2.35, 11.0),
             "siroccodrake" => new(AetherFlightMode.AerodynamicWing, 195, 56.0, 8.2, 0.032, 2.40, 0.0, 2.20, 11.8),
             "prismwyvern" => new(AetherFlightMode.AerodynamicWing, 180, 44.0, 6.2, 0.042, 2.25, 0.0, 2.25, 10.5),
@@ -175,6 +176,7 @@ namespace Aetherkin
             // Class III: Terrestrial & Amphibious Fauna (real gravity & deck weight for Atlas Core!)
             "kilndrake" => new(AetherFlightMode.Terrestrial, 540, 0, 0, 0, 0, 0, 0, 0),
             "mossback" => new(AetherFlightMode.Terrestrial, 490, 0, 0, 0, 0, 0, 0, 0),
+            "bogstalker" => new(AetherFlightMode.Terrestrial, 460, 0, 0, 0, 0, 0, 0, 0),
             "quartzback" => new(AetherFlightMode.Terrestrial, 420, 0, 0, 0, 0, 0, 0, 0),
             "tidehound" => new(AetherFlightMode.Terrestrial, 68, 0, 0, 0, 0, 0, 0, 0),
             "chronofox" => new(AetherFlightMode.Terrestrial, 26, 0, 0, 0, 0, 0, 0, 0),
@@ -183,7 +185,9 @@ namespace Aetherkin
             "pebbleshell" => new(AetherFlightMode.Terrestrial, 22, 0, 0, 0, 0, 0, 0, 0),
             "geodekit" => new(AetherFlightMode.Terrestrial, 15, 0, 0, 0, 0, 0, 0, 0),
             "frostling" => new(AetherFlightMode.Terrestrial, 16, 0, 0, 0, 0, 0, 0, 0),
+            "tidenewt" => new(AetherFlightMode.Terrestrial, 15, 0, 0, 0, 0, 0, 0, 0),
             "duneskink" => new(AetherFlightMode.Terrestrial, 14, 0, 0, 0, 0, 0, 0, 0),
+            "mireling" => new(AetherFlightMode.Terrestrial, 13, 0, 0, 0, 0, 0, 0, 0),
             "kelppup" => new(AetherFlightMode.Terrestrial, 12, 0, 0, 0, 0, 0, 0, 0),
             "glimmerkit" => new(AetherFlightMode.Terrestrial, 7, 0, 0, 0, 0, 0, 0, 0),
             "silkgrub" => new(AetherFlightMode.Terrestrial, 6, 0, 0, 0, 0, 0, 0, 0),
@@ -217,9 +221,9 @@ namespace Aetherkin
                         if (st?.Collectible?.Code == null) continue;
                         string p = st.Collectible.Code.Path.ToLowerInvariant();
                         if (!p.Contains("armor")) continue;
-                        if (p.Contains("plate") || p.Contains("quartzback") || p.Contains("kiln") || p.Contains("sovereign") || p.Contains("steel") || p.Contains("iron"))
+                        if (p.Contains("plate") || p.Contains("quartzback") || p.Contains("kiln") || p.Contains("sovereign") || p.Contains("boreal") || p.Contains("tempest") || p.Contains("steel") || p.Contains("iron"))
                             mass += 14.0;
-                        else if (p.Contains("scale") || p.Contains("chain") || p.Contains("brigandine") || p.Contains("ursine"))
+                        else if (p.Contains("scale") || p.Contains("chain") || p.Contains("brigandine") || p.Contains("ursine") || p.Contains("sirocco") || p.Contains("bogveil"))
                             mass += 9.5;
                         else
                             mass += 4.5;

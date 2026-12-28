@@ -167,6 +167,26 @@ namespace Aetherkin
                         cooldown = 4.2f;
                     }
                     break;
+
+                case "tempestleviathan":
+                    // Pressurized brine-jet spray (strictly wild marine creature biology, zero player magic!)
+                    if (dist <= 12.5)
+                    {
+                        PerformBreathAttack(self, target, EnumDamageType.PiercingAttack, 8.0f, 0.38,
+                            ColorUtil.ToRgba(240, 128, 244, 248), 34, "game:sounds/environment/largesplash1", 0.36f);
+                        cooldown = 4.3f;
+                    }
+                    break;
+
+                case "bogstalker":
+                    // Caustic marsh-bile splash (strictly wild amphibious basilisk biology, zero player magic!)
+                    if (dist <= 9.5)
+                    {
+                        PerformBreathAttack(self, target, EnumDamageType.Poison, 6.5f, 0.22,
+                            ColorUtil.ToRgba(238, 198, 246, 92), 28, "game:sounds/environment/largesplash1", 0.32f);
+                        cooldown = 4.5f;
+                    }
+                    break;
             }
         }
 

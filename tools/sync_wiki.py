@@ -44,7 +44,7 @@ PAGE_MAP: dict[str, tuple[str, str | None]] = {
         f"| Great Elder Sovereign Wyrm (14 Segments · 8 Legs · 3.91× Live!) | Mountain-Coiler Sky View |\n|---|---|\n"
         f"| ![Great Elder Sovereign Wyrm]({RAW_BASE}/ingame-elder-sovereignwyrm.png) | ![Sovereign Wyrm In-Game]({RAW_BASE}/ingame-sovereignwyrm.png) |\n",
     ),
-    # --- Stage II Adults & Sky Mounts (8) ---
+    # --- Stage II Adults & Sky Mounts (14) ---
     "fauna/chronofox.md": (
         "Chronofox",
         f"| In-Game (VS 1.22 Natural Spawn) | 3D Model Render |\n|---|---|\n"
@@ -105,7 +105,17 @@ PAGE_MAP: dict[str, tuple[str, str | None]] = {
         f"| Concept Art (Desert Sandstorm) | 3D Model Render |\n|---|---|\n"
         f"| ![Sirocco Drake Concept]({RAW_BASE}/concept-wave4-desert.jpg) | ![Sirocco Drake 3D Render]({RAW_BASE}/render-siroccodrake.png) |\n",
     ),
-    # --- Stage I Juveniles (12) ---
+    "fauna/tempest-leviathan.md": (
+        "Tempest-Leviathan",
+        f"| Concept Art (Coastal Monsoon) | 3D Model Render |\n|---|---|\n"
+        f"| ![Tempest Leviathan Concept]({RAW_BASE}/concept-wave5-ocean.jpg) | ![Tempest Leviathan 3D Render]({RAW_BASE}/render-tempestleviathan.png) |\n",
+    ),
+    "fauna/bogstalker.md": (
+        "Bogstalker",
+        f"| Concept Art (Misty Peat Bog) | 3D Model Render |\n|---|---|\n"
+        f"| ![Bogstalker Concept]({RAW_BASE}/concept-wave5-bog.jpg) | ![Bogstalker 3D Render]({RAW_BASE}/render-bogstalker.png) |\n",
+    ),
+    # --- Stage I Juveniles (14) ---
     "fauna/glimmerkit.md": (
         "Glimmerkit",
         f"| 3D Model Render | Twilight Bioluminescence |\n|---|---|\n"
@@ -165,6 +175,16 @@ PAGE_MAP: dict[str, tuple[str, str | None]] = {
         "Dune-Skink",
         f"| 3D Model Render | Wave 4 Twilight Glow |\n|---|---|\n"
         f"| ![Dune Skink 3D Render]({RAW_BASE}/render-duneskink.png) | ![Wave 4 Twilight Glow]({RAW_BASE}/render-wave4-twilight.png) |\n",
+    ),
+    "fauna/tide-newt.md": (
+        "Tide-Newt",
+        f"| 3D Model Render | Wave 5 Twilight Glow |\n|---|---|\n"
+        f"| ![Tide Newt 3D Render]({RAW_BASE}/render-tidenewt.png) | ![Wave 5 Twilight Glow]({RAW_BASE}/render-wave5-twilight.png) |\n",
+    ),
+    "fauna/mireling.md": (
+        "Mireling",
+        f"| 3D Model Render | Wave 5 Twilight Glow |\n|---|---|\n"
+        f"| ![Mireling 3D Render]({RAW_BASE}/render-mireling.png) | ![Wave 5 Twilight Glow]({RAW_BASE}/render-wave5-twilight.png) |\n",
     ),
     # --- Herbarium (5 Symbiotic Flora) ---
     "flora/aetherbloom.md": (
@@ -243,6 +263,7 @@ def build_sidebar() -> str:
 
 ### Sky Mounts (Stage II)
 - **[Aurelung]({WIKI_BASE}/Aurelung)** ← [Cloudling]({WIKI_BASE}/Cloudling)
+- **[Tempest Leviathan]({WIKI_BASE}/Tempest-Leviathan)** ← [Tide Newt]({WIKI_BASE}/Tide-Newt)
 - **[Boreal Dragon]({WIKI_BASE}/Boreal-Dragon)** ← [Frostling]({WIKI_BASE}/Frostling)
 - **[Sirocco Drake]({WIKI_BASE}/Sirocco-Drake)** ← [Dune Skink]({WIKI_BASE}/Dune-Skink)
 - **[Prism Wyvern]({WIKI_BASE}/Prism-Wyvern)** ← [Quartz Hatchling]({WIKI_BASE}/Quartz-Hatchling)
@@ -256,6 +277,7 @@ def build_sidebar() -> str:
 - **[Tidehound]({WIKI_BASE}/Tidehound)** ← [Kelp Pup]({WIKI_BASE}/Kelp-Pup)
 - **[Mossback]({WIKI_BASE}/Mossback)** ← [Pebble Shell]({WIKI_BASE}/Pebble-Shell)
 - **[Quartzback]({WIKI_BASE}/Quartzback)** ← [Geode Kit]({WIKI_BASE}/Geode-Kit)
+- **[Bogstalker]({WIKI_BASE}/Bogstalker)** ← [Mireling]({WIKI_BASE}/Mireling)
 
 ### Herbarium (Flora)
 - **[Aetherbloom]({WIKI_BASE}/Aetherbloom)** *(Temporal)*

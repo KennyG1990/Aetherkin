@@ -36,18 +36,29 @@ namespace Aetherkin
         public const string ActorsCacheKey = "aetherkin.society.actors";
         public const string DemandCacheKey = "aetherkin.society.demand";
         public const string DirectivesCacheKey = "aetherkin.society.directives";
+        public const string BridgeStatusCacheKey = "aetherkin.society.bridgeStatus";
         public const string SightingEventName = "aetherkin:village-sighting";
         public const string DirectiveEventName = "aetherkin:society-directive";
 
         const double VillageSightRadius = 56.0;
         const double SightingCooldownHours = 2.0;
+        const double ExternalSimStartupGraceSec = 24.0;
+        const double ExternalSimActiveTtlSec = 90.0;
 
         readonly ICoreServerAPI sapi;
         readonly Dictionary<string, double> lastSightingHour = new(StringComparer.Ordinal);
         long tickListenerId;
         bool loggedFirstBusPublish;
+        bool loggedFirstExternalDirective;
+        double startedAtRealSec;
+        double lastExternalDirectiveRealSec = -1.0;
+
+        static double NowRealSec() => Environment.TickCount64 / 1000.0;
 
         public bool Active { get; private set; }
+        public int ExternalDirectivesReceived { get; private set; }
+        public bool ExternalSimActive =>
+            lastExternalDirectiveRealSec > 0.0 && (NowRealSec() - lastExternalDirectiveRealSec) < ExternalSimActiveTtlSec;
 
         public AetherSocietyBridge(ICoreServerAPI api)
         {
@@ -69,6 +80,10 @@ namespace Aetherkin
             }
 
             Active = true;
+            startedAtRealSec = NowRealSec();
+            lastExternalDirectiveRealSec = -1.0;
+            ExternalDirectivesReceived = 0;
+            loggedFirstExternalDirective = false;
             sapi.Event.RegisterEventBusListener(OnExternalDirective, 0.5, DirectiveEventName);
             tickListenerId = sapi.Event.RegisterGameTickListener(OnMonitorTick, 4000);
             sapi.Logger.Notification(
@@ -98,6 +113,17 @@ namespace Aetherkin
             double tz = tree.GetDouble("z", ent.Pos.Z);
             double durationHours = tree.GetDouble("durationHours", 1.5);
             eco.ApplySocietyDirective(directive, tx, ty, tz, durationHours);
+
+            lastExternalDirectiveRealSec = NowRealSec();
+            ExternalDirectivesReceived++;
+            if (!loggedFirstExternalDirective)
+            {
+                loggedFirstExternalDirective = true;
+                sapi.Logger.Notification(
+                    "[aetherkin] Live Society Sim WildlifeHost directive received ({0} -> {1} #{2}) — yielding autonomous behavior directly to Kin & Craft Society Sim.",
+                    directive, ent.Code?.Path ?? "creature", eid
+                );
+            }
         }
 
         void DrainCachedDirectives()
@@ -164,7 +190,9 @@ namespace Aetherkin
                 if (isJuvenile)
                 {
                     demand["aetherkin:resonanceprism-copper"]++;
-                    if (species == "glimmerkit") demand["aetherkin:temporalcollar"]++;
+                    string cat = eco?.AscendCatalyst;
+                    if (!string.IsNullOrEmpty(cat) && demand.ContainsKey(cat))
+                        demand[cat]++;
                 }
                 else
                 {
@@ -216,8 +244,11 @@ namespace Aetherkin
                 rec.SetDouble("nearestVillageDist", dist);
                 rec.SetString("nearestWitness", nearestVillager.GetName() ?? "villager");
 
-                // Issue logical Society Sim behavioral directives if creature is not already executing one
-                if (eco != null && !eco.TryGetActiveDirective(out _, out _))
+                // Yield directly to Kin & Craft's live Society Sim WildlifeHost whenever active (and during its initial
+                // 24s startup window) so local fallback never starves WildlifeClock.Step! Only fall back on older
+                // Kin & Craft builds that do not emit aetherkin:society-directive events.
+                bool allowLocalFallback = !ExternalSimActive && (NowRealSec() - startedAtRealSec) >= ExternalSimStartupGraceSec;
+                if (allowLocalFallback && eco != null && !eco.TryGetActiveDirective(out _, out _))
                 {
                     IssueVillageCoupledDirective(creature, eco, growth, nearestVillager, dist, hourOfDay);
                 }
@@ -263,6 +294,13 @@ namespace Aetherkin
             sapi.ObjectCache[ActorsCacheKey] = actors;
             sapi.ObjectCache[DemandCacheKey] = demand;
             sapi.ObjectCache[SnapshotCacheKey] = sightings.ToArray();
+            var statusTree = new TreeAttribute();
+            statusTree.SetBool("active", Active);
+            statusTree.SetBool("externalSimActive", ExternalSimActive);
+            statusTree.SetInt("externalDirectivesReceived", ExternalDirectivesReceived);
+            statusTree.SetInt("trackedActors", actors.Count);
+            statusTree.SetInt("nearSettlements", sightings.Count);
+            sapi.ObjectCache[BridgeStatusCacheKey] = statusTree;
 
             if (!loggedFirstBusPublish && actors.Count > 0)
             {

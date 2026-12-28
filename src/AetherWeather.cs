@@ -252,7 +252,7 @@ namespace Aetherkin
         {
             Clear();
             sapi = api;
-            if (api == null) return;
+            if (api == null || AetherkinSystem.Rests(api)) return;
 
             api.Event.OnEntitySpawn += OnEntityAdded;
             api.Event.OnEntityLoaded += OnEntityAdded;
@@ -461,8 +461,10 @@ namespace Aetherkin
 
             foreach (var pl in players)
             {
-                var pe = (pl as IServerPlayer)?.Entity;
-                if (pe == null || !pe.Alive) continue;
+                var sp = pl as IServerPlayer;
+                if (sp == null || sp.ConnectionState is not (EnumClientState.Connected or EnumClientState.Playing)) continue;
+                var pe = sp.Entity;
+                if (pe == null || !pe.Alive || pe.SidedProperties?.Behaviors == null) continue;
                 var bt = pe.GetBehavior<EntityBehaviorBodyTemperature>();
                 if (bt == null) continue;
 
@@ -517,8 +519,10 @@ namespace Aetherkin
                 bool playerNearby = false;
                 foreach (var pl in players)
                 {
-                    var pe = pl?.Entity;
-                    if (pe == null || pe.Pos.Dimension != z.Dimension) continue;
+                    var sp = pl as IServerPlayer;
+                    if (sp == null || sp.ConnectionState is not (EnumClientState.Connected or EnumClientState.Playing)) continue;
+                    var pe = sp.Entity;
+                    if (pe == null || pe.Pos == null || pe.Pos.Dimension != z.Dimension) continue;
                     double d = pe.Pos.XYZ.DistanceTo(z.Pos);
                     if (d <= z.Radius + 28.0) { playerNearby = true; break; }
                 }

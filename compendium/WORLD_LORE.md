@@ -59,7 +59,26 @@ Some Stage I creatures support **branched Ascension**, maturing into distinct re
 
 ---
 
-## 5. How to Read Compendium Infoboxes
+## 5. Indeterminate Resonant Growth & The Mountain-Coil Phenomenon
+
+Not every creature in the Vintage Story frontier stops growing at adulthood. Across all seventeen species, **Aetherkin** models individual genetic size variation and age-driven maturation (`EntityBehaviorAetherGrowth`) — and in **Great Draconids** ([Sovereign Wyrm](fauna/sovereign-wyrm.md), [Aurelung](fauna/aurelung.md), [Prism Wyvern](fauna/prism-wyvern.md), [Kiln Drake](fauna/kiln-drake.md)) and ancient [Mossbacks](fauna/mossback.md), growth is **indeterminate**:
+
+- **Biological Cause:** Because draconid bones incorporate trace resonant quartz from their diet and barometric air, their growth plates never fully seal. As in-game seasons pass and a dragon feeds, its body expands smoothly along a logarithmic curve — rapid in youth, stately across decades, slowing gracefully toward colossal ancient proportions without ever snapping abruptly.
+- **The Mountain-Coil Phenomenon:** Once a sky-serpent grows past twenty blocks in length (as seen in wild [Sovereign Wyrms](fauna/sovereign-wyrm.md), which grow up to **~49 blocks long**, and elder [Aurelungs](fauna/aurelung.md) past `2.2×`), shallow valley currents no longer support tight maneuvers. Drawn by deep orographic updrafts, these elders claim the tallest summit in the range and wrap around it in slow, luminous helical coils — becoming living landmarks visible from valleys away.
+
+---
+
+## 6. Diet, Interactive Stewardship & Non-Lethal Perks
+
+Every Aetherkin species has a real ecological diet, live `Satiety` and `Energy` needs, and circadian rhythms (`EntityBehaviorAetherEcology`):
+
+- **Diet-Aware Hand-Feeding:** Offering a creature its preferred foods (berries, honey, mushrooms, charcoal, coastal fish, clear quartz, or wild meat) restores satiety, builds trust, and organically accelerates growth.
+- **Live Bonding & Ascension:** Reaching a species' trust threshold allows attunement with a **Copper or Brass Resonance Prism** (`generation = 2`, making bonded partners trusted inside **Kin & Craft** settlements). Bonded Stage I juveniles ascend live into their Stage II adult forms when given their Ascension catalyst (`Temporal Brass Collar`, `Tideglass Sky-Harness`, or `Brass Resonance Prism`).
+- **Ethical Daily Perks:** Well-fed bonded companions reward attentive care without slaughter — calming temporal rifts (`Chronofox` / `Glimmerkit`), sharing carapace mushrooms (`Mossback`), shedding kiln charcoal (`Kiln Drake`), luminous silk (`Lumenmoth`), buoyant plumes (`Aurelung` / `Galewing Manta`), or resonant Clear Quartz (`Sovereign Wyrm` / `Prism Wyvern`).
+
+---
+
+## 7. How to Read Compendium Infoboxes
 
 - **Mod ID:** The exact Vintage Story entity or block code (`aetherkin:...`).
 - **Climate Window:** Worldgen and runtime temperature (`°C`) and precipitation (`0.0` arid – `1.0` rainforest) bounds directly matching the live entity configuration.

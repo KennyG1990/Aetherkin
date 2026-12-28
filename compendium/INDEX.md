@@ -17,9 +17,15 @@ Unlike isolated monster packs, every creature and plant in **Aetherkin** belongs
 
 ---
 
-## Fauna Registry (Bestiary — 16 Live Species · 8 Complete Evolution Lines)
+## Fauna Registry (Bestiary — 17 Live Species · 8 Families + Ancient Mountain-Coiler)
 
-All sixteen creatures are built with native Vintage Story `1.22` cuboid JSON shapes, painterly `128×128` atlases, emissive `"glow"` bioluminescence, natural worldgen & runtime spawning (with adult→juvenile companion family spawning), and tailored 5-layer `AetherProceduralRig` profiles:
+All seventeen creatures are built with native Vintage Story `1.22` cuboid JSON shapes, painterly `128×128` atlases, emissive `"glow"` bioluminescence, **dynamic per-entity size scaling** (including indeterminate ancient dragons), **live diets, bonding, Ascension, and ethical perks**, natural worldgen & runtime spawning, and tailored 5-layer `AetherProceduralRig` profiles:
+
+### Stage III Ancient Colossus
+
+| Family | Stage III (Ancient Colossus) | Affinity | Dynamic Length | Signature Behavior |
+|---|---|---|---|---|
+| **Zephyr Lungidae** | [Sovereign Wyrm](fauna/sovereign-wyrm.md) (`sovereignwyrm`) | Zephyr / Storm | `16.5 – 48.8` blocks (`2.2×–6.5×`, **Indeterminate**) | **Mountain-Coiler** · Rideable Sky Colossus · Clear Quartz Sheds |
 
 ### Complete Stage I → Stage II Families
 

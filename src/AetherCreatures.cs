@@ -15,6 +15,15 @@ namespace Aetherkin
 
         protected abstract AetherRigProfile CreateRigProfile();
 
+        public override double FrustumSphereRadius
+        {
+            get
+            {
+                float s = GetBehavior<EntityBehaviorAetherGrowth>()?.CurrentScale ?? 1f;
+                return Math.Max(base.FrustumSphereRadius, s * 9.0);
+            }
+        }
+
         public override void OnTesselation(ref Shape entityShape, string shapePathForLogging)
         {
             base.OnTesselation(ref entityShape, shapePathForLogging);
@@ -152,6 +161,44 @@ namespace Aetherkin
                 EnumParticleModel.Quad
             );
             p.VertexFlags = 210;
+            Api.World.SpawnParticles(p);
+        }
+    }
+
+    /// <summary>Colossal 12-segment indeterminate storm-serpent that coils around entire mountain peaks.</summary>
+    public class EntitySovereignWyrm : EntityAetherBase
+    {
+        float stormAccum;
+
+        public override bool ApplyGravity => !Alive;
+
+        protected override AetherRigProfile CreateRigProfile() => AetherRigProfile.SovereignWyrm();
+
+        public override void OnGameTick(float dt)
+        {
+            base.OnGameTick(dt);
+            if (Api?.Side != EnumAppSide.Client || !Alive) return;
+
+            stormAccum += dt;
+            if (stormAccum < 0.14f) return;
+            stormAccum = 0f;
+
+            float s = Math.Max(1f, GetBehavior<EntityBehaviorAetherGrowth>()?.CurrentScale ?? 2.4f);
+            double spread = Math.Min(5.5, 0.9 * s);
+            var p = new SimpleParticleProperties(
+                2, 3,
+                ColorUtil.ToRgba(185, 168, 252, 248),
+                new Vec3d(Pos.X - spread, Pos.Y + 0.4, Pos.Z - spread),
+                new Vec3d(Pos.X + spread, Pos.Y + 0.8 + spread * 0.6, Pos.Z + spread),
+                new Vec3f(-0.18f, 0.04f, -0.18f),
+                new Vec3f(0.18f, 0.24f, 0.18f),
+                1.45f,
+                -0.015f,
+                0.28f * Math.Min(2.2f, s * 0.55f),
+                0.52f * Math.Min(2.2f, s * 0.55f),
+                EnumParticleModel.Quad
+            );
+            p.VertexFlags = 215;
             Api.World.SpawnParticles(p);
         }
     }
@@ -613,22 +660,105 @@ namespace Aetherkin
 
                 if (entity.Api.Side == EnumAppSide.Server)
                 {
-                    entity.Pos.Yaw += turnDir * 0.14f * dt;
-                    double yaw = entity.Pos.Yaw;
-                    double fx = Math.Sin(yaw);
-                    double fz = Math.Cos(yaw);
+                    var growth = entity.GetBehavior<EntityBehaviorAetherGrowth>();
+                    var ecology = entity.GetBehavior<EntityBehaviorAetherEcology>();
+                    float scale = Math.Max(1.0f, growth?.CurrentScale ?? 1.0f);
+                    float effClearance = hoverClearance + Math.Min(10f, (scale - 1f) * 2.2f);
 
                     int bx = (int)Math.Floor(entity.Pos.X);
                     int bz = (int)Math.Floor(entity.Pos.Z);
                     int groundY = entity.World.BlockAccessor.GetTerrainMapheightAt(new BlockPos(bx, 0, bz));
-                    double desiredY = groundY + 1.0 + hoverClearance + Math.Sin(bobPhase) * 0.45;
+
+                    double desiredYaw = entity.Pos.Yaw + turnDir * 0.14f * dt;
+                    double desiredY = groundY + 1.0 + effClearance + Math.Sin(bobPhase) * 0.45;
+                    double targetSpeed = wildGlideSpeed;
+
+                    if (ecology != null && ecology.TryGetActiveDirective(out string dir, out Vec3d dirTarget) && dirTarget != null)
+                    {
+                        if (dir == "avoid_village")
+                        {
+                            double dx = entity.Pos.X - dirTarget.X;
+                            double dz = entity.Pos.Z - dirTarget.Z;
+                            desiredYaw = Math.Atan2(dx, dz);
+                            desiredY = Math.Max(desiredY, dirTarget.Y + 14.0 + Math.Min(8.0, scale * 2.0));
+                            targetSpeed = wildGlideSpeed * 1.25;
+                        }
+                        else if (dir == "coil_peak" || dir == "patrol_perimeter")
+                        {
+                            double orbitR = dir == "coil_peak" ? Math.Max(18.0, 12.0 + scale * 3.4) : 24.0;
+                            desiredYaw = ComputeOrbitYaw(entity.Pos.X, entity.Pos.Z, dirTarget.X, dirTarget.Z, orbitR, turnDir);
+                            double helixWave = Math.Sin(bobPhase * 0.35) * (dir == "coil_peak" ? 4.2 : 1.8);
+                            desiredY = Math.Max(groundY + 5.0, dirTarget.Y + Math.Min(14.0, effClearance * 0.65) + helixWave);
+                            targetSpeed = wildGlideSpeed * (dir == "coil_peak" ? 1.15 : 1.0);
+                        }
+                        else
+                        {
+                            // visit_village_hearth / forage / roost
+                            desiredYaw = ComputeOrbitYaw(entity.Pos.X, entity.Pos.Z, dirTarget.X, dirTarget.Z, 9.0, turnDir);
+                            desiredY = Math.Max(groundY + 3.0, dirTarget.Y + 4.5 + Math.Sin(bobPhase) * 0.5);
+                            targetSpeed = wildGlideSpeed * 0.85;
+                        }
+                    }
+                    else if (ecology != null && (ecology.IsMountainCoiler || ((growth?.IsIndeterminate ?? false) && scale >= 2.2f)))
+                    {
+                        // Colossal Mountain-Coiler instinct: wrap gracefully in a giant helical orbit around the tallest local peak!
+                        Vec3d peak = ecology.GetOrFindMountainPeakAnchor();
+                        double orbitR = Math.Max(16.0, 11.0 + scale * 3.2);
+                        desiredYaw = ComputeOrbitYaw(entity.Pos.X, entity.Pos.Z, peak.X, peak.Z, orbitR, turnDir);
+                        double helixWave = Math.Sin(bobPhase * 0.30) * 5.0;
+                        desiredY = Math.Max(groundY + 5.5, peak.Y + 4.5 + helixWave);
+                        targetSpeed = wildGlideSpeed * 1.12;
+                    }
+                    else if (ecology != null && ecology.IsBonded && ecology.IsFollowing)
+                    {
+                        var owner = entity.World.PlayerByUid(ecology.OwnerUid)?.Entity;
+                        if (owner != null && owner.Pos.Dimension == entity.Pos.Dimension && entity.Pos.DistanceTo(owner.Pos) < 64.0)
+                        {
+                            desiredYaw = ComputeOrbitYaw(entity.Pos.X, entity.Pos.Z, owner.Pos.X, owner.Pos.Z, 7.5, turnDir);
+                            desiredY = Math.Max(groundY + 3.0, owner.Pos.Y + 4.5 + Math.Sin(bobPhase) * 0.5);
+                            targetSpeed = wildGlideSpeed * 1.3;
+                        }
+                    }
+
+                    // Smoothly turn yaw so procedural banking & serpentine tail springs flow without snapping
+                    double yawErr = WrapAngle(desiredYaw - entity.Pos.Yaw);
+                    entity.Pos.Yaw += (float)GameMath.Clamp(yawErr, -0.85 * dt, 0.85 * dt);
+
+                    double yaw = entity.Pos.Yaw;
+                    double fx = Math.Sin(yaw);
+                    double fz = Math.Cos(yaw);
                     double dy = desiredY - entity.Pos.Y;
 
-                    entity.Pos.Motion.X += (fx * wildGlideSpeed - entity.Pos.Motion.X) * Math.Min(1.0, dt * 2.5);
-                    entity.Pos.Motion.Z += (fz * wildGlideSpeed - entity.Pos.Motion.Z) * Math.Min(1.0, dt * 2.5);
-                    entity.Pos.Motion.Y = GameMath.Clamp(dy * 0.06, -0.05, 0.07);
+                    entity.Pos.Motion.X += (fx * targetSpeed - entity.Pos.Motion.X) * Math.Min(1.0, dt * 2.5);
+                    entity.Pos.Motion.Z += (fz * targetSpeed - entity.Pos.Motion.Z) * Math.Min(1.0, dt * 2.5);
+                    entity.Pos.Motion.Y = GameMath.Clamp(dy * 0.06, -0.06, 0.08);
                 }
             }
+        }
+
+        static double ComputeOrbitYaw(double ex, double ez, double cx, double cz, double radius, float dir)
+        {
+            double rx = ex - cx;
+            double rz = ez - cz;
+            double dist = Math.Sqrt(rx * rx + rz * rz);
+            if (dist < 0.01) return 0.0;
+            // Unit radial outward vector (rx/dist, rz/dist) and tangent vector
+            double ux = rx / dist;
+            double uz = rz / dist;
+            double tx = -uz * dir;
+            double tz = ux * dir;
+            // Radial pull toward desired orbital radius
+            double radialWeight = GameMath.Clamp((radius - dist) / Math.Max(6.0, radius), -0.85, 0.85);
+            double vx = tx + ux * radialWeight;
+            double vz = tz + uz * radialWeight;
+            return Math.Atan2(vx, vz);
+        }
+
+        static double WrapAngle(double rad)
+        {
+            while (rad > Math.PI) rad -= 2.0 * Math.PI;
+            while (rad < -Math.PI) rad += 2.0 * Math.PI;
+            return rad;
         }
     }
 }

@@ -6,7 +6,7 @@
 
 ![Aetherkin Hero Banner](docs/media/aetherkin-banner.jpg)
 
-**[Bestiary & Flora Wiki](https://github.com/KennyG1990/Aetherkin/wiki)** · **[World Lore](https://github.com/KennyG1990/Aetherkin/wiki/World-Lore)** · **[Kin & Craft Bridge](https://github.com/KennyG1990/Aetherkin/wiki/Society-Integration)** · **[16 Creatures](#live-creatures-16-species--8-complete-families)** · **[Build & Play](#build--play)**
+**[Bestiary & Flora Wiki](https://github.com/KennyG1990/Aetherkin/wiki)** · **[World Lore](https://github.com/KennyG1990/Aetherkin/wiki/World-Lore)** · **[Kin & Craft Bridge](https://github.com/KennyG1990/Aetherkin/wiki/Society-Integration)** · **[17 Creatures](#live-creatures-17-species--8-families--ancient-mountain-coiler)** · **[Build & Play](#build--play)**
 
 </div>
 
@@ -18,25 +18,27 @@ Every creature and plant in **Aetherkin** belongs to a shared ecological web sha
   <img src="docs/media/aetherkin-emblem.png" alt="Aetherkin Mod Emblem" width="260" />
 </p>
 
-## Live Creatures (16 Species · 8 Complete Families)
+## Live Creatures (17 Species · 8 Families + Ancient Mountain-Coiler)
 
-All sixteen creatures (8 Stage I juveniles + 8 Stage II adults, including 4 rideable flying mounts) use native Vintage Story `1.22` cuboid JSON shapes, painterly `128×128` pixel atlases, native per-face `"glow"` bioluminescence, **natural worldgen + runtime + family companion spawning** (zero spawn commands), and tailored 5-layer `AetherProceduralRig` profiles:
+All seventeen creatures (8 Stage I juveniles, 8 Stage II adults, plus the colossal Stage III **Sovereign Wyrm**, including 5 rideable flying mounts) use native Vintage Story `1.22` cuboid JSON shapes, painterly `128×128` pixel atlases, native per-face `"glow"` bioluminescence, **dynamic per-entity size variance & indeterminate dragon growth**, **live species diets, hand-feeding, Resonance Prism bonding, Stage I → II Ascension, and daily ethical perks**, **natural worldgen + runtime + family companion spawning** (zero spawn commands), and tailored 5-layer `AetherProceduralRig` profiles:
 
-| Family | Stage I (Juvenile) | Stage II (Adult) | Affinity | Role |
-|---|---|---|---|---|
-| **Temporal Vulpinidae** | [Glimmerkit](https://github.com/KennyG1990/Aetherkin/wiki/Glimmerkit) | [Chronofox](https://github.com/KennyG1990/Aetherkin/wiki/Chronofox) | Temporal / Quartz | Twilight scout & rift-calm partner |
-| **Zephyr Lungidae** | [Cloudling](https://github.com/KennyG1990/Aetherkin/wiki/Cloudling) | [Aurelung](https://github.com/KennyG1990/Aetherkin/wiki/Aurelung) | Zephyr / Storm | **Rideable Eastern sky-serpent** |
-| **Quartz Draconidae** | [Quartz Hatchling](https://github.com/KennyG1990/Aetherkin/wiki/Quartz-Hatchling) | [Prism Wyvern](https://github.com/KennyG1990/Aetherkin/wiki/Prism-Wyvern) | Temporal / Quartz | **Rideable crystalline wyvern** |
-| **Zephyr Mobulidae** | [Drift Ray](https://github.com/KennyG1990/Aetherkin/wiki/Drift-Ray) | [Galewing Manta](https://github.com/KennyG1990/Aetherkin/wiki/Galewing-Manta) | Zephyr / Coastal | **Rideable cargo sky-manta** |
-| **Sylvan Saturniidae** | [Silkgrub](https://github.com/KennyG1990/Aetherkin/wiki/Silkgrub) | [Lumenmoth](https://github.com/KennyG1990/Aetherkin/wiki/Lumenmoth) | Lumen / Sylvan | **Rideable canopy glider** |
-| **Pyroclastic Draconidae** | [Cinder Newt](https://github.com/KennyG1990/Aetherkin/wiki/Cinder-Newt) | [Kiln Drake](https://github.com/KennyG1990/Aetherkin/wiki/Kiln-Drake) | Pyroclastic / Kiln | Heavy armored forge-drake guard |
-| **Haline Canidae** | [Kelp Pup](https://github.com/KennyG1990/Aetherkin/wiki/Kelp-Pup) | [Tidehound](https://github.com/KennyG1990/Aetherkin/wiki/Tidehound) | Tidal / Haline | Amphibious coastal tracker |
-| **Sylvan Testudinidae** | [Pebble Shell](https://github.com/KennyG1990/Aetherkin/wiki/Pebble-Shell) | [Mossback](https://github.com/KennyG1990/Aetherkin/wiki/Mossback) | Lumen / Sylvan | Living-garden pack tortoise |
+| Family | Stage I (Juvenile) | Stage II (Adult) | Stage III / Colossus | Affinity | Role |
+|---|---|---|---|---|---|
+| **Zephyr Lungidae** | [Cloudling](https://github.com/KennyG1990/Aetherkin/wiki/Cloudling) | [Aurelung](https://github.com/KennyG1990/Aetherkin/wiki/Aurelung) *(indeterminate → 3.8×)* | **[Sovereign Wyrm](https://github.com/KennyG1990/Aetherkin/wiki/Sovereign-Wyrm)** *(2.2×–6.5× · up to ~49 blocks!)* | Zephyr / Storm | **Mountain-Coiler Sky Colossus & Rideable Dragon** |
+| **Temporal Vulpinidae** | [Glimmerkit](https://github.com/KennyG1990/Aetherkin/wiki/Glimmerkit) | [Chronofox](https://github.com/KennyG1990/Aetherkin/wiki/Chronofox) | — | Temporal / Quartz | Twilight scout & rift-calm partner |
+| **Quartz Draconidae** | [Quartz Hatchling](https://github.com/KennyG1990/Aetherkin/wiki/Quartz-Hatchling) | [Prism Wyvern](https://github.com/KennyG1990/Aetherkin/wiki/Prism-Wyvern) *(indeterminate → 2.8×)* | — | Temporal / Quartz | **Rideable crystalline wyvern** |
+| **Zephyr Mobulidae** | [Drift Ray](https://github.com/KennyG1990/Aetherkin/wiki/Drift-Ray) | [Galewing Manta](https://github.com/KennyG1990/Aetherkin/wiki/Galewing-Manta) | — | Zephyr / Coastal | **Rideable cargo sky-manta** |
+| **Sylvan Saturniidae** | [Silkgrub](https://github.com/KennyG1990/Aetherkin/wiki/Silkgrub) | [Lumenmoth](https://github.com/KennyG1990/Aetherkin/wiki/Lumenmoth) | — | Lumen / Sylvan | **Rideable canopy glider** |
+| **Pyroclastic Draconidae** | [Cinder Newt](https://github.com/KennyG1990/Aetherkin/wiki/Cinder-Newt) | [Kiln Drake](https://github.com/KennyG1990/Aetherkin/wiki/Kiln-Drake) *(indeterminate → 2.4×)* | — | Pyroclastic / Kiln | Heavy armored forge-drake guard |
+| **Haline Canidae** | [Kelp Pup](https://github.com/KennyG1990/Aetherkin/wiki/Kelp-Pup) | [Tidehound](https://github.com/KennyG1990/Aetherkin/wiki/Tidehound) | — | Tidal / Haline | Amphibious coastal tracker |
+| **Sylvan Testudinidae** | [Pebble Shell](https://github.com/KennyG1990/Aetherkin/wiki/Pebble-Shell) | [Mossback](https://github.com/KennyG1990/Aetherkin/wiki/Mossback) *(indeterminate → 1.95×)* | — | Lumen / Sylvan | Living-garden pack tortoise |
 
-### Twilight Showcases (Stage II Roster & Stage I Juveniles)
+### Live In-Game & Studio Showcases
 
-| Stage II Adults & Sky Mounts | Stage I Juveniles |
+| Sovereign Wyrm Coiling Above Mountain Peak (VS 1.22 Natural Spawn) | Sovereign Wyrm 70-Cuboid 3D Turnaround |
 |---|---|
+| ![Sovereign Wyrm in-game](docs/media/ingame-sovereignwyrm.png) | ![Sovereign Wyrm 3D render](docs/media/render-sovereignwyrm.png) |
+| Stage II Adults & Sky Mounts (Twilight Glow) | Stage I Juveniles (Twilight Glow) |
 | ![Stage II Twilight Bioluminescence](docs/media/render-wave2-twilight.png) | ![Stage I Juveniles Twilight](docs/media/render-juveniles-twilight.png) |
 
 | Aurelung (Natural Sky Spawn) | Prism Wyvern (Soaring in Rain) | Lumenmoth (Canopy Glider) |
@@ -47,13 +49,24 @@ All sixteen creatures (8 Stage I juveniles + 8 Stage II adults, including 4 ride
 
 ---
 
+## Dynamic Growth, Live Diets & Interactive Gameplay
+
+- **Dynamic Sizes & Indeterminate Ancient Dragons (`src/AetherGrowth.cs`):** Every creature rolls a distinct individual size at spawn and grows across in-game years and feedings. Great Draconids (`Sovereign Wyrm`, `Aurelung`, `Prism Wyvern`, `Kiln Drake`) and `Mossback` exhibit **Indeterminate Resonant Growth** — Sovereign Wyrms spawn at `2.2×–4.0×` (~17–30 blocks) and keep growing logarithmically up to **`6.5×` (~49 blocks long)**, wrapping around the tallest mountain summits in the region.
+- **Diet-Aware Hand-Feeding, Bonding & Live Ascension (`src/AetherEcology.cs`):**
+  - Hover over any Aetherkin to inspect its **Size Tier & block length**, **Diet & Satiety**, **Trust / Bond owner**, and live **Activity**.
+  - Right-click with a species' favorite foods to feed, build Trust, and fuel growth.
+  - Attune with a **Copper or Brass Resonance Prism** once trusted (`Sneak + Right-Click` toggles Follow/Stay); use a **Temporal Brass Collar**, **Tideglass Sky-Harness**, or **Brass Prism** on a bonded Stage I juvenile to trigger live **Stage I → Stage II Ascension**.
+  - Right-click fed bonded partners daily with an empty hand for **non-lethal perks**: rift stability calm (`Chronofox`), carapace mushrooms (`Mossback`), forge charcoal (`Kiln Drake`), luminous silk (`Lumenmoth`), wind plumes (`Aurelung` / `Galewing Manta`), or shed Clear Quartz (`Sovereign Wyrm` / `Prism Wyvern`).
+
+---
+
 ## Kin & Craft + Society Sim Plug-In Integration
 
 **Aetherkin** runs 100% standalone, and **automatically plugs into [Kin & Craft](https://github.com/KennyG1990/kin-and-craft) (`villagersample`) + Society Sim** whenever both mods are enabled (zero hard DLL dependency):
 
 - **Linked Mods Registration (`config/villagerlink.json`):** Appears natively on Kin & Craft's Linked Mods UI and obeys its admin on/off switch (`villagers.off`).
 - **New Villager Profession — Prism Wright (`config/villagertrades/prismwright.json`):** Society Sim villagers adopt the **Prism Wright** trade (`skill: glass`), crafting real **Copper & Brass Resonance Prisms**, **Temporal Brass Collars**, and **Tideglass Sky-Harnesses** in village workshops, stocking town chests, and remembering their craft in Society Sim conversations.
-- **Village Sighting & Sanctuary Bridge (`src/AetherSocietyBridge.cs`):** Monitors Aetherkin roaming within `48` blocks of living villages, keeps wild high-flyers soaring respectfully above rooftops, and publishes throttled `aetherkin:village-sighting` events + `api.ObjectCache["aetherkin.society.snapshot"]`.
+- **Two-Way Society Sim Ecological Behavior Bus (`src/AetherSocietyBridge.cs`):** Publishes live creature actor state (`aetherkin.society.actors` — scale, diet, satiety, energy, activity) and regional Prism Wright demand (`aetherkin.society.demand`), receives external directives (`aetherkin:society-directive` / `aetherkin.society.directives`), and steers village-coupled ecological behaviors (`coil_peak` around distant mountain summits for Sovereign Wyrms, dusk `visit_village_hearth` for friendly companions, outer-glade `forage` for hungry herbivores, and roof-clearing `patrol_perimeter` for sky-mounts).
 
 Read the full integration specification on the **[Society Integration Wiki Page](https://github.com/KennyG1990/Aetherkin/wiki/Society-Integration)**.
 
@@ -71,12 +84,12 @@ Zero-Harmony, reusable `IHeadController` rig driving Vintage Story's per-bone `E
 
 ---
 
-## Bestiary & Flora Encyclopedia (25-Page GitHub Wiki)
+## Bestiary & Flora Encyclopedia (27-Page GitHub Wiki)
 
-Browse all **25 encyclopedia pages** on the **[Aetherkin GitHub Wiki](https://github.com/KennyG1990/Aetherkin/wiki)** (mirrored from [`compendium/`](compendium/INDEX.md)):
+Browse all **27 encyclopedia pages** on the **[Aetherkin GitHub Wiki](https://github.com/KennyG1990/Aetherkin/wiki)** (mirrored from [`compendium/`](compendium/INDEX.md)):
 
 - **[Home & Master Registry](https://github.com/KennyG1990/Aetherkin/wiki/Home)** · **[World Lore](https://github.com/KennyG1990/Aetherkin/wiki/World-Lore)** · **[Kin & Craft Integration](https://github.com/KennyG1990/Aetherkin/wiki/Society-Integration)**
-- **16 Fauna Entries** (all 8 Stage I juveniles + all 8 Stage II adults)
+- **17 Fauna Entries** (Stage III Sovereign Wyrm + all 8 Stage II adults + all 8 Stage I juveniles)
 - **5 Symbiotic Flora Entries** ([Aetherbloom](https://github.com/KennyG1990/Aetherkin/wiki/Aetherbloom), [Tideglass Kelp](https://github.com/KennyG1990/Aetherkin/wiki/Tideglass-Kelp), [Canopy Glowmoss](https://github.com/KennyG1990/Aetherkin/wiki/Canopy-Glowmoss), [Cinderwort](https://github.com/KennyG1990/Aetherkin/wiki/Cinderwort), [Cloudspire Reed](https://github.com/KennyG1990/Aetherkin/wiki/Cloudspire-Reed))
 - **Standardized Entry Schemas:** [Fauna Template](https://github.com/KennyG1990/Aetherkin/wiki/Fauna-Template) · [Flora Template](https://github.com/KennyG1990/Aetherkin/wiki/Flora-Template)
 
@@ -88,14 +101,14 @@ Browse all **25 encyclopedia pages** on the **[Aetherkin GitHub Wiki](https://gi
 # Compile the mod
 dotnet build AetherkinMod.csproj
 
-# Regenerate all 16 cuboid shapes, painterly atlases & item icons
+# Regenerate all 17 cuboid shapes, painterly atlases & item icons
 python tools/build_creatures.py
 
 # Sync compendium/ -> cloned Aetherkin.wiki repository
 python tools/sync_wiki.py path/to/Aetherkin.wiki
 ```
 
-### Flying Mount Controls (Aurelung · Prism Wyvern · Galewing Manta · Lumenmoth)
+### Flying Mount Controls (Sovereign Wyrm · Aurelung · Prism Wyvern · Galewing Manta · Lumenmoth)
 - **Mount:** Right-click any Stage II flying mount
 - **Steer:** `W / A / S / D` (`Sprint` for `1.45×` boost)
 - **Altitude:** `Space` to ascend · `Shift` or `Ctrl` to descend

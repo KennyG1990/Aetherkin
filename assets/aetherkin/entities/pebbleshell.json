@@ -1,57 +1,193 @@
 {
   "code": "pebbleshell",
   "class": "Aetherkin.EntityPebbleShell",
-  "tags": ["animal", "habitat-land", "juvenile", "aetherkin"],
+  "tags": [
+    "animal",
+    "habitat-land",
+    "juvenile",
+    "aetherkin"
+  ],
   "weight": 18,
-  "hitboxSize": { "x": 0.65, "y": 0.58 },
-  "deadHitboxSize": { "x": 0.65, "y": 0.32 },
+  "hitboxSize": {
+    "x": 0.65,
+    "y": 0.58
+  },
+  "deadHitboxSize": {
+    "x": 0.65,
+    "y": 0.32
+  },
   "eyeHeight": 0.34,
   "drops": [],
   "client": {
     "renderer": "Shape",
-    "shape": { "base": "aetherkin:entity/pebbleshell" },
-    "textures": { "skin": { "base": "aetherkin:entity/pebbleshell" } },
+    "shape": {
+      "base": "aetherkin:entity/pebbleshell"
+    },
+    "textures": {
+      "skin": {
+        "base": "aetherkin:entity/pebbleshell"
+      }
+    },
     "behaviors": [
-      { "code": "repulseagents" },
-      { "code": "controlledphysics", "stepHeight": 1.1251 },
-      { "code": "interpolateposition" },
-      { "code": "floatupwhenstuck", "onlyWhenDead": true }
+      {
+        "code": "repulseagents"
+      },
+      {
+        "code": "controlledphysics",
+        "stepHeight": 1.1251
+      },
+      {
+        "code": "interpolateposition"
+      },
+      {
+        "code": "floatupwhenstuck",
+        "onlyWhenDead": true
+      },
+      {
+        "code": "aethergrowth"
+      },
+      {
+        "code": "aetherecology"
+      }
     ],
     "animations": [
-      { "code": "hurt", "animation": "hurt", "animationSpeed": 1.8, "weight": 10, "blendMode": "AddAverage" },
-      { "code": "die", "animation": "die", "animationSpeed": 1.1, "weight": 10, "blendMode": "Average", "triggeredBy": { "onControls": ["dead"] } },
-      { "code": "walk", "animation": "walk", "animationSpeed": 1.3, "blendMode": "Average", "easeOutSpeed": 4 },
-      { "code": "run", "animation": "run", "animationSpeed": 1.6, "blendMode": "Average", "easeOutSpeed": 4 },
-      { "code": "sit", "animation": "sit", "blendMode": "Average", "easeInSpeed": 4, "easeOutSpeed": 4 },
-      { "code": "idle", "animation": "idle", "blendMode": "AddAverage", "easeOutSpeed": 4, "triggeredBy": { "defaultAnim": true } }
+      {
+        "code": "hurt",
+        "animation": "hurt",
+        "animationSpeed": 1.8,
+        "weight": 10,
+        "blendMode": "AddAverage"
+      },
+      {
+        "code": "die",
+        "animation": "die",
+        "animationSpeed": 1.1,
+        "weight": 10,
+        "blendMode": "Average",
+        "triggeredBy": {
+          "onControls": [
+            "dead"
+          ]
+        }
+      },
+      {
+        "code": "walk",
+        "animation": "walk",
+        "animationSpeed": 1.3,
+        "blendMode": "Average",
+        "easeOutSpeed": 4
+      },
+      {
+        "code": "run",
+        "animation": "run",
+        "animationSpeed": 1.6,
+        "blendMode": "Average",
+        "easeOutSpeed": 4
+      },
+      {
+        "code": "sit",
+        "animation": "sit",
+        "blendMode": "Average",
+        "easeInSpeed": 4,
+        "easeOutSpeed": 4
+      },
+      {
+        "code": "idle",
+        "animation": "idle",
+        "blendMode": "AddAverage",
+        "easeOutSpeed": 4,
+        "triggeredBy": {
+          "defaultAnim": true
+        }
+      }
     ]
   },
   "server": {
     "behaviors": [
-      { "code": "repulseagents" },
-      { "code": "controlledphysics", "stepHeight": 1.1251 },
-      { "code": "health", "currenthealth": 18, "maxhealth": 18 },
-      { "code": "floatupwhenstuck", "onlyWhenDead": true },
-      { "code": "breathe" },
+      {
+        "code": "repulseagents"
+      },
+      {
+        "code": "controlledphysics",
+        "stepHeight": 1.1251
+      },
+      {
+        "code": "health",
+        "currenthealth": 18,
+        "maxhealth": 18
+      },
+      {
+        "code": "floatupwhenstuck",
+        "onlyWhenDead": true
+      },
+      {
+        "code": "breathe"
+      },
       {
         "code": "taskai",
         "aiCreatureType": "LandCreature",
         "aitasks": [
-          { "code": "getoutofwater", "priority": 1.5, "movespeed": 0.012, "animation": "walk", "animationSpeed": 1.3 },
-          { "code": "wander", "priority": 1.0, "movespeed": 0.0052, "animation": "walk", "animationSpeed": 1.2 },
-          { "code": "idle", "priority": 0.9, "minduration": 5000, "maxduration": 15000, "mincooldown": 4000, "maxcooldown": 15000, "animation": "sit" },
-          { "code": "lookaround", "priority": 0.5 }
+          {
+            "code": "getoutofwater",
+            "priority": 1.5,
+            "movespeed": 0.012,
+            "animation": "walk",
+            "animationSpeed": 1.3
+          },
+          {
+            "code": "wander",
+            "priority": 1.0,
+            "movespeed": 0.0052,
+            "animation": "walk",
+            "animationSpeed": 1.2
+          },
+          {
+            "code": "idle",
+            "priority": 0.9,
+            "minduration": 5000,
+            "maxduration": 15000,
+            "mincooldown": 4000,
+            "maxcooldown": 15000,
+            "animation": "sit"
+          },
+          {
+            "code": "lookaround",
+            "priority": 0.5
+          }
         ]
       },
-      { "code": "pettable", "minGeneration": 0 },
-      { "code": "entitystatetags" }
+      {
+        "code": "pettable",
+        "minGeneration": 0
+      },
+      {
+        "code": "entitystatetags"
+      },
+      {
+        "code": "aethergrowth"
+      },
+      {
+        "code": "aetherecology"
+      }
     ],
     "spawnconditions": {
       "worldgen": {
-        "TriesPerChunk": { "avg": 0.042, "var": 0 },
+        "TriesPerChunk": {
+          "avg": 0.042,
+          "var": 0
+        },
         "tryOnlySurface": true,
-        "groupSize": { "dist": "uniform", "avg": 1.3, "var": 1 },
-        "insideBlockCodes": ["game:air", "game:tallgrass-*", "game:flower-*", "game:snowlayer-*"],
+        "groupSize": {
+          "dist": "uniform",
+          "avg": 1.3,
+          "var": 1
+        },
+        "insideBlockCodes": [
+          "game:air",
+          "game:tallgrass-*",
+          "game:flower-*",
+          "game:snowlayer-*"
+        ],
         "minTemp": -12,
         "maxTemp": 34,
         "minRain": 0.15,
@@ -62,8 +198,17 @@
         "tryOnlySurface": true,
         "chance": 0.004,
         "maxQuantity": 6,
-        "groupSize": { "dist": "uniform", "avg": 1, "var": 1 },
-        "insideBlockCodes": ["game:air", "game:tallgrass-*", "game:flower-*", "game:snowlayer-*"],
+        "groupSize": {
+          "dist": "uniform",
+          "avg": 1,
+          "var": 1
+        },
+        "insideBlockCodes": [
+          "game:air",
+          "game:tallgrass-*",
+          "game:flower-*",
+          "game:snowlayer-*"
+        ],
         "minTemp": -12,
         "maxTemp": 34,
         "minRain": 0.15,
@@ -75,5 +220,34 @@
     "hurt": "game:creature/fox/hurt",
     "death": "game:creature/fox/die"
   },
-  "idleSoundChance": 0.0
+  "idleSoundChance": 0.0,
+  "behaviorConfigs": {
+    "aethergrowth": {
+      "minSpawnScale": 0.85,
+      "maxSpawnScale": 1.15,
+      "maxScale": 1.25,
+      "growthPerYear": 0.09,
+      "growthPerFeeding": 0.011,
+      "baseLengthBlocks": 0.85,
+      "indeterminate": false
+    },
+    "aetherecology": {
+      "dietKeywords": [
+        "mushroom",
+        "vegetable",
+        "fruit",
+        "berry",
+        "carrot",
+        "turnip"
+      ],
+      "dietDisplay": "Mushrooms & Vegetables",
+      "ascendsTo": "aetherkin:mossback",
+      "ascendCatalyst": "aetherkin:resonanceprism-brass",
+      "perkKind": "garden_mushrooms",
+      "circadian": "diurnal",
+      "bondTrustNeeded": 40,
+      "isJuvenile": true,
+      "mountainCoiler": false
+    }
+  }
 }

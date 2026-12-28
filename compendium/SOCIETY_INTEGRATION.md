@@ -36,13 +36,22 @@ Because all four grid recipes (`assets/aetherkin/recipes/grid/aethergear.json`) 
 
 ---
 
-## 3. Live Settlement Awareness & Sighting Event Bus
+## 3. Two-Way Ecological Behavior Bus & Settlement Awareness
 
-When both mods run together, `AetherSocietyBridge` activates a lightweight server monitor (`4000 ms` interval):
+When both mods run together, `AetherSocietyBridge` (`src/AetherSocietyBridge.cs`) runs a full **two-way Society Sim ecological behavior director** (`4000 ms` interval):
 
-- **Safe Village Classification:** All 16 Aetherkin species carry clean Vintage Story entity tags (`animal`, `aetherkin`, `juvenile` / `habitat-*`) without `ferocious` or `rust-creature`, so Kin & Craft villagers never panic-flee from friendly Chronofoxes, Mossbacks, Glimmerkits, or Lumenmoths near town.
-- **Courteous High-Altitude Sky Clearance:** Unmounted giant wild flyers (`Aurelung`, `Prism Wyvern`, `Galewing Manta`) gently lift above village rooftops (`+9.5` blocks above nearby residents) so they glide overhead dramatically without colliding with cottages.
-- **Village Sighting Snapshot & Event Bus:** Whenever Aetherkin roam within `48` blocks of living residents, `AetherSocietyBridge` updates `api.ObjectCache["aetherkin.society.snapshot"]` and publishes throttled `aetherkin:village-sighting` events (containing `species`, `entityCode`, `juvenile`, `distance`, coordinates, `witnessName`, and calendar `hour`) ready for Society Sim witnesses, chronicles, and town boards.
+### Outbound: Live Creature State & Economy Demand
+- **Actor Registry (`ObjectCache["aetherkin.society.actors"]`):** Publishes a `Dictionary<long, ITreeAttribute>` for every loaded Aetherkin with live `species`, `scale`, `sizeTier`, `lengthBlocks`, `indeterminate`, `juvenile`, `diet`, `satiety`, `energy`, `trust`, `bonded`, `owner`, `activity`, and coordinates.
+- **Prism Wright Demand (`ObjectCache["aetherkin.society.demand"]`):** Tracks real regional demand for `resonanceprism-copper`, `resonanceprism-brass`, `temporalcollar`, and `skyharness` based on the actual wild juveniles, adults, and sky-mounts currently living around settlements.
+- **Village Sighting Bus (`aetherkin:village-sighting` + `ObjectCache["aetherkin.society.snapshot"]`):** Publishes throttled sightings (including size tier, diet, activity, distance, and witnessing villager) whenever Aetherkin roam within `56` blocks of living Kin & Craft residents.
+
+### Inbound & Autonomous: Logical Simulation-Driven Creature Behaviors
+- **External Directive Receiver:** External Society Sim modules can steer any Aetherkin creature cleanly by firing event `aetherkin:society-directive` or queuing `ITreeAttribute` commands in `ObjectCache["aetherkin.society.directives"]` (`entityId`, `directive`, `x`, `y`, `z`, `durationHours`).
+- **Logical Village-Coupled Directives (`EntityBehaviorAetherEcology` + `EntityBehaviorAetherFlight`):**
+  - **`coil_peak`:** Colossal dragons ([Sovereign Wyrm](fauna/sovereign-wyrm.md) and Elder [Aurelungs](fauna/aurelung.md) ≥ `2.2×`) claim the tallest mountain peak outside town and coil around the summit rather than crowding rooftops.
+  - **`visit_village_hearth`:** Friendly or bonded land companions stroll warmly toward village hearths at dusk and dawn to mingle with villagers (`generation = 2` keeps them recognized as safe companions).
+  - **`forage`:** Hungry creatures (`Satiety < 40%`) peel out to sunlit outer glades ~32 blocks beyond settlement edges to graze on their natural diet instead of raiding town stores.
+  - **`patrol_perimeter` / `avoid_village`:** Wild sky-mounts (`Aurelung`, `Prism Wyvern`, `Galewing Manta`, `Lumenmoth`) circle settlement ridges well above roofs (`+10` to `+20` blocks clearance scaled to wingspan/body size).
 
 ---
 
@@ -50,4 +59,4 @@ When both mods run together, `AetherSocietyBridge` activates a lightweight serve
 
 - **Village Menagerie & Breeder Synergy:** Allow Kin & Craft `breeder` villagers to tend gentle Stage I companions (`Glimmerkit`, `Pebble Shell`, `Kelp Pup`) near village herb gardens.
 - **Flora Trade Orders:** Add `Aetherbloom`, `Tideglass Kelp`, `Canopy Glowmoss`, `Cinderwort`, and `Cloudspire Reed` to village gardener and apothecary trade loops once Phase 2 live flora blocks land.
-- **Chronicle Rumors:** Feed rare apex sightings (`Aurelung`, `Prism Wyvern`, `Kiln Drake`) directly into Kin & Craft's village gossip and traveler rumors so villagers can tell players which valley holds a wild dragon!
+- **Chronicle Rumors:** Feed rare apex sightings (`Sovereign Wyrm`, `Aurelung`, `Prism Wyvern`, `Kiln Drake`) directly into Kin & Craft's village gossip and traveler rumors so villagers can point players toward the exact mountain a Sovereign Wyrm has coiled around!

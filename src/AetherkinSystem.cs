@@ -90,7 +90,7 @@ namespace Aetherkin
         {
             base.StartServerSide(api);
             serverApi = api;
-            if (AetherAtlasBridge.IsInstalled(api))
+            if (!Rests(api) && AetherAtlasBridge.IsInstalled(api))
             {
                 api.Logger.Notification("[aetherkin] Atlas Core detected (atlasphysics.api) — zero-DLL airship deck & physics bridge active.");
             }

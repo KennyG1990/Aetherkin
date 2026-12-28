@@ -23,7 +23,7 @@ namespace Aetherkin
 
         public void Register(ICoreAPI api)
         {
-            if (api == null || !api.ModLoader.IsModEnabled(FangForgeModId))
+            if (api == null || AetherkinSystem.Rests(api) || !api.ModLoader.IsModEnabled(FangForgeModId))
             {
                 return;
             }
@@ -58,7 +58,7 @@ namespace Aetherkin
                 armorHooks["aetherkin:sovereign_3pc"] = ctx =>
                 {
                     var pl = api.World?.PlayerByUid(ctx.GetString("playerUid"))?.Entity;
-                    if (pl == null) return;
+                    if (pl == null || !pl.Alive) return;
                     double stab = pl.WatchedAttributes.GetDouble("temporalStability", 1.0);
                     if (stab < 0.95)
                     {
@@ -70,7 +70,8 @@ namespace Aetherkin
                 armorHooks["aetherkin:boreal_3pc"] = ctx =>
                 {
                     var pl = api.World?.PlayerByUid(ctx.GetString("playerUid"))?.Entity;
-                    var bt = pl?.GetBehavior<EntityBehaviorBodyTemperature>();
+                    if (pl == null || !pl.Alive || pl.SidedProperties?.Behaviors == null) return;
+                    var bt = pl.GetBehavior<EntityBehaviorBodyTemperature>();
                     if (bt == null) return;
                     if (bt.CurBodyTemperature < 36.4f)
                     {
@@ -82,7 +83,8 @@ namespace Aetherkin
                 armorHooks["aetherkin:sirocco_3pc"] = ctx =>
                 {
                     var pl = api.World?.PlayerByUid(ctx.GetString("playerUid"))?.Entity;
-                    var bt = pl?.GetBehavior<EntityBehaviorBodyTemperature>();
+                    if (pl == null || !pl.Alive || pl.SidedProperties?.Behaviors == null) return;
+                    var bt = pl.GetBehavior<EntityBehaviorBodyTemperature>();
                     if (bt == null) return;
                     if (bt.CurBodyTemperature > 37.2f)
                     {
@@ -94,7 +96,8 @@ namespace Aetherkin
                 armorHooks["aetherkin:tempest_3pc"] = ctx =>
                 {
                     var pl = api.World?.PlayerByUid(ctx.GetString("playerUid"))?.Entity;
-                    var bt = pl?.GetBehavior<EntityBehaviorBodyTemperature>();
+                    if (pl == null || !pl.Alive || pl.SidedProperties?.Behaviors == null) return;
+                    var bt = pl.GetBehavior<EntityBehaviorBodyTemperature>();
                     if (bt == null) return;
                     if (bt.CurBodyTemperature < 36.5f)
                     {
@@ -106,7 +109,8 @@ namespace Aetherkin
                 armorHooks["aetherkin:bogveil_3pc"] = ctx =>
                 {
                     var pl = api.World?.PlayerByUid(ctx.GetString("playerUid"))?.Entity;
-                    var bt = pl?.GetBehavior<EntityBehaviorBodyTemperature>();
+                    if (pl == null || !pl.Alive || pl.SidedProperties?.Behaviors == null) return;
+                    var bt = pl.GetBehavior<EntityBehaviorBodyTemperature>();
                     if (bt == null) return;
                     if (bt.CurBodyTemperature < 36.4f)
                     {
@@ -118,7 +122,8 @@ namespace Aetherkin
                 armorHooks["aetherkin:pyroclast_3pc"] = ctx =>
                 {
                     var pl = api.World?.PlayerByUid(ctx.GetString("playerUid"))?.Entity;
-                    var bt = pl?.GetBehavior<EntityBehaviorBodyTemperature>();
+                    if (pl == null || !pl.Alive || pl.SidedProperties?.Behaviors == null) return;
+                    var bt = pl.GetBehavior<EntityBehaviorBodyTemperature>();
                     if (bt == null) return;
                     if (bt.CurBodyTemperature > 37.1f)
                         bt.CurBodyTemperature = Math.Max(36.9f, bt.CurBodyTemperature - 0.14f);
@@ -130,12 +135,13 @@ namespace Aetherkin
                 armorHooks["aetherkin:canopy_3pc"] = ctx =>
                 {
                     var pl = api.World?.PlayerByUid(ctx.GetString("playerUid"))?.Entity;
-                    var bt = pl?.GetBehavior<EntityBehaviorBodyTemperature>();
+                    if (pl == null || !pl.Alive || pl.SidedProperties?.Behaviors == null) return;
+                    var bt = pl.GetBehavior<EntityBehaviorBodyTemperature>();
                     if (bt != null && bt.CurBodyTemperature < 36.4f)
                     {
                         bt.CurBodyTemperature = Math.Min(36.8f, bt.CurBodyTemperature + 0.08f);
                     }
-                    var hunger = pl?.GetBehavior<EntityBehaviorHunger>();
+                    var hunger = pl.GetBehavior<EntityBehaviorHunger>();
                     if (hunger != null && pl.Controls.Sprint && hunger.Saturation < hunger.MaxSaturation * 0.92f)
                     {
                         hunger.Saturation = Math.Min(hunger.MaxSaturation, hunger.Saturation + 0.55f);

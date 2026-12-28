@@ -57,6 +57,7 @@ namespace Aetherkin
         public bool IsBonded => !string.IsNullOrEmpty(OwnerUid);
         public bool IsFollowing => entity.WatchedAttributes.GetBool(AttrFollow, true);
         public bool IsJuvenile => isJuvenile;
+        public string AscendCatalyst => ascendCatalyst;
         public bool IsMountainCoiler => mountainCoiler;
         public string Activity => entity.WatchedAttributes.GetString(AttrActivity, "Exploring");
 
@@ -179,15 +180,15 @@ namespace Aetherkin
         public override void OnGameTick(float dt)
         {
             base.OnGameTick(dt);
-            if (!entity.Alive || entity.Api.Side != EnumAppSide.Server) return;
+            if (!entity.Alive || entity.Api.Side != EnumAppSide.Server || AetherkinSystem.Rests(entity.Api)) return;
 
             tickAccum += dt;
             if (tickAccum < 2.0f) return;
             float elapsed = tickAccum;
             tickAccum = 0f;
 
-            if (simSatiety < 0f) simSatiety = Satiety;
-            if (simEnergy < 0f) simEnergy = Energy;
+            if (simSatiety < 0f || Math.Abs(Satiety - lastSyncedSat) > 0.001f) { simSatiety = Satiety; lastSyncedSat = simSatiety; }
+            if (simEnergy < 0f || Math.Abs(Energy - lastSyncedEng) > 0.001f) { simEnergy = Energy; lastSyncedEng = simEnergy; }
 
             // 1. Update realistic physiological metabolism (throttled WatchedAttributes sync: only mark dirty on >= 2% delta!)
             simSatiety = GameMath.Clamp(simSatiety - elapsed * 0.00045f, 0f, 1f);
@@ -223,7 +224,46 @@ namespace Aetherkin
             if (TryGetActiveDirective(out string dir, out Vec3d dirTarget))
             {
                 SyncActivityIfChanged(FormatDirectiveLabel(dir));
-                SteerGroundToward(dirTarget, speed: 0.032);
+                if (dir == "roost")
+                {
+                    // Resting peacefully under Society Sim restores energy without forcing ground travel
+                    simEnergy = Math.Min(1f, simEnergy + elapsed * 0.018f);
+                }
+                else if (dir == "forage")
+                {
+                    SteerGroundToward(dirTarget, speed: 0.036);
+                    bool nearGlade = dirTarget == null || entity.Properties.Habitat == EnumHabitat.Air ||
+                        (entity.Pos.X - dirTarget.X) * (entity.Pos.X - dirTarget.X) + (entity.Pos.Z - dirTarget.Z) * (entity.Pos.Z - dirTarget.Z) <= 8.5 * 8.5;
+                    if (nearGlade)
+                    {
+                        simSatiety = Math.Min(1f, simSatiety + elapsed * 0.022f);
+                        entity.GetBehavior<EntityBehaviorAetherGrowth>()?.NotifyFed(elapsed * 0.02f);
+                    }
+                }
+                else if (dir == "visit_village_hearth")
+                {
+                    SteerGroundToward(dirTarget, speed: 0.034);
+                    if (dirTarget != null &&
+                        (entity.Pos.X - dirTarget.X) * (entity.Pos.X - dirTarget.X) + (entity.Pos.Z - dirTarget.Z) * (entity.Pos.Z - dirTarget.Z) <= 12.0 * 12.0)
+                    {
+                        simEnergy = Math.Min(1f, simEnergy + elapsed * 0.008f);
+                    }
+                }
+                else
+                {
+                    SteerGroundToward(dirTarget, speed: 0.035);
+                }
+
+                if (Math.Abs(simSatiety - lastSyncedSat) >= 0.02f)
+                {
+                    lastSyncedSat = simSatiety;
+                    entity.WatchedAttributes.SetFloat(AttrSatiety, simSatiety);
+                }
+                if (Math.Abs(simEnergy - lastSyncedEng) >= 0.02f)
+                {
+                    lastSyncedEng = simEnergy;
+                    entity.WatchedAttributes.SetFloat(AttrEnergy, simEnergy);
+                }
             }
             else if (IsBonded && IsFollowing && entity.Properties.Habitat != EnumHabitat.Air)
             {
@@ -276,7 +316,7 @@ namespace Aetherkin
 
         public override void OnInteract(EntityAgent byEntity, ItemSlot slot, Vec3d hitPosition, EnumInteractMode mode, ref EnumHandling handled)
         {
-            if (mode != EnumInteractMode.Interact || !entity.Alive) return;
+            if (mode != EnumInteractMode.Interact || !entity.Alive || AetherkinSystem.Rests(entity.Api)) return;
             var iPlayer = (byEntity as EntityPlayer)?.Player;
             if (iPlayer == null) return;
 
@@ -685,6 +725,7 @@ namespace Aetherkin
             "patrol_perimeter" => "Patrolling settlement ridge (Society Sim)",
             "avoid_village" => "Soaring clear of settlement (Society Sim)",
             "roost" => "Roosting peacefully (Society Sim)",
+            "roam" => "Roaming territory (Society Sim)",
             _ => string.IsNullOrEmpty(dir) ? "Exploring" : dir
         };
 

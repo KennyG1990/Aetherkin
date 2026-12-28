@@ -109,7 +109,7 @@ namespace Aetherkin
         public override void OnGameTick(float dt)
         {
             base.OnGameTick(dt);
-            if (!entity.Alive) return;
+            if (!entity.Alive || AetherkinSystem.Rests(entity.Api)) return;
 
             float scale = CurrentScale;
             if (Math.Abs(scale - lastAppliedScale) > 0.005f)
@@ -214,7 +214,7 @@ namespace Aetherkin
             }
 
             // Scale MaxHealth smoothly on Server so multi-legged Ancient Elders are formidable hunts
-            if (entity.Api?.Side == EnumAppSide.Server && indeterminate)
+            if (entity.Api?.Side == EnumAppSide.Server && indeterminate && entity.SidedProperties?.Behaviors != null)
             {
                 var hp = entity.GetBehavior<EntityBehaviorHealth>();
                 if (hp != null)

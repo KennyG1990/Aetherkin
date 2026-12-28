@@ -45,6 +45,7 @@ namespace Aetherkin
             double until = NowHours(self) + RealSecToHours(self, 20.0);
             self.WatchedAttributes.SetLong(AttrProvokedTarget, attacker.EntityId);
             self.WatchedAttributes.SetDouble(AttrProvokedUntilHours, until);
+            AetherVocalizer.EmitCall(self, AetherVocalMood.Angry, allowFamilyResponse: false, minCooldownSec: 5.0);
         }
 
         public static EntityAgent GetActiveProvokedTarget(Entity self)
@@ -88,7 +89,7 @@ namespace Aetherkin
                     if (dist <= 7.2)
                     {
                         PerformBreathAttack(self, target, EnumDamageType.Fire, 6.5f, 0.08,
-                            ColorUtil.ToRgba(245, 255, 118, 28), 30, "game:sounds/creature/erel/fire", 0.35f);
+                            ColorUtil.ToRgba(245, 255, 118, 28), 30, "aetherkin:sounds/creature/kilndrake-fire", 0.35f);
                         cooldown = 4.2f;
                     }
                     break;
@@ -106,7 +107,7 @@ namespace Aetherkin
                     if (dist <= 13.5)
                     {
                         PerformBreathAttack(self, target, EnumDamageType.Electricity, 9.5f, 0.22,
-                            ColorUtil.ToRgba(245, 134, 246, 255), 34, "game:sounds/effect/translocate-active", 0.45f);
+                            ColorUtil.ToRgba(245, 134, 246, 255), 34, "aetherkin:sounds/creature/sovereignwyrm-storm", 0.45f);
                         cooldown = 4.6f;
                     }
                     break;
@@ -115,7 +116,7 @@ namespace Aetherkin
                     if (dist <= 11.5)
                     {
                         PerformBreathAttack(self, target, EnumDamageType.Electricity, 6.5f, 0.18,
-                            ColorUtil.ToRgba(235, 148, 250, 236), 28, "game:sounds/effect/translocate-active", 0.35f);
+                            ColorUtil.ToRgba(235, 148, 250, 236), 28, "aetherkin:sounds/creature/sovereignwyrm-storm", 0.35f);
                         cooldown = 4.5f;
                     }
                     break;

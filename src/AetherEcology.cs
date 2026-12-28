@@ -451,6 +451,7 @@ namespace Aetherkin
 
             SpawnBurst(ColorUtil.ToRgba(220, 128, 250, 232), 14);
             entity.World.PlaySoundAt(new AssetLocation("game:sounds/player/eat"), entity, null, true, 12f);
+            AetherVocalizer.EmitCall(entity, AetherVocalMood.Happy, allowFamilyResponse: true, minCooldownSec: 3.0);
 
             string bondHint = IsBonded
                 ? $"Satiety {(int)(newSat * 100)}% — growing stronger!"
@@ -487,7 +488,8 @@ namespace Aetherkin
             entity.Attributes.SetBool("tamed", true);
 
             SpawnBurst(ColorUtil.ToRgba(240, 86, 252, 248), 28);
-            entity.World.PlaySoundAt(new AssetLocation("game:sounds/effect/translocate-active"), entity, null, true, 16f);
+            entity.World.PlaySoundAt(new AssetLocation("aetherkin:sounds/effect/prism-bond"), entity, null, true, 20f);
+            AetherVocalizer.EmitCall(entity, AetherVocalMood.Happy, allowFamilyResponse: true, minCooldownSec: 2.0);
 
             string tip = entity.GetBehavior<EntityBehaviorRideable>() != null
                 ? "Right-click to mount (Space ascend · Ctrl descend · Shift dismount) · Sneak+Right-click for daily shed / Follow."
@@ -514,9 +516,10 @@ namespace Aetherkin
             slot.MarkDirty();
 
             SpawnBurst(ColorUtil.ToRgba(255, 164, 255, 246), 42);
-            entity.World.PlaySoundAt(new AssetLocation("game:sounds/effect/translocate-active"), entity, null, true, 20f);
+            entity.World.PlaySoundAt(new AssetLocation("aetherkin:sounds/effect/prism-bond"), entity, null, true, 24f);
             entity.Die(EnumDespawnReason.Removed, null);
             entity.World.SpawnEntity(adult);
+            AetherVocalizer.EmitCall(adult, AetherVocalMood.Happy, allowFamilyResponse: true, minCooldownSec: 2.0);
             player.SendMessage(0, $"[Aetherkin] Ascension complete! Your companion has matured into {adult.GetName()}!", EnumChatType.Notification);
             return true;
         }
@@ -594,6 +597,7 @@ namespace Aetherkin
             {
                 entity.WatchedAttributes.SetDouble(AttrLastHarvestDay, nowDay);
                 SpawnBurst(ColorUtil.ToRgba(235, 248, 232, 134), 18);
+                AetherVocalizer.EmitCall(entity, AetherVocalMood.Happy, allowFamilyResponse: true, minCooldownSec: 3.0);
                 player.SendMessage(0, $"[Aetherkin] {entity.GetName()} {giftText}.", EnumChatType.Notification);
                 return true;
             }

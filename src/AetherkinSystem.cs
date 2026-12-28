@@ -55,18 +55,29 @@ namespace Aetherkin
             fangForgeBridge = new AetherFangForgeBridge();
             fangForgeBridge.Register(api);
 
-            api.Logger.Notification("[aetherkin] Registered 21 Aetherkin creatures + dynamic growth, ecology, elemental defense & flight behaviors on {0}.", api.Side);
+            api.Logger.Notification("[aetherkin] Registered 21 Aetherkin creatures + Atlas-parity physics flight, 6-mood vocalizer, growth & ecology on {0}.", api.Side);
+        }
+
+        public override void AssetsFinalize(ICoreAPI api)
+        {
+            base.AssetsFinalize(api);
+            AetherVocalizer.LoadConfig(api);
         }
 
         public override void StartServerSide(ICoreServerAPI api)
         {
             base.StartServerSide(api);
+            if (AetherAtlasBridge.IsInstalled(api))
+            {
+                api.Logger.Notification("[aetherkin] Atlas Core detected (atlasphysics.api) — zero-DLL airship deck & physics bridge active.");
+            }
             societyBridge = new AetherSocietyBridge(api);
             societyBridge.Start();
         }
 
         public override void Dispose()
         {
+            AetherVocalizer.ClearRuntimeState();
             societyBridge?.Dispose();
             societyBridge = null;
             base.Dispose();

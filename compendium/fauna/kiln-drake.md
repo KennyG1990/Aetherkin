@@ -42,7 +42,7 @@ status: Live Prototype
 The **Kiln Drake** is a broad-shouldered, basalt-plated terrestrial drake whose cracked charcoal hide radiates the steady cherry-orange glow of a smithy hearth.
 
 - **Silhouette & Coloration:** Thick obsidian-gray magma-cracked scales veined in glowing orange, heavy forged iron-bronze vambraces and chest harness, an intensely **glowing molten furnace chest and belly** (`"glow": 240`), fiery slit eyes and ember jaw slits (`"glow": 235–240`), swept ember-tipped obsidian horns, and **folded glowing amber-orange leathery wings** (`"glow": 215–220`) flared across its back.
-- **Vocalizations & Ambient Tells:** Deep heavy grunts when startled; sheds steady upward-drifting **orange forge sparks** around its shoulders and chest vents.
+- **Vocalizations & Ambient Tells:** Voices the deep gravelly `pyroclastic-draconidae` 6-mood vocal set — bellows-like ambient rumbles (`random`), warm hearth-purr content growls (`happy`), crackling cinder-snort furnace roars (`angry`), low smoky groans when wounded or soaked (`sad`), booming territorial courtship grumbles (`mating`), and `contact` answer-back rumbles with nearby [Cinder Newts](cinder-newt.md) — while shedding steady upward-drifting **orange forge sparks** around its shoulders and chest vents.
 - **Lookalikes:** Unmistakable at any distance — far heavier, lower-slung, and warmer-glowing than any flying dragon or vanilla bear.
 
 ---
@@ -51,7 +51,7 @@ The **Kiln Drake** is a broad-shouldered, basalt-plated terrestrial drake whose 
 
 Across sun-baked basalt ridges and geothermal gravel badlands where **Pyroclastic Resonance** warms the bedrock (see [World Lore](../WORLD_LORE.md)), heavy salamander-drakes evolved an internal mineral-oxidizing furnace fueled by grazing [Cinderwort](../flora/cinderwort.md) bulbs and swallowing iron-rich gravel.
 
-Because their thick stone-plated hides weigh `185 kg`, Kiln Drakes do not sustain long high-altitude flights like [Prism Wyverns](prism-wyvern.md); instead, their ember-warm wings act as heat radiators, threat displays, and stabilizers when charging down rocky slopes. Seraph blacksmiths treasure bonded Kiln Drakes above almost any other homestead partner — a resting Kiln Drake curled beside a smithy radiates comforting winter warmth and turns an outpost into a fortress.
+Because thick basalt carapace plates, iron-rich slag bones, and dense mineral furnace organs give Kiln Drakes a **`540 kg` base dry mass** (scaling steeply into multi-ton Elders) — **more than `4×` the bulk density** of hollow-boned winged flyers or buoyant Lung dragons — real gravity ($g = 9.81\text{ m/s}^2$, `AetherFlightMode.Terrestrial`) keeps them **strictly terrestrial** (see [World Lore — Atmospheric Flight Physics](../WORLD_LORE.md#5-atmospheric-flight-physics--why-wingless-dragons-can-fly)). If a bonded Kiln Drake boards a small **Atlas Core / Horizons & Hulls** airship deck, its real biological mass genuinely trims and weighs down the hull! Rather than flying, their folded ember-warm wings serve exclusively as heat radiators, threat displays, and stabilizers when charging down rocky slopes. Seraph blacksmiths treasure bonded Kiln Drakes above almost any other homestead partner — a resting Kiln Drake curled beside a smithy radiates comforting winter warmth and turns an outpost into a fortress.
 
 ---
 

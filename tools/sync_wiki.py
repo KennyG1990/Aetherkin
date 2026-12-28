@@ -16,7 +16,7 @@ import re
 import sys
 from pathlib import Path
 
-REPO = "KennyG1990/vs-aetherkin"
+REPO = "KennyG1990/Aetherkin"
 RAW_BASE = f"https://raw.githubusercontent.com/{REPO}/main/docs/media"
 WIKI_BASE = f"https://github.com/{REPO}/wiki"
 
@@ -27,11 +27,11 @@ COMPENDIUM = ROOT / "compendium"
 PAGE_MAP: dict[str, tuple[str, str | None]] = {
     "INDEX.md": (
         "Home",
-        f"![Aetherkin World Key Art]({RAW_BASE}/concept-world-key-art.jpg)\n",
+        f"![Aetherkin Hero Banner]({RAW_BASE}/aetherkin-banner.jpg)\n",
     ),
     "WORLD_LORE.md": (
         "World-Lore",
-        f"![Aetherkin World Lore]({RAW_BASE}/concept-world-key-art.jpg)\n",
+        f"![Aetherkin World Key Art]({RAW_BASE}/concept-world-key-art.jpg)\n",
     ),
     "templates/FAUNA_TEMPLATE.md": ("Fauna-Template", None),
     "templates/FLORA_TEMPLATE.md": ("Flora-Template", None),
@@ -104,7 +104,9 @@ def insert_banner_after_h1(text: str, banner: str) -> str:
 
 
 def build_sidebar() -> str:
-    return f"""### Aetherkin Encyclopedia
+    return f"""[![Aetherkin]({RAW_BASE}/aetherkin-emblem.png)]({WIKI_BASE}/Home)
+
+### Aetherkin Encyclopedia
 - **[Home & Registry]({WIKI_BASE}/Home)**
 - **[World Lore]({WIKI_BASE}/World-Lore)**
 

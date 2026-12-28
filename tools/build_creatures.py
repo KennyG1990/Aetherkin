@@ -1045,7 +1045,8 @@ def main() -> None:
     cf = build_chronofox()
     gk = build_glimmerkit()
     gm = build_galewingmanta()
-    build_modicon()
+    if not (ROOT / "modicon.png").exists():
+        build_modicon()
     print(f"chronofox:     {count_elements(cf['elements'])} cuboids, {len(cf['animations'])} animations")
     print(f"glimmerkit:    {count_elements(gk['elements'])} cuboids, {len(gk['animations'])} animations")
     print(f"galewingmanta: {count_elements(gm['elements'])} cuboids, {len(gm['animations'])} animations")

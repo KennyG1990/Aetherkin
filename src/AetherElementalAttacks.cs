@@ -187,6 +187,26 @@ namespace Aetherkin
                         cooldown = 4.5f;
                     }
                     break;
+
+                case "pyroclastwyvern":
+                    // Molten pyroclastic cinder-cone breath (strictly wild volcanic wyvern biology, zero player magic!)
+                    if (dist <= 12.0)
+                    {
+                        PerformBreathAttack(self, target, EnumDamageType.Fire, 8.5f, 0.30,
+                            ColorUtil.ToRgba(245, 255, 112, 28), 34, "aetherkin:sounds/creature/kilndrake-fire", 0.40f);
+                        cooldown = 4.4f;
+                    }
+                    break;
+
+                case "canopystag":
+                    // Pressurized resin-thorn defensive volley (strictly wild woodland drake biology, zero player magic!)
+                    if (dist <= 11.5)
+                    {
+                        PerformBreathAttack(self, target, EnumDamageType.PiercingAttack, 7.0f, 0.28,
+                            ColorUtil.ToRgba(238, 232, 206, 86), 28, "game:sounds/weather/wind-leafy", 0.30f);
+                        cooldown = 4.2f;
+                    }
+                    break;
             }
         }
 

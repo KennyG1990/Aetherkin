@@ -115,6 +115,14 @@ PAGE_MAP: dict[str, tuple[str, str | None]] = {
         f"| Concept Art (Misty Peat Bog) | 3D Model Render |\n|---|---|\n"
         f"| ![Bogstalker Concept]({RAW_BASE}/concept-wave5-bog.jpg) | ![Bogstalker 3D Render]({RAW_BASE}/render-bogstalker.png) |\n",
     ),
+    "fauna/pyroclast-wyvern.md": (
+        "Pyroclast-Wyvern",
+        f"![Pyroclast Wyvern & Cinder Whelp Concept Art]({RAW_BASE}/concept-wave6-pyroclast.jpg)\n",
+    ),
+    "fauna/canopy-stag-drake.md": (
+        "Canopy-Stag-Drake",
+        f"![Canopy Stag-Drake & Bramble Kit Concept Art]({RAW_BASE}/concept-wave6-canopy.jpg)\n",
+    ),
     # --- Stage I Juveniles (14) ---
     "fauna/glimmerkit.md": (
         "Glimmerkit",
@@ -185,6 +193,14 @@ PAGE_MAP: dict[str, tuple[str, str | None]] = {
         "Mireling",
         f"| 3D Model Render | Wave 5 Twilight Glow |\n|---|---|\n"
         f"| ![Mireling 3D Render]({RAW_BASE}/render-mireling.png) | ![Wave 5 Twilight Glow]({RAW_BASE}/render-wave5-twilight.png) |\n",
+    ),
+    "fauna/cinder-whelp.md": (
+        "Cinder-Whelp",
+        f"![Pyroclast Wyvern & Cinder Whelp Concept Art]({RAW_BASE}/concept-wave6-pyroclast.jpg)\n",
+    ),
+    "fauna/bramble-kit.md": (
+        "Bramble-Kit",
+        f"![Canopy Stag-Drake & Bramble Kit Concept Art]({RAW_BASE}/concept-wave6-canopy.jpg)\n",
     ),
     # --- Herbarium (5 Symbiotic Flora) ---
     "flora/aetherbloom.md": (
@@ -270,6 +286,8 @@ def build_sidebar() -> str:
 - **[Galewing Manta]({WIKI_BASE}/Galewing-Manta)** ← [Drift Ray]({WIKI_BASE}/Drift-Ray)
 - **[Lumenmoth]({WIKI_BASE}/Lumenmoth)** ← [Silkgrub]({WIKI_BASE}/Silkgrub)
 - **[Glacier Strigid]({WIKI_BASE}/Glacier-Strigid)** ← [Rime Owlet]({WIKI_BASE}/Rime-Owlet)
+- **[Pyroclast Wyvern]({WIKI_BASE}/Pyroclast-Wyvern)** ← [Cinder Whelp]({WIKI_BASE}/Cinder-Whelp)
+- **[Canopy Stag-Drake]({WIKI_BASE}/Canopy-Stag-Drake)** ← [Bramble Kit]({WIKI_BASE}/Bramble-Kit)
 
 ### Companions & Guardians (Stage II)
 - **[Chronofox]({WIKI_BASE}/Chronofox)** ← [Glimmerkit]({WIKI_BASE}/Glimmerkit)

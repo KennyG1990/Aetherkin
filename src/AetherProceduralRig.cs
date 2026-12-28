@@ -887,6 +887,111 @@ namespace Aetherkin
                 new[] { "AntlerR" },
             },
         };
+
+        // --- Wave 6 Volcanic Pyroclast Wyvern & Old-Growth Canopy Stag-Drake Rig Profiles ---
+
+        public static AetherRigProfile CinderWhelp() => new()
+        {
+            IsFlyer = false,
+            AlignToTerrainSlope = true,
+            SampleHalfLength = 0.40f,
+            SpineTurnGain = 0.28f,
+            BankRollGain = 0.08f,
+            MaxBankDeg = 9f,
+            BreathAmpDeg = 2.0f,
+            BreathFreqHz = 0.58f,
+            GazeRangeBlocks = 10f,
+            AbdomenBone = null,
+            NeckBone = null,
+            LeftEarBone = null,
+            RightEarBone = null,
+            CollarBone = null,
+            TailChains = new[]
+            {
+                new[] { "Tail1", "Tail2" },
+            },
+        };
+
+        public static AetherRigProfile PyroclastWyvern() => new()
+        {
+            IsFlyer = true,
+            AlignToTerrainSlope = false,
+            SpineTurnGain = 0.18f,
+            BankRollGain = 0.44f,
+            MaxBankDeg = 32f,
+            BreathAmpDeg = 1.5f,
+            BreathFreqHz = 0.30f,
+            GazeRangeBlocks = 20f,
+            AbdomenBone = null,
+            LeftEarBone = null,
+            RightEarBone = null,
+            CollarBone = null,
+            LeftWingBones = new[] { "WingL_Inner", "WingL_Mid", "WingL_Tip" },
+            RightWingBones = new[] { "WingR_Inner", "WingR_Mid", "WingR_Tip" },
+            TailChains = new[]
+            {
+                new[] { "Tail1", "Tail2", "Tail3", "Tail4" },
+            },
+            HeadChains = new[]
+            {
+                new[] { "HornL" },
+                new[] { "HornR" },
+            },
+        };
+
+        public static AetherRigProfile BrambleKit() => new()
+        {
+            IsFlyer = false,
+            AlignToTerrainSlope = true,
+            SampleHalfLength = 0.38f,
+            SpineTurnGain = 0.30f,
+            BankRollGain = 0.08f,
+            MaxBankDeg = 9f,
+            BreathAmpDeg = 2.0f,
+            BreathFreqHz = 0.62f,
+            GazeRangeBlocks = 10f,
+            AbdomenBone = null,
+            NeckBone = null,
+            LeftEarBone = null,
+            RightEarBone = null,
+            CollarBone = null,
+            TailChains = new[]
+            {
+                new[] { "Tail1", "Tail2" },
+            },
+            HeadChains = new[]
+            {
+                new[] { "AntlerL" },
+                new[] { "AntlerR" },
+            },
+        };
+
+        public static AetherRigProfile CanopyStag() => new()
+        {
+            IsFlyer = true,
+            AlignToTerrainSlope = false,
+            SpineTurnGain = 0.22f,
+            BankRollGain = 0.50f,
+            MaxBankDeg = 36f,
+            BreathAmpDeg = 1.3f,
+            BreathFreqHz = 0.34f,
+            GazeRangeBlocks = 18f,
+            AbdomenBone = null,
+            LeftEarBone = null,
+            RightEarBone = null,
+            CollarBone = null,
+            LeftWingBones = new[] { "WingL_Inner", "WingL_Mid", "WingL_Tip" },
+            RightWingBones = new[] { "WingR_Inner", "WingR_Mid", "WingR_Tip" },
+            TailChains = new[]
+            {
+                new[] { "Tail1", "Tail2", "Tail3", "Tail4" },
+            },
+            HeadChains = new[]
+            {
+                new[] { "HornL" },
+                new[] { "HornR" },
+            },
+        };
     }
 
     /// <summary>

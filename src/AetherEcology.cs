@@ -607,6 +607,14 @@ namespace Aetherkin
                     granted = GiveItem(player, "aetherkin:bog-lanternsac", 2) || GiveItem(player, "game:mushroom-bolete-normal", 2);
                     giftText = "shared 2 luminous Marsh-Lantern Sacs";
                     break;
+                case "pyro_shed":
+                    granted = GiveItem(player, "aetherkin:pyro-basaltscale", 2) || GiveItem(player, "game:charcoal", 2);
+                    giftText = "shed 2 heat-tempered Pyroclast Basalt-Scales";
+                    break;
+                case "canopy_shed":
+                    granted = GiveItem(player, "aetherkin:canopy-barkscale", 2) || GiveItem(player, "game:resin", 1);
+                    giftText = "shed 2 resin-sealed Redwood Bark-Scales";
+                    break;
             }
 
             if (granted)

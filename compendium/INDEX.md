@@ -17,9 +17,9 @@ Unlike isolated monster packs, every creature and plant in **Aetherkin** belongs
 
 ---
 
-## Fauna Registry (Bestiary — 29 Live Species · 14 Families + Ancient Mountain-Coiler)
+## Fauna Registry (Bestiary — 33 Live Species · 16 Families + Ancient Mountain-Coiler)
 
-All twenty-nine creatures are built with native Vintage Story `1.22` cuboid JSON shapes, painterly `128×128` atlases, emissive `"glow"` bioluminescence, **Atlas Core-parity flight physics & localized microclimate weather-forcing**, **6-mood social vocalizations**, **dynamic per-entity size scaling** (including indeterminate ancient dragons & elders), **live diets, bonding, Ascension, tactical combat & natural creature elemental defense, and ethical perks**, natural worldgen & runtime spawning, and tailored 5-layer `AetherProceduralRig` profiles:
+All thirty-three creatures are built with native Vintage Story `1.22` cuboid JSON shapes, painterly `128×128` atlases, emissive `"glow"` bioluminescence, **Atlas Core-parity flight physics & localized microclimate weather-forcing**, **6-mood social vocalizations**, **dynamic per-entity size scaling** (including indeterminate ancient dragons & elders), **live diets, bonding, Ascension, tactical combat & natural creature elemental defense, and ethical perks**, natural worldgen & runtime spawning, and tailored 5-layer `AetherProceduralRig` profiles:
 
 ### Stage III Ancient Colossus
 
@@ -45,6 +45,8 @@ All twenty-nine creatures are built with native Vintage Story `1.22` cuboid JSON
 | **Sirocco Draconidae** | [Dune Skink](fauna/dune-skink.md) (`duneskink`) | [Sirocco Drake](fauna/sirocco-drake.md) (`siroccodrake`) | Pyroclastic / Zephyr | Arid Badlands → Sky *(Sandstorm)* | **Yes (Sky-Mount)** |
 | **Maelstrom Draconidae** | [Tide Newt](fauna/tide-newt.md) (`tidenewt`) | [Tempest Leviathan](fauna/tempest-leviathan.md) (`tempestleviathan`) | Tidal / Zephyr | Stormy Coasts → Sky *(Monsoon Squall)* | **Yes (Sky-Mount)** |
 | **Fen Basiliscidae** | [Mireling](fauna/mireling.md) (`mireling`) | [Bogstalker](fauna/bogstalker.md) (`bogstalker`) | Lumen / Sylvan | Peat Bogs / Wetlands *(Dense Bog-Mist)* | **Yes (Land Mount)** |
+| **Caldera Draconidae** | [Cinder Whelp](fauna/cinder-whelp.md) (`cinderwhelp`) | [Pyroclast Wyvern](fauna/pyroclast-wyvern.md) (`pyroclastwyvern`) | Pyroclastic / Kiln | Basalt Ridges → Sky *(Volcanic Heatwave)* | **Yes (Sky-Mount)** |
+| **Sylvan Cervidraconidae** | [Bramble Kit](fauna/bramble-kit.md) (`bramblekit`) | [Canopy Stag-Drake](fauna/canopy-stag-drake.md) (`canopystag`) | Lumen / Sylvan | Old-Growth Forests → Sky *(Canopy Glider)* | **Yes (Sky-Mount)** |
 
 ---
 
@@ -54,8 +56,8 @@ All twenty-nine creatures are built with native Vintage Story `1.22` cuboid JSON
 |---|---|---|---|---|---|---|
 | **Aetherbloom** | `aetherkin:aetherbloom` | *Crystallanthus vesperis* | Temporal / Quartz | Quartz-rich temperate clearings | Glimmerkit, Chronofox, Quartz Hatchling, Prism Wyvern | [aetherbloom.md](flora/aetherbloom.md) |
 | **Tideglass Kelp** | `aetherkin:tideglasskelp` | *Laminaria vitrea* | Zephyr / Tidal | Cold-to-temperate coastal shelves | Drift Ray, Galewing Manta, Kelp Pup, Tidehound, Tide Newt, Tempest Leviathan, Aurelung | [tideglass-kelp.md](flora/tideglass-kelp.md) |
-| **Canopy Glowmoss** | `aetherkin:canopyglowmoss` | *Bryum lucens* | Lumen / Sylvan | Old-growth damp woodlands & peat | Silkgrub, Lumenmoth, Pebble Shell, Mossback, Mireling, Bogstalker | [canopy-glowmoss.md](flora/canopy-glowmoss.md) |
-| **Cinderwort** | `aetherkin:cinderwort` | *Ignisflora basaltica* | Pyroclastic / Kiln | Basalt scree, warm ridges & hearths | Cinder Newt, Kiln Drake | [cinderwort.md](flora/cinderwort.md) |
+| **Canopy Glowmoss** | `aetherkin:canopyglowmoss` | *Bryum lucens* | Lumen / Sylvan | Old-growth damp woodlands & peat | Silkgrub, Lumenmoth, Pebble Shell, Mossback, Mireling, Bogstalker, Bramble Kit, Canopy Stag-Drake | [canopy-glowmoss.md](flora/canopy-glowmoss.md) |
+| **Cinderwort** | `aetherkin:cinderwort` | *Ignisflora basaltica* | Pyroclastic / Kiln | Basalt scree, warm ridges & hearths | Cinder Newt, Kiln Drake, Cinder Whelp, Pyroclast Wyvern | [cinderwort.md](flora/cinderwort.md) |
 | **Cloudspire Reed** | `aetherkin:cloudspirereed` | *Ventusgramen altum* | Zephyr / Storm | Windy alpine passes & highland crests | Cloudling, Aurelung, Galewing Manta, Prism Wyvern | [cloudspire-reed.md](flora/cloudspire-reed.md) |
 
 ---

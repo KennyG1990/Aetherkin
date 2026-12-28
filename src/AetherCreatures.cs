@@ -852,6 +852,94 @@ namespace Aetherkin
         }
     }
 
+    // --- Wave 6 Volcanic Pyroclast Wyvern & Old-Growth Canopy Stag-Drake Families ---
+
+    /// <summary>Stage I obsidian-plated basalt hatchling with spine ember vents (ascends to Pyroclast Wyvern).</summary>
+    public class EntityCinderWhelp : EntityAetherBase
+    {
+        float emberAccum;
+        protected override AetherRigProfile CreateRigProfile() => AetherRigProfile.CinderWhelp();
+
+        public override void OnGameTick(float dt)
+        {
+            base.OnGameTick(dt);
+            if (Api?.Side != EnumAppSide.Client || !Alive) return;
+            if ((emberAccum += dt) < 0.30f) return;
+            emberAccum = 0f;
+            var p = new SimpleParticleProperties(1, 2, ColorUtil.ToRgba(210, 255, 134, 42),
+                new Vec3d(Pos.X - 0.30, Pos.Y + 0.24, Pos.Z - 0.30), new Vec3d(Pos.X + 0.30, Pos.Y + 0.56, Pos.Z + 0.30),
+                new Vec3f(-0.05f, 0.08f, -0.05f), new Vec3f(0.05f, 0.24f, 0.05f), 0.78f, -0.04f, 0.11f, 0.20f, EnumParticleModel.Quad);
+            p.VertexFlags = 230;
+            Api.World.SpawnParticles(p);
+        }
+    }
+
+    /// <summary>Stage II/Elder basalt-plated Pyroclast Wyvern thermal sky-mount &amp; caldera heat-dome maker.</summary>
+    public class EntityPyroclastWyvern : EntityAetherBase
+    {
+        float emberAccum;
+        public override bool ApplyGravity => !Alive;
+        protected override AetherRigProfile CreateRigProfile() => AetherRigProfile.PyroclastWyvern();
+
+        public override void OnGameTick(float dt)
+        {
+            base.OnGameTick(dt);
+            if (Api?.Side != EnumAppSide.Client || !Alive) return;
+            if ((emberAccum += dt) < 0.16f) return;
+            emberAccum = 0f;
+            float s = Math.Max(1f, GetBehavior<EntityBehaviorAetherGrowth>()?.CurrentScale ?? 1.0f);
+            double spread = Math.Min(3.6, 1.0 * s);
+            var p = new SimpleParticleProperties(2, 3, ColorUtil.ToRgba(215, 255, 128, 38),
+                new Vec3d(Pos.X - spread, Pos.Y + 0.25, Pos.Z - spread), new Vec3d(Pos.X + spread, Pos.Y + 1.15, Pos.Z + spread),
+                new Vec3f(-0.14f, 0.08f, -0.14f), new Vec3f(0.14f, 0.28f, 0.14f), 1.05f, -0.03f, 0.16f, 0.32f, EnumParticleModel.Quad);
+            p.VertexFlags = 235;
+            Api.World.SpawnParticles(p);
+        }
+    }
+
+    /// <summary>Stage I mossy woodland fawn-drake with amber resin spots (ascends to Canopy Stag-Drake).</summary>
+    public class EntityBrambleKit : EntityAetherBase
+    {
+        float sporeAccum;
+        protected override AetherRigProfile CreateRigProfile() => AetherRigProfile.BrambleKit();
+
+        public override void OnGameTick(float dt)
+        {
+            base.OnGameTick(dt);
+            if (Api?.Side != EnumAppSide.Client || !Alive) return;
+            if ((sporeAccum += dt) < 0.34f) return;
+            sporeAccum = 0f;
+            var p = new SimpleParticleProperties(1, 2, ColorUtil.ToRgba(195, 242, 204, 88),
+                new Vec3d(Pos.X - 0.28, Pos.Y + 0.20, Pos.Z - 0.28), new Vec3d(Pos.X + 0.28, Pos.Y + 0.50, Pos.Z + 0.28),
+                new Vec3f(-0.04f, 0.04f, -0.04f), new Vec3f(0.04f, 0.14f, 0.04f), 0.90f, -0.01f, 0.11f, 0.19f, EnumParticleModel.Quad);
+            p.VertexFlags = 210;
+            Api.World.SpawnParticles(p);
+        }
+    }
+
+    /// <summary>Stage II/Elder antlered old-growth Canopy Stag-Drake glider sky-mount.</summary>
+    public class EntityCanopyStag : EntityAetherBase
+    {
+        float pollenAccum;
+        public override bool ApplyGravity => !Alive;
+        protected override AetherRigProfile CreateRigProfile() => AetherRigProfile.CanopyStag();
+
+        public override void OnGameTick(float dt)
+        {
+            base.OnGameTick(dt);
+            if (Api?.Side != EnumAppSide.Client || !Alive) return;
+            if ((pollenAccum += dt) < 0.20f) return;
+            pollenAccum = 0f;
+            float s = Math.Max(1f, GetBehavior<EntityBehaviorAetherGrowth>()?.CurrentScale ?? 1.0f);
+            double spread = Math.Min(3.2, 0.90 * s);
+            var p = new SimpleParticleProperties(1, 3, ColorUtil.ToRgba(195, 244, 210, 96),
+                new Vec3d(Pos.X - spread, Pos.Y + 0.25, Pos.Z - spread), new Vec3d(Pos.X + spread, Pos.Y + 1.05, Pos.Z + spread),
+                new Vec3f(-0.10f, -0.02f, -0.10f), new Vec3f(0.10f, 0.12f, 0.10f), 1.10f, 0.0f, 0.14f, 0.26f, EnumParticleModel.Quad);
+            p.VertexFlags = 215;
+            Api.World.SpawnParticles(p);
+        }
+    }
+
     /// <summary>
     /// Atlas Core-parity physics-integrated flight controller for all flying Aetherkin:
     ///   - Class I (`AerodynamicWing`): True aerodynamic wing lift, induced drag, real stall speed,
@@ -1094,7 +1182,7 @@ namespace Aetherkin
                 else if (provokedTarget != null)
                 {
                     string sp = entity.Code?.Path ?? "";
-                    bool isApexFlyer = sp is "sovereignwyrm" or "aurelung" or "prismwyvern" or "glacierstrigid" or "borealdragon" or "siroccodrake" or "tempestleviathan";
+                    bool isApexFlyer = sp is "sovereignwyrm" or "aurelung" or "prismwyvern" or "glacierstrigid" or "borealdragon" or "siroccodrake" or "tempestleviathan" or "pyroclastwyvern" or "canopystag";
                     if (isApexFlyer)
                     {
                         double combatOrbit = Math.Max(6.5, 4.5 + scale * 1.4);

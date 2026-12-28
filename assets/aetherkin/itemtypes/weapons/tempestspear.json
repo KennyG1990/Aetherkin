@@ -27,7 +27,7 @@
     "base": "game:item/tool/spear/metal-steel"
   },
   "textures": {
-    "ingot": {
+    "steel": {
       "base": "aetherkin:item/weapons/tempest-spear"
     }
   },

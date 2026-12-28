@@ -28,162 +28,426 @@
     "tidenewt": "maelstrom-draconidae",
     "tempestleviathan": "maelstrom-draconidae",
     "mireling": "fen-basiliscidae",
-    "bogstalker": "fen-basiliscidae"
+    "bogstalker": "fen-basiliscidae",
+    "cinderwhelp": "caldera-draconidae",
+    "pyroclastwyvern": "caldera-draconidae",
+    "bramblekit": "sylvan-cervidraconidae",
+    "canopystag": "sylvan-cervidraconidae"
   },
   "families": {
     "zephyr-lungidae": {
       "basePitch": 0.92,
       "juvenilePitchOffset": 0.42,
       "range": 34.0,
-      "random": ["game:sounds/creature/erel/call1", "game:sounds/creature/erel/call2"],
-      "happy": ["aetherkin:sounds/effect/prism-bond", "game:sounds/creature/erel/call1"],
-      "angry": ["aetherkin:sounds/creature/sovereignwyrm-storm", "game:sounds/creature/erel/annoyed"],
-      "sad": ["game:sounds/creature/erel/hurt"],
-      "mating": ["game:sounds/creature/erel/call2", "aetherkin:sounds/effect/prism-bond"],
-      "contact": ["game:sounds/creature/erel/call1", "game:sounds/creature/erel/call2"]
+      "random": [
+        "game:sounds/creature/erel/call1",
+        "game:sounds/creature/erel/call2"
+      ],
+      "happy": [
+        "aetherkin:sounds/effect/prism-bond",
+        "game:sounds/creature/erel/call1"
+      ],
+      "angry": [
+        "aetherkin:sounds/creature/sovereignwyrm-storm",
+        "game:sounds/creature/erel/annoyed"
+      ],
+      "sad": [
+        "game:sounds/creature/erel/hurt"
+      ],
+      "mating": [
+        "game:sounds/creature/erel/call2",
+        "aetherkin:sounds/effect/prism-bond"
+      ],
+      "contact": [
+        "game:sounds/creature/erel/call1",
+        "game:sounds/creature/erel/call2"
+      ]
     },
     "temporal-vulpinidae": {
       "basePitch": 1.15,
       "juvenilePitchOffset": 0.28,
       "range": 20.0,
-      "random": ["game:sounds/creature/fox/yip"],
-      "happy": ["game:sounds/creature/fox/yip", "aetherkin:sounds/effect/prism-bond"],
-      "angry": ["game:sounds/creature/fox/growl", "game:sounds/creature/fox/attack"],
-      "sad": ["game:sounds/creature/fox/hurt"],
-      "mating": ["game:sounds/creature/fox/yip"],
-      "contact": ["game:sounds/creature/fox/yip"]
+      "random": [
+        "game:sounds/creature/fox/yip"
+      ],
+      "happy": [
+        "game:sounds/creature/fox/yip",
+        "aetherkin:sounds/effect/prism-bond"
+      ],
+      "angry": [
+        "game:sounds/creature/fox/growl",
+        "game:sounds/creature/fox/attack"
+      ],
+      "sad": [
+        "game:sounds/creature/fox/hurt"
+      ],
+      "mating": [
+        "game:sounds/creature/fox/yip"
+      ],
+      "contact": [
+        "game:sounds/creature/fox/yip"
+      ]
     },
     "quartz-draconidae": {
       "basePitch": 1.06,
       "juvenilePitchOffset": 0.34,
       "range": 28.0,
-      "random": ["game:sounds/creature/erel/call1"],
-      "happy": ["aetherkin:sounds/effect/prism-bond"],
-      "angry": ["game:sounds/creature/erel/annoyed", "game:sounds/creature/erel/hurt"],
-      "sad": ["game:sounds/creature/erel/hurt"],
-      "mating": ["game:sounds/creature/erel/call2"],
-      "contact": ["game:sounds/creature/erel/call1"]
+      "random": [
+        "game:sounds/creature/erel/call1"
+      ],
+      "happy": [
+        "aetherkin:sounds/effect/prism-bond"
+      ],
+      "angry": [
+        "game:sounds/creature/erel/annoyed",
+        "game:sounds/creature/erel/hurt"
+      ],
+      "sad": [
+        "game:sounds/creature/erel/hurt"
+      ],
+      "mating": [
+        "game:sounds/creature/erel/call2"
+      ],
+      "contact": [
+        "game:sounds/creature/erel/call1"
+      ]
     },
     "zephyr-mobulidae": {
       "basePitch": 0.84,
       "juvenilePitchOffset": 0.36,
       "range": 28.0,
-      "random": ["game:sounds/creature/erel/glide", "game:sounds/creature/erel/call1"],
-      "happy": ["aetherkin:sounds/effect/prism-bond"],
-      "angry": ["game:sounds/creature/erel/dive"],
-      "sad": ["game:sounds/creature/erel/hurt"],
-      "mating": ["game:sounds/creature/erel/call2"],
-      "contact": ["game:sounds/creature/erel/call1"]
+      "random": [
+        "game:sounds/creature/erel/glide",
+        "game:sounds/creature/erel/call1"
+      ],
+      "happy": [
+        "aetherkin:sounds/effect/prism-bond"
+      ],
+      "angry": [
+        "game:sounds/creature/erel/dive"
+      ],
+      "sad": [
+        "game:sounds/creature/erel/hurt"
+      ],
+      "mating": [
+        "game:sounds/creature/erel/call2"
+      ],
+      "contact": [
+        "game:sounds/creature/erel/call1"
+      ]
     },
     "sylvan-saturniidae": {
       "basePitch": 1.32,
       "juvenilePitchOffset": 0.24,
       "range": 18.0,
-      "random": ["game:sounds/creature/chicken/chick1", "game:sounds/creature/chicken/chick2"],
-      "happy": ["aetherkin:sounds/effect/prism-bond"],
-      "angry": ["game:sounds/creature/chicken/hen-flee"],
-      "sad": ["game:sounds/creature/chicken/hurt"],
-      "mating": ["game:sounds/creature/chicken/chick3"],
-      "contact": ["game:sounds/creature/chicken/chick1"]
+      "random": [
+        "game:sounds/creature/chicken/chick1",
+        "game:sounds/creature/chicken/chick2"
+      ],
+      "happy": [
+        "aetherkin:sounds/effect/prism-bond"
+      ],
+      "angry": [
+        "game:sounds/creature/chicken/hen-flee"
+      ],
+      "sad": [
+        "game:sounds/creature/chicken/hurt"
+      ],
+      "mating": [
+        "game:sounds/creature/chicken/chick3"
+      ],
+      "contact": [
+        "game:sounds/creature/chicken/chick1"
+      ]
     },
     "pyroclastic-draconidae": {
       "basePitch": 0.82,
       "juvenilePitchOffset": 0.44,
       "range": 26.0,
-      "random": ["game:sounds/creature/bear/growl1", "game:sounds/creature/bear/growl2"],
-      "happy": ["game:sounds/creature/bear/growl1"],
-      "angry": ["aetherkin:sounds/creature/kilndrake-fire", "game:sounds/creature/bear/aggro"],
-      "sad": ["game:sounds/creature/bear/hurt"],
-      "mating": ["game:sounds/creature/bear/growl2"],
-      "contact": ["game:sounds/creature/bear/growl1"]
+      "random": [
+        "game:sounds/creature/bear/growl1",
+        "game:sounds/creature/bear/growl2"
+      ],
+      "happy": [
+        "game:sounds/creature/bear/growl1"
+      ],
+      "angry": [
+        "aetherkin:sounds/creature/kilndrake-fire",
+        "game:sounds/creature/bear/aggro"
+      ],
+      "sad": [
+        "game:sounds/creature/bear/hurt"
+      ],
+      "mating": [
+        "game:sounds/creature/bear/growl2"
+      ],
+      "contact": [
+        "game:sounds/creature/bear/growl1"
+      ]
     },
     "haline-canidae": {
       "basePitch": 0.96,
       "juvenilePitchOffset": 0.34,
       "range": 26.0,
-      "random": ["game:sounds/creature/wolf/howl1", "game:sounds/creature/wolf/howl2"],
-      "happy": ["game:sounds/creature/fox/yip", "game:sounds/creature/wolf/howl3"],
-      "angry": ["game:sounds/creature/wolf/growl1", "game:sounds/creature/wolf/attack1"],
-      "sad": ["game:sounds/creature/wolf/hurt"],
-      "mating": ["game:sounds/creature/wolf/howl1", "game:sounds/creature/wolf/howl3"],
-      "contact": ["game:sounds/creature/wolf/howl2"]
+      "random": [
+        "game:sounds/creature/wolf/howl1",
+        "game:sounds/creature/wolf/howl2"
+      ],
+      "happy": [
+        "game:sounds/creature/fox/yip",
+        "game:sounds/creature/wolf/howl3"
+      ],
+      "angry": [
+        "game:sounds/creature/wolf/growl1",
+        "game:sounds/creature/wolf/attack1"
+      ],
+      "sad": [
+        "game:sounds/creature/wolf/hurt"
+      ],
+      "mating": [
+        "game:sounds/creature/wolf/howl1",
+        "game:sounds/creature/wolf/howl3"
+      ],
+      "contact": [
+        "game:sounds/creature/wolf/howl2"
+      ]
     },
     "sylvan-testudinidae": {
       "basePitch": 0.78,
       "juvenilePitchOffset": 0.38,
       "range": 20.0,
-      "random": ["game:sounds/creature/animal/mammal/hooved/deer/elk-bellow1"],
-      "happy": ["game:sounds/creature/animal/mammal/hooved/deer/elk-bellow2"],
-      "angry": ["game:sounds/creature/animal/mammal/hooved/deer/elk-bellowafter"],
-      "sad": ["game:sounds/creature/animal/mammal/hooved/deer/elk-hurt1"],
-      "mating": ["game:sounds/creature/animal/mammal/hooved/deer/elk-bugle1"],
-      "contact": ["game:sounds/creature/animal/mammal/hooved/deer/elk-bellow1"]
+      "random": [
+        "game:sounds/creature/animal/mammal/hooved/deer/elk-bellow1"
+      ],
+      "happy": [
+        "game:sounds/creature/animal/mammal/hooved/deer/elk-bellow2"
+      ],
+      "angry": [
+        "game:sounds/creature/animal/mammal/hooved/deer/elk-bellowafter"
+      ],
+      "sad": [
+        "game:sounds/creature/animal/mammal/hooved/deer/elk-hurt1"
+      ],
+      "mating": [
+        "game:sounds/creature/animal/mammal/hooved/deer/elk-bugle1"
+      ],
+      "contact": [
+        "game:sounds/creature/animal/mammal/hooved/deer/elk-bellow1"
+      ]
     },
     "glacial-strigidae": {
       "basePitch": 1.04,
       "juvenilePitchOffset": 0.36,
       "range": 30.0,
-      "random": ["game:sounds/creature/erel/call1", "game:sounds/creature/erel/call2"],
-      "happy": ["aetherkin:sounds/effect/prism-bond", "game:sounds/creature/chicken/chick2"],
-      "angry": ["game:sounds/creature/erel/annoyed", "game:sounds/creature/erel/dive"],
-      "sad": ["game:sounds/creature/erel/hurt"],
-      "mating": ["game:sounds/creature/erel/call2"],
-      "contact": ["game:sounds/creature/erel/call1"]
+      "random": [
+        "game:sounds/creature/erel/call1",
+        "game:sounds/creature/erel/call2"
+      ],
+      "happy": [
+        "aetherkin:sounds/effect/prism-bond",
+        "game:sounds/creature/chicken/chick2"
+      ],
+      "angry": [
+        "game:sounds/creature/erel/annoyed",
+        "game:sounds/creature/erel/dive"
+      ],
+      "sad": [
+        "game:sounds/creature/erel/hurt"
+      ],
+      "mating": [
+        "game:sounds/creature/erel/call2"
+      ],
+      "contact": [
+        "game:sounds/creature/erel/call1"
+      ]
     },
     "cavern-manidae": {
       "basePitch": 0.88,
       "juvenilePitchOffset": 0.36,
       "range": 22.0,
-      "random": ["game:sounds/creature/bear/growl1"],
-      "happy": ["aetherkin:sounds/effect/prism-bond"],
-      "angry": ["game:sounds/creature/bear/aggro", "game:sounds/creature/bear/attack"],
-      "sad": ["game:sounds/creature/bear/hurt"],
-      "mating": ["game:sounds/creature/bear/growl2"],
-      "contact": ["game:sounds/creature/bear/growl1"]
+      "random": [
+        "game:sounds/creature/bear/growl1"
+      ],
+      "happy": [
+        "aetherkin:sounds/effect/prism-bond"
+      ],
+      "angry": [
+        "game:sounds/creature/bear/aggro",
+        "game:sounds/creature/bear/attack"
+      ],
+      "sad": [
+        "game:sounds/creature/bear/hurt"
+      ],
+      "mating": [
+        "game:sounds/creature/bear/growl2"
+      ],
+      "contact": [
+        "game:sounds/creature/bear/growl1"
+      ]
     },
     "boreal-draconidae": {
       "basePitch": 0.76,
       "juvenilePitchOffset": 0.44,
       "range": 36.0,
-      "random": ["game:sounds/creature/erel/call1", "game:sounds/creature/bear/growl1"],
-      "happy": ["aetherkin:sounds/effect/prism-bond", "game:sounds/creature/erel/call2"],
-      "angry": ["aetherkin:sounds/creature/sovereignwyrm-storm", "game:sounds/creature/bear/aggro"],
-      "sad": ["game:sounds/creature/erel/hurt"],
-      "mating": ["game:sounds/creature/erel/call2", "aetherkin:sounds/effect/prism-bond"],
-      "contact": ["game:sounds/creature/erel/call1", "game:sounds/creature/erel/call2"]
+      "random": [
+        "game:sounds/creature/erel/call1",
+        "game:sounds/creature/bear/growl1"
+      ],
+      "happy": [
+        "aetherkin:sounds/effect/prism-bond",
+        "game:sounds/creature/erel/call2"
+      ],
+      "angry": [
+        "aetherkin:sounds/creature/sovereignwyrm-storm",
+        "game:sounds/creature/bear/aggro"
+      ],
+      "sad": [
+        "game:sounds/creature/erel/hurt"
+      ],
+      "mating": [
+        "game:sounds/creature/erel/call2",
+        "aetherkin:sounds/effect/prism-bond"
+      ],
+      "contact": [
+        "game:sounds/creature/erel/call1",
+        "game:sounds/creature/erel/call2"
+      ]
     },
     "sirocco-draconidae": {
       "basePitch": 0.94,
-      "juvenilePitchOffset": 0.40,
+      "juvenilePitchOffset": 0.4,
       "range": 34.0,
-      "random": ["game:sounds/creature/erel/glide", "game:sounds/creature/erel/call1"],
-      "happy": ["aetherkin:sounds/effect/prism-bond", "game:sounds/creature/erel/call1"],
-      "angry": ["aetherkin:sounds/creature/kilndrake-fire", "game:sounds/creature/erel/dive"],
-      "sad": ["game:sounds/creature/erel/hurt"],
-      "mating": ["game:sounds/creature/erel/call2", "game:sounds/creature/erel/glide"],
-      "contact": ["game:sounds/creature/erel/call1", "game:sounds/creature/erel/call2"]
+      "random": [
+        "game:sounds/creature/erel/glide",
+        "game:sounds/creature/erel/call1"
+      ],
+      "happy": [
+        "aetherkin:sounds/effect/prism-bond",
+        "game:sounds/creature/erel/call1"
+      ],
+      "angry": [
+        "aetherkin:sounds/creature/kilndrake-fire",
+        "game:sounds/creature/erel/dive"
+      ],
+      "sad": [
+        "game:sounds/creature/erel/hurt"
+      ],
+      "mating": [
+        "game:sounds/creature/erel/call2",
+        "game:sounds/creature/erel/glide"
+      ],
+      "contact": [
+        "game:sounds/creature/erel/call1",
+        "game:sounds/creature/erel/call2"
+      ]
     },
     "maelstrom-draconidae": {
-      "basePitch": 0.80,
+      "basePitch": 0.8,
       "juvenilePitchOffset": 0.42,
       "range": 36.0,
-      "random": ["game:sounds/creature/erel/call2", "game:sounds/creature/erel/glide"],
-      "happy": ["aetherkin:sounds/effect/prism-bond", "game:sounds/creature/erel/call1"],
-      "angry": ["aetherkin:sounds/creature/sovereignwyrm-storm", "game:sounds/creature/erel/annoyed"],
-      "sad": ["game:sounds/creature/erel/hurt"],
-      "mating": ["game:sounds/creature/erel/call2", "aetherkin:sounds/effect/prism-bond"],
-      "contact": ["game:sounds/creature/erel/call1", "game:sounds/creature/erel/call2"]
+      "random": [
+        "game:sounds/creature/erel/call2",
+        "game:sounds/creature/erel/glide"
+      ],
+      "happy": [
+        "aetherkin:sounds/effect/prism-bond",
+        "game:sounds/creature/erel/call1"
+      ],
+      "angry": [
+        "aetherkin:sounds/creature/sovereignwyrm-storm",
+        "game:sounds/creature/erel/annoyed"
+      ],
+      "sad": [
+        "game:sounds/creature/erel/hurt"
+      ],
+      "mating": [
+        "game:sounds/creature/erel/call2",
+        "aetherkin:sounds/effect/prism-bond"
+      ],
+      "contact": [
+        "game:sounds/creature/erel/call1",
+        "game:sounds/creature/erel/call2"
+      ]
     },
     "fen-basiliscidae": {
       "basePitch": 0.72,
       "juvenilePitchOffset": 0.46,
       "range": 24.0,
-      "random": ["game:sounds/creature/bear/growl1", "game:sounds/creature/animal/mammal/hooved/deer/elk-bellow1"],
-      "happy": ["game:sounds/creature/bear/growl2", "aetherkin:sounds/effect/prism-bond"],
-      "angry": ["game:sounds/creature/bear/aggro", "game:sounds/creature/bear/attack"],
-      "sad": ["game:sounds/creature/bear/hurt"],
-      "mating": ["game:sounds/creature/animal/mammal/hooved/deer/elk-bellow2"],
-      "contact": ["game:sounds/creature/bear/growl1"]
+      "random": [
+        "game:sounds/creature/bear/growl1",
+        "game:sounds/creature/animal/mammal/hooved/deer/elk-bellow1"
+      ],
+      "happy": [
+        "game:sounds/creature/bear/growl2",
+        "aetherkin:sounds/effect/prism-bond"
+      ],
+      "angry": [
+        "game:sounds/creature/bear/aggro",
+        "game:sounds/creature/bear/attack"
+      ],
+      "sad": [
+        "game:sounds/creature/bear/hurt"
+      ],
+      "mating": [
+        "game:sounds/creature/animal/mammal/hooved/deer/elk-bellow2"
+      ],
+      "contact": [
+        "game:sounds/creature/bear/growl1"
+      ]
+    },
+    "caldera-draconidae": {
+      "basePitch": 0.74,
+      "juvenilePitchOffset": 0.44,
+      "range": 36.0,
+      "random": [
+        "game:sounds/creature/bear/growl1",
+        "game:sounds/creature/erel/call1"
+      ],
+      "happy": [
+        "aetherkin:sounds/effect/prism-bond",
+        "game:sounds/creature/bear/growl2"
+      ],
+      "angry": [
+        "aetherkin:sounds/creature/kilndrake-fire",
+        "game:sounds/creature/bear/aggro"
+      ],
+      "sad": [
+        "game:sounds/creature/bear/hurt"
+      ],
+      "mating": [
+        "game:sounds/creature/erel/call2",
+        "aetherkin:sounds/creature/kilndrake-fire"
+      ],
+      "contact": [
+        "game:sounds/creature/bear/growl1",
+        "game:sounds/creature/erel/call1"
+      ]
+    },
+    "sylvan-cervidraconidae": {
+      "basePitch": 0.92,
+      "juvenilePitchOffset": 0.36,
+      "range": 30.0,
+      "random": [
+        "game:sounds/creature/animal/mammal/hooved/deer/elk-bellow1",
+        "game:sounds/creature/erel/glide"
+      ],
+      "happy": [
+        "aetherkin:sounds/effect/prism-bond",
+        "game:sounds/creature/animal/mammal/hooved/deer/elk-bellow2"
+      ],
+      "angry": [
+        "game:sounds/creature/animal/mammal/hooved/deer/elk-bellowafter",
+        "game:sounds/creature/erel/annoyed"
+      ],
+      "sad": [
+        "game:sounds/creature/animal/mammal/hooved/deer/elk-hurt1"
+      ],
+      "mating": [
+        "game:sounds/creature/animal/mammal/hooved/deer/elk-bugle1"
+      ],
+      "contact": [
+        "game:sounds/creature/animal/mammal/hooved/deer/elk-bellow1"
+      ]
     }
   }
 }

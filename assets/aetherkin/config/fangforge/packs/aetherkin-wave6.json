@@ -1,0 +1,541 @@
+{
+  "packId": "aetherkin:wave6-pyroclast-canopy-families",
+  "priority": 108,
+  "requiredMods": [
+    "aetherkin"
+  ],
+  "dropProfiles": [
+    {
+      "entityPatterns": [
+        "aetherkin:pyroclastwyvern"
+      ],
+      "family": "aetherkin:caldera-draconidae",
+      "carvePulls": 3,
+      "suppressCrownOnBonded": true,
+      "scaleConfig": {
+        "scaleAttr": "aetherScale",
+        "minSpawnScale": 0.96,
+        "maxSpawnScale": 1.4,
+        "maxScale": 4.0,
+        "baseLengthBlocks": 4.4,
+        "indeterminate": true,
+        "silverThreshold": 2.05,
+        "goldThreshold": 3.15,
+        "miniThreshold": 1.0
+      },
+      "drops": [
+        {
+          "code": "aetherkin:pyro-basaltscale",
+          "rarity": "common",
+          "qtyMin": 2,
+          "qtyMax": 4,
+          "chance": 1.0
+        },
+        {
+          "code": "aetherkin:pyro-flailspike",
+          "rarity": "uncommon",
+          "qtyMin": 1,
+          "qtyMax": 2,
+          "chance": 0.84
+        },
+        {
+          "code": "aetherkin:pyro-magmasac",
+          "rarity": "rare",
+          "qtyMin": 1,
+          "qtyMax": 2,
+          "chance": 0.56
+        },
+        {
+          "code": "aetherkin:pyro-anvilhorn",
+          "rarity": "mantle",
+          "qtyMin": 1,
+          "qtyMax": 1,
+          "chance": 0.3,
+          "minCrown": "silver",
+          "stampTrophyRecord": true
+        }
+      ],
+      "partBreakDrops": [
+        {
+          "code": "aetherkin:pyro-flailspike",
+          "rarity": "uncommon",
+          "qtyMin": 2,
+          "qtyMax": 2,
+          "chance": 1.0
+        }
+      ],
+      "combatProfile": {
+        "breakableZones": [
+          "head",
+          "wings",
+          "tail",
+          "carapace",
+          "limbs"
+        ],
+        "weaknesses": [
+          "blunt",
+          "frost"
+        ],
+        "zoneBreakDrops": {
+          "head": [
+            {
+              "code": "aetherkin:pyro-anvilhorn",
+              "rarity": "mantle",
+              "qtyMin": 1,
+              "qtyMax": 1,
+              "chance": 1.0,
+              "stampTrophyRecord": true
+            }
+          ],
+          "wings": [
+            {
+              "code": "aetherkin:pyro-basaltscale",
+              "rarity": "common",
+              "qtyMin": 2,
+              "qtyMax": 4,
+              "chance": 1.0
+            },
+            {
+              "code": "aetherkin:pyro-magmasac",
+              "rarity": "rare",
+              "qtyMin": 1,
+              "qtyMax": 1,
+              "chance": 0.85
+            }
+          ],
+          "tail": [
+            {
+              "code": "aetherkin:pyro-flailspike",
+              "rarity": "uncommon",
+              "qtyMin": 2,
+              "qtyMax": 2,
+              "chance": 1.0
+            }
+          ],
+          "carapace": [
+            {
+              "code": "aetherkin:pyro-basaltscale",
+              "rarity": "common",
+              "qtyMin": 2,
+              "qtyMax": 4,
+              "chance": 1.0
+            }
+          ]
+        },
+        "captureDrops": [
+          {
+            "code": "aetherkin:pyro-basaltscale",
+            "rarity": "common",
+            "qtyMin": 2,
+            "qtyMax": 4,
+            "chance": 1.0
+          },
+          {
+            "code": "aetherkin:pyro-magmasac",
+            "rarity": "rare",
+            "qtyMin": 1,
+            "qtyMax": 2,
+            "chance": 0.78
+          }
+        ]
+      }
+    },
+    {
+      "entityPatterns": [
+        "aetherkin:cinderwhelp"
+      ],
+      "family": "aetherkin:caldera-draconidae",
+      "carvePulls": 1,
+      "suppressCrownOnBonded": true,
+      "drops": [
+        {
+          "code": "aetherkin:pyro-basaltscale",
+          "rarity": "common",
+          "qtyMin": 1,
+          "qtyMax": 2,
+          "chance": 1.0
+        },
+        {
+          "code": "aetherkin:pyro-flailspike",
+          "rarity": "common",
+          "qtyMin": 1,
+          "qtyMax": 1,
+          "chance": 0.45
+        }
+      ]
+    },
+    {
+      "entityPatterns": [
+        "aetherkin:canopystag"
+      ],
+      "family": "aetherkin:sylvan-cervidraconidae",
+      "carvePulls": 3,
+      "suppressCrownOnBonded": true,
+      "scaleConfig": {
+        "scaleAttr": "aetherScale",
+        "minSpawnScale": 0.94,
+        "maxSpawnScale": 1.35,
+        "maxScale": 3.2,
+        "baseLengthBlocks": 3.7,
+        "indeterminate": true,
+        "silverThreshold": 1.85,
+        "goldThreshold": 2.55,
+        "miniThreshold": 0.98
+      },
+      "drops": [
+        {
+          "code": "aetherkin:canopy-barkscale",
+          "rarity": "common",
+          "qtyMin": 2,
+          "qtyMax": 4,
+          "chance": 1.0
+        },
+        {
+          "code": "aetherkin:canopy-thornclaw",
+          "rarity": "uncommon",
+          "qtyMin": 1,
+          "qtyMax": 2,
+          "chance": 0.82
+        },
+        {
+          "code": "aetherkin:canopy-glidewing",
+          "rarity": "rare",
+          "qtyMin": 1,
+          "qtyMax": 2,
+          "chance": 0.54
+        },
+        {
+          "code": "aetherkin:canopy-amberantler",
+          "rarity": "mantle",
+          "qtyMin": 1,
+          "qtyMax": 1,
+          "chance": 0.3,
+          "minCrown": "silver",
+          "stampTrophyRecord": true
+        }
+      ],
+      "partBreakDrops": [
+        {
+          "code": "aetherkin:canopy-thornclaw",
+          "rarity": "uncommon",
+          "qtyMin": 2,
+          "qtyMax": 2,
+          "chance": 1.0
+        }
+      ],
+      "combatProfile": {
+        "breakableZones": [
+          "head",
+          "wings",
+          "tail",
+          "limbs"
+        ],
+        "weaknesses": [
+          "fire",
+          "slash"
+        ],
+        "zoneBreakDrops": {
+          "head": [
+            {
+              "code": "aetherkin:canopy-amberantler",
+              "rarity": "mantle",
+              "qtyMin": 1,
+              "qtyMax": 1,
+              "chance": 1.0,
+              "stampTrophyRecord": true
+            }
+          ],
+          "wings": [
+            {
+              "code": "aetherkin:canopy-glidewing",
+              "rarity": "rare",
+              "qtyMin": 1,
+              "qtyMax": 2,
+              "chance": 1.0
+            }
+          ],
+          "tail": [
+            {
+              "code": "aetherkin:canopy-barkscale",
+              "rarity": "common",
+              "qtyMin": 2,
+              "qtyMax": 3,
+              "chance": 1.0
+            }
+          ],
+          "limbs": [
+            {
+              "code": "aetherkin:canopy-thornclaw",
+              "rarity": "uncommon",
+              "qtyMin": 1,
+              "qtyMax": 2,
+              "chance": 1.0
+            }
+          ]
+        },
+        "captureDrops": [
+          {
+            "code": "aetherkin:canopy-barkscale",
+            "rarity": "common",
+            "qtyMin": 2,
+            "qtyMax": 4,
+            "chance": 1.0
+          },
+          {
+            "code": "aetherkin:canopy-glidewing",
+            "rarity": "rare",
+            "qtyMin": 1,
+            "qtyMax": 2,
+            "chance": 0.74
+          }
+        ]
+      }
+    },
+    {
+      "entityPatterns": [
+        "aetherkin:bramblekit"
+      ],
+      "family": "aetherkin:sylvan-cervidraconidae",
+      "carvePulls": 1,
+      "suppressCrownOnBonded": true,
+      "drops": [
+        {
+          "code": "aetherkin:canopy-barkscale",
+          "rarity": "common",
+          "qtyMin": 1,
+          "qtyMax": 2,
+          "chance": 1.0
+        },
+        {
+          "code": "aetherkin:canopy-thornclaw",
+          "rarity": "common",
+          "qtyMin": 1,
+          "qtyMax": 1,
+          "chance": 0.45
+        }
+      ]
+    }
+  ],
+  "armorSets": [
+    {
+      "setId": "aetherkin:pyroclast",
+      "displayName": "Pyroclast Basaltplate",
+      "pieces": {
+        "head": "aetherkin:armor-head-pyroclast",
+        "body": "aetherkin:armor-body-pyroclast",
+        "legs": "aetherkin:armor-legs-pyroclast"
+      },
+      "upgradeParts": {
+        "lv2": "aetherkin:pyro-basaltscale",
+        "lv3": "aetherkin:pyro-flailspike",
+        "lv4": "aetherkin:pyro-magmasac",
+        "lv5": "aetherkin:pyro-anvilhorn"
+      },
+      "bonus2pc": {
+        "name": "Caldera Bastion",
+        "summary": "+16% Melee Power & +4 Max Health",
+        "stats": {
+          "meleeWeaponsDamage": 0.16,
+          "maxhealthExtraPoints": 4.0
+        }
+      },
+      "bonus3pc": {
+        "name": "Obsidian Furnace-Guard",
+        "summary": "+22% Melee & +12% Ranged Power + Physical Dual-Extreme Thermal Regulation",
+        "stats": {
+          "meleeWeaponsDamage": 0.22,
+          "rangedWeaponsDamage": 0.12
+        },
+        "customHook": "aetherkin:pyroclast_3pc"
+      }
+    },
+    {
+      "setId": "aetherkin:canopy",
+      "displayName": "Sylvan Canopy-Guard",
+      "pieces": {
+        "head": "aetherkin:armor-head-canopy",
+        "body": "aetherkin:armor-body-canopy",
+        "legs": "aetherkin:armor-legs-canopy"
+      },
+      "upgradeParts": {
+        "lv2": "aetherkin:canopy-barkscale",
+        "lv3": "aetherkin:canopy-thornclaw",
+        "lv4": "aetherkin:canopy-glidewing",
+        "lv5": "aetherkin:canopy-amberantler"
+      },
+      "bonus2pc": {
+        "name": "Redwood Stride",
+        "summary": "+14% Walk Speed & +14% Ranged Power",
+        "stats": {
+          "walkspeed": 0.14,
+          "rangedWeaponsDamage": 0.14
+        }
+      },
+      "bonus3pc": {
+        "name": "Canopy Stalker",
+        "summary": "+20% Ranged & +14% Melee Power + Physical Forest Sprint Endurance",
+        "stats": {
+          "rangedWeaponsDamage": 0.2,
+          "meleeWeaponsDamage": 0.14
+        },
+        "customHook": "aetherkin:canopy_3pc"
+      }
+    }
+  ],
+  "weaponLines": [
+    {
+      "code": "aetherkin:maul-pyroclast",
+      "weaponClass": "maul",
+      "ranks": [
+        {
+          "rank": 1,
+          "damage": 5.9,
+          "tier": 5,
+          "durability": 880,
+          "sockets": 1,
+          "majorSockets": 0
+        },
+        {
+          "rank": 2,
+          "damage": 6.9,
+          "tier": 5,
+          "durability": 1300,
+          "sockets": 2,
+          "majorSockets": 1
+        },
+        {
+          "rank": 3,
+          "damage": 7.9,
+          "tier": 6,
+          "durability": 1780,
+          "sockets": 3,
+          "majorSockets": 1
+        },
+        {
+          "rank": 4,
+          "damage": 9.0,
+          "tier": 6,
+          "durability": 2320,
+          "sockets": 3,
+          "majorSockets": 2
+        }
+      ],
+      "innateTraits": [
+        {
+          "type": "partBreakMult",
+          "multiplier": 1.25
+        },
+        {
+          "type": "sluggerBonus",
+          "multiplier": 1.22,
+          "value": 1.5
+        },
+        {
+          "type": "bonusDamageVsTags",
+          "tags": [
+            "drifter",
+            "shiver",
+            "locust",
+            "bear"
+          ],
+          "multiplier": 1.22
+        }
+      ]
+    },
+    {
+      "code": "aetherkin:spear-canopy",
+      "weaponClass": "spear",
+      "ranks": [
+        {
+          "rank": 1,
+          "damage": 5.6,
+          "tier": 5,
+          "durability": 840,
+          "sockets": 1,
+          "majorSockets": 0
+        },
+        {
+          "rank": 2,
+          "damage": 6.5,
+          "tier": 5,
+          "durability": 1240,
+          "sockets": 2,
+          "majorSockets": 0
+        },
+        {
+          "rank": 3,
+          "damage": 7.5,
+          "tier": 6,
+          "durability": 1700,
+          "sockets": 2,
+          "majorSockets": 1
+        },
+        {
+          "rank": 4,
+          "damage": 8.6,
+          "tier": 6,
+          "durability": 2220,
+          "sockets": 3,
+          "majorSockets": 2
+        }
+      ],
+      "innateTraits": [
+        {
+          "type": "bonusDamageVsTags",
+          "tags": [
+            "animal",
+            "wolf",
+            "bear",
+            "hyena"
+          ],
+          "multiplier": 1.26
+        }
+      ]
+    }
+  ],
+  "jewels": [
+    {
+      "code": "aetherkin:jewel-calderabreak",
+      "slotSize": "major",
+      "displayLabel": "Caldera-Break",
+      "traits": [
+        {
+          "type": "partBreakMult",
+          "multiplier": 1.35
+        }
+      ]
+    },
+    {
+      "code": "aetherkin:jewel-sylvanheart",
+      "slotSize": "major",
+      "displayLabel": "Sylvan-Heart",
+      "traits": [
+        {
+          "type": "bonusDamageVsTags",
+          "tags": [
+            "animal",
+            "predator",
+            "dragon",
+            "wyvern",
+            "drake"
+          ],
+          "multiplier": 1.22
+        }
+      ]
+    }
+  ],
+  "trophies": [
+    {
+      "itemCode": "aetherkin:pyro-anvilhorn",
+      "mountShape": "fangforge:block/trophyplaque",
+      "mountScale": 1.0,
+      "offsetY": 0.0
+    },
+    {
+      "itemCode": "aetherkin:canopy-amberantler",
+      "mountShape": "fangforge:block/trophyplaque",
+      "mountScale": 1.0,
+      "offsetY": 0.0
+    }
+  ]
+}

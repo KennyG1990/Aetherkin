@@ -113,10 +113,38 @@ namespace Aetherkin
                         bt.CurBodyTemperature = Math.Min(36.8f, bt.CurBodyTemperature + 0.09f);
                     }
                 };
+
+                // Physical volcanic basalt insulation & thermal venting for Pyroclast Basaltplate 3pc
+                armorHooks["aetherkin:pyroclast_3pc"] = ctx =>
+                {
+                    var pl = api.World?.PlayerByUid(ctx.GetString("playerUid"))?.Entity;
+                    var bt = pl?.GetBehavior<EntityBehaviorBodyTemperature>();
+                    if (bt == null) return;
+                    if (bt.CurBodyTemperature > 37.1f)
+                        bt.CurBodyTemperature = Math.Max(36.9f, bt.CurBodyTemperature - 0.14f);
+                    else if (bt.CurBodyTemperature < 36.5f)
+                        bt.CurBodyTemperature = Math.Min(36.9f, bt.CurBodyTemperature + 0.12f);
+                };
+
+                // Physical woodland resin-lined endurance for Sylvan Canopy-Guard 3pc
+                armorHooks["aetherkin:canopy_3pc"] = ctx =>
+                {
+                    var pl = api.World?.PlayerByUid(ctx.GetString("playerUid"))?.Entity;
+                    var bt = pl?.GetBehavior<EntityBehaviorBodyTemperature>();
+                    if (bt != null && bt.CurBodyTemperature < 36.4f)
+                    {
+                        bt.CurBodyTemperature = Math.Min(36.8f, bt.CurBodyTemperature + 0.08f);
+                    }
+                    var hunger = pl?.GetBehavior<EntityBehaviorHunger>();
+                    if (hunger != null && pl.Controls.Sprint && hunger.Saturation < hunger.MaxSaturation * 0.92f)
+                    {
+                        hunger.Saturation = Math.Min(hunger.MaxSaturation, hunger.Saturation + 0.55f);
+                    }
+                };
             }
 
             api.Logger.Notification(
-                "[aetherkin] Fang & Forge ({0}) detected on {1} — 95 creature materials, Crown carving, Boreal/Sirocco/Tempest/Bogveil/Sovereign armor hooks active.",
+                "[aetherkin] Fang & Forge ({0}) detected on {1} — 103 creature materials, Crown carving, Boreal/Sirocco/Tempest/Bogveil/Pyroclast/Canopy/Sovereign armor hooks active.",
                 FangForgeModId, api.Side
             );
         }

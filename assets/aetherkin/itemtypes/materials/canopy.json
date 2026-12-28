@@ -1,0 +1,31 @@
+{
+  "code": "canopy",
+  "maxstacksize": 64,
+  "variantgroups": [
+    {
+      "code": "part",
+      "states": [
+        "barkscale",
+        "amberantler",
+        "glidewing",
+        "thornclaw"
+      ]
+    }
+  ],
+  "textures": {
+    "all": {
+      "base": "aetherkin:item/materials/canopy-{part}"
+    }
+  },
+  "creativeinventory": {
+    "general": [
+      "*"
+    ],
+    "items": [
+      "*"
+    ],
+    "aetherkin": [
+      "*"
+    ]
+  }
+}

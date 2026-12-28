@@ -1,0 +1,286 @@
+{
+  "code": "cinderwhelp",
+  "class": "Aetherkin.EntityCinderWhelp",
+  "tags": [
+    "animal",
+    "habitat-land",
+    "juvenile",
+    "aetherkin"
+  ],
+  "weight": 16,
+  "hitboxSize": {
+    "x": 0.68,
+    "y": 0.54
+  },
+  "deadHitboxSize": {
+    "x": 0.68,
+    "y": 0.26
+  },
+  "eyeHeight": 0.42,
+  "drops": [],
+  "attributes": {
+    "creatureDiet": {
+      "weightedFoodTags": [
+        {
+          "weight": 1.0,
+          "code": "meat"
+        },
+        {
+          "weight": 0.5,
+          "code": "fruit"
+        }
+      ]
+    }
+  },
+  "client": {
+    "renderer": "Shape",
+    "shape": {
+      "base": "aetherkin:entity/cinderwhelp"
+    },
+    "textures": {
+      "skin": {
+        "base": "aetherkin:entity/cinderwhelp"
+      }
+    },
+    "behaviors": [
+      {
+        "code": "repulseagents"
+      },
+      {
+        "code": "controlledphysics",
+        "stepHeight": 1.1251
+      },
+      {
+        "code": "interpolateposition"
+      },
+      {
+        "code": "floatupwhenstuck",
+        "onlyWhenDead": true
+      },
+      {
+        "code": "aethergrowth"
+      },
+      {
+        "code": "aetherecology"
+      }
+    ],
+    "animations": [
+      {
+        "code": "hurt",
+        "animation": "hurt",
+        "animationSpeed": 2.0,
+        "weight": 10,
+        "blendMode": "AddAverage"
+      },
+      {
+        "code": "die",
+        "animation": "die",
+        "animationSpeed": 1.2,
+        "weight": 10,
+        "blendMode": "Average",
+        "triggeredBy": {
+          "onControls": [
+            "dead"
+          ]
+        }
+      },
+      {
+        "code": "walk",
+        "animation": "walk",
+        "animationSpeed": 1.5,
+        "blendMode": "Average",
+        "easeOutSpeed": 4
+      },
+      {
+        "code": "run",
+        "animation": "run",
+        "animationSpeed": 1.85,
+        "blendMode": "Average",
+        "easeOutSpeed": 4
+      },
+      {
+        "code": "sit",
+        "animation": "sit",
+        "blendMode": "Average",
+        "easeInSpeed": 4,
+        "easeOutSpeed": 4
+      },
+      {
+        "code": "idle",
+        "animation": "idle",
+        "blendMode": "AddAverage",
+        "easeOutSpeed": 4,
+        "triggeredBy": {
+          "defaultAnim": true
+        }
+      }
+    ]
+  },
+  "server": {
+    "behaviors": [
+      {
+        "code": "repulseagents"
+      },
+      {
+        "code": "controlledphysics",
+        "stepHeight": 1.1251
+      },
+      {
+        "code": "health",
+        "currenthealth": 17,
+        "maxhealth": 17
+      },
+      {
+        "code": "floatupwhenstuck",
+        "onlyWhenDead": true
+      },
+      {
+        "code": "breathe"
+      },
+      {
+        "code": "emotionstates",
+        "states": [
+          {
+            "code": "fleeondamage",
+            "duration": 22,
+            "chance": 1.0,
+            "slot": 0,
+            "priority": 2,
+            "accumType": "max"
+          }
+        ]
+      },
+      {
+        "code": "taskai",
+        "aiCreatureType": "LandCreature",
+        "aitasks": [
+          {
+            "code": "fleeentity",
+            "entityCodes": [
+              "player",
+              "wolf-*",
+              "bear-*",
+              "hyena-*"
+            ],
+            "priority": 2.0,
+            "movespeed": 0.032,
+            "animationSpeed": 1.85,
+            "seekingRange": 8,
+            "instafleeOnDamageChance": 1.0,
+            "animation": "run",
+            "maxGeneration": 1
+          },
+          {
+            "code": "wander",
+            "priority": 1.0,
+            "movespeed": 0.008,
+            "animation": "walk",
+            "animationSpeed": 1.5
+          },
+          {
+            "code": "idle",
+            "priority": 0.9,
+            "minduration": 4500,
+            "maxduration": 13000,
+            "mincooldown": 4500,
+            "maxcooldown": 15000,
+            "animation": "sit"
+          },
+          {
+            "code": "lookaround",
+            "priority": 0.5
+          }
+        ]
+      },
+      {
+        "code": "pettable",
+        "minGeneration": 0
+      },
+      {
+        "code": "entitystatetags"
+      },
+      {
+        "code": "aethergrowth"
+      },
+      {
+        "code": "aetherecology"
+      }
+    ],
+    "spawnconditions": {
+      "worldgen": {
+        "TriesPerChunk": {
+          "avg": 0.032,
+          "var": 0
+        },
+        "tryOnlySurface": true,
+        "groupSize": {
+          "dist": "uniform",
+          "avg": 1.2,
+          "var": 1
+        },
+        "insideBlockCodes": [
+          "game:air",
+          "game:tallgrass-*",
+          "game:flower-*"
+        ],
+        "minTemp": 4,
+        "maxTemp": 42,
+        "minRain": 0.0,
+        "maxRain": 0.65
+      },
+      "runtime": {
+        "group": "neutral",
+        "tryOnlySurface": true,
+        "chance": 0.003,
+        "maxQuantity": 4,
+        "groupSize": {
+          "dist": "uniform",
+          "avg": 1,
+          "var": 0
+        },
+        "insideBlockCodes": [
+          "game:air",
+          "game:tallgrass-*",
+          "game:flower-*"
+        ],
+        "minTemp": 4,
+        "maxTemp": 42,
+        "minRain": 0.0,
+        "maxRain": 0.65
+      }
+    }
+  },
+  "sounds": {
+    "hurt": "game:creature/fox/hurt",
+    "death": "game:creature/fox/die"
+  },
+  "idleSoundChance": 0.0,
+  "behaviorConfigs": {
+    "aethergrowth": {
+      "minSpawnScale": 0.85,
+      "maxSpawnScale": 1.15,
+      "maxScale": 1.24,
+      "growthPerYear": 0.09,
+      "growthPerFeeding": 0.011,
+      "baseLengthBlocks": 0.86,
+      "indeterminate": false
+    },
+    "aetherecology": {
+      "dietKeywords": [
+        "charcoal",
+        "coal",
+        "meat",
+        "redmeat",
+        "clearquartz"
+      ],
+      "dietDisplay": "Charcoal, Raw Meat & Clear Quartz",
+      "ascendsTo": "aetherkin:pyroclastwyvern",
+      "ascendCatalyst": "aetherkin:skyharness",
+      "perkKind": "pyro_shed",
+      "circadian": "all",
+      "bondTrustNeeded": 40,
+      "isJuvenile": true,
+      "mountainCoiler": false
+    }
+  }
+}

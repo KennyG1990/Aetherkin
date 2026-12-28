@@ -37,6 +37,8 @@ namespace Aetherkin
                 "siroccodrake" => scale >= 2.55f ? 3 : scale >= 1.85f ? 2 : scale >= 1.30f ? 1 : 0,
                 "tempestleviathan" => scale >= 3.20f ? 3 : scale >= 2.05f ? 2 : scale >= 1.35f ? 1 : 0,
                 "bogstalker" => scale >= 2.25f ? 3 : scale >= 1.70f ? 2 : scale >= 1.30f ? 1 : 0,
+                "pyroclastwyvern" => scale >= 3.15f ? 3 : scale >= 2.05f ? 2 : scale >= 1.35f ? 1 : 0,
+                "canopystag" => scale >= 2.55f ? 3 : scale >= 1.85f ? 2 : scale >= 1.30f ? 1 : 0,
                 _ => 0
             };
         }
@@ -100,6 +102,18 @@ namespace Aetherkin
                     2 => "Elder Bogstalker (mossy shoulder frills · armored tail ridge)",
                     _ => "Ancient Fen Patriarch (crowned reed-antlers · twin glowing marsh-lanterns)"
                 },
+                "pyroclastwyvern" => tier switch
+                {
+                    1 => "Prime Basalt Wyvern (branched obsidian anvil-horns · ember brow-spurs)",
+                    2 => "Elder Pyroclast Wyvern (volcanic wing-spurs · saddle-clear magma chimneys)",
+                    _ => "Ancient Caldera Sovereign (obsidian horn-crown · triple-flail molten mace tail)"
+                },
+                "canopystag" => tier switch
+                {
+                    1 => "Prime Redwood Glider (branched amber resin-antlers)",
+                    2 => "Elder Canopy Stag-Drake (leaf-veined wing-spurs · mossy shoulder crests)",
+                    _ => "Ancient Redwood Patriarch (royal amber antler rack · twin feathered tail rudders)"
+                },
                 _ => null
             };
         }
@@ -118,6 +132,8 @@ namespace Aetherkin
                 "siroccodrake" => MorphSiroccoDrake(shape, tier),
                 "tempestleviathan" => MorphTempestLeviathan(shape, tier),
                 "bogstalker" => MorphBogstalker(shape, tier),
+                "pyroclastwyvern" => MorphPyroclastWyvern(shape, tier),
+                "canopystag" => MorphCanopyStag(shape, tier),
                 _ => false
             };
 
@@ -377,21 +393,30 @@ namespace Aetherkin
                 AddChildren(wingMidL, spurL);
 
                 var spurR = CloneWithPrefix(shard, "ElderWingSpurR");
-                SetBoxAt(spurR, -2.4, 0.4, -7.4, 4.6, 1.4, 2.2);
+                // WingR_Mid spans local Z [0.0, 12.0] (tip=0, root=12); mirror WingL_Mid [5.2, 7.4] cleanly to [4.6, 6.8]
+                SetBoxAt(spurR, -2.4, 0.4, 4.6, 4.6, 1.4, 2.2);
                 spurR.RotationY = -22.0;
                 AddChildren(wingMidR, spurR);
             }
 
             if (tier >= 3 && body != null && shard != null)
             {
-                // Ancient Prism Monarch: luminous dorsal crystal crown ridge along Body!
-                for (int i = 0; i < 3; i++)
-                {
-                    var crest = CloneWithPrefix(shard, $"ElderMonarchShard{i}");
-                    SetBoxAt(crest, 2.0 + i * 4.0, 5.8, 2.7, 3.2, 4.8 - i * 0.4, 2.0);
-                    crest.RotationZ = 28.0 + i * 5.0;
-                    AddChildren(body, crest);
-                }
+                // Ancient Prism Monarch: luminous dorsal crystal crown placed strictly clear of Saddle (x=2.8..11.4)!
+                var frontCrest = CloneWithPrefix(shard, "ElderMonarchShard0");
+                SetBoxAt(frontCrest, -0.4, 5.8, 2.7, 2.8, 4.8, 2.0);
+                frontCrest.RotationZ = 24.0;
+
+                var rearCrestL = CloneWithPrefix(shard, "ElderMonarchShard1");
+                SetBoxAt(rearCrestL, 11.6, 5.8, 4.3, 2.8, 4.4, 1.6);
+                rearCrestL.RotationX = 18.0;
+                rearCrestL.RotationZ = 34.0;
+
+                var rearCrestR = CloneWithPrefix(shard, "ElderMonarchShard2");
+                SetBoxAt(rearCrestR, 11.6, 5.8, 1.5, 2.8, 4.4, 1.6);
+                rearCrestR.RotationX = -18.0;
+                rearCrestR.RotationZ = 34.0;
+
+                AddChildren(body, frontCrest, rearCrestL, rearCrestR);
             }
 
             return true;
@@ -782,6 +807,131 @@ namespace Aetherkin
                 tBudR.RotationY = -26.0;
                 TranslateElement(tBudR, 0.2, 0.3, -0.9);
                 AddChildren(tail3, tBudL, tBudR);
+            }
+
+            return true;
+        }
+
+        // ------------------------------------------------------------------
+        // 10. PYROCLAST WYVERN: Branched Obsidian Anvil-Horns + Symmetric Volcanic Wing-Spurs + Triple-Flail Mace
+        // ------------------------------------------------------------------
+        static bool MorphPyroclastWyvern(Shape shape, int tier)
+        {
+            var body = FindElement(shape.Elements, "Body");
+            var backVent = FindElement(shape.Elements, "BackFin1");
+            var wingMidL = FindElement(shape.Elements, "WingL_Mid");
+            var wingMidR = FindElement(shape.Elements, "WingR_Mid");
+            var tail1 = FindElement(shape.Elements, "Tail1");
+            var tail4 = FindElement(shape.Elements, "Tail4");
+            var tailFlail = FindElement(shape.Elements, "TailFluke");
+
+            // Tier 1+: Branched obsidian anvil-horns
+            GrowDragonAntlerCrown(shape, "HornL", "HornR", tier);
+
+            // Tier 2+: Symmetric obsidian wing-spurs (WingR_Mid local Z [0.0, 14.8], mirror [6.0, 8.4] -> [6.4, 8.8]) + saddle-clear magma chimneys
+            if (tier >= 2 && wingMidL != null && wingMidR != null && backVent != null)
+            {
+                var spurL = CloneWithPrefix(backVent, "ElderPyroSpurL");
+                SetBoxAt(spurL, -2.6, 0.4, 6.0, 4.8, 1.4, 2.4);
+                spurL.RotationY = 22.0;
+                AddChildren(wingMidL, spurL);
+
+                var spurR = CloneWithPrefix(backVent, "ElderPyroSpurR");
+                SetBoxAt(spurR, -2.6, 0.4, 6.4, 4.8, 1.4, 2.4);
+                spurR.RotationY = -22.0;
+                AddChildren(wingMidR, spurR);
+            }
+
+            if (tier >= 2 && body != null && backVent != null)
+            {
+                // Keep magma chimneys strictly clear of Saddle (x=4.2..12.8)!
+                double[] ventX = { 0.4, 13.4 };
+                for (int i = 0; i < ventX.Length; i++)
+                {
+                    var crest = CloneWithPrefix(backVent, $"ElderMagmaChimney{i}");
+                    SetBoxAt(crest, ventX[i], 6.4, 3.2, 3.0, 4.8 + tier * 0.5, 2.0);
+                    crest.RotationZ = 22.0 + i * 5.0;
+                    AddChildren(body, crest);
+                }
+            }
+
+            // Tier 3: Ancient Caldera Sovereign — dorsal basalt ridge on Tail1 + triple molten tail-flail spikes!
+            if (tier >= 3 && tail1 != null && backVent != null)
+            {
+                var tRidge = CloneWithPrefix(backVent, "ElderTailBasaltCrest");
+                SetBoxAt(tRidge, 1.6, 4.0, 1.7, 3.8, 4.6, 1.8);
+                tRidge.RotationZ = 24.0;
+                AddChildren(tail1, tRidge);
+            }
+
+            if (tier >= 3 && tail4 != null && tailFlail != null)
+            {
+                var flailL = CloneWithPrefix(tailFlail, "ElderFlailL");
+                flailL.RotationY = 30.0;
+                TranslateElement(flailL, 0.2, 0.2, 1.2);
+
+                var flailR = CloneWithPrefix(tailFlail, "ElderFlailR");
+                flailR.RotationY = -30.0;
+                TranslateElement(flailR, 0.2, 0.2, -1.2);
+                AddChildren(tail4, flailL, flailR);
+            }
+
+            return true;
+        }
+
+        // ------------------------------------------------------------------
+        // 11. CANOPY STAG-DRAKE: Royal Amber Antlers + Symmetric Leaf-Vein Wing-Spurs + Twin Feathered Rudders
+        // ------------------------------------------------------------------
+        static bool MorphCanopyStag(Shape shape, int tier)
+        {
+            var body = FindElement(shape.Elements, "Body");
+            var crestRef = FindElement(shape.Elements, "BackFin1");
+            var wingMidL = FindElement(shape.Elements, "WingL_Mid");
+            var wingMidR = FindElement(shape.Elements, "WingR_Mid");
+            var tail4 = FindElement(shape.Elements, "Tail4");
+            var tailRudder = FindElement(shape.Elements, "TailFluke");
+
+            // Tier 1+: Branched royal amber-resin antler rack!
+            GrowDragonAntlerCrown(shape, "HornL", "HornR", tier);
+
+            // Tier 2+: Symmetric leaf-veined gliding wing-spurs + mossy dorsal crests clear of Saddle (x=4.2..12.8)!
+            if (tier >= 2 && wingMidL != null && wingMidR != null && crestRef != null)
+            {
+                var spurL = CloneWithPrefix(crestRef, "ElderCanopySpurL");
+                SetBoxAt(spurL, -2.4, 0.4, 6.0, 4.6, 1.2, 2.2);
+                spurL.RotationY = 20.0;
+                AddChildren(wingMidL, spurL);
+
+                var spurR = CloneWithPrefix(crestRef, "ElderCanopySpurR");
+                // WingR_Mid spans local Z [0.0, 14.8]; mirror [6.0, 8.2] cleanly to [6.6, 8.8]
+                SetBoxAt(spurR, -2.4, 0.4, 6.6, 4.6, 1.2, 2.2);
+                spurR.RotationY = -20.0;
+                AddChildren(wingMidR, spurR);
+            }
+
+            if (tier >= 2 && body != null && crestRef != null)
+            {
+                double[] mossX = { 0.4, 13.4 };
+                for (int i = 0; i < mossX.Length; i++)
+                {
+                    var crest = CloneWithPrefix(crestRef, $"ElderCanopyCrest{i}");
+                    SetBoxAt(crest, mossX[i], 6.4, 3.3, 2.8, 4.2 + tier * 0.4, 1.8);
+                    crest.RotationZ = 22.0 + i * 4.0;
+                    AddChildren(body, crest);
+                }
+            }
+
+            // Tier 3: Ancient Redwood Patriarch — twin feathered tail-rudder plumes!
+            if (tier >= 3 && tail4 != null && tailRudder != null)
+            {
+                var rL = CloneWithPrefix(tailRudder, "ElderRudderL");
+                rL.RotationY = 28.0;
+                TranslateElement(rL, 0.2, 0.2, 1.1);
+
+                var rR = CloneWithPrefix(tailRudder, "ElderRudderR");
+                rR.RotationY = -28.0;
+                TranslateElement(rR, 0.2, 0.2, -1.1);
+                AddChildren(tail4, rL, rR);
             }
 
             return true;

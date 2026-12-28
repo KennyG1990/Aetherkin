@@ -1,0 +1,303 @@
+[
+  {
+    "file": "aetherkin:entities/pyroclastwyvern.json",
+    "op": "add",
+    "path": "/client/behaviors/-",
+    "value": {
+      "code": "harvestable"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/pyroclastwyvern.json",
+    "op": "add",
+    "path": "/server/behaviors/-",
+    "value": {
+      "code": "harvestable",
+      "duration": 3.5,
+      "fixedweight": true,
+      "drops": []
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/cinderwhelp.json",
+    "op": "add",
+    "path": "/client/behaviors/-",
+    "value": {
+      "code": "harvestable"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/cinderwhelp.json",
+    "op": "add",
+    "path": "/server/behaviors/-",
+    "value": {
+      "code": "harvestable",
+      "duration": 3.5,
+      "fixedweight": true,
+      "drops": []
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/canopystag.json",
+    "op": "add",
+    "path": "/client/behaviors/-",
+    "value": {
+      "code": "harvestable"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/canopystag.json",
+    "op": "add",
+    "path": "/server/behaviors/-",
+    "value": {
+      "code": "harvestable",
+      "duration": 3.5,
+      "fixedweight": true,
+      "drops": []
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/bramblekit.json",
+    "op": "add",
+    "path": "/client/behaviors/-",
+    "value": {
+      "code": "harvestable"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/bramblekit.json",
+    "op": "add",
+    "path": "/server/behaviors/-",
+    "value": {
+      "code": "harvestable",
+      "duration": 3.5,
+      "fixedweight": true,
+      "drops": []
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:itemtypes/weapons/pyromaul.json",
+    "op": "add",
+    "path": "/behaviors/-",
+    "value": {
+      "name": "fangforgeweapon"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:itemtypes/weapons/canopyspear.json",
+    "op": "add",
+    "path": "/behaviors/-",
+    "value": {
+      "name": "fangforgeweapon"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:itemtypes/armor/pyroclast.json",
+    "op": "add",
+    "path": "/behaviors/-",
+    "value": {
+      "name": "fangforgearmor"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:itemtypes/armor/canopy.json",
+    "op": "add",
+    "path": "/behaviors/-",
+    "value": {
+      "name": "fangforgearmor"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:itemtypes/materials/pyro.json",
+    "op": "add",
+    "path": "/behaviorsByType",
+    "value": {
+      "@.*(anvilhorn)$": [
+        {
+          "name": "fangforgetrophy"
+        }
+      ]
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:itemtypes/materials/canopy.json",
+    "op": "add",
+    "path": "/behaviorsByType",
+    "value": {
+      "@.*(amberantler)$": [
+        {
+          "name": "fangforgetrophy"
+        }
+      ]
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:recipes/grid/wave6-fangforge.json",
+    "op": "replace",
+    "path": "/0/enabled",
+    "value": true,
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:recipes/grid/wave6-fangforge.json",
+    "op": "replace",
+    "path": "/1/enabled",
+    "value": true,
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:recipes/grid/wave6-fangforge.json",
+    "op": "replace",
+    "path": "/2/enabled",
+    "value": true,
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:recipes/grid/wave6-fangforge.json",
+    "op": "replace",
+    "path": "/3/enabled",
+    "value": true,
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:recipes/grid/wave6-fangforge.json",
+    "op": "replace",
+    "path": "/4/enabled",
+    "value": true,
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:recipes/grid/wave6-fangforge.json",
+    "op": "replace",
+    "path": "/5/enabled",
+    "value": true,
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:recipes/grid/wave6-fangforge.json",
+    "op": "replace",
+    "path": "/6/enabled",
+    "value": true,
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:recipes/grid/wave6-fangforge.json",
+    "op": "replace",
+    "path": "/7/enabled",
+    "value": true,
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:recipes/grid/wave6-fangforge.json",
+    "op": "replace",
+    "path": "/8/enabled",
+    "value": true,
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  }
+]

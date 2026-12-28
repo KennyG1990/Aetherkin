@@ -55,11 +55,17 @@ namespace Aetherkin
             api.RegisterEntity("Aetherkin.EntityDuneSkink", typeof(EntityDuneSkink));
             api.RegisterEntity("Aetherkin.EntitySiroccoDrake", typeof(EntitySiroccoDrake));
 
-            // Wave 5 Coastal Monsoon Sea-Dragon & Peat Bog Basilisk Families (29 total creatures)
+            // Wave 5 Coastal Monsoon Sea-Dragon & Peat Bog Basilisk Families
             api.RegisterEntity("Aetherkin.EntityTideNewt", typeof(EntityTideNewt));
             api.RegisterEntity("Aetherkin.EntityTempestLeviathan", typeof(EntityTempestLeviathan));
             api.RegisterEntity("Aetherkin.EntityMireling", typeof(EntityMireling));
             api.RegisterEntity("Aetherkin.EntityBogstalker", typeof(EntityBogstalker));
+
+            // Wave 6 Volcanic Pyroclast Wyvern & Old-Growth Canopy Stag-Drake Families (33 total creatures)
+            api.RegisterEntity("Aetherkin.EntityCinderWhelp", typeof(EntityCinderWhelp));
+            api.RegisterEntity("Aetherkin.EntityPyroclastWyvern", typeof(EntityPyroclastWyvern));
+            api.RegisterEntity("Aetherkin.EntityBrambleKit", typeof(EntityBrambleKit));
+            api.RegisterEntity("Aetherkin.EntityCanopyStag", typeof(EntityCanopyStag));
 
             api.RegisterEntityBehaviorClass("aetherflight", typeof(EntityBehaviorAetherFlight));
             api.RegisterEntityBehaviorClass("aethergrowth", typeof(EntityBehaviorAetherGrowth));
@@ -68,7 +74,7 @@ namespace Aetherkin
             fangForgeBridge = new AetherFangForgeBridge();
             fangForgeBridge.Register(api);
 
-            api.Logger.Notification("[aetherkin] Registered 29 Aetherkin creatures + Atlas-parity physics flight, weather-forcing, 6-mood vocalizer, growth & ecology on {0}.", api.Side);
+            api.Logger.Notification("[aetherkin] Registered 33 Aetherkin creatures + Atlas-parity physics flight, weather-forcing, 6-mood vocalizer, growth & ecology on {0}.", api.Side);
         }
 
         public override void AssetsFinalize(ICoreAPI api)

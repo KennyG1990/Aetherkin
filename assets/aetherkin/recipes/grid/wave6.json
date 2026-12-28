@@ -1,0 +1,262 @@
+[
+  {
+    "ingredientPattern": "SSS,SHS",
+    "ingredients": {
+      "S": {
+        "type": "item",
+        "code": "aetherkin:pyro-basaltscale",
+        "quantity": 1
+      },
+      "H": {
+        "type": "item",
+        "code": "aetherkin:pyro-anvilhorn",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 2,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:armor-head-pyroclast",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": "SMS,SSS,SFS",
+    "ingredients": {
+      "S": {
+        "type": "item",
+        "code": "aetherkin:pyro-basaltscale",
+        "quantity": 1
+      },
+      "M": {
+        "type": "item",
+        "code": "aetherkin:pyro-magmasac",
+        "quantity": 1
+      },
+      "F": {
+        "type": "item",
+        "code": "aetherkin:pyro-flailspike",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:armor-body-pyroclast",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": "SSS,S S,F F",
+    "ingredients": {
+      "S": {
+        "type": "item",
+        "code": "aetherkin:pyro-basaltscale",
+        "quantity": 1
+      },
+      "F": {
+        "type": "item",
+        "code": "aetherkin:pyro-flailspike",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:armor-legs-pyroclast",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": "HFH, M , W ",
+    "ingredients": {
+      "H": {
+        "type": "item",
+        "code": "aetherkin:pyro-anvilhorn",
+        "quantity": 1
+      },
+      "F": {
+        "type": "item",
+        "code": "aetherkin:pyro-flailspike",
+        "quantity": 1
+      },
+      "M": {
+        "type": "item",
+        "code": "aetherkin:pyro-magmasac",
+        "quantity": 1
+      },
+      "W": {
+        "type": "item",
+        "code": "game:stick",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:maul-pyroclast",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": " M ,HQH, M ",
+    "ingredients": {
+      "M": {
+        "type": "item",
+        "code": "aetherkin:pyro-magmasac",
+        "quantity": 1
+      },
+      "H": {
+        "type": "item",
+        "code": "aetherkin:pyro-anvilhorn",
+        "quantity": 1
+      },
+      "Q": {
+        "type": "item",
+        "code": "game:clearquartz",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:jewel-calderabreak",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": "BBB,BAB",
+    "ingredients": {
+      "B": {
+        "type": "item",
+        "code": "aetherkin:canopy-barkscale",
+        "quantity": 1
+      },
+      "A": {
+        "type": "item",
+        "code": "aetherkin:canopy-amberantler",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 2,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:armor-head-canopy",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": "BGB,BBB,BTB",
+    "ingredients": {
+      "B": {
+        "type": "item",
+        "code": "aetherkin:canopy-barkscale",
+        "quantity": 1
+      },
+      "G": {
+        "type": "item",
+        "code": "aetherkin:canopy-glidewing",
+        "quantity": 1
+      },
+      "T": {
+        "type": "item",
+        "code": "aetherkin:canopy-thornclaw",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:armor-body-canopy",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": "BBB,B B,T T",
+    "ingredients": {
+      "B": {
+        "type": "item",
+        "code": "aetherkin:canopy-barkscale",
+        "quantity": 1
+      },
+      "T": {
+        "type": "item",
+        "code": "aetherkin:canopy-thornclaw",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:armor-legs-canopy",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": " TA, GW,W  ",
+    "ingredients": {
+      "T": {
+        "type": "item",
+        "code": "aetherkin:canopy-thornclaw",
+        "quantity": 1
+      },
+      "A": {
+        "type": "item",
+        "code": "aetherkin:canopy-amberantler",
+        "quantity": 1
+      },
+      "G": {
+        "type": "item",
+        "code": "aetherkin:canopy-glidewing",
+        "quantity": 1
+      },
+      "W": {
+        "type": "item",
+        "code": "game:stick",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:spear-canopy",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": " G ,AQA, G ",
+    "ingredients": {
+      "G": {
+        "type": "item",
+        "code": "aetherkin:canopy-glidewing",
+        "quantity": 1
+      },
+      "A": {
+        "type": "item",
+        "code": "aetherkin:canopy-amberantler",
+        "quantity": 1
+      },
+      "Q": {
+        "type": "item",
+        "code": "game:clearquartz",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:jewel-sylvanheart",
+      "quantity": 1
+    }
+  }
+]

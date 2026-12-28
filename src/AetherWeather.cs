@@ -234,6 +234,14 @@ namespace Aetherkin
                     // Juvenile wetland bog hatchling: clinging marsh-mist pocket
                     profile = new AetherWeatherProfile("squall", 10.0, -1.0, 1.0, 0.0, 0.15, 0.45, 0.0);
                     return true;
+                case "pyroclastwyvern":
+                    // Volcanic basalt caldera wyvern: searing volcanic heat-dome, ash haze & powerful thermal updraft
+                    profile = new AetherWeatherProfile("heatwave", 30.0, 22.0, 7.5, 1.8, 0.0, 0.62, 0.15);
+                    return true;
+                case "cinderwhelp":
+                    // Juvenile obsidian caldera hatchling: warm ember thermal pocket & ash drift
+                    profile = new AetherWeatherProfile("heatwave", 10.0, 7.5, 2.0, 0.5, 0.0, 0.25, 0.0);
+                    return true;
                 default:
                     profile = default;
                     return false;
@@ -488,9 +496,9 @@ namespace Aetherkin
             {
                 string path = slot?.Itemstack?.Collectible?.Code?.Path?.ToLowerInvariant() ?? "";
                 if (!path.Contains("armor")) continue;
-                if (isCold && (path.Contains("boreal") || path.Contains("glacier") || path.Contains("strigid") || path.Contains("tempest") || path.Contains("bogveil") || path.Contains("ursine") || path.Contains("fur")))
+                if (isCold && (path.Contains("boreal") || path.Contains("glacier") || path.Contains("strigid") || path.Contains("tempest") || path.Contains("bogveil") || path.Contains("canopy") || path.Contains("pyroclast") || path.Contains("ursine") || path.Contains("fur")))
                     mit += 0.28;
-                else if (!isCold && (path.Contains("sirocco") || path.Contains("kiln") || path.Contains("sovereign")))
+                else if (!isCold && (path.Contains("sirocco") || path.Contains("kiln") || path.Contains("pyroclast") || path.Contains("sovereign")))
                     mit += 0.25;
                 else
                     mit += 0.08;

@@ -1,3 +1,11 @@
 {
-  "about": "Resonant fantasy companions, sky-mounts, Resonance Prisms and Ascension gear crafted and traded in villages."
+  "about": "33 resonant fantasy creatures, 5 luminous symbiotic flora, physics sky-mounts, player breeding, and Society Sim wildlife ecology.",
+  "interactions": [
+    "Adds the Prism Wright villager trade to craft Resonance Prisms, Temporal Collars, and Sky-Harnesses into village chests.",
+    "Runs all 33 Aetherkin species off Kin & Craft's Society Sim WildlifeHost (foraging, roosting, roaming, peak-coiling, patrols, and hearth visits).",
+    "Closes the ecology loop: Society Sim tracks regional habitats, records hunts/deaths, and ecologically respawns climate-matched creatures.",
+    "Keeps wild dragons and sky-mounts clear of village roofs while welcoming bonded companions near village hearths at dusk and dawn.",
+    "Pairs with Fang & Forge (103 materials, Crown carving, weapons/armor) and Atlas Core (barometric & aerodynamic flight physics) with zero DLL coupling.",
+    "Honors Kin & Craft's server-wide switch (villagers.off) so Aetherkin rests cleanly whenever switched off for a world."
+  ]
 }

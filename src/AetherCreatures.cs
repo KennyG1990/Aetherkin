@@ -1038,7 +1038,7 @@ namespace Aetherkin
         public override void OnGameTick(float dt)
         {
             base.OnGameTick(dt);
-            if (!entity.Alive || dt <= 0f) return;
+            if (!entity.Alive || dt <= 0f || AetherkinSystem.Rests(entity.Api)) return;
 
             float stepDt = Math.Min(dt, 0.1f);
             var agent = entity as EntityAgent;
@@ -1214,6 +1214,12 @@ namespace Aetherkin
                         double helixWave = Math.Sin(bobPhase * 0.35) * (dir == "coil_peak" ? 4.2 : 1.8);
                         desiredY = Math.Max(groundY + 5.0, dirTarget.Y + Math.Min(14.0, effClearance * 0.65) + helixWave);
                         wildEffort = 0.78;
+                    }
+                    else if (dir == "roost")
+                    {
+                        desiredYaw = entity.Pos.Yaw + turnDir * 0.06 * stepDt;
+                        desiredY = Math.Max(groundY + 2.5, groundY + 2.8 + Math.Sin(bobPhase * 0.5) * 0.35);
+                        wildEffort = 0.28;
                     }
                     else
                     {

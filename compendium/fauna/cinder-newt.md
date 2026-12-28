@@ -24,7 +24,7 @@ status: Live Prototype
 | **Family & Stage** | Pyroclastic Draconidae — Stage I (Fiery-Tailed Salamander) |
 | **Resonance Affinity** | Pyroclastic / Kiln |
 | **Role** | Hearth Companion, Pocket Warmth Buddy & Future Forge Drake |
-| **Size & Weight** | Hitbox `0.62 × 0.42` blocks (`0.62 × 0.22` prone) · `9 kg` · Eye Height `0.34` |
+| **Size & Weight Range** | Ranges from `~0.7–1.0` blocks at spawn (`0.85×–1.15×`, `6–13 kg`), maturing up to `~1.1` blocks (`1.24×`, `15 kg`) |
 | **Vitality** | `15` HP · Fall Damage Multiplier `1.0` |
 | **Procedural Rig** | `AetherRigProfile.CinderNewt()` — bouncy spine turn curve, 2-link flame-tail spring, terrain-slope alignment, curious gaze tracking, `PlantStop` & `StandUp` bridges |
 | **Spawn Climate** | `-5°C` to `48°C` · Rain `0.0–0.85` |

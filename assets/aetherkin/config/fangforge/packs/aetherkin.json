@@ -95,7 +95,49 @@
           "chance": 1.0,
           "stampTrophyRecord": true
         }
-      ]
+      ],
+      "combatProfile": {
+        "breakableZones": [
+          "head",
+          "tail",
+          "wings",
+          "carapace",
+          "limbs",
+          "core"
+        ],
+        "weaknesses": [
+          "pierce",
+          "temporal"
+        ],
+        "zoneBreakDrops": {
+          "head": [
+            {
+              "code": "aetherkin:wyrm-antlercrown",
+              "rarity": "mantle",
+              "qtyMin": 1,
+              "qtyMax": 1,
+              "chance": 1.0,
+              "stampTrophyRecord": true
+            }
+          ],
+          "tail": [
+            {
+              "code": "aetherkin:lung-stormfin",
+              "rarity": "uncommon",
+              "qtyMin": 2,
+              "qtyMax": 3,
+              "chance": 1.0
+            },
+            {
+              "code": "aetherkin:wyrm-jadeplate",
+              "rarity": "rare",
+              "qtyMin": 1,
+              "qtyMax": 2,
+              "chance": 0.85
+            }
+          ]
+        }
+      }
     },
     {
       "entityPatterns": [
@@ -183,7 +225,39 @@
           "qtyMax": 2,
           "chance": 1.0
         }
-      ]
+      ],
+      "combatProfile": {
+        "breakableZones": [
+          "head",
+          "tail",
+          "wings",
+          "limbs",
+          "core"
+        ],
+        "weaknesses": [
+          "pierce"
+        ],
+        "zoneBreakDrops": {
+          "head": [
+            {
+              "code": "aetherkin:lung-antlerspur",
+              "rarity": "uncommon",
+              "qtyMin": 2,
+              "qtyMax": 2,
+              "chance": 1.0
+            }
+          ],
+          "tail": [
+            {
+              "code": "aetherkin:lung-cloudmane",
+              "rarity": "rare",
+              "qtyMin": 1,
+              "qtyMax": 1,
+              "chance": 1.0
+            }
+          ]
+        }
+      }
     },
     {
       "entityPatterns": [
@@ -279,7 +353,39 @@
           "qtyMax": 2,
           "chance": 1.0
         }
-      ]
+      ],
+      "combatProfile": {
+        "breakableZones": [
+          "head",
+          "wings",
+          "tail",
+          "carapace",
+          "core"
+        ],
+        "weaknesses": [
+          "blunt"
+        ],
+        "zoneBreakDrops": {
+          "head": [
+            {
+              "code": "aetherkin:prism-lens",
+              "rarity": "rare",
+              "qtyMin": 1,
+              "qtyMax": 1,
+              "chance": 0.85
+            }
+          ],
+          "tail": [
+            {
+              "code": "aetherkin:prism-shard",
+              "rarity": "common",
+              "qtyMin": 2,
+              "qtyMax": 4,
+              "chance": 1.0
+            }
+          ]
+        }
+      }
     },
     {
       "entityPatterns": [
@@ -546,7 +652,37 @@
           "qtyMax": 2,
           "chance": 1.0
         }
-      ]
+      ],
+      "combatProfile": {
+        "breakableZones": [
+          "head",
+          "tail",
+          "limbs"
+        ],
+        "weaknesses": [
+          "slash"
+        ],
+        "zoneBreakDrops": {
+          "head": [
+            {
+              "code": "aetherkin:fox-fang",
+              "rarity": "uncommon",
+              "qtyMin": 2,
+              "qtyMax": 2,
+              "chance": 1.0
+            }
+          ],
+          "tail": [
+            {
+              "code": "aetherkin:fox-tailplume",
+              "rarity": "uncommon",
+              "qtyMin": 1,
+              "qtyMax": 2,
+              "chance": 1.0
+            }
+          ]
+        }
+      }
     },
     {
       "entityPatterns": [
@@ -642,7 +778,40 @@
           "qtyMax": 2,
           "chance": 1.0
         }
-      ]
+      ],
+      "combatProfile": {
+        "breakableZones": [
+          "head",
+          "tail",
+          "carapace",
+          "limbs",
+          "core"
+        ],
+        "weaknesses": [
+          "blunt",
+          "tidal"
+        ],
+        "zoneBreakDrops": {
+          "head": [
+            {
+              "code": "aetherkin:kiln-obsidianfang",
+              "rarity": "uncommon",
+              "qtyMin": 2,
+              "qtyMax": 2,
+              "chance": 1.0
+            }
+          ],
+          "tail": [
+            {
+              "code": "aetherkin:kiln-basaltplate",
+              "rarity": "common",
+              "qtyMin": 2,
+              "qtyMax": 3,
+              "chance": 1.0
+            }
+          ]
+        }
+      }
     },
     {
       "entityPatterns": [
@@ -820,7 +989,38 @@
           "qtyMax": 2,
           "chance": 1.0
         }
-      ]
+      ],
+      "combatProfile": {
+        "breakableZones": [
+          "head",
+          "carapace",
+          "limbs"
+        ],
+        "weaknesses": [
+          "blunt",
+          "fire"
+        ],
+        "zoneBreakDrops": {
+          "head": [
+            {
+              "code": "aetherkin:moss-resinsap",
+              "rarity": "uncommon",
+              "qtyMin": 1,
+              "qtyMax": 2,
+              "chance": 1.0
+            }
+          ],
+          "carapace": [
+            {
+              "code": "aetherkin:moss-rootplate",
+              "rarity": "rare",
+              "qtyMin": 1,
+              "qtyMax": 1,
+              "chance": 1.0
+            }
+          ]
+        }
+      }
     },
     {
       "entityPatterns": [

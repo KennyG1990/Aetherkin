@@ -24,7 +24,7 @@ status: Live Prototype
 | **Family & Stage** | Zephyr Lungidae — Stage I (Juvenile Sky-Serpent) |
 | **Resonance Affinity** | Zephyr / Storm |
 | **Role** | Hovering Aerial Companion & Future Apex Sky-Mount |
-| **Size & Weight** | Hitbox `0.75 × 0.65` blocks (`0.75 × 0.35` prone) · `22 kg` · Eye Height `0.52` |
+| **Size & Weight Range** | Ranges from `~1.2–1.7` blocks at spawn (`0.86×–1.18×`, `16–32 kg`), maturing up to `~1.8` blocks (`1.28×`, `38 kg`) |
 | **Vitality** | `18` HP · Fall Damage Multiplier `0.0` |
 | **Procedural Rig** | `AetherRigProfile.Cloudling()` — lively 3-link serpentine wave tail (`TailSeg1/2/Plume`), curious dragon gaze tracking, playful banking up to `32°`, `AirbrakeFlare` |
 | **Spawn Climate** | `-25°C` to `34°C` · Rain `0.05–1.0` |

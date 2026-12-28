@@ -24,7 +24,7 @@ status: Live Prototype
 | **Family & Stage** | Sylvan Saturniidae — Stage I (Canopy Caterpillar) |
 | **Resonance Affinity** | Lumen / Sylvan |
 | **Role** | Gentle Orchard Pet, Luminous Silk Producer & Future Canopy Glider |
-| **Size & Weight** | Hitbox `0.55 × 0.38` blocks (`0.55 × 0.22` prone) · `5 kg` · Eye Height `0.28` |
+| **Size & Weight Range** | Ranges from `~0.8–1.0` blocks at spawn (`0.85×–1.15×`, `3–7 kg`), maturing up to `~1.1` blocks (`1.22×`, `8 kg`) |
 | **Vitality** | `9` HP · Fall Damage Multiplier `1.0` |
 | **Procedural Rig** | `AetherRigProfile.Silkgrub()` — undulating 3-segment crawler body chain (`Tail1/2/3`), bobbing golden antenna springs, terrain-slope pitch, curious head gaze |
 | **Spawn Climate** | `-10°C` to `34°C` · Rain `0.15–1.0` |

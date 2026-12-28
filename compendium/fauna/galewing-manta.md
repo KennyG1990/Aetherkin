@@ -24,7 +24,7 @@ status: Live Prototype
 | **Family & Stage** | Zephyr Mobulidae — Stage II (Adult Sky-Mount) |
 | **Resonance Affinity** | Zephyr / Barometric |
 | **Role** | Long-Range Flying Mount, Aerial Cargo Raft & Night Navigator |
-| **Size & Weight** | Hitbox `1.6 × 0.9` blocks (`1.6 × 0.45` prone) · `220 kg` · Eye Height `0.75` |
+| **Size & Weight Range** | Ranges from `~2.9–4.1` blocks at spawn (`0.92×–1.32×`, `180–440 kg`), maturing up to `~5.4` blocks (`1.75×`, `890 kg`) |
 | **Vitality** | `45` HP · Fall Damage Multiplier `0.0` (immune to fall damage) |
 | **Procedural Rig** | `AetherRigProfile.GalewingManta()` — 3-segment dihedral wing flex (`Inner/Mid/Tip`), inward turn banking (up to `32°`), climb/dive pitch, `AirbrakeFlare` braking cup, twin tail streamers & pendulum `BrassLantern` |
 | **Spawn Climate** | `-20°C` to `38°C` · Rain `0.0–1.0` |

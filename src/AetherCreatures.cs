@@ -669,6 +669,18 @@ namespace Aetherkin
                     int bz = (int)Math.Floor(entity.Pos.Z);
                     int groundY = entity.World.BlockAccessor.GetTerrainMapheightAt(new BlockPos(bx, 0, bz));
 
+                    // Zero-DLL Fang & Forge Wing-Shred Aerial Grounding bridge!
+                    double nowSec = entity.World.ElapsedMilliseconds / 1000.0;
+                    double groundedUntil = entity.WatchedAttributes.GetDouble("fangforgeGroundedUntil", 0.0);
+                    if (nowSec < groundedUntil)
+                    {
+                        double dyGround = (groundY + 1.2) - entity.Pos.Y;
+                        entity.Pos.Motion.X *= 0.72;
+                        entity.Pos.Motion.Z *= 0.72;
+                        entity.Pos.Motion.Y = GameMath.Clamp(dyGround * 0.14, -0.22, 0.02);
+                        return;
+                    }
+
                     double desiredYaw = entity.Pos.Yaw + turnDir * 0.14f * dt;
                     double desiredY = groundY + 1.0 + effClearance + Math.Sin(bobPhase) * 0.45;
                     double targetSpeed = wildGlideSpeed;

@@ -24,7 +24,7 @@ status: Live Prototype
 | **Family & Stage** | Sylvan Testudinidae — Stage II (Living-Garden Tortoise) |
 | **Resonance Affinity** | Lumen / Sylvan |
 | **Role** | Mobile Herb-Garden Companion, Sturdy Homestead Pack Beast & Living Lantern |
-| **Size & Weight** | Hitbox `1.35 × 1.15` blocks (`1.35 × 0.65` prone) · `160 kg` · Eye Height `0.62` |
+| **Size & Weight Range** | Starts at `~1.8–2.7` blocks (`0.90×–1.35×`, `125–340 kg`) and **grows with age up to `~3.9` blocks** (`1.95×`, `850 kg`) · **Indeterminate Elder Morphology:** grows `4 → 6` pillar legs & a towering living mushroom-tree canopy on its shell |
 | **Vitality** | `48` HP · Fall Damage Multiplier `1.0` |
 | **Procedural Rig** | `AetherRigProfile.Mossback()` — heavy terrain-slope carapace leveling, slow deliberate breathing heave, gentle head/neck curiosity gaze, sturdy tail sway, `PlantStop` & `StandUp` bridges |
 | **Spawn Climate** | `-12°C` to `34°C` · Rain `0.15–1.0` |

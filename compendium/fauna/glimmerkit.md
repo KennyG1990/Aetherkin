@@ -24,7 +24,7 @@ status: Live Prototype
 | **Family & Stage** | Temporal Vulpinidae — Stage I (Juvenile Starter) |
 | **Resonance Affinity** | Temporal / Quartz |
 | **Role** | Early-Game Starter Companion & Bonding Initiate |
-| **Size & Weight** | Hitbox `0.55 × 0.50` blocks (`0.55 × 0.25` prone) · `4 kg` · Eye Height `0.42` |
+| **Size & Weight Range** | Ranges from `~0.7–1.0` blocks at spawn (`0.85×–1.15×`, `3–6 kg`), maturing up to `~1.0` blocks (`1.22×`, `7 kg`) |
 | **Vitality** | `10` HP · Fall Damage Multiplier `1.0` |
 | **Procedural Rig** | `AetherRigProfile.Glimmerkit()` — lively 4-link lantern tail spring, playful ear flicks, slope alignment, smooth gaze tracking, `PlantStop` & `StandUp` bridges |
 | **Spawn Climate** | `-25°C` to `36°C` · Rain `0.0–1.0` |

@@ -24,7 +24,7 @@ status: Live Prototype
 | **Family & Stage** | Quartz Draconidae — Stage II (Adult Crystalline Wyvern) |
 | **Resonance Affinity** | Temporal / Quartz |
 | **Role** | Agile Crystal Sky-Mount, Cavern Scout & Ore Resonator |
-| **Size & Weight** | Hitbox `1.5 × 1.1` blocks (`1.5 × 0.5` prone) · `210 kg` · Eye Height `0.90` |
+| **Size & Weight Range** | Starts at `~3.2–4.7` blocks (`0.95×–1.38×`, `185–470 kg`) and **grows with age up to `~9.5` blocks** (`2.80×`, `2,750 kg`) · **Indeterminate Elder Morphology:** grows tiered amethyst crests, crystal wing-spurs & 3-pronged tail fan |
 | **Vitality** | `55` HP · Fall Damage Multiplier `0.0` (immune to fall damage) |
 | **Procedural Rig** | `AetherRigProfile.PrismWyvern()` — 3-segment crystal wing flex (`Inner/Mid/Tip`), 3-link crystal-tipped tail spring, dragon head gaze & turn anticipation, inward banking up to `34°`, `AirbrakeFlare` |
 | **Spawn Climate** | `-22°C` to `34°C` · Rain `0.0–1.0` |

@@ -24,7 +24,7 @@ status: Live Prototype
 | **Family & Stage** | Haline Canidae — Stage II (Amphibious Coastal Tracker) |
 | **Resonance Affinity** | Tidal / Haline |
 | **Role** | Fast Coastal Scout, Amphibious Tracker & River/Shore Companion |
-| **Size & Weight** | Hitbox `0.95 × 0.85` blocks (`0.95 × 0.4` prone) · `42 kg` · Eye Height `0.72` |
+| **Size & Weight Range** | Ranges from `~1.4–2.0` blocks at spawn (`0.88×–1.22×`, `31–69 kg`), maturing up to `~2.2` blocks (`1.38×`, `94 kg`) |
 | **Vitality** | `26` HP · Fall Damage Multiplier `1.0` |
 | **Procedural Rig** | `AetherRigProfile.Tidehound()` — agile spine turn curving, 3-link crescent rudder-tail spring, expressive coral ear-frill flicks, terrain-slope pitch, gaze tracking, `PlantStop` & `StandUp` bridges |
 | **Spawn Climate** | `-15°C` to `36°C` · Rain `0.10–1.0` |

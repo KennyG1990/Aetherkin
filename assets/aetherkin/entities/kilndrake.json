@@ -64,7 +64,8 @@
         "minTemp": -5,
         "maxTemp": 48,
         "minRain": 0.0,
-        "maxRain": 0.85
+        "maxRain": 0.85,
+        "companions": ["aetherkin:cindernewt"]
       },
       "runtime": {
         "group": "neutral",
@@ -76,7 +77,8 @@
         "minTemp": -5,
         "maxTemp": 48,
         "minRain": 0.0,
-        "maxRain": 0.85
+        "maxRain": 0.85,
+        "companions": ["aetherkin:cindernewt"]
       }
     }
   },

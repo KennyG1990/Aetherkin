@@ -361,6 +361,151 @@ namespace Aetherkin
         }
     }
 
+    // --- Stage I Juvenile Entities ---
+
+    /// <summary>Stage I hovering jade sky-serpent hatchling (ascends to Aurelung).</summary>
+    public class EntityCloudling : EntityAetherBase
+    {
+        float moteAccum;
+        public override bool ApplyGravity => !Alive;
+        protected override AetherRigProfile CreateRigProfile() => AetherRigProfile.Cloudling();
+
+        public override void OnGameTick(float dt)
+        {
+            base.OnGameTick(dt);
+            if (Api?.Side != EnumAppSide.Client || !Alive) return;
+            if ((moteAccum += dt) < 0.26f) return;
+            moteAccum = 0f;
+            var p = new SimpleParticleProperties(1, 1, ColorUtil.ToRgba(175, 168, 250, 236),
+                new Vec3d(Pos.X - 0.35, Pos.Y + 0.25, Pos.Z - 0.35), new Vec3d(Pos.X + 0.35, Pos.Y + 0.55, Pos.Z + 0.35),
+                new Vec3f(-0.07f, 0.04f, -0.07f), new Vec3f(0.07f, 0.14f, 0.07f), 0.85f, -0.02f, 0.14f, 0.24f, EnumParticleModel.Quad);
+            p.VertexFlags = 195;
+            Api.World.SpawnParticles(p);
+        }
+    }
+
+    /// <summary>Stage I wingless amethyst crystal hatchling (ascends to Prism Wyvern).</summary>
+    public class EntityQuartzHatchling : EntityAetherBase
+    {
+        float moteAccum;
+        protected override AetherRigProfile CreateRigProfile() => AetherRigProfile.QuartzHatchling();
+
+        public override void OnGameTick(float dt)
+        {
+            base.OnGameTick(dt);
+            if (Api?.Side != EnumAppSide.Client || !Alive) return;
+            if ((moteAccum += dt) < 0.32f) return;
+            moteAccum = 0f;
+            var p = new SimpleParticleProperties(1, 1, ColorUtil.ToRgba(190, 218, 146, 255),
+                new Vec3d(Pos.X - 0.25, Pos.Y + 0.22, Pos.Z - 0.25), new Vec3d(Pos.X + 0.25, Pos.Y + 0.45, Pos.Z + 0.25),
+                new Vec3f(-0.04f, 0.08f, -0.04f), new Vec3f(0.04f, 0.22f, 0.04f), 0.70f, 0.0f, 0.12f, 0.20f, EnumParticleModel.Quad);
+            p.VertexFlags = 215;
+            Api.World.SpawnParticles(p);
+        }
+    }
+
+    /// <summary>Stage I flame-tailed russet salamander (ascends to Kiln Drake).</summary>
+    public class EntityCinderNewt : EntityAetherBase
+    {
+        float moteAccum;
+        protected override AetherRigProfile CreateRigProfile() => AetherRigProfile.CinderNewt();
+
+        public override void OnGameTick(float dt)
+        {
+            base.OnGameTick(dt);
+            if (Api?.Side != EnumAppSide.Client || !Alive) return;
+            if ((moteAccum += dt) < 0.28f) return;
+            moteAccum = 0f;
+            var p = new SimpleParticleProperties(1, 1, ColorUtil.ToRgba(210, 255, 166, 54),
+                new Vec3d(Pos.X - 0.25, Pos.Y + 0.22, Pos.Z - 0.25), new Vec3d(Pos.X + 0.25, Pos.Y + 0.48, Pos.Z + 0.25),
+                new Vec3f(-0.05f, 0.18f, -0.05f), new Vec3f(0.05f, 0.42f, 0.05f), 0.65f, -0.04f, 0.12f, 0.20f, EnumParticleModel.Quad);
+            p.VertexFlags = 235;
+            p.SelfPropelled = true;
+            Api.World.SpawnParticles(p);
+        }
+    }
+
+    /// <summary>Stage I bioluminescent canopy caterpillar (ascends to Lumenmoth).</summary>
+    public class EntitySilkgrub : EntityAetherBase
+    {
+        float moteAccum;
+        protected override AetherRigProfile CreateRigProfile() => AetherRigProfile.Silkgrub();
+
+        public override void OnGameTick(float dt)
+        {
+            base.OnGameTick(dt);
+            if (Api?.Side != EnumAppSide.Client || !Alive) return;
+            if ((moteAccum += dt) < 0.36f) return;
+            moteAccum = 0f;
+            var p = new SimpleParticleProperties(1, 1, ColorUtil.ToRgba(185, 224, 248, 152),
+                new Vec3d(Pos.X - 0.25, Pos.Y + 0.18, Pos.Z - 0.25), new Vec3d(Pos.X + 0.25, Pos.Y + 0.40, Pos.Z + 0.25),
+                new Vec3f(-0.03f, 0.08f, -0.03f), new Vec3f(0.03f, 0.20f, 0.03f), 0.85f, -0.01f, 0.10f, 0.18f, EnumParticleModel.Quad);
+            p.VertexFlags = 210;
+            Api.World.SpawnParticles(p);
+        }
+    }
+
+    /// <summary>Stage I cute hovering baby sky-manta (ascends to Galewing Manta).</summary>
+    public class EntityDriftRay : EntityAetherBase
+    {
+        float moteAccum;
+        public override bool ApplyGravity => !Alive;
+        protected override AetherRigProfile CreateRigProfile() => AetherRigProfile.DriftRay();
+
+        public override void OnGameTick(float dt)
+        {
+            base.OnGameTick(dt);
+            if (Api?.Side != EnumAppSide.Client || !Alive) return;
+            if ((moteAccum += dt) < 0.28f) return;
+            moteAccum = 0f;
+            var p = new SimpleParticleProperties(1, 1, ColorUtil.ToRgba(180, 108, 242, 248),
+                new Vec3d(Pos.X - 0.40, Pos.Y + 0.15, Pos.Z - 0.40), new Vec3d(Pos.X + 0.40, Pos.Y + 0.42, Pos.Z + 0.40),
+                new Vec3f(-0.06f, -0.04f, -0.06f), new Vec3f(0.06f, 0.06f, 0.06f), 0.90f, 0.0f, 0.12f, 0.22f, EnumParticleModel.Quad);
+            p.VertexFlags = 205;
+            Api.World.SpawnParticles(p);
+        }
+    }
+
+    /// <summary>Stage I fluffy amphibious coastal otter-pup (ascends to Tidehound).</summary>
+    public class EntityKelpPup : EntityAetherBase
+    {
+        float moteAccum;
+        protected override AetherRigProfile CreateRigProfile() => AetherRigProfile.KelpPup();
+
+        public override void OnGameTick(float dt)
+        {
+            base.OnGameTick(dt);
+            if (Api?.Side != EnumAppSide.Client || !Alive) return;
+            if ((moteAccum += dt) < 0.34f) return;
+            moteAccum = 0f;
+            var p = new SimpleParticleProperties(1, 1, ColorUtil.ToRgba(175, 118, 242, 244),
+                new Vec3d(Pos.X - 0.25, Pos.Y + 0.22, Pos.Z - 0.25), new Vec3d(Pos.X + 0.25, Pos.Y + 0.46, Pos.Z + 0.25),
+                new Vec3f(-0.05f, 0.10f, -0.05f), new Vec3f(0.05f, 0.24f, 0.05f), 0.65f, 0.03f, 0.11f, 0.19f, EnumParticleModel.Quad);
+            p.VertexFlags = 185;
+            Api.World.SpawnParticles(p);
+        }
+    }
+
+    /// <summary>Stage I single-mushroom baby forest tortoise (ascends to Mossback).</summary>
+    public class EntityPebbleShell : EntityAetherBase
+    {
+        float moteAccum;
+        protected override AetherRigProfile CreateRigProfile() => AetherRigProfile.PebbleShell();
+
+        public override void OnGameTick(float dt)
+        {
+            base.OnGameTick(dt);
+            if (Api?.Side != EnumAppSide.Client || !Alive) return;
+            if ((moteAccum += dt) < 0.38f) return;
+            moteAccum = 0f;
+            var p = new SimpleParticleProperties(1, 1, ColorUtil.ToRgba(180, 236, 244, 128),
+                new Vec3d(Pos.X - 0.25, Pos.Y + 0.45, Pos.Z - 0.25), new Vec3d(Pos.X + 0.25, Pos.Y + 0.68, Pos.Z + 0.25),
+                new Vec3f(-0.03f, 0.06f, -0.03f), new Vec3f(0.03f, 0.16f, 0.03f), 1.05f, -0.01f, 0.10f, 0.18f, EnumParticleModel.Quad);
+            p.VertexFlags = 205;
+            Api.World.SpawnParticles(p);
+        }
+    }
+
     /// <summary>
     /// Live-tunable sky-flight & serene wild-gliding controller for rideable flying mounts.
     /// Wild/unmounted mantas soar gently in wide sky-circles above terrain; while ridden,

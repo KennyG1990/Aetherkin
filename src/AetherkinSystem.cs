@@ -1,11 +1,26 @@
+using System;
 using Vintagestory.API.Common;
+using Vintagestory.API.Server;
 
 namespace Aetherkin
 {
     public class AetherkinSystem : ModSystem
     {
+        AetherSocietyBridge societyBridge;
+
+        // Run after Kin & Craft's LinkedMods.Decide() so api.ObjectCache["villagers.off"] is populated.
+        public override double ExecuteOrder() => 0.5;
+
+        /// <summary>True when Kin &amp; Craft's Linked Mods toggle has switched Aetherkin off for this world.</summary>
+        public static bool Rests(ICoreAPI api) =>
+            api?.ObjectCache != null &&
+            api.ObjectCache.TryGetValue("villagers.off", out var off) &&
+            off is string[] mods &&
+            Array.IndexOf(mods, "aetherkin") >= 0;
+
         public override void Start(ICoreAPI api)
         {
+            // Stage II Adults & Sky Mounts (9 total including Glimmerkit)
             api.RegisterEntity("Aetherkin.EntityChronofox", typeof(EntityChronofox));
             api.RegisterEntity("Aetherkin.EntityGlimmerkit", typeof(EntityGlimmerkit));
             api.RegisterEntity("Aetherkin.EntityGalewingManta", typeof(EntityGalewingManta));
@@ -15,8 +30,32 @@ namespace Aetherkin
             api.RegisterEntity("Aetherkin.EntityKilnDrake", typeof(EntityKilnDrake));
             api.RegisterEntity("Aetherkin.EntityTidehound", typeof(EntityTidehound));
             api.RegisterEntity("Aetherkin.EntityMossback", typeof(EntityMossback));
+
+            // Stage I Juveniles completing all 8 evolution lines (16 total creatures)
+            api.RegisterEntity("Aetherkin.EntityCloudling", typeof(EntityCloudling));
+            api.RegisterEntity("Aetherkin.EntityQuartzHatchling", typeof(EntityQuartzHatchling));
+            api.RegisterEntity("Aetherkin.EntityCinderNewt", typeof(EntityCinderNewt));
+            api.RegisterEntity("Aetherkin.EntitySilkgrub", typeof(EntitySilkgrub));
+            api.RegisterEntity("Aetherkin.EntityDriftRay", typeof(EntityDriftRay));
+            api.RegisterEntity("Aetherkin.EntityKelpPup", typeof(EntityKelpPup));
+            api.RegisterEntity("Aetherkin.EntityPebbleShell", typeof(EntityPebbleShell));
+
             api.RegisterEntityBehaviorClass("aetherflight", typeof(EntityBehaviorAetherFlight));
-            api.Logger.Notification("[aetherkin] Registered 9 Aetherkin creatures on {0}.", api.Side);
+            api.Logger.Notification("[aetherkin] Registered 16 Aetherkin creatures (8 full Stage I -> Stage II lines) on {0}.", api.Side);
+        }
+
+        public override void StartServerSide(ICoreServerAPI api)
+        {
+            base.StartServerSide(api);
+            societyBridge = new AetherSocietyBridge(api);
+            societyBridge.Start();
+        }
+
+        public override void Dispose()
+        {
+            societyBridge?.Dispose();
+            societyBridge = null;
+            base.Dispose();
         }
     }
 }

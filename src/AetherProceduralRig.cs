@@ -397,6 +397,166 @@ namespace Aetherkin
                 new[] { "Tail" },
             },
         };
+
+        // --- Stage I Juvenile Rig Profiles ---
+
+        public static AetherRigProfile Cloudling() => new()
+        {
+            IsFlyer = true,
+            AlignToTerrainSlope = false,
+            SpineTurnGain = 0.30f,
+            BankRollGain = 0.45f,
+            MaxBankDeg = 32f,
+            BreathAmpDeg = 1.8f,
+            BreathFreqHz = 0.55f,
+            GazeRangeBlocks = 12f,
+            AbdomenBone = null,
+            LeftEarBone = null,
+            RightEarBone = null,
+            CollarBone = null,
+            TailChains = new[]
+            {
+                new[] { "TailSeg1", "TailSeg2", "TailPlume" },
+            },
+        };
+
+        public static AetherRigProfile QuartzHatchling() => new()
+        {
+            IsFlyer = false,
+            AlignToTerrainSlope = true,
+            SampleHalfLength = 0.40f,
+            SpineTurnGain = 0.28f,
+            BankRollGain = 0.07f,
+            MaxBankDeg = 8f,
+            BreathAmpDeg = 2.0f,
+            BreathFreqHz = 0.58f,
+            GazeRangeBlocks = 9f,
+            AbdomenBone = null,
+            NeckBone = null,
+            LeftEarBone = null,
+            RightEarBone = null,
+            CollarBone = null,
+            TailChains = new[]
+            {
+                new[] { "Tail1", "Tail2" },
+            },
+        };
+
+        public static AetherRigProfile CinderNewt() => new()
+        {
+            IsFlyer = false,
+            AlignToTerrainSlope = true,
+            SampleHalfLength = 0.38f,
+            SpineTurnGain = 0.30f,
+            BankRollGain = 0.07f,
+            MaxBankDeg = 8f,
+            BreathAmpDeg = 2.2f,
+            BreathFreqHz = 0.62f,
+            GazeRangeBlocks = 9f,
+            AbdomenBone = null,
+            NeckBone = null,
+            LeftEarBone = null,
+            RightEarBone = null,
+            CollarBone = null,
+            TailChains = new[]
+            {
+                new[] { "Tail1", "Tail2" },
+            },
+        };
+
+        public static AetherRigProfile Silkgrub() => new()
+        {
+            IsFlyer = false,
+            AlignToTerrainSlope = true,
+            SampleHalfLength = 0.44f,
+            SpineTurnGain = 0.22f,
+            BankRollGain = 0.04f,
+            MaxBankDeg = 5f,
+            BreathAmpDeg = 1.6f,
+            BreathFreqHz = 0.50f,
+            GazeRangeBlocks = 7f,
+            AbdomenBone = null,
+            NeckBone = null,
+            LeftEarBone = null,
+            RightEarBone = null,
+            CollarBone = null,
+            TailChains = new[]
+            {
+                new[] { "Tail1", "Tail2", "Tail3" },
+            },
+            HeadChains = new[]
+            {
+                new[] { "AntennaL_Base" },
+                new[] { "AntennaR_Base" },
+            },
+        };
+
+        public static AetherRigProfile DriftRay() => new()
+        {
+            IsFlyer = true,
+            AlignToTerrainSlope = false,
+            SpineTurnGain = 0.16f,
+            BankRollGain = 0.42f,
+            MaxBankDeg = 28f,
+            BreathAmpDeg = 1.6f,
+            BreathFreqHz = 0.48f,
+            GazeRangeBlocks = 11f,
+            AbdomenBone = null,
+            NeckBone = null,
+            HeadBone = null,
+            LeftEarBone = null,
+            RightEarBone = null,
+            CollarBone = null,
+            LeftWingBones = new[] { "WingL_Inner", "WingL_Tip" },
+            RightWingBones = new[] { "WingR_Inner", "WingR_Tip" },
+            TailChains = new[]
+            {
+                new[] { "TailL_Base" },
+                new[] { "TailR_Base" },
+            },
+        };
+
+        public static AetherRigProfile KelpPup() => new()
+        {
+            IsFlyer = false,
+            AlignToTerrainSlope = true,
+            SampleHalfLength = 0.42f,
+            SpineTurnGain = 0.30f,
+            BankRollGain = 0.08f,
+            MaxBankDeg = 9f,
+            BreathAmpDeg = 2.0f,
+            BreathFreqHz = 0.64f,
+            GazeRangeBlocks = 10f,
+            AbdomenBone = null,
+            NeckBone = null,
+            CollarBone = null,
+            TailChains = new[]
+            {
+                new[] { "Tail1", "Tail2" },
+            },
+        };
+
+        public static AetherRigProfile PebbleShell() => new()
+        {
+            IsFlyer = false,
+            AlignToTerrainSlope = true,
+            SampleHalfLength = 0.38f,
+            SpineTurnGain = 0.14f,
+            BankRollGain = 0.04f,
+            MaxBankDeg = 6f,
+            BreathAmpDeg = 1.3f,
+            BreathFreqHz = 0.38f,
+            GazeRangeBlocks = 8f,
+            AbdomenBone = null,
+            NeckBone = null,
+            LeftEarBone = null,
+            RightEarBone = null,
+            CollarBone = null,
+            TailChains = new[]
+            {
+                new[] { "Tail" },
+            },
+        };
     }
 
     /// <summary>

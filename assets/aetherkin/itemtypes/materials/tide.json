@@ -1,0 +1,35 @@
+{
+  "code": "tide",
+  "maxstacksize": 64,
+  "variantgroups": [
+    {
+      "code": "part",
+      "states": [
+        "pelt",
+        "coralfrill",
+        "tidefang",
+        "webclaw",
+        "brinegill",
+        "kelpgland",
+        "fincrest",
+        "abysspearl"
+      ]
+    }
+  ],
+  "textures": {
+    "all": {
+      "base": "aetherkin:item/materials/tide-{part}"
+    }
+  },
+  "creativeinventory": {
+    "general": [
+      "*"
+    ],
+    "items": [
+      "*"
+    ],
+    "aetherkin": [
+      "*"
+    ]
+  }
+}

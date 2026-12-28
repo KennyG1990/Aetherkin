@@ -1,0 +1,35 @@
+{
+  "code": "manta",
+  "maxstacksize": 64,
+  "variantgroups": [
+    {
+      "code": "part",
+      "states": [
+        "hide",
+        "membrane",
+        "spur",
+        "cartilage",
+        "ozonesac",
+        "ribbon",
+        "mantle",
+        "skypearl"
+      ]
+    }
+  ],
+  "textures": {
+    "all": {
+      "base": "aetherkin:item/materials/manta-{part}"
+    }
+  },
+  "creativeinventory": {
+    "general": [
+      "*"
+    ],
+    "items": [
+      "*"
+    ],
+    "aetherkin": [
+      "*"
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "code": "fox",
+  "maxstacksize": 64,
+  "variantgroups": [
+    {
+      "code": "part",
+      "states": [
+        "pelt",
+        "phasetuft",
+        "fang",
+        "tailplume",
+        "chronogland",
+        "dewclaw",
+        "hourglass",
+        "heartstone"
+      ]
+    }
+  ],
+  "textures": {
+    "all": {
+      "base": "aetherkin:item/materials/fox-{part}"
+    }
+  },
+  "creativeinventory": {
+    "general": [
+      "*"
+    ],
+    "items": [
+      "*"
+    ],
+    "aetherkin": [
+      "*"
+    ]
+  }
+}

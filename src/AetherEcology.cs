@@ -418,30 +418,45 @@ namespace Aetherkin
                 {
                     double stab = byEntity.WatchedAttributes.GetDouble("temporalStability", 1.0);
                     byEntity.WatchedAttributes.SetDouble("temporalStability", Math.Min(1.0, stab + 0.12));
-                    giftText = "calmed the temporal air around you (+12% stability)";
+                    GiveItem(player, "aetherkin:fox-phasetuft", 1);
+                    giftText = "calmed the temporal air (+12% stability) and shed a Phase-Tuft Fur";
                     granted = true;
                     break;
                 }
                 case "garden_mushrooms":
-                    granted = GiveItem(player, "game:mushroom-bolete-normal", 2);
-                    giftText = "shared 2 fresh mushrooms from its living carapace";
+                    granted = GiveItem(player, "aetherkin:moss-sporecap", 2) || GiveItem(player, "game:mushroom-bolete-normal", 2);
+                    giftText = "shared 2 luminous Spore-Cap Clusters from its living carapace";
                     break;
                 case "forge_warmth":
-                    granted = GiveItem(player, "game:charcoal", 2);
-                    giftText = "warmed your hands and shed 2 kiln-baked charcoal nuggets";
+                    granted = GiveItem(player, "aetherkin:kiln-embercoal", 2) || GiveItem(player, "game:charcoal", 2);
+                    giftText = "warmed your hands and shed 2 glowing Ember-Core Coals";
                     break;
                 case "luminous_silk":
-                    granted = GiveItem(player, "game:flaxfibers", 2);
-                    giftText = "shed 2 tufts of luminous moth silk";
+                    granted = GiveItem(player, "aetherkin:moth-silk", 2) || GiveItem(player, "game:flaxfibers", 2);
+                    giftText = "shed 2 bundles of Luminous Moth-Silk";
                     break;
                 case "quartz_shed":
-                    granted = GiveItem(player, "game:clearquartz", 1);
-                    giftText = "shed a resonant clear quartz crystal";
+                {
+                    string sp = entity.Code?.Path ?? "";
+                    string mat = sp == "sovereignwyrm" ? "aetherkin:lung-jadescale" : "aetherkin:prism-shard";
+                    granted = GiveItem(player, mat, 2) || GiveItem(player, "game:clearquartz", 1);
+                    giftText = sp == "sovereignwyrm"
+                        ? "shed 2 resonant Royal Jade Scales"
+                        : "shed 2 luminous Amethyst Prism Shards";
                     break;
+                }
                 case "wind_gift":
-                    granted = GiveItem(player, "game:feather", 2);
-                    giftText = "blessed you with buoyant wind plumes";
+                {
+                    string sp = entity.Code?.Path ?? "";
+                    string mat = sp is "tidehound" or "kelppup"
+                        ? "aetherkin:tide-coralfrill"
+                        : sp is "galewingmanta" or "driftray"
+                            ? "aetherkin:manta-spur"
+                            : "aetherkin:lung-jadescale";
+                    granted = GiveItem(player, mat, 2) || GiveItem(player, "game:feather", 2);
+                    giftText = "shared 2 resonant molted materials with you";
                     break;
+                }
             }
 
             if (granted)

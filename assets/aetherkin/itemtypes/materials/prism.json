@@ -1,0 +1,36 @@
+{
+  "code": "prism",
+  "maxstacksize": 64,
+  "variantgroups": [
+    {
+      "code": "part",
+      "states": [
+        "shard",
+        "slatescale",
+        "wingblade",
+        "talonglass",
+        "carapace",
+        "lens",
+        "marrow",
+        "mantle",
+        "heartstone"
+      ]
+    }
+  ],
+  "textures": {
+    "all": {
+      "base": "aetherkin:item/materials/prism-{part}"
+    }
+  },
+  "creativeinventory": {
+    "general": [
+      "*"
+    ],
+    "items": [
+      "*"
+    ],
+    "aetherkin": [
+      "*"
+    ]
+  }
+}

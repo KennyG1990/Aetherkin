@@ -1,0 +1,36 @@
+{
+  "code": "kiln",
+  "maxstacksize": 64,
+  "variantgroups": [
+    {
+      "code": "part",
+      "states": [
+        "basaltplate",
+        "embercoal",
+        "slagclaw",
+        "obsidianfang",
+        "furnacesac",
+        "marrow",
+        "ventcrest",
+        "magmamantle",
+        "hearthruby"
+      ]
+    }
+  ],
+  "textures": {
+    "all": {
+      "base": "aetherkin:item/materials/kiln-{part}"
+    }
+  },
+  "creativeinventory": {
+    "general": [
+      "*"
+    ],
+    "items": [
+      "*"
+    ],
+    "aetherkin": [
+      "*"
+    ]
+  }
+}

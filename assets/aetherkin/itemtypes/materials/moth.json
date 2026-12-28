@@ -1,0 +1,35 @@
+{
+  "code": "moth",
+  "maxstacksize": 64,
+  "variantgroups": [
+    {
+      "code": "part",
+      "states": [
+        "silk",
+        "wingscale",
+        "pollen",
+        "antenna",
+        "chitin",
+        "nectargland",
+        "eyespot",
+        "sunmantle"
+      ]
+    }
+  ],
+  "textures": {
+    "all": {
+      "base": "aetherkin:item/materials/moth-{part}"
+    }
+  },
+  "creativeinventory": {
+    "general": [
+      "*"
+    ],
+    "items": [
+      "*"
+    ],
+    "aetherkin": [
+      "*"
+    ]
+  }
+}

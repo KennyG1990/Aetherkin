@@ -35,9 +35,9 @@ All seventeen creatures (8 Stage I juveniles, 8 Stage II adults, plus the coloss
 
 ### Live In-Game & Studio Showcases
 
-| Sovereign Wyrm Coiling Above Mountain Peak (VS 1.22 Natural Spawn) | Sovereign Wyrm 70-Cuboid 3D Turnaround |
+| Sovereign Wyrm Coiling Above Mountain Peak (VS 1.22 Natural Spawn) | Procedurally Grown 14-Segment 8-Legged Great Elder (3.91× Live!) |
 |---|---|
-| ![Sovereign Wyrm in-game](docs/media/ingame-sovereignwyrm.png) | ![Sovereign Wyrm 3D render](docs/media/render-sovereignwyrm.png) |
+| ![Sovereign Wyrm in-game](docs/media/ingame-sovereignwyrm.png) | ![Great Elder Sovereign Wyrm 8 legs](docs/media/ingame-elder-sovereignwyrm.png) |
 | Stage II Adults & Sky Mounts (Twilight Glow) | Stage I Juveniles (Twilight Glow) |
 | ![Stage II Twilight Bioluminescence](docs/media/render-wave2-twilight.png) | ![Stage I Juveniles Twilight](docs/media/render-juveniles-twilight.png) |
 
@@ -51,7 +51,7 @@ All seventeen creatures (8 Stage I juveniles, 8 Stage II adults, plus the coloss
 
 ## Dynamic Growth, Live Diets & Interactive Gameplay
 
-- **Dynamic Sizes & Indeterminate Ancient Dragons (`src/AetherGrowth.cs`):** Every creature rolls a distinct individual size at spawn and grows across in-game years and feedings. Great Draconids (`Sovereign Wyrm`, `Aurelung`, `Prism Wyvern`, `Kiln Drake`) and `Mossback` exhibit **Indeterminate Resonant Growth** — Sovereign Wyrms spawn at `2.2×–4.0×` (~17–30 blocks) and keep growing logarithmically up to **`6.5×` (~49 blocks long)**, wrapping around the tallest mountain summits in the region.
+- **Dynamic Sizes & Procedural Elder Morphology (`src/AetherGrowth.cs` + `src/AetherElderMorphology.cs`):** Every creature rolls a distinct genetic size and grows over time and feedings. Great Draconids (`Sovereign Wyrm`, `Aurelung`, `Prism Wyvern`, `Kiln Drake`) and `Mossback` exhibit **Indeterminate Resonant Growth** AND **live procedural 3D morphology mutations** via VS `1.22` per-entity `OnTesselation` (zero Harmony) — growing extra articulated spine segments (`10 → 16`), sprouting extra leg pairs (`4 → 6 → 8 → 12` legs on ancient Sovereign Wyrms, `6` pillar legs on Elder Kiln Drakes & Mossbacks), branching Elder Antler Crowns, volcanic magma chimneys, crystal wing-spurs, and living shell groves. See [`docs/specs/ELDER_MORPHOLOGY.md`](docs/specs/ELDER_MORPHOLOGY.md).
 - **Diet-Aware Hand-Feeding, Bonding & Live Ascension (`src/AetherEcology.cs`):**
   - Hover over any Aetherkin to inspect its **Size Tier & block length**, **Diet & Satiety**, **Trust / Bond owner**, and live **Activity**.
   - Right-click with a species' favorite foods to feed, build Trust, and fuel growth.

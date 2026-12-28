@@ -4,6 +4,7 @@ using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
 using Vintagestory.API.Datastructures;
 using Vintagestory.API.MathTools;
+using Vintagestory.GameContent;
 
 namespace Aetherkin
 {
@@ -24,6 +25,8 @@ namespace Aetherkin
         public const string AttrBaseScale = "aetherBaseScale";
         public const string AttrSpawnDay = "aetherSpawnDay";
         public const string AttrFedGrowth = "aetherFedGrowth";
+        public const string AttrElderTier = "aetherElderTier";
+        public const string AttrBaseMaxHp = "aetherBaseMaxHp";
 
         float minSpawnScale = 0.88f;
         float maxSpawnScale = 1.14f;
@@ -35,10 +38,12 @@ namespace Aetherkin
         float baseHitboxX;
         float baseHitboxY;
         float lastAppliedScale = -1f;
+        int lastMorphTier = -1;
         float growthTickAccum;
 
         public float CurrentScale => entity.WatchedAttributes.GetFloat(AttrScale, 1.0f);
-        public float EstimatedLengthBlocks => baseLengthBlocks * CurrentScale;
+        public int ElderTier => AetherElderMorphology.ComputeElderTier(entity.Code?.Path ?? "", CurrentScale, indeterminate);
+        public float EstimatedLengthBlocks => baseLengthBlocks * CurrentScale * (1f + ElderTier * 0.12f);
         public bool IsIndeterminate => indeterminate;
 
         public EntityBehaviorAetherGrowth(Entity entity) : base(entity) { }
@@ -76,15 +81,18 @@ namespace Aetherkin
                     float initial = (float)(minSpawnScale + u * (maxSpawnScale - minSpawnScale));
                     entity.WatchedAttributes.SetFloat(AttrBaseScale, initial);
                     entity.WatchedAttributes.SetFloat(AttrScale, initial);
+                    entity.WatchedAttributes.SetInt(AttrElderTier, AetherElderMorphology.ComputeElderTier(entity.Code?.Path ?? "", initial, indeterminate));
                     entity.WatchedAttributes.SetDouble(AttrSpawnDay, entity.World.Calendar?.TotalDays ?? 0.0);
                     entity.WatchedAttributes.SetFloat(AttrFedGrowth, 0f);
                     entity.WatchedAttributes.MarkPathDirty(AttrScale);
 
-                    if (indeterminate && initial >= 2.0f)
+                    if (indeterminate && initial >= 1.25f)
                     {
+                        int tier = ElderTier;
+                        string morph = AetherElderMorphology.DescribeMorphology(entity.Code?.Path ?? "", tier) ?? GetSizeTier();
                         entity.Api.Logger.Notification(
-                            "[aetherkin] DynamicGrowth spawned {0} (id={1}) at {2:0.00}x (~{3:0.0} blocks, {4})",
-                            entity.Code, entity.EntityId, initial, baseLengthBlocks * initial, GetSizeTier()
+                            "[aetherkin] DynamicGrowth spawned {0} (id={1}) at {2:0.00}x (~{3:0.0} blocks, tier={4}: {5})",
+                            entity.Code, entity.EntityId, initial, EstimatedLengthBlocks, tier, morph
                         );
                     }
                 }
@@ -157,8 +165,31 @@ namespace Aetherkin
             if (Math.Abs(target - CurrentScale) >= 0.01f)
             {
                 entity.WatchedAttributes.SetFloat(AttrScale, target);
+                entity.WatchedAttributes.SetInt(AttrElderTier, AetherElderMorphology.ComputeElderTier(entity.Code?.Path ?? "", target, indeterminate));
                 entity.WatchedAttributes.MarkPathDirty(AttrScale);
                 ApplyScaleVisuals(target);
+            }
+        }
+
+        public override void OnTesselation(ref Shape entityShape, string shapePathForLogging, ref bool shapeIsCloned, ref string[] willDeleteElements)
+        {
+            base.OnTesselation(ref entityShape, shapePathForLogging, ref shapeIsCloned, ref willDeleteElements);
+            int tier = ElderTier;
+            lastMorphTier = tier;
+            if (tier <= 0 || entityShape == null) return;
+
+            if (!shapeIsCloned)
+            {
+                entityShape = entityShape.Clone();
+                shapeIsCloned = true;
+            }
+            if (AetherElderMorphology.Apply(entityShape, entity.Code?.Path ?? "", tier, CurrentScale))
+            {
+                entity.Api?.Logger.Notification(
+                    "[aetherkin] ElderMorphology tessellated {0} (id={1}, scale={2:0.00}x, tier={3}: {4})",
+                    entity.Code, entity.EntityId, CurrentScale, tier,
+                    AetherElderMorphology.DescribeMorphology(entity.Code?.Path ?? "", tier)
+                );
             }
         }
 
@@ -170,6 +201,37 @@ namespace Aetherkin
             if (entity.Properties.Client != null)
             {
                 entity.Properties.Client.Size = scale;
+            }
+
+            // Trigger live procedural re-tessellation when crossing an Elder Morphology tier!
+            int tier = ElderTier;
+            if (entity.Api?.Side == EnumAppSide.Client && lastMorphTier >= 0 && tier != lastMorphTier)
+            {
+                lastMorphTier = tier;
+                if (entity.AnimManager != null) entity.AnimManager.HeadController = null;
+                entity.MarkShapeModified();
+            }
+
+            // Scale MaxHealth smoothly on Server so multi-legged Ancient Elders are formidable hunts
+            if (entity.Api?.Side == EnumAppSide.Server && indeterminate)
+            {
+                var hp = entity.GetBehavior<EntityBehaviorHealth>();
+                if (hp != null)
+                {
+                    float baseHp = entity.WatchedAttributes.GetFloat(AttrBaseMaxHp, 0f);
+                    if (baseHp <= 0f)
+                    {
+                        baseHp = hp.MaxHealth > 0f ? hp.MaxHealth : 60f;
+                        entity.WatchedAttributes.SetFloat(AttrBaseMaxHp, baseHp);
+                    }
+                    float scaledMax = baseHp * GameMath.Clamp(0.85f + 0.35f * scale, 0.85f, 3.0f);
+                    if (Math.Abs(scaledMax - hp.MaxHealth) > 1.0f)
+                    {
+                        float ratio = hp.MaxHealth > 0f ? GameMath.Clamp(hp.Health / hp.MaxHealth, 0.1f, 1.0f) : 1f;
+                        hp.MaxHealth = scaledMax;
+                        hp.Health = scaledMax * ratio;
+                    }
+                }
             }
 
             // Selection box matches full visual size; collision box is softly capped so colossal dragons
@@ -209,6 +271,11 @@ namespace Aetherkin
             float s = CurrentScale;
             string growthNote = indeterminate ? " · Indeterminate Growth" : "";
             infotext.AppendLine($"Size: {GetSizeTier()} ({s:0.00}× · ~{EstimatedLengthBlocks:0.0} blocks{growthNote})");
+            string morph = AetherElderMorphology.DescribeMorphology(entity.Code?.Path ?? "", ElderTier);
+            if (!string.IsNullOrEmpty(morph))
+            {
+                infotext.AppendLine($"Morphology: {morph}");
+            }
         }
     }
 }

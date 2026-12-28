@@ -41,8 +41,8 @@ PAGE_MAP: dict[str, tuple[str, str | None]] = {
     # --- Stage III Ancient Colossus (1) ---
     "fauna/sovereign-wyrm.md": (
         "Sovereign-Wyrm",
-        f"| In-Game Mountain-Coiler (VS 1.22 Natural Spawn) | 70-Cuboid 3D Model Render |\n|---|---|\n"
-        f"| ![Sovereign Wyrm In-Game]({RAW_BASE}/ingame-sovereignwyrm.png) | ![Sovereign Wyrm 3D Render]({RAW_BASE}/render-sovereignwyrm.png) |\n",
+        f"| Great Elder Sovereign Wyrm (14 Segments · 8 Legs · 3.91× Live!) | Mountain-Coiler Sky View |\n|---|---|\n"
+        f"| ![Great Elder Sovereign Wyrm]({RAW_BASE}/ingame-elder-sovereignwyrm.png) | ![Sovereign Wyrm In-Game]({RAW_BASE}/ingame-sovereignwyrm.png) |\n",
     ),
     # --- Stage II Adults & Sky Mounts (8) ---
     "fauna/chronofox.md": (

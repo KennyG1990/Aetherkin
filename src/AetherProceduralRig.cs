@@ -666,21 +666,36 @@ namespace Aetherkin
 
             for (int c = 0; c < profile.TailChains.Length; c++)
             {
-                bool longSerpent = profile.TailChains[c].Length >= 8;
+                // Splice any procedurally grown ElderSeg1..ElderSeg6 right ahead of TailPlume!
+                var chainNames = new List<string>(profile.TailChains[c]);
+                if (c == 0 && animManager?.Animator != null && chainNames.Count > 0 && chainNames[chainNames.Count - 1] == "TailPlume")
+                {
+                    int insertAt = chainNames.Count - 1;
+                    for (int k = 1; k <= 6; k++)
+                    {
+                        string ename = $"ElderSeg{k}";
+                        if (animManager.Animator.GetPosebyName(ename) != null)
+                        {
+                            chainNames.Insert(insertAt++, ename);
+                        }
+                    }
+                }
+
+                bool longSerpent = chainNames.Count >= 8;
                 var links = BindArray(
-                    profile.TailChains[c],
-                    baseFreq: longSerpent ? 2.3f : 3.3f,
-                    freqDrop: longSerpent ? 0.08f : 0.35f,
-                    baseDamp: longSerpent ? 0.68f : 0.58f
+                    chainNames.ToArray(),
+                    baseFreq: longSerpent ? 2.2f : 3.3f,
+                    freqDrop: longSerpent ? 0.06f : 0.35f,
+                    baseDamp: longSerpent ? 0.70f : 0.58f
                 );
                 if (links.Length > 0)
                 {
                     tailChains.Add(new ProceduralSpringChain(
                         links,
-                        yawDragGain: longSerpent ? 0.20f : (profile.IsFlyer ? 0.32f : 0.42f),
-                        pitchDragGain: longSerpent ? 0.14f : (profile.IsFlyer ? 0.22f : 0.28f),
-                        swayAmpDeg: longSerpent ? 3.5f : (profile.IsFlyer ? 4.2f : 5.0f),
-                        swayFreqHz: longSerpent ? 0.34f : (profile.IsFlyer ? 0.52f : 0.68f),
+                        yawDragGain: longSerpent ? 0.18f : (profile.IsFlyer ? 0.32f : 0.42f),
+                        pitchDragGain: longSerpent ? 0.12f : (profile.IsFlyer ? 0.22f : 0.28f),
+                        swayAmpDeg: longSerpent ? 3.2f : (profile.IsFlyer ? 4.2f : 5.0f),
+                        swayFreqHz: longSerpent ? 0.32f : (profile.IsFlyer ? 0.52f : 0.68f),
                         phaseOffset: c * (float)Math.PI * 0.85f
                     ));
                 }

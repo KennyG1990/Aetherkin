@@ -1,11 +1,22 @@
 {
   "code": "lumenmoth",
   "class": "Aetherkin.EntityLumenmoth",
-  "tags": ["animal", "habitat-air", "tamed", "aetherkin"],
+  "tags": [
+    "animal",
+    "habitat-air",
+    "tamed",
+    "aetherkin"
+  ],
   "weight": 110,
   "habitat": "Air",
-  "hitboxSize": { "x": 1.4, "y": 0.95 },
-  "deadHitboxSize": { "x": 1.4, "y": 0.45 },
+  "hitboxSize": {
+    "x": 1.4,
+    "y": 0.95
+  },
+  "deadHitboxSize": {
+    "x": 1.4,
+    "y": 0.45
+  },
   "eyeHeight": 0.78,
   "fallDamageMultiplier": 0.0,
   "drops": [],
@@ -16,7 +27,9 @@
     "controlledphysics": {
       "stepHeight": 1.5
     },
-    "floatupwhenstuck": { "onlyWhenDead": true },
+    "floatupwhenstuck": {
+      "onlyWhenDead": true
+    },
     "aetherflight": {
       "cruiseSpeed": 0.24,
       "wildGlideSpeed": 0.04,
@@ -25,13 +38,54 @@
       "hoverClearance": 3.8
     },
     "gait": {
-      "idleGaits": { "Land": "idle", "Sea": "swimidle" },
+      "idleGaits": {
+        "Land": "idle",
+        "Sea": "swimidle"
+      },
       "gaits": [
-        { "code": "idle", "movespeed": 0.0, "animation": "hover", "animationSpeed": 1.0, "weight": 1 },
-        { "code": "walk", "movespeed": 0.035, "yawMultiplier": 1.3, "fallbackGaitCode": "idle", "animation": "hover", "animationSpeed": 1.2, "weight": 8 },
-        { "code": "fly", "movespeed": 0.08, "yawMultiplier": 1.1, "fallbackGaitCode": "walk", "animation": "fly", "animationSpeed": 1.3, "weight": 10, "blendMode": "Average" },
-        { "code": "swimidle", "movespeed": 0.0, "environment": "Sea", "animation": "hover", "animationSpeed": 1.0, "weight": 1 },
-        { "code": "swimforth", "movespeed": 0.04, "environment": "Sea", "fallbackGaitCode": "swimidle", "animation": "fly", "animationSpeed": 1.2, "weight": 8 }
+        {
+          "code": "idle",
+          "movespeed": 0.0,
+          "animation": "hover",
+          "animationSpeed": 1.0,
+          "weight": 1
+        },
+        {
+          "code": "walk",
+          "movespeed": 0.035,
+          "yawMultiplier": 1.3,
+          "fallbackGaitCode": "idle",
+          "animation": "hover",
+          "animationSpeed": 1.2,
+          "weight": 8
+        },
+        {
+          "code": "fly",
+          "movespeed": 0.08,
+          "yawMultiplier": 1.1,
+          "fallbackGaitCode": "walk",
+          "animation": "fly",
+          "animationSpeed": 1.3,
+          "weight": 10,
+          "blendMode": "Average"
+        },
+        {
+          "code": "swimidle",
+          "movespeed": 0.0,
+          "environment": "Sea",
+          "animation": "hover",
+          "animationSpeed": 1.0,
+          "weight": 1
+        },
+        {
+          "code": "swimforth",
+          "movespeed": 0.04,
+          "environment": "Sea",
+          "fallbackGaitCode": "swimidle",
+          "animation": "fly",
+          "animationSpeed": 1.2,
+          "weight": 8
+        }
       ]
     },
     "rideable": {
@@ -41,81 +95,264 @@
           "apName": "Rider",
           "bodyYawLimit": 1.8,
           "controllable": true,
-          "riderOffset": { "x": 0.0, "y": -0.35, "z": 0.0 },
+          "riderOffset": {
+            "x": 0.0,
+            "y": -0.35,
+            "z": 0.0
+          },
           "eyeOffsetX": -0.15
         }
       ],
       "rideableGaitOrder": {
-        "Land": ["idle", "walk", "fly"],
-        "Sea": ["swimidle", "swimforth"]
+        "Land": [
+          "idle",
+          "walk",
+          "fly"
+        ],
+        "Sea": [
+          "swimidle",
+          "swimforth"
+        ]
       },
       "controls": {
-        "idle": { "riderAnim": { "animation": "rideelk-idle", "animationSpeed": 1, "weight": 1, "withFpVariant": true, "blendMode": "Average" } },
-        "walk": { "riderAnim": { "animation": "rideelk-walk", "animationSpeed": 1, "weight": 1, "withFpVariant": true, "blendMode": "Average" } },
-        "fly": { "riderAnim": { "animation": "rideelk-run", "animationSpeed": 1.05, "weight": 1, "withFpVariant": true, "blendMode": "Average" } },
-        "swimidle": { "riderAnim": { "animation": "rideelk-idle", "animationSpeed": 1, "weight": 1, "withFpVariant": true, "blendMode": "Average" } },
-        "swimforth": { "riderAnim": { "animation": "rideelk-walk", "animationSpeed": 1, "weight": 1, "withFpVariant": true, "blendMode": "Average" } }
+        "idle": {
+          "riderAnim": {
+            "animation": "rideelk-idle",
+            "animationSpeed": 1,
+            "weight": 1,
+            "withFpVariant": true,
+            "blendMode": "Average"
+          }
+        },
+        "walk": {
+          "riderAnim": {
+            "animation": "rideelk-walk",
+            "animationSpeed": 1,
+            "weight": 1,
+            "withFpVariant": true,
+            "blendMode": "Average"
+          }
+        },
+        "fly": {
+          "riderAnim": {
+            "animation": "rideelk-run",
+            "animationSpeed": 1.05,
+            "weight": 1,
+            "withFpVariant": true,
+            "blendMode": "Average"
+          }
+        },
+        "swimidle": {
+          "riderAnim": {
+            "animation": "rideelk-idle",
+            "animationSpeed": 1,
+            "weight": 1,
+            "withFpVariant": true,
+            "blendMode": "Average"
+          }
+        },
+        "swimforth": {
+          "riderAnim": {
+            "animation": "rideelk-walk",
+            "animationSpeed": 1,
+            "weight": 1,
+            "withFpVariant": true,
+            "blendMode": "Average"
+          }
+        }
       }
+    },
+    "aethergrowth": {
+      "minSpawnScale": 0.92,
+      "maxSpawnScale": 1.28,
+      "maxScale": 1.65,
+      "growthPerYear": 0.14,
+      "growthPerFeeding": 0.015,
+      "baseLengthBlocks": 2.6,
+      "indeterminate": false
+    },
+    "aetherecology": {
+      "dietKeywords": [
+        "flower",
+        "honey",
+        "fruit",
+        "berry"
+      ],
+      "dietDisplay": "Wildflowers, Honey & Berries",
+      "perkKind": "luminous_silk",
+      "circadian": "nocturnal",
+      "bondTrustNeeded": 60,
+      "isJuvenile": false,
+      "mountainCoiler": false
     }
   },
   "client": {
     "renderer": "Shape",
-    "shape": { "base": "aetherkin:entity/lumenmoth" },
+    "shape": {
+      "base": "aetherkin:entity/lumenmoth"
+    },
     "textures": {
-      "skin": { "base": "aetherkin:entity/lumenmoth" }
+      "skin": {
+        "base": "aetherkin:entity/lumenmoth"
+      }
     },
     "behaviors": [
-      { "code": "repulseagents" },
-      { "code": "controlledphysics" },
-      { "code": "interpolateposition" },
-      { "code": "floatupwhenstuck" },
-      { "code": "gait" },
-      { "code": "rideable" },
-      { "code": "aetherflight" }
+      {
+        "code": "repulseagents"
+      },
+      {
+        "code": "controlledphysics"
+      },
+      {
+        "code": "interpolateposition"
+      },
+      {
+        "code": "floatupwhenstuck"
+      },
+      {
+        "code": "gait"
+      },
+      {
+        "code": "rideable"
+      },
+      {
+        "code": "aetherflight"
+      },
+      {
+        "code": "aethergrowth"
+      },
+      {
+        "code": "aetherecology"
+      }
     ],
     "animations": [
-      { "code": "hurt", "animation": "hurt", "animationSpeed": 1.8, "weight": 10, "blendMode": "AddAverage" },
-      { "code": "die", "animation": "die", "animationSpeed": 1.0, "weight": 10, "blendMode": "Average", "triggeredBy": { "onControls": ["dead"] } },
-      { "code": "fly", "animation": "fly", "animationSpeed": 1.25, "blendMode": "Average", "easeInSpeed": 3, "easeOutSpeed": 3 },
-      { "code": "hover", "animation": "hover", "animationSpeed": 1.0, "blendMode": "Average", "easeInSpeed": 3, "easeOutSpeed": 3, "triggeredBy": { "defaultAnim": true } }
+      {
+        "code": "hurt",
+        "animation": "hurt",
+        "animationSpeed": 1.8,
+        "weight": 10,
+        "blendMode": "AddAverage"
+      },
+      {
+        "code": "die",
+        "animation": "die",
+        "animationSpeed": 1.0,
+        "weight": 10,
+        "blendMode": "Average",
+        "triggeredBy": {
+          "onControls": [
+            "dead"
+          ]
+        }
+      },
+      {
+        "code": "fly",
+        "animation": "fly",
+        "animationSpeed": 1.25,
+        "blendMode": "Average",
+        "easeInSpeed": 3,
+        "easeOutSpeed": 3
+      },
+      {
+        "code": "hover",
+        "animation": "hover",
+        "animationSpeed": 1.0,
+        "blendMode": "Average",
+        "easeInSpeed": 3,
+        "easeOutSpeed": 3,
+        "triggeredBy": {
+          "defaultAnim": true
+        }
+      }
     ]
   },
   "server": {
     "behaviors": [
-      { "code": "repulseagents" },
-      { "code": "controlledphysics" },
-      { "code": "health", "currenthealth": 32, "maxhealth": 32 },
-      { "code": "floatupwhenstuck" },
-      { "code": "breathe" },
-      { "code": "gait" },
-      { "code": "rideable" },
-      { "code": "aetherflight" },
-      { "code": "entitystatetags" }
+      {
+        "code": "repulseagents"
+      },
+      {
+        "code": "controlledphysics"
+      },
+      {
+        "code": "health",
+        "currenthealth": 32,
+        "maxhealth": 32
+      },
+      {
+        "code": "floatupwhenstuck"
+      },
+      {
+        "code": "breathe"
+      },
+      {
+        "code": "gait"
+      },
+      {
+        "code": "rideable"
+      },
+      {
+        "code": "aetherflight"
+      },
+      {
+        "code": "entitystatetags"
+      },
+      {
+        "code": "aethergrowth"
+      },
+      {
+        "code": "aetherecology"
+      }
     ],
     "spawnconditions": {
       "worldgen": {
-        "TriesPerChunk": { "avg": 0.04, "var": 0 },
+        "TriesPerChunk": {
+          "avg": 0.04,
+          "var": 0
+        },
         "tryOnlySurface": true,
-        "groupSize": { "dist": "uniform", "avg": 1, "var": 0 },
-        "insideBlockCodes": ["game:air", "game:tallgrass-*", "game:flower-*", "game:leaves-*"],
+        "groupSize": {
+          "dist": "uniform",
+          "avg": 1,
+          "var": 0
+        },
+        "insideBlockCodes": [
+          "game:air",
+          "game:tallgrass-*",
+          "game:flower-*",
+          "game:leaves-*"
+        ],
         "minTemp": -10,
         "maxTemp": 34,
         "minRain": 0.15,
         "maxRain": 1.0,
-        "companions": ["aetherkin:silkgrub"]
+        "companions": [
+          "aetherkin:silkgrub"
+        ]
       },
       "runtime": {
         "group": "neutral",
         "tryOnlySurface": true,
         "chance": 0.004,
         "maxQuantity": 5,
-        "groupSize": { "dist": "uniform", "avg": 1, "var": 0 },
-        "insideBlockCodes": ["game:air", "game:tallgrass-*", "game:flower-*", "game:leaves-*"],
+        "groupSize": {
+          "dist": "uniform",
+          "avg": 1,
+          "var": 0
+        },
+        "insideBlockCodes": [
+          "game:air",
+          "game:tallgrass-*",
+          "game:flower-*",
+          "game:leaves-*"
+        ],
         "minTemp": -10,
         "maxTemp": 34,
         "minRain": 0.15,
         "maxRain": 1.0,
-        "companions": ["aetherkin:silkgrub"]
+        "companions": [
+          "aetherkin:silkgrub"
+        ]
       }
     }
   },

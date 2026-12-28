@@ -1053,7 +1053,7 @@ def main() -> None:
         build_silkgrub,
     )
     from creatures_land import build_kilndrake, build_mossback, build_tidehound
-    from creatures_sky import build_aurelung, build_lumenmoth, build_prismwyvern
+    from creatures_sky import build_aurelung, build_lumenmoth, build_prismwyvern, build_sovereignwyrm
 
     specs = [
         ("chronofox", build_chronofox()),
@@ -1072,6 +1072,7 @@ def main() -> None:
         ("driftray", build_driftray()),
         ("kelppup", build_kelppup()),
         ("pebbleshell", build_pebbleshell()),
+        ("sovereignwyrm", build_sovereignwyrm()),
     ]
     build_item_icons()
     if not (ROOT / "modicon.png").exists():

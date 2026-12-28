@@ -1,59 +1,189 @@
 {
   "code": "cloudling",
   "class": "Aetherkin.EntityCloudling",
-  "tags": ["animal", "habitat-air", "juvenile", "aetherkin"],
+  "tags": [
+    "animal",
+    "habitat-air",
+    "juvenile",
+    "aetherkin"
+  ],
   "weight": 22,
   "habitat": "Air",
-  "hitboxSize": { "x": 0.75, "y": 0.65 },
-  "deadHitboxSize": { "x": 0.75, "y": 0.35 },
+  "hitboxSize": {
+    "x": 0.75,
+    "y": 0.65
+  },
+  "deadHitboxSize": {
+    "x": 0.75,
+    "y": 0.35
+  },
   "eyeHeight": 0.52,
   "fallDamageMultiplier": 0.0,
   "drops": [],
   "behaviorConfigs": {
-    "controlledphysics": { "stepHeight": 1.2 },
-    "floatupwhenstuck": { "onlyWhenDead": true },
+    "controlledphysics": {
+      "stepHeight": 1.2
+    },
+    "floatupwhenstuck": {
+      "onlyWhenDead": true
+    },
     "aetherflight": {
       "cruiseSpeed": 0.22,
       "wildGlideSpeed": 0.045,
       "ascendSpeed": 0.14,
       "descendSpeed": 0.13,
       "hoverClearance": 3.4
+    },
+    "aethergrowth": {
+      "minSpawnScale": 0.86,
+      "maxSpawnScale": 1.18,
+      "maxScale": 1.28,
+      "growthPerYear": 0.1,
+      "growthPerFeeding": 0.012,
+      "baseLengthBlocks": 1.4,
+      "indeterminate": false
+    },
+    "aetherecology": {
+      "dietKeywords": [
+        "fruit",
+        "honey",
+        "flower",
+        "clearquartz"
+      ],
+      "dietDisplay": "Honey & Mountain Berries",
+      "ascendsTo": "aetherkin:aurelung",
+      "ascendCatalyst": "aetherkin:skyharness",
+      "perkKind": "wind_gift",
+      "circadian": "diurnal",
+      "bondTrustNeeded": 40,
+      "isJuvenile": true,
+      "mountainCoiler": false
     }
   },
   "client": {
     "renderer": "Shape",
-    "shape": { "base": "aetherkin:entity/cloudling" },
-    "textures": { "skin": { "base": "aetherkin:entity/cloudling" } },
+    "shape": {
+      "base": "aetherkin:entity/cloudling"
+    },
+    "textures": {
+      "skin": {
+        "base": "aetherkin:entity/cloudling"
+      }
+    },
     "behaviors": [
-      { "code": "repulseagents" },
-      { "code": "controlledphysics" },
-      { "code": "interpolateposition" },
-      { "code": "floatupwhenstuck" },
-      { "code": "aetherflight" }
+      {
+        "code": "repulseagents"
+      },
+      {
+        "code": "controlledphysics"
+      },
+      {
+        "code": "interpolateposition"
+      },
+      {
+        "code": "floatupwhenstuck"
+      },
+      {
+        "code": "aetherflight"
+      },
+      {
+        "code": "aethergrowth"
+      },
+      {
+        "code": "aetherecology"
+      }
     ],
     "animations": [
-      { "code": "hurt", "animation": "hurt", "animationSpeed": 2.0, "weight": 10, "blendMode": "AddAverage" },
-      { "code": "die", "animation": "die", "animationSpeed": 1.2, "weight": 10, "blendMode": "Average", "triggeredBy": { "onControls": ["dead"] } },
-      { "code": "fly", "animation": "fly", "animationSpeed": 1.3, "blendMode": "Average", "easeInSpeed": 3, "easeOutSpeed": 3 },
-      { "code": "hover", "animation": "hover", "animationSpeed": 1.0, "blendMode": "Average", "easeInSpeed": 3, "easeOutSpeed": 3, "triggeredBy": { "defaultAnim": true } }
+      {
+        "code": "hurt",
+        "animation": "hurt",
+        "animationSpeed": 2.0,
+        "weight": 10,
+        "blendMode": "AddAverage"
+      },
+      {
+        "code": "die",
+        "animation": "die",
+        "animationSpeed": 1.2,
+        "weight": 10,
+        "blendMode": "Average",
+        "triggeredBy": {
+          "onControls": [
+            "dead"
+          ]
+        }
+      },
+      {
+        "code": "fly",
+        "animation": "fly",
+        "animationSpeed": 1.3,
+        "blendMode": "Average",
+        "easeInSpeed": 3,
+        "easeOutSpeed": 3
+      },
+      {
+        "code": "hover",
+        "animation": "hover",
+        "animationSpeed": 1.0,
+        "blendMode": "Average",
+        "easeInSpeed": 3,
+        "easeOutSpeed": 3,
+        "triggeredBy": {
+          "defaultAnim": true
+        }
+      }
     ]
   },
   "server": {
     "behaviors": [
-      { "code": "repulseagents" },
-      { "code": "controlledphysics" },
-      { "code": "health", "currenthealth": 18, "maxhealth": 18 },
-      { "code": "floatupwhenstuck" },
-      { "code": "breathe" },
-      { "code": "aetherflight" },
-      { "code": "entitystatetags" }
+      {
+        "code": "repulseagents"
+      },
+      {
+        "code": "controlledphysics"
+      },
+      {
+        "code": "health",
+        "currenthealth": 18,
+        "maxhealth": 18
+      },
+      {
+        "code": "floatupwhenstuck"
+      },
+      {
+        "code": "breathe"
+      },
+      {
+        "code": "aetherflight"
+      },
+      {
+        "code": "entitystatetags"
+      },
+      {
+        "code": "aethergrowth"
+      },
+      {
+        "code": "aetherecology"
+      }
     ],
     "spawnconditions": {
       "worldgen": {
-        "TriesPerChunk": { "avg": 0.032, "var": 0 },
+        "TriesPerChunk": {
+          "avg": 0.032,
+          "var": 0
+        },
         "tryOnlySurface": true,
-        "groupSize": { "dist": "uniform", "avg": 1, "var": 0 },
-        "insideBlockCodes": ["game:air", "game:tallgrass-*", "game:snowlayer-*", "game:flower-*"],
+        "groupSize": {
+          "dist": "uniform",
+          "avg": 1,
+          "var": 0
+        },
+        "insideBlockCodes": [
+          "game:air",
+          "game:tallgrass-*",
+          "game:snowlayer-*",
+          "game:flower-*"
+        ],
         "minTemp": -25,
         "maxTemp": 34,
         "minRain": 0.05,
@@ -64,8 +194,17 @@
         "tryOnlySurface": true,
         "chance": 0.003,
         "maxQuantity": 4,
-        "groupSize": { "dist": "uniform", "avg": 1, "var": 0 },
-        "insideBlockCodes": ["game:air", "game:tallgrass-*", "game:snowlayer-*", "game:flower-*"],
+        "groupSize": {
+          "dist": "uniform",
+          "avg": 1,
+          "var": 0
+        },
+        "insideBlockCodes": [
+          "game:air",
+          "game:tallgrass-*",
+          "game:snowlayer-*",
+          "game:flower-*"
+        ],
         "minTemp": -25,
         "maxTemp": 34,
         "minRain": 0.05,

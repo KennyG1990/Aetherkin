@@ -669,3 +669,259 @@ def build_lumenmoth() -> dict[str, Any]:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8", newline="\n")
     return doc
+
+
+# ---------------------------------------------------------------------------
+# 17. SOVEREIGN WYRM (Colossal 12-Segment Indeterminate Mountain-Coiler Dragon)
+# ---------------------------------------------------------------------------
+
+def build_sovereignwyrm() -> dict[str, Any]:
+    """Ultra-long 12-segment Eastern storm-serpent built to coil majestically around entire mountain peaks.
+    Base length is ~7.5 blocks at 1.0x scale and grows indeterminately to 2.2x-6.5x (~17 to 49 blocks long!).
+    """
+    atlas = Atlas128("sovereignwyrm_v1")
+    atlas.paint_tile("jade_royal", 0, 0, (88, 186, 174), (24, 84, 88), "scales", accent=(168, 246, 236))
+    atlas.paint_tile("jade_ancient", 1, 0, (48, 128, 126), (16, 52, 62), "scales", accent=(232, 196, 98))
+    atlas.paint_tile("belly_gold", 2, 0, (246, 230, 186), (188, 160, 104), "scales")
+    atlas.paint_tile("antler_gold", 3, 0, (244, 198, 92), (146, 96, 28), "metal")
+    atlas.paint_tile("storm_glow", 4, 0, (176, 254, 250), (54, 206, 224), "glow")
+    atlas.paint_tile("gold_mane", 5, 0, (250, 210, 102), (176, 118, 34), "fur")
+    atlas.paint_tile("eye_sovereign", 6, 0, (255, 232, 112), (218, 118, 16), "eye_dragon")
+    atlas.paint_tile("claw", 7, 0, (112, 86, 52), (42, 32, 20), "metal")
+    atlas.save(ASSETS / "textures" / "entity" / "sovereignwyrm.png")
+
+    wyrm_b = {"north": "jade_royal", "east": "jade_royal", "south": "jade_royal", "west": "jade_royal", "up": "jade_ancient", "down": "belly_gold"}
+
+    def make_crown_antler(side: str, z_pos: float, tilt_x: float) -> dict[str, Any]:
+        return make_box(
+            f"Antler{side}",
+            (3.6, 4.0, z_pos),
+            (5.0, 9.6, z_pos + 1.2),
+            atlas,
+            "antler_gold",
+            pivot=(4.3, 4.2, z_pos + 0.6),
+            rot=(tilt_x, 0.0, 32.0),
+            children=[
+                make_box(f"Antler{side}_Crown", (0.1, 5.2, 0.1), (1.1, 9.4, 1.0), atlas, "antler_gold", pivot=(0.6, 5.4, 0.55), rot=(tilt_x * 0.4, 0.0, 22.0)),
+                make_box(f"Antler{side}_Tine1", (-0.8, 2.2, 0.15), (0.5, 5.2, 0.95), atlas, "antler_gold", pivot=(0.2, 2.4, 0.55), rot=(0.0, 0.0, -34.0)),
+                make_box(f"Antler{side}_Tine2", (-0.6, 4.4, 0.15), (0.5, 7.2, 0.95), atlas, "antler_gold", pivot=(0.2, 4.6, 0.55), rot=(0.0, 0.0, -28.0)),
+            ],
+        )
+
+    def make_whisker(side: str, z_pos: float, sign: int) -> dict[str, Any]:
+        if sign > 0:
+            return make_box(
+                f"Whisker{side}_Base",
+                (-3.4, 0.9, z_pos),
+                (-2.5, 1.7, z_pos + 4.4),
+                atlas,
+                "gold_mane",
+                pivot=(-2.95, 1.3, z_pos + 0.1),
+                rot=(0.0, -24.0, 8.0),
+                children=[
+                    make_box(f"Whisker{side}_Tip", (0.0, -0.05, 4.1), (0.8, 0.65, 8.8), atlas, "gold_mane", pivot=(0.4, 0.3, 4.2), rot=(0.0, -32.0, 6.0)),
+                ],
+            )
+        return make_box(
+            f"Whisker{side}_Base",
+            (-3.4, 0.9, z_pos - 4.4),
+            (-2.5, 1.7, z_pos),
+            atlas,
+            "gold_mane",
+            pivot=(-2.95, 1.3, z_pos - 0.1),
+            rot=(0.0, 24.0, 8.0),
+            children=[
+                make_box(f"Whisker{side}_Tip", (0.0, -0.05, -4.5), (0.8, 0.65, 0.3), atlas, "gold_mane", pivot=(0.4, 0.3, 0.1), rot=(0.0, 32.0, 6.0)),
+            ],
+        )
+
+    def make_leg(name: str, x_pos: float, z_pos: float, sign: int) -> dict[str, Any]:
+        return make_box(
+            name,
+            (x_pos, -1.6, z_pos),
+            (x_pos + 2.6, 2.6, z_pos + 2.2),
+            atlas,
+            "jade_royal",
+            pivot=(x_pos + 1.3, 2.2, z_pos + 1.1),
+            rot=(sign * 24.0, 0.0, 38.0),
+            children=[
+                make_box(f"{name}_Tuft", (2.0, 0.4, 0.2), (6.2, 2.2, 2.0), atlas, "gold_mane", rot=(0.0, 0.0, 14.0)),
+                make_box(f"{name}_Fore", (-0.8, -3.2, 0.2), (1.8, 0.2, 2.0), atlas, "jade_ancient", pivot=(0.6, 0.0, 1.1), rot=(0.0, 0.0, -48.0), children=[
+                    make_box(f"{name}_Claw", (-1.4, -1.2, 0.1), (1.6, 0.4, 1.7), atlas, "claw", rot=(0.0, 0.0, 18.0)),
+                ]),
+            ],
+        )
+
+    head = make_box(
+        "Head",
+        (-6.4, 2.6, -0.5),
+        (1.8, 7.6, 6.1),
+        atlas,
+        wyrm_b,
+        pivot=(1.2, 4.6, 2.8),
+        rot=(0.0, 0.0, 26.0),
+        children=[
+            make_box("Snout", (-4.8, 0.8, 0.9), (0.8, 3.8, 5.7), atlas, wyrm_b),
+            make_box("SnoutCrest", (-5.4, 1.8, 1.3), (-3.8, 4.2, 5.3), atlas, "jade_ancient"),
+            make_box("LowerJaw", (-4.2, -0.3, 1.2), (1.2, 1.2, 5.4), atlas, "belly_gold"),
+            make_box("Beard", (-3.6, -2.6, 1.8), (-0.6, 0.2, 4.8), atlas, "gold_mane", rot=(0.0, 0.0, 20.0)),
+            make_box("BrowL", (-0.8, 3.8, 5.2), (3.4, 5.0, 6.7), atlas, "gold_mane", rot=(10.0, 0.0, -8.0)),
+            make_box("BrowR", (-0.8, 3.8, -0.1), (3.4, 5.0, 1.4), atlas, "gold_mane", rot=(-10.0, 0.0, -8.0)),
+            make_box("EyeL", (0.2, 2.4, 6.05), (2.4, 3.8, 6.75), atlas, "eye_sovereign", glow=235),
+            make_box("EyeR", (0.2, 2.4, -0.15), (2.4, 3.8, 0.55), atlas, "eye_sovereign", glow=235),
+            make_box("HeadMane", (4.2, 1.8, 1.2), (11.2, 6.2, 5.4), atlas, "storm_glow", rot=(0.0, 0.0, -18.0), glow=215),
+            make_crown_antler("L", 4.6, 22.0),
+            make_crown_antler("R", 0.8, -22.0),
+            make_whisker("L", 5.4, +1),
+            make_whisker("R", 1.2, -1),
+        ],
+    )
+
+    neck = make_box(
+        "Neck",
+        (-6.8, 1.6, 1.0),
+        (1.8, 7.8, 6.6),
+        atlas,
+        wyrm_b,
+        pivot=(1.4, 3.0, 3.8),
+        rot=(0.0, 0.0, -28.0),
+        children=[
+            make_box("NeckMane", (4.6, 2.0, 1.8), (9.4, 7.2, 3.8), atlas, "storm_glow", rot=(0.0, 0.0, -14.0), glow=205),
+            head,
+        ],
+    )
+
+    # Build 10 nested undulating serpentine body/tail segments + sweeping luminous storm-plume!
+    # Tapered gradually from thick muscular mid-body (width 7.2) to sleek whipping tail (width 2.4).
+    seg_specs = [
+        # (name, len, h, w, has_hind_legs)
+        ("Seg1",  10.0, 6.2, 7.2, False),
+        ("Seg2",  10.0, 6.0, 6.8, False),
+        ("Seg3",  10.0, 5.8, 6.4, False),
+        ("Seg4",  10.0, 5.4, 6.0, True),
+        ("Seg5",   9.6, 5.0, 5.6, False),
+        ("Seg6",   9.4, 4.6, 5.0, False),
+        ("Seg7",   9.0, 4.2, 4.4, False),
+        ("Seg8",   8.6, 3.8, 3.8, False),
+        ("Seg9",   8.2, 3.4, 3.2, False),
+        ("Seg10",  7.8, 3.0, 2.6, False),
+    ]
+
+    tail_node: dict[str, Any] = make_box(
+        "TailPlume",
+        (7.4, -0.3, -0.2),
+        (17.6, 4.2, 3.0),
+        atlas,
+        "storm_glow",
+        pivot=(7.6, 1.9, 1.4),
+        rot=(0.0, 0.0, 10.0),
+        glow=230,
+        children=[
+            make_box("TailPlumeTip", (9.6, 0.8, 0.4), (17.2, 3.6, 2.6), atlas, "storm_glow", rot=(0.0, 0.0, 16.0), glow=245),
+        ],
+    )
+
+    for idx in range(len(seg_specs) - 1, -1, -1):
+        name, slen, sh, sw, has_legs = seg_specs[idx]
+        if idx == 0:
+            prev_len, prev_h, prev_w = 15.0, 6.6, 7.6
+        else:
+            _, prev_len, prev_h, prev_w, _ = seg_specs[idx - 1]
+        y_off = (prev_h - sh) * 0.45
+        z_off = (prev_w - sw) * 0.5
+        # Sweeping, tapered storm-crest spines + subtle resting serpentine curve
+        fin_h = max(1.6, 3.6 - idx * 0.18)
+        ch: list[dict[str, Any]] = [
+            make_box(
+                f"Fin_{name}",
+                (0.6, sh - 0.8, sw * 0.40),
+                (slen + 0.6, sh + fin_h, sw * 0.60),
+                atlas,
+                "storm_glow",
+                pivot=(1.0, sh - 0.4, sw * 0.50),
+                rot=(0.0, 0.0, -18.0),
+                glow=195 + (idx % 3) * 14,
+            ),
+            tail_node,
+        ]
+        if idx in (1, 5):
+            # Flanking golden cloud-ribbons billowing off the sovereign's shoulders and mid-flanks
+            ch.append(make_box(f"RibbonL_{name}", (1.0, sh * 0.35, sw - 0.2), (slen + 3.2, sh * 0.70, sw + 1.4), atlas, "gold_mane", rot=(16.0, -12.0, -10.0)))
+            ch.append(make_box(f"RibbonR_{name}", (1.0, sh * 0.35, -1.4), (slen + 3.2, sh * 0.70, 0.2), atlas, "gold_mane", rot=(-16.0, 12.0, -10.0)))
+        if has_legs:
+            ch.append(make_leg("LegBL", 2.4, sw - 0.4, +1))
+            ch.append(make_leg("LegBR", 2.4, -1.8, -1))
+        tail_node = make_box(
+            name,
+            (prev_len - 0.8, y_off, z_off),
+            (prev_len - 0.8 + slen, y_off + sh, z_off + sw),
+            atlas,
+            wyrm_b,
+            pivot=(prev_len - 0.4, y_off + sh * 0.5, z_off + sw * 0.5),
+            children=ch,
+        )
+
+    body = make_box(
+        "Body",
+        (-7.4, 9.6, -3.8),
+        (7.6, 16.2, 3.8),
+        atlas,
+        wyrm_b,
+        pivot=(0.1, 12.9, 0.0),
+        attachmentpoints=[
+            {"code": "Center", "posX": "7.5", "posY": "3.3", "posZ": "3.8", "rotationX": "0.0", "rotationY": "0.0", "rotationZ": "0.0"},
+            {"code": "Rider", "posX": "7.5", "posY": "6.8", "posZ": "3.8", "rotationX": "0.0", "rotationY": "0.0", "rotationZ": "0.0"},
+        ],
+        children=[
+            make_box("BodyFin", (1.2, 5.8, 3.1), (15.4, 9.8, 4.5), atlas, "storm_glow", pivot=(2.0, 6.2, 3.8), rot=(0.0, 0.0, -18.0), glow=215),
+            make_box("ShoulderManeL", (1.2, 2.4, 7.2), (10.2, 5.4, 9.0), atlas, "gold_mane", rot=(18.0, -14.0, -12.0)),
+            make_box("ShoulderManeR", (1.2, 2.4, -1.4), (10.2, 5.4, 0.4), atlas, "gold_mane", rot=(-18.0, 14.0, -12.0)),
+            make_leg("LegFL", 2.4, 6.2, +1),
+            make_leg("LegFR", 2.4, -0.8, -1),
+            neck,
+            tail_node,
+        ],
+    )
+
+    # Smooth traveling S-wave across all 10 serpentine body segments!
+    def wave_frame(phase_deg: float, amp_y: float, amp_z: float, bob_y: float) -> dict[str, dict[str, float]]:
+        import math
+        d: dict[str, dict[str, float]] = {
+            "Body": kf(oy=bob_y, rz=math.sin(math.radians(phase_deg)) * 3.5),
+            "Neck": kf(rz=-math.sin(math.radians(phase_deg)) * 4.0),
+        }
+        for i in range(1, 11):
+            a = math.radians(phase_deg - i * 38.0)
+            d[f"Seg{i}"] = kf(ry=math.sin(a) * amp_y, rz=math.cos(a) * amp_z)
+        d["TailPlume"] = kf(ry=math.sin(math.radians(phase_deg - 420.0)) * (amp_y * 1.15))
+        return d
+
+    animations = [
+        make_anim("hover", 64, [
+            (0,  wave_frame(0,   12.0, 6.0,  0.0)),
+            (16, wave_frame(90,  12.0, 6.0,  1.0)),
+            (32, wave_frame(180, 12.0, 6.0,  0.2)),
+            (48, wave_frame(270, 12.0, 6.0, -0.8)),
+        ]),
+        make_anim("fly", 40, [
+            (0,  wave_frame(0,   16.0, 8.5, -0.3)),
+            (10, wave_frame(90,  16.0, 8.5,  1.2)),
+            (20, wave_frame(180, 16.0, 8.5,  0.3)),
+            (30, wave_frame(270, 16.0, 8.5, -0.9)),
+        ]),
+        make_anim("hurt", 12, [
+            (0, {"Body": kf()}),
+            (5, {"Body": kf(oy=1.0, rz=-12.0)}),
+            (11, {"Body": kf()}),
+        ], on_end="Stop"),
+        make_anim("die", 18, [
+            (0, {"Body": kf()}),
+            (16, {"Body": kf(oy=-8.0, rx=95.0)}),
+        ], on_end="Hold"),
+    ]
+
+    doc = make_shape_doc("aetherkin", "sovereignwyrm", [body], animations)
+    out = ASSETS / "shapes" / "entity" / "sovereignwyrm.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8", newline="\n")
+    return doc

@@ -20,18 +20,19 @@ namespace Aetherkin
 
         public override void Start(ICoreAPI api)
         {
-            // Stage II Adults & Sky Mounts (9 total including Glimmerkit)
+            // Stage II Adults & Sky Mounts + Colossal Sovereign Wyrm
             api.RegisterEntity("Aetherkin.EntityChronofox", typeof(EntityChronofox));
             api.RegisterEntity("Aetherkin.EntityGlimmerkit", typeof(EntityGlimmerkit));
             api.RegisterEntity("Aetherkin.EntityGalewingManta", typeof(EntityGalewingManta));
             api.RegisterEntity("Aetherkin.EntityAurelung", typeof(EntityAurelung));
+            api.RegisterEntity("Aetherkin.EntitySovereignWyrm", typeof(EntitySovereignWyrm));
             api.RegisterEntity("Aetherkin.EntityPrismWyvern", typeof(EntityPrismWyvern));
             api.RegisterEntity("Aetherkin.EntityLumenmoth", typeof(EntityLumenmoth));
             api.RegisterEntity("Aetherkin.EntityKilnDrake", typeof(EntityKilnDrake));
             api.RegisterEntity("Aetherkin.EntityTidehound", typeof(EntityTidehound));
             api.RegisterEntity("Aetherkin.EntityMossback", typeof(EntityMossback));
 
-            // Stage I Juveniles completing all 8 evolution lines (16 total creatures)
+            // Stage I Juveniles completing all 8 evolution lines (17 total creatures)
             api.RegisterEntity("Aetherkin.EntityCloudling", typeof(EntityCloudling));
             api.RegisterEntity("Aetherkin.EntityQuartzHatchling", typeof(EntityQuartzHatchling));
             api.RegisterEntity("Aetherkin.EntityCinderNewt", typeof(EntityCinderNewt));
@@ -41,7 +42,9 @@ namespace Aetherkin
             api.RegisterEntity("Aetherkin.EntityPebbleShell", typeof(EntityPebbleShell));
 
             api.RegisterEntityBehaviorClass("aetherflight", typeof(EntityBehaviorAetherFlight));
-            api.Logger.Notification("[aetherkin] Registered 16 Aetherkin creatures (8 full Stage I -> Stage II lines) on {0}.", api.Side);
+            api.RegisterEntityBehaviorClass("aethergrowth", typeof(EntityBehaviorAetherGrowth));
+            api.RegisterEntityBehaviorClass("aetherecology", typeof(EntityBehaviorAetherEcology));
+            api.Logger.Notification("[aetherkin] Registered 17 Aetherkin creatures + dynamic growth, ecology & flight behaviors on {0}.", api.Side);
         }
 
         public override void StartServerSide(ICoreServerAPI api)

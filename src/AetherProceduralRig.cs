@@ -148,19 +148,24 @@ namespace Aetherkin
         {
             float parentLagY = 0f;
             float parentLagZ = 0f;
+            bool longSerpent = Links.Length >= 8;
+            float maxYaw = longSerpent ? 22f : 38f;
+            float maxPitch = longSerpent ? 16f : 30f;
+            float phaseStep = longSerpent ? 0.58f : 0.85f;
+
             for (int i = 0; i < Links.Length; i++)
             {
                 var link = Links[i];
                 if (link == null) continue;
 
-                float idxFactor = 1f + i * 0.32f;
-                float wavePhase = time * SwayFreqHz * (2f * (float)Math.PI) + PhaseOffset - i * 0.85f;
-                float swayY = (float)Math.Sin(wavePhase) * SwayAmpDeg * idxFactor * (1f + speedRatio * 0.4f);
+                float idxFactor = Math.Min(2.45f, 1f + i * (longSerpent ? 0.16f : 0.32f));
+                float wavePhase = time * SwayFreqHz * (2f * (float)Math.PI) + PhaseOffset - i * phaseStep;
+                float swayY = (float)Math.Sin(wavePhase) * SwayAmpDeg * idxFactor * (1f + speedRatio * 0.35f);
                 float swayZ = (float)Math.Cos(wavePhase * 0.8f) * (SwayAmpDeg * 0.42f) * idxFactor;
 
                 // Chain lags behind body turnRate & acceleration, cascading progressively down each link.
-                float targetY = GameMath.Clamp(-turnRateDegPerSec * YawDragGain * idxFactor + parentLagY * 0.45f + swayY, -38f, 38f);
-                float targetZ = GameMath.Clamp(-fwdAccel * PitchDragGain * idxFactor - vertVel * 18f * idxFactor + parentLagZ * 0.35f + swayZ, -30f, 30f);
+                float targetY = GameMath.Clamp(-turnRateDegPerSec * YawDragGain * idxFactor + parentLagY * 0.42f + swayY, -maxYaw, maxYaw);
+                float targetZ = GameMath.Clamp(-fwdAccel * PitchDragGain * idxFactor - vertVel * (longSerpent ? 10f : 18f) * idxFactor + parentLagZ * 0.32f + swayZ, -maxPitch, maxPitch);
 
                 link.Drive(0f, targetY, targetZ, dt);
                 parentLagY = link.TargetY.Value;
@@ -260,6 +265,31 @@ namespace Aetherkin
             {
                 new[] { "TailL_Base", "TailL_Tip" },
                 new[] { "TailR_Base", "TailR_Tip" },
+            },
+        };
+
+        public static AetherRigProfile SovereignWyrm() => new()
+        {
+            IsFlyer = true,
+            AlignToTerrainSlope = false,
+            SpineTurnGain = 0.22f,
+            BankRollGain = 0.42f,
+            MaxBankDeg = 32f,
+            BreathAmpDeg = 1.2f,
+            BreathFreqHz = 0.26f,
+            GazeRangeBlocks = 28f,
+            AbdomenBone = null,
+            LeftEarBone = null,
+            RightEarBone = null,
+            CollarBone = null,
+            TailChains = new[]
+            {
+                new[] { "Seg1", "Seg2", "Seg3", "Seg4", "Seg5", "Seg6", "Seg7", "Seg8", "Seg9", "Seg10", "TailPlume" },
+            },
+            HeadChains = new[]
+            {
+                new[] { "WhiskerL_Base", "WhiskerL_Tip" },
+                new[] { "WhiskerR_Base", "WhiskerR_Tip" },
             },
         };
 
@@ -636,15 +666,21 @@ namespace Aetherkin
 
             for (int c = 0; c < profile.TailChains.Length; c++)
             {
-                var links = BindArray(profile.TailChains[c], baseFreq: 3.3f, freqDrop: 0.35f, baseDamp: 0.58f);
+                bool longSerpent = profile.TailChains[c].Length >= 8;
+                var links = BindArray(
+                    profile.TailChains[c],
+                    baseFreq: longSerpent ? 2.3f : 3.3f,
+                    freqDrop: longSerpent ? 0.08f : 0.35f,
+                    baseDamp: longSerpent ? 0.68f : 0.58f
+                );
                 if (links.Length > 0)
                 {
                     tailChains.Add(new ProceduralSpringChain(
                         links,
-                        yawDragGain: profile.IsFlyer ? 0.32f : 0.42f,
-                        pitchDragGain: profile.IsFlyer ? 0.22f : 0.28f,
-                        swayAmpDeg: profile.IsFlyer ? 4.2f : 5.0f,
-                        swayFreqHz: profile.IsFlyer ? 0.52f : 0.68f,
+                        yawDragGain: longSerpent ? 0.20f : (profile.IsFlyer ? 0.32f : 0.42f),
+                        pitchDragGain: longSerpent ? 0.14f : (profile.IsFlyer ? 0.22f : 0.28f),
+                        swayAmpDeg: longSerpent ? 3.5f : (profile.IsFlyer ? 4.2f : 5.0f),
+                        swayFreqHz: longSerpent ? 0.34f : (profile.IsFlyer ? 0.52f : 0.68f),
                         phaseOffset: c * (float)Math.PI * 0.85f
                     ));
                 }

@@ -38,6 +38,12 @@ PAGE_MAP: dict[str, tuple[str, str | None]] = {
     ),
     "templates/FAUNA_TEMPLATE.md": ("Fauna-Template", None),
     "templates/FLORA_TEMPLATE.md": ("Flora-Template", None),
+    # --- Stage III Ancient Colossus (1) ---
+    "fauna/sovereign-wyrm.md": (
+        "Sovereign-Wyrm",
+        f"| In-Game Mountain-Coiler (VS 1.22 Natural Spawn) | 70-Cuboid 3D Model Render |\n|---|---|\n"
+        f"| ![Sovereign Wyrm In-Game]({RAW_BASE}/ingame-sovereignwyrm.png) | ![Sovereign Wyrm 3D Render]({RAW_BASE}/render-sovereignwyrm.png) |\n",
+    ),
     # --- Stage II Adults & Sky Mounts (8) ---
     "fauna/chronofox.md": (
         "Chronofox",
@@ -191,6 +197,9 @@ def build_sidebar() -> str:
 - **[Home & Registry]({WIKI_BASE}/Home)**
 - **[World Lore]({WIKI_BASE}/World-Lore)**
 - **[Kin & Craft Integration]({WIKI_BASE}/Society-Integration)**
+
+### Ancient Colossus (Stage III)
+- **[Sovereign Wyrm]({WIKI_BASE}/Sovereign-Wyrm)** *(Mountain-Coiler)*
 
 ### Sky Mounts (Stage II)
 - **[Aurelung]({WIKI_BASE}/Aurelung)** ← [Cloudling]({WIKI_BASE}/Cloudling)

@@ -101,7 +101,8 @@
         "minTemp": -10,
         "maxTemp": 34,
         "minRain": 0.15,
-        "maxRain": 1.0
+        "maxRain": 1.0,
+        "companions": ["aetherkin:silkgrub"]
       },
       "runtime": {
         "group": "neutral",
@@ -113,7 +114,8 @@
         "minTemp": -10,
         "maxTemp": 34,
         "minRain": 0.15,
-        "maxRain": 1.0
+        "maxRain": 1.0,
+        "companions": ["aetherkin:silkgrub"]
       }
     }
   },

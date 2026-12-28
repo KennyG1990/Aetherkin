@@ -101,7 +101,8 @@
         "minTemp": -22,
         "maxTemp": 34,
         "minRain": 0.0,
-        "maxRain": 1.0
+        "maxRain": 1.0,
+        "companions": ["aetherkin:quartzhatchling"]
       },
       "runtime": {
         "group": "neutral",
@@ -113,7 +114,8 @@
         "minTemp": -22,
         "maxTemp": 34,
         "minRain": 0.0,
-        "maxRain": 1.0
+        "maxRain": 1.0,
+        "companions": ["aetherkin:quartzhatchling"]
       }
     }
   },

@@ -1,0 +1,12 @@
+{
+  "trade": "prismwright",
+  "name": "prism wright",
+  "doing": "tuning resonance prisms",
+  "skill": "glass",
+  "makes": [
+    { "code": "resonanceprism-copper", "keep": 4 },
+    { "code": "resonanceprism-brass", "keep": 2 },
+    { "code": "temporalcollar", "keep": 2 },
+    { "code": "skyharness", "keep": 1 }
+  ]
+}

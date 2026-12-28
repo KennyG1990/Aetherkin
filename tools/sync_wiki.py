@@ -23,7 +23,6 @@ WIKI_BASE = f"https://github.com/{REPO}/wiki"
 ROOT = Path(__file__).resolve().parent.parent
 COMPENDIUM = ROOT / "compendium"
 
-# Map compendium relative path -> (Wiki page stem, optional banner markdown inserted under H1)
 PAGE_MAP: dict[str, tuple[str, str | None]] = {
     "INDEX.md": (
         "Home",
@@ -33,14 +32,13 @@ PAGE_MAP: dict[str, tuple[str, str | None]] = {
         "World-Lore",
         f"![Aetherkin World Key Art]({RAW_BASE}/concept-world-key-art.jpg)\n",
     ),
+    "SOCIETY_INTEGRATION.md": (
+        "Society-Integration",
+        f"![Aetherkin Hero Banner]({RAW_BASE}/aetherkin-banner.jpg)\n",
+    ),
     "templates/FAUNA_TEMPLATE.md": ("Fauna-Template", None),
     "templates/FLORA_TEMPLATE.md": ("Flora-Template", None),
-    # --- Bestiary (9 Live Fauna) ---
-    "fauna/glimmerkit.md": (
-        "Glimmerkit",
-        f"| 3D Model Render | Twilight Bioluminescence |\n|---|---|\n"
-        f"| ![Glimmerkit 3D Render]({RAW_BASE}/render-glimmerkit.png) | ![Twilight Glow]({RAW_BASE}/render-twilight-glow.png) |\n",
-    ),
+    # --- Stage II Adults & Sky Mounts (8) ---
     "fauna/chronofox.md": (
         "Chronofox",
         f"| In-Game (VS 1.22 Natural Spawn) | 3D Model Render |\n|---|---|\n"
@@ -80,6 +78,47 @@ PAGE_MAP: dict[str, tuple[str, str | None]] = {
         "Mossback",
         f"| In-Game (VS 1.22 Natural Spawn) | 3D Model Render |\n|---|---|\n"
         f"| ![Mossback In-Game]({RAW_BASE}/ingame-mossback.png) | ![Mossback 3D Render]({RAW_BASE}/render-mossback.png) |\n",
+    ),
+    # --- Stage I Juveniles (8) ---
+    "fauna/glimmerkit.md": (
+        "Glimmerkit",
+        f"| 3D Model Render | Twilight Bioluminescence |\n|---|---|\n"
+        f"| ![Glimmerkit 3D Render]({RAW_BASE}/render-glimmerkit.png) | ![Twilight Glow]({RAW_BASE}/render-twilight-glow.png) |\n",
+    ),
+    "fauna/cloudling.md": (
+        "Cloudling",
+        f"| In-Game (VS 1.22 Natural Spawn) | 3D Model Render |\n|---|---|\n"
+        f"| ![Cloudling In-Game]({RAW_BASE}/ingame-cloudling.png) | ![Cloudling 3D Render]({RAW_BASE}/render-cloudling.png) |\n",
+    ),
+    "fauna/quartz-hatchling.md": (
+        "Quartz-Hatchling",
+        f"| In-Game (VS 1.22 Natural Spawn) | 3D Model Render |\n|---|---|\n"
+        f"| ![Quartz Hatchling In-Game]({RAW_BASE}/ingame-quartzhatchling.png) | ![Quartz Hatchling 3D Render]({RAW_BASE}/render-quartzhatchling.png) |\n",
+    ),
+    "fauna/cinder-newt.md": (
+        "Cinder-Newt",
+        f"| In-Game (VS 1.22 Natural Spawn) | 3D Model Render |\n|---|---|\n"
+        f"| ![Cinder Newt In-Game]({RAW_BASE}/ingame-cindernewt.png) | ![Cinder Newt 3D Render]({RAW_BASE}/render-cindernewt.png) |\n",
+    ),
+    "fauna/silkgrub.md": (
+        "Silkgrub",
+        f"| 3D Model Render | Concept Art |\n|---|---|\n"
+        f"| ![Silkgrub 3D Render]({RAW_BASE}/render-silkgrub.png) | ![Sky Mounts Concept]({RAW_BASE}/concept-sky-mounts.jpg) |\n",
+    ),
+    "fauna/drift-ray.md": (
+        "Drift-Ray",
+        f"| In-Game (VS 1.22 Natural Spawn) | 3D Model Render |\n|---|---|\n"
+        f"| ![Drift Ray In-Game]({RAW_BASE}/ingame-driftray.png) | ![Drift Ray 3D Render]({RAW_BASE}/render-driftray.png) |\n",
+    ),
+    "fauna/kelp-pup.md": (
+        "Kelp-Pup",
+        f"| In-Game (VS 1.22 Natural Spawn) | 3D Model Render |\n|---|---|\n"
+        f"| ![Kelp Pup In-Game]({RAW_BASE}/ingame-kelppup.png) | ![Kelp Pup 3D Render]({RAW_BASE}/render-kelppup.png) |\n",
+    ),
+    "fauna/pebble-shell.md": (
+        "Pebble-Shell",
+        f"| In-Game (VS 1.22 Natural Spawn) | 3D Model Render |\n|---|---|\n"
+        f"| ![Pebble Shell In-Game]({RAW_BASE}/ingame-pebbleshell.png) | ![Pebble Shell 3D Render]({RAW_BASE}/render-pebbleshell.png) |\n",
     ),
     # --- Herbarium (5 Symbiotic Flora) ---
     "flora/aetherbloom.md": (
@@ -151,19 +190,19 @@ def build_sidebar() -> str:
 ### Aetherkin Encyclopedia
 - **[Home & Registry]({WIKI_BASE}/Home)**
 - **[World Lore]({WIKI_BASE}/World-Lore)**
+- **[Kin & Craft Integration]({WIKI_BASE}/Society-Integration)**
 
-### Sky Mounts (Rideable)
-- **[Aurelung]({WIKI_BASE}/Aurelung)** *(Zephyr / Storm)*
-- **[Prism Wyvern]({WIKI_BASE}/Prism-Wyvern)** *(Temporal / Quartz)*
-- **[Galewing Manta]({WIKI_BASE}/Galewing-Manta)** *(Zephyr / Coastal)*
-- **[Lumenmoth]({WIKI_BASE}/Lumenmoth)** *(Lumen / Sylvan)*
+### Sky Mounts (Stage II)
+- **[Aurelung]({WIKI_BASE}/Aurelung)** ← [Cloudling]({WIKI_BASE}/Cloudling)
+- **[Prism Wyvern]({WIKI_BASE}/Prism-Wyvern)** ← [Quartz Hatchling]({WIKI_BASE}/Quartz-Hatchling)
+- **[Galewing Manta]({WIKI_BASE}/Galewing-Manta)** ← [Drift Ray]({WIKI_BASE}/Drift-Ray)
+- **[Lumenmoth]({WIKI_BASE}/Lumenmoth)** ← [Silkgrub]({WIKI_BASE}/Silkgrub)
 
-### Companions & Guardians
-- **[Glimmerkit]({WIKI_BASE}/Glimmerkit)** *(Stage I Starter)*
-- **[Chronofox]({WIKI_BASE}/Chronofox)** *(Stage II Temporal)*
-- **[Kiln Drake]({WIKI_BASE}/Kiln-Drake)** *(Pyroclastic Forge)*
-- **[Tidehound]({WIKI_BASE}/Tidehound)** *(Tidal / Coastal)*
-- **[Mossback]({WIKI_BASE}/Mossback)** *(Living Garden)*
+### Companions & Guardians (Stage II)
+- **[Chronofox]({WIKI_BASE}/Chronofox)** ← [Glimmerkit]({WIKI_BASE}/Glimmerkit)
+- **[Kiln Drake]({WIKI_BASE}/Kiln-Drake)** ← [Cinder Newt]({WIKI_BASE}/Cinder-Newt)
+- **[Tidehound]({WIKI_BASE}/Tidehound)** ← [Kelp Pup]({WIKI_BASE}/Kelp-Pup)
+- **[Mossback]({WIKI_BASE}/Mossback)** ← [Pebble Shell]({WIKI_BASE}/Pebble-Shell)
 
 ### Herbarium (Flora)
 - **[Aetherbloom]({WIKI_BASE}/Aetherbloom)** *(Temporal)*
@@ -172,13 +211,9 @@ def build_sidebar() -> str:
 - **[Cinderwort]({WIKI_BASE}/Cinderwort)** *(Pyroclastic)*
 - **[Cloudspire Reed]({WIKI_BASE}/Cloudspire-Reed)** *(Zephyr / Storm)*
 
-### Encyclopedia Standards
-- **[Fauna Entry Template]({WIKI_BASE}/Fauna-Template)**
-- **[Flora Entry Template]({WIKI_BASE}/Flora-Template)**
-
-### Repository
-- **[Source Code & Releases](https://github.com/{REPO})**
-- **[North Star](https://github.com/{REPO}/blob/main/docs/NORTH-STAR.md)**
+### Standards & Repo
+- **[Fauna Template]({WIKI_BASE}/Fauna-Template)** · **[Flora Template]({WIKI_BASE}/Flora-Template)**
+- **[Source Code](https://github.com/{REPO})** · **[North Star](https://github.com/{REPO}/blob/main/docs/NORTH-STAR.md)**
 """
 
 

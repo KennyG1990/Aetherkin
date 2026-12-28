@@ -111,7 +111,8 @@
         "minTemp": -20,
         "maxTemp": 38,
         "minRain": 0.0,
-        "maxRain": 1.0
+        "maxRain": 1.0,
+        "companions": ["aetherkin:driftray"]
       },
       "runtime": {
         "group": "neutral",
@@ -123,7 +124,8 @@
         "minTemp": -20,
         "maxTemp": 38,
         "minRain": 0.0,
-        "maxRain": 1.0
+        "maxRain": 1.0,
+        "companions": ["aetherkin:driftray"]
       }
     }
   },

@@ -63,7 +63,8 @@
         "minTemp": -15,
         "maxTemp": 36,
         "minRain": 0.10,
-        "maxRain": 1.0
+        "maxRain": 1.0,
+        "companions": ["aetherkin:kelppup"]
       },
       "runtime": {
         "group": "neutral",
@@ -75,7 +76,8 @@
         "minTemp": -15,
         "maxTemp": 36,
         "minRain": 0.10,
-        "maxRain": 1.0
+        "maxRain": 1.0,
+        "companions": ["aetherkin:kelppup"]
       }
     }
   },

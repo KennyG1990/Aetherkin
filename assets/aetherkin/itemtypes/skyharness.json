@@ -1,0 +1,9 @@
+{
+  "code": "skyharness",
+  "maxstacksize": 4,
+  "creativeinventory": { "general": ["*"], "items": ["*"], "aetherkin": ["*"] },
+  "textures": {
+    "all": { "base": "aetherkin:item/skyharness" }
+  },
+  "materialDensity": 1200
+}

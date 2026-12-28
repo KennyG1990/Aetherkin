@@ -1,0 +1,51 @@
+[
+  {
+    "ingredientPattern": "_H_,MQM,_W_",
+    "width": 3,
+    "height": 3,
+    "ingredients": {
+      "H": { "type": "item", "tags": ["tool-hammer"], "isTool": true, "toolDurabilityCost": 4 },
+      "M": { "type": "item", "code": "game:ingot-copper" },
+      "Q": { "type": "item", "code": "game:clearquartz" },
+      "W": { "type": "item", "code": "game:beeswax" }
+    },
+    "output": { "type": "item", "code": "resonanceprism-copper", "quantity": 1 }
+  },
+  {
+    "ingredientPattern": "_H_,MQM,_W_",
+    "width": 3,
+    "height": 3,
+    "ingredients": {
+      "H": { "type": "item", "tags": ["tool-hammer"], "isTool": true, "toolDurabilityCost": 5 },
+      "M": { "type": "item", "code": "game:ingot-brass" },
+      "Q": { "type": "item", "code": "game:clearquartz", "quantity": 2 },
+      "W": { "type": "item", "code": "game:beeswax" }
+    },
+    "output": { "type": "item", "code": "resonanceprism-brass", "quantity": 1 }
+  },
+  {
+    "ingredientPattern": "KLB,_Q_",
+    "width": 3,
+    "height": 2,
+    "ingredients": {
+      "K": { "type": "item", "tags": ["tool-knife"], "isTool": true, "toolDurabilityCost": 2 },
+      "L": { "type": "item", "code": "game:leather-normal-*" },
+      "B": { "type": "item", "code": "game:ingot-brass" },
+      "Q": { "type": "item", "code": "game:clearquartz" }
+    },
+    "output": { "type": "item", "code": "temporalcollar", "quantity": 1 }
+  },
+  {
+    "ingredientPattern": "KLB,TFT",
+    "width": 3,
+    "height": 2,
+    "ingredients": {
+      "K": { "type": "item", "tags": ["tool-knife"], "isTool": true, "toolDurabilityCost": 3 },
+      "L": { "type": "item", "code": "game:leather-normal-*", "quantity": 2 },
+      "B": { "type": "item", "code": "game:ingot-brass" },
+      "T": { "type": "item", "code": "game:flaxtwine", "quantity": 2 },
+      "F": { "type": "item", "code": "game:fat" }
+    },
+    "output": { "type": "item", "code": "skyharness", "quantity": 1 }
+  }
+]

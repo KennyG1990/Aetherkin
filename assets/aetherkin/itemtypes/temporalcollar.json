@@ -1,0 +1,9 @@
+{
+  "code": "temporalcollar",
+  "maxstacksize": 4,
+  "creativeinventory": { "general": ["*"], "items": ["*"], "aetherkin": ["*"] },
+  "textures": {
+    "all": { "base": "aetherkin:item/temporalcollar" }
+  },
+  "materialDensity": 1800
+}

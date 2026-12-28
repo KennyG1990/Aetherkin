@@ -1042,6 +1042,16 @@ def count_elements(elems: list[dict[str, Any]]) -> int:
 
 
 def main() -> None:
+    from creatures_juveniles import (
+        build_cindernewt,
+        build_cloudling,
+        build_driftray,
+        build_item_icons,
+        build_kelppup,
+        build_pebbleshell,
+        build_quartzhatchling,
+        build_silkgrub,
+    )
     from creatures_land import build_kilndrake, build_mossback, build_tidehound
     from creatures_sky import build_aurelung, build_lumenmoth, build_prismwyvern
 
@@ -1055,11 +1065,19 @@ def main() -> None:
         ("kilndrake", build_kilndrake()),
         ("tidehound", build_tidehound()),
         ("mossback", build_mossback()),
+        ("cloudling", build_cloudling()),
+        ("quartzhatchling", build_quartzhatchling()),
+        ("cindernewt", build_cindernewt()),
+        ("silkgrub", build_silkgrub()),
+        ("driftray", build_driftray()),
+        ("kelppup", build_kelppup()),
+        ("pebbleshell", build_pebbleshell()),
     ]
+    build_item_icons()
     if not (ROOT / "modicon.png").exists():
         build_modicon()
     for name, doc in specs:
-        print(f"{name:14s} {count_elements(doc['elements']):3d} cuboids, {len(doc['animations'])} animations")
+        print(f"{name:16s} {count_elements(doc['elements']):3d} cuboids, {len(doc['animations'])} animations")
 
 
 if __name__ == "__main__":

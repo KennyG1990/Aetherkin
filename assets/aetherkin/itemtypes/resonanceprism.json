@@ -1,0 +1,12 @@
+{
+  "code": "resonanceprism",
+  "variantgroups": [
+    { "code": "metal", "states": ["copper", "brass"] }
+  ],
+  "maxstacksize": 8,
+  "creativeinventory": { "general": ["*"], "items": ["*"], "aetherkin": ["*"] },
+  "textures": {
+    "all": { "base": "aetherkin:item/resonanceprism-{metal}" }
+  },
+  "materialDensity": 2400
+}

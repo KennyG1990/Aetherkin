@@ -65,7 +65,8 @@
         "minTemp": -12,
         "maxTemp": 34,
         "minRain": 0.15,
-        "maxRain": 1.0
+        "maxRain": 1.0,
+        "companions": ["aetherkin:pebbleshell"]
       },
       "runtime": {
         "group": "neutral",
@@ -77,7 +78,8 @@
         "minTemp": -12,
         "maxTemp": 34,
         "minRain": 0.15,
-        "maxRain": 1.0
+        "maxRain": 1.0,
+        "companions": ["aetherkin:pebbleshell"]
       }
     }
   },

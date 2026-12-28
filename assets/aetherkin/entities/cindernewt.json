@@ -1,0 +1,79 @@
+{
+  "code": "cindernewt",
+  "class": "Aetherkin.EntityCinderNewt",
+  "tags": ["animal", "habitat-land", "juvenile", "aetherkin"],
+  "weight": 9,
+  "hitboxSize": { "x": 0.62, "y": 0.42 },
+  "deadHitboxSize": { "x": 0.62, "y": 0.22 },
+  "eyeHeight": 0.34,
+  "drops": [],
+  "client": {
+    "renderer": "Shape",
+    "shape": { "base": "aetherkin:entity/cindernewt" },
+    "textures": { "skin": { "base": "aetherkin:entity/cindernewt" } },
+    "behaviors": [
+      { "code": "repulseagents" },
+      { "code": "controlledphysics", "stepHeight": 1.1251 },
+      { "code": "interpolateposition" },
+      { "code": "floatupwhenstuck", "onlyWhenDead": true }
+    ],
+    "animations": [
+      { "code": "hurt", "animation": "hurt", "animationSpeed": 2.0, "weight": 10, "blendMode": "AddAverage" },
+      { "code": "die", "animation": "die", "animationSpeed": 1.2, "weight": 10, "blendMode": "Average", "triggeredBy": { "onControls": ["dead"] } },
+      { "code": "walk", "animation": "walk", "animationSpeed": 1.6, "blendMode": "Average", "easeOutSpeed": 4 },
+      { "code": "run", "animation": "run", "animationSpeed": 1.9, "blendMode": "Average", "easeOutSpeed": 4 },
+      { "code": "sit", "animation": "sit", "blendMode": "Average", "easeInSpeed": 4, "easeOutSpeed": 4 },
+      { "code": "idle", "animation": "idle", "blendMode": "AddAverage", "easeOutSpeed": 4, "triggeredBy": { "defaultAnim": true } }
+    ]
+  },
+  "server": {
+    "behaviors": [
+      { "code": "repulseagents" },
+      { "code": "controlledphysics", "stepHeight": 1.1251 },
+      { "code": "health", "currenthealth": 15, "maxhealth": 15 },
+      { "code": "floatupwhenstuck", "onlyWhenDead": true },
+      { "code": "breathe" },
+      {
+        "code": "taskai",
+        "aiCreatureType": "LandCreature",
+        "aitasks": [
+          { "code": "getoutofwater", "priority": 1.8, "movespeed": 0.017, "animation": "walk", "animationSpeed": 1.8 },
+          { "code": "wander", "priority": 1.0, "movespeed": 0.007, "animation": "walk", "animationSpeed": 1.6 },
+          { "code": "idle", "priority": 0.9, "minduration": 4000, "maxduration": 12000, "mincooldown": 4000, "maxcooldown": 14000, "animation": "sit" },
+          { "code": "lookaround", "priority": 0.5 }
+        ]
+      },
+      { "code": "pettable", "minGeneration": 0 },
+      { "code": "entitystatetags" }
+    ],
+    "spawnconditions": {
+      "worldgen": {
+        "TriesPerChunk": { "avg": 0.038, "var": 0 },
+        "tryOnlySurface": true,
+        "groupSize": { "dist": "uniform", "avg": 1.2, "var": 1 },
+        "insideBlockCodes": ["game:air", "game:tallgrass-*", "game:flower-*", "game:snowlayer-*"],
+        "minTemp": -5,
+        "maxTemp": 48,
+        "minRain": 0.0,
+        "maxRain": 0.85
+      },
+      "runtime": {
+        "group": "neutral",
+        "tryOnlySurface": true,
+        "chance": 0.0035,
+        "maxQuantity": 5,
+        "groupSize": { "dist": "uniform", "avg": 1, "var": 0 },
+        "insideBlockCodes": ["game:air", "game:tallgrass-*", "game:flower-*", "game:snowlayer-*"],
+        "minTemp": -5,
+        "maxTemp": 48,
+        "minRain": 0.0,
+        "maxRain": 0.85
+      }
+    }
+  },
+  "sounds": {
+    "hurt": "game:creature/fox/hurt",
+    "death": "game:creature/fox/die"
+  },
+  "idleSoundChance": 0.0
+}

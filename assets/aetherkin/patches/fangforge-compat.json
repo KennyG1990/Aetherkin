@@ -530,5 +530,196 @@
         "modid": "fangforge"
       }
     ]
+  },
+  {
+    "file": "aetherkin:itemtypes/materials/fox.json",
+    "op": "add",
+    "path": "/behaviorsByType",
+    "value": {
+      "@.*(heartstone)$": [
+        {
+          "name": "fangforgetrophy"
+        }
+      ]
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:itemtypes/materials/kiln.json",
+    "op": "add",
+    "path": "/behaviorsByType",
+    "value": {
+      "@.*(hearthruby)$": [
+        {
+          "name": "fangforgetrophy"
+        }
+      ]
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:itemtypes/materials/manta.json",
+    "op": "add",
+    "path": "/behaviorsByType",
+    "value": {
+      "@.*(skypearl)$": [
+        {
+          "name": "fangforgetrophy"
+        }
+      ]
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:itemtypes/materials/moss.json",
+    "op": "add",
+    "path": "/behaviorsByType",
+    "value": {
+      "@.*(heartgem)$": [
+        {
+          "name": "fangforgetrophy"
+        }
+      ]
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:itemtypes/materials/moth.json",
+    "op": "add",
+    "path": "/behaviorsByType",
+    "value": {
+      "@.*(sunmantle)$": [
+        {
+          "name": "fangforgetrophy"
+        }
+      ]
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:itemtypes/materials/prism.json",
+    "op": "add",
+    "path": "/behaviorsByType",
+    "value": {
+      "@.*(heartstone)$": [
+        {
+          "name": "fangforgetrophy"
+        }
+      ]
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:itemtypes/materials/tide.json",
+    "op": "add",
+    "path": "/behaviorsByType",
+    "value": {
+      "@.*(abysspearl)$": [
+        {
+          "name": "fangforgetrophy"
+        }
+      ]
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:itemtypes/materials/wyrm.json",
+    "op": "add",
+    "path": "/behaviorsByType",
+    "value": {
+      "@.*(antlercrown|stormheart)$": [
+        {
+          "name": "fangforgetrophy"
+        }
+      ]
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:recipes/grid/fangforge-upgrades.json",
+    "op": "replace",
+    "path": "/0/enabled",
+    "value": true,
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:recipes/grid/fangforge-upgrades.json",
+    "op": "replace",
+    "path": "/1/enabled",
+    "value": true,
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:recipes/grid/fangforge-upgrades.json",
+    "op": "replace",
+    "path": "/2/enabled",
+    "value": true,
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:recipes/grid/fangforge-upgrades.json",
+    "op": "replace",
+    "path": "/3/enabled",
+    "value": true,
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:recipes/grid/fangforge-upgrades.json",
+    "op": "replace",
+    "path": "/4/enabled",
+    "value": true,
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
   }
 ]

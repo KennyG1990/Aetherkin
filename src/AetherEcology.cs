@@ -5,12 +5,13 @@ using Vintagestory.API.Common.Entities;
 using Vintagestory.API.Datastructures;
 using Vintagestory.API.MathTools;
 using Vintagestory.API.Server;
+using Vintagestory.GameContent;
 
 namespace Aetherkin
 {
     /// <summary>
     /// Logical creature ecology, diets, feeding, Resonance Prism bonding, Stage I -> Stage II live Ascension,
-    /// non-lethal partner perks, and Society Sim behavioral directive execution for all Aetherkin.
+    /// non-lethal partner perks, rideable mount gating, and Society Sim behavioral directive execution for all Aetherkin.
     /// </summary>
     public sealed class EntityBehaviorAetherEcology : EntityBehavior
     {
@@ -39,6 +40,11 @@ namespace Aetherkin
         bool mountainCoiler;
 
         float tickAccum;
+        float simSatiety = -1f;
+        float simEnergy = -1f;
+        float lastSyncedSat = -1f;
+        float lastSyncedEng = -1f;
+        string lastSyncedActivity;
         Vec3d peakAnchor;
 
         public string[] DietKeywords => dietKeywords;
@@ -78,11 +84,19 @@ namespace Aetherkin
             {
                 if (!entity.WatchedAttributes.HasAttribute(AttrSatiety))
                 {
-                    entity.WatchedAttributes.SetFloat(AttrSatiety, 0.65f + (float)entity.World.Rand.NextDouble() * 0.25f);
-                    entity.WatchedAttributes.SetFloat(AttrEnergy, 0.75f + (float)entity.World.Rand.NextDouble() * 0.20f);
+                    float initSat = 0.65f + (float)entity.World.Rand.NextDouble() * 0.25f;
+                    float initEng = 0.75f + (float)entity.World.Rand.NextDouble() * 0.20f;
+                    string initAct = mountainCoiler ? "Seeking mountain peak" : "Foraging";
+                    entity.WatchedAttributes.SetFloat(AttrSatiety, initSat);
+                    entity.WatchedAttributes.SetFloat(AttrEnergy, initEng);
                     entity.WatchedAttributes.SetFloat(AttrTrust, 0f);
-                    entity.WatchedAttributes.SetString(AttrActivity, mountainCoiler ? "Seeking mountain peak" : "Foraging");
+                    entity.WatchedAttributes.SetString(AttrActivity, initAct);
                 }
+                simSatiety = Satiety;
+                simEnergy = Energy;
+                lastSyncedSat = simSatiety;
+                lastSyncedEng = simEnergy;
+                lastSyncedActivity = Activity;
             }
         }
 
@@ -96,7 +110,7 @@ namespace Aetherkin
             entity.WatchedAttributes.SetDouble(AttrDirectiveY, ty);
             entity.WatchedAttributes.SetDouble(AttrDirectiveZ, tz);
             entity.WatchedAttributes.SetDouble(AttrDirectiveUntil, until);
-            entity.WatchedAttributes.SetString(AttrActivity, FormatDirectiveLabel(directive));
+            SyncActivityIfChanged(FormatDirectiveLabel(directive));
         }
 
         public bool TryGetActiveDirective(out string directive, out Vec3d target)
@@ -121,6 +135,13 @@ namespace Aetherkin
 
         public Vec3d GetOrFindMountainPeakAnchor()
         {
+            // Refresh stale anchor if a dragon relocates far from its old summit!
+            if (peakAnchor != null)
+            {
+                double pdx = entity.Pos.X - peakAnchor.X;
+                double pdz = entity.Pos.Z - peakAnchor.Z;
+                if (pdx * pdx + pdz * pdz > 160.0 * 160.0) peakAnchor = null;
+            }
             if (peakAnchor != null) return peakAnchor;
             var ba = entity.World?.BlockAccessor;
             if (ba == null) return entity.Pos.XYZ;
@@ -147,6 +168,13 @@ namespace Aetherkin
             return peakAnchor;
         }
 
+        void SyncActivityIfChanged(string next)
+        {
+            if (string.Equals(next, lastSyncedActivity, StringComparison.Ordinal)) return;
+            lastSyncedActivity = next;
+            entity.WatchedAttributes.SetString(AttrActivity, next);
+        }
+
         public override void OnGameTick(float dt)
         {
             base.OnGameTick(dt);
@@ -157,8 +185,11 @@ namespace Aetherkin
             float elapsed = tickAccum;
             tickAccum = 0f;
 
-            // 1. Update realistic physiological metabolism (hunger + circadian energy)
-            float sat = GameMath.Clamp(Satiety - elapsed * 0.00045f, 0f, 1f);
+            if (simSatiety < 0f) simSatiety = Satiety;
+            if (simEnergy < 0f) simEnergy = Energy;
+
+            // 1. Update realistic physiological metabolism (throttled WatchedAttributes sync: only mark dirty on >= 2% delta!)
+            simSatiety = GameMath.Clamp(simSatiety - elapsed * 0.00045f, 0f, 1f);
             float hour = entity.World.Calendar?.HourOfDay ?? 12f;
             bool restHours = circadian switch
             {
@@ -167,22 +198,31 @@ namespace Aetherkin
                 "crepuscular" => hour > 10.5f && hour < 15.5f,
                 _ => false
             };
-            float eng = GameMath.Clamp(Energy + (restHours ? 0.004f : -0.0008f) * elapsed, 0.1f, 1f);
-            entity.WatchedAttributes.SetFloat(AttrSatiety, sat);
-            entity.WatchedAttributes.SetFloat(AttrEnergy, eng);
+            simEnergy = GameMath.Clamp(simEnergy + (restHours ? 0.004f : -0.0008f) * elapsed, 0.1f, 1f);
 
             // 2. Wild natural grazing when hungry in preferred habitat so wild creatures self-sustain & grow
-            if (sat < 0.25f && entity.World.Rand.NextDouble() < 0.08)
+            if (simSatiety < 0.25f && entity.World.Rand.NextDouble() < 0.08)
             {
-                entity.WatchedAttributes.SetFloat(AttrSatiety, Math.Min(1f, sat + 0.35f));
+                simSatiety = Math.Min(1f, simSatiety + 0.35f);
                 entity.GetBehavior<EntityBehaviorAetherGrowth>()?.NotifyFed(0.35f);
+            }
+
+            if (Math.Abs(simSatiety - lastSyncedSat) >= 0.02f)
+            {
+                lastSyncedSat = simSatiety;
+                entity.WatchedAttributes.SetFloat(AttrSatiety, simSatiety);
+            }
+            if (Math.Abs(simEnergy - lastSyncedEng) >= 0.02f)
+            {
+                lastSyncedEng = simEnergy;
+                entity.WatchedAttributes.SetFloat(AttrEnergy, simEnergy);
             }
 
             // 3. Determine logical current activity (Society Sim directive -> Bonded Follow -> Mountain Coil -> Need state)
             if (TryGetActiveDirective(out string dir, out Vec3d dirTarget))
             {
-                entity.WatchedAttributes.SetString(AttrActivity, FormatDirectiveLabel(dir));
-                SteerGroundToward(dirTarget, speed: 0.025);
+                SyncActivityIfChanged(FormatDirectiveLabel(dir));
+                SteerGroundToward(dirTarget, speed: 0.032);
             }
             else if (IsBonded && IsFollowing && entity.Properties.Habitat != EnumHabitat.Air)
             {
@@ -190,30 +230,30 @@ namespace Aetherkin
                 if (owner != null && owner.Pos.Dimension == entity.Pos.Dimension)
                 {
                     double dist = entity.Pos.DistanceTo(owner.Pos);
-                    if (dist > 4.5 && dist < 42.0)
+                    if (dist > 4.2 && dist < 48.0)
                     {
-                        SteerGroundToward(owner.Pos.XYZ, speed: 0.032);
-                        entity.WatchedAttributes.SetString(AttrActivity, $"Following {OwnerName}");
+                        SteerGroundToward(owner.Pos.XYZ, speed: dist > 12.0 ? 0.062 : 0.042);
+                        SyncActivityIfChanged($"Following {OwnerName}");
                         return;
                     }
                 }
-                entity.WatchedAttributes.SetString(AttrActivity, sat < 0.35f ? "Hungry · Seeking food" : "At ease beside bond");
+                SyncActivityIfChanged(simSatiety < 0.35f ? "Hungry · Seeking food" : "At ease beside bond");
             }
             else if (mountainCoiler)
             {
-                entity.WatchedAttributes.SetString(AttrActivity, "Coiling around mountain summit");
+                SyncActivityIfChanged("Coiling around mountain summit");
             }
-            else if (sat < 0.35f)
+            else if (simSatiety < 0.35f)
             {
-                entity.WatchedAttributes.SetString(AttrActivity, $"Foraging ({dietDisplay})");
+                SyncActivityIfChanged($"Foraging ({dietDisplay})");
             }
             else if (restHours)
             {
-                entity.WatchedAttributes.SetString(AttrActivity, "Resting");
+                SyncActivityIfChanged("Resting");
             }
             else
             {
-                entity.WatchedAttributes.SetString(AttrActivity, entity.Properties.Habitat == EnumHabitat.Air ? "Riding thermals" : "Roaming territory");
+                SyncActivityIfChanged(entity.Properties.Habitat == EnumHabitat.Air ? "Riding thermals" : "Roaming territory");
             }
         }
 
@@ -227,23 +267,76 @@ namespace Aetherkin
             entity.Pos.Yaw = (float)Math.Atan2(dx, dz);
             entity.Pos.Motion.X = (dx / horiz) * speed;
             entity.Pos.Motion.Z = (dz / horiz) * speed;
+            if (entity.CollidedHorizontally && entity.OnGround)
+            {
+                entity.Pos.Motion.Y = 0.24; // Hop up 1-block ledges smoothly when following!
+            }
         }
 
         public override void OnInteract(EntityAgent byEntity, ItemSlot slot, Vec3d hitPosition, EnumInteractMode mode, ref EnumHandling handled)
         {
             if (mode != EnumInteractMode.Interact || !entity.Alive) return;
-            var player = (byEntity as EntityPlayer)?.Player as IServerPlayer;
-            if (entity.Api.Side != EnumAppSide.Server || player == null) return;
+            var iPlayer = (byEntity as EntityPlayer)?.Player;
+            if (iPlayer == null) return;
 
             var stack = slot?.Itemstack;
             string itemCode = stack?.Collectible?.Code?.ToString() ?? "";
+            bool isRideable = entity.GetBehavior<EntityBehaviorRideable>() != null;
 
-            // 1. Live Stage I -> Stage II Ascension!
-            if (isJuvenile && !string.IsNullOrEmpty(ascendsTo) && stack != null && MatchesCatalyst(itemCode))
+            // Mirror mount/interaction gating on client BEFORE EntityBehaviorSeatable runs to avoid local client mount desync!
+            if (entity.Api.Side != EnumAppSide.Server)
+            {
+                if (isRideable && !IsBonded)
+                {
+                    if (itemCode is "fangforge:snare-rope" or "fangforge:bait-sedative") return;
+                    handled = EnumHandling.PreventDefault;
+                    return;
+                }
+                if (isRideable && IsBonded && OwnerUid != iPlayer.PlayerUID)
+                {
+                    handled = EnumHandling.PreventDefault;
+                    return;
+                }
+                if (itemCode.StartsWith("aetherkin:resonanceprism-", StringComparison.Ordinal) ||
+                    (isJuvenile && !string.IsNullOrEmpty(ascendsTo) && stack != null && itemCode == ascendCatalyst) ||
+                    (stack != null && MatchesDiet(stack)) ||
+                    (isRideable && IsBonded && OwnerUid == iPlayer.PlayerUID && stack == null && byEntity.Controls.Sneak))
+                {
+                    handled = EnumHandling.PreventDefault;
+                }
+                return;
+            }
+
+            var player = iPlayer as IServerPlayer;
+            if (player == null) return;
+
+            // 1. Resonance Prism Bonding FIRST when unbonded (prevents Brass Prism soft-lock on juveniles!)
+            if (!IsBonded && itemCode.StartsWith("aetherkin:resonanceprism-", StringComparison.Ordinal))
+            {
+                HandlePrismInteract(player, itemCode);
+                handled = EnumHandling.PreventDefault;
+                return;
+            }
+
+            // 2. Live Stage I -> Stage II Ascension (requires Bond + Owner + exact species Ascension catalyst, consumed cleanly!)
+            if (isJuvenile && !string.IsNullOrEmpty(ascendsTo) && stack != null &&
+                (itemCode == ascendCatalyst || itemCode == "aetherkin:resonanceprism-brass"))
             {
                 if (!IsBonded)
                 {
-                    player.SendMessage(0, $"[Aetherkin] Bond with this {entity.GetName()} using a Copper Resonance Prism before Ascension.", EnumChatType.Notification);
+                    player.SendMessage(0, $"[Aetherkin] Bond with this {entity.GetName()} using a Resonance Prism before Ascension.", EnumChatType.Notification);
+                    handled = EnumHandling.PreventDefault;
+                    return;
+                }
+                if (OwnerUid != player.PlayerUID)
+                {
+                    player.SendMessage(0, $"[Aetherkin] Only {OwnerName} can guide this bonded {entity.GetName()} through Ascension.", EnumChatType.Notification);
+                    handled = EnumHandling.PreventDefault;
+                    return;
+                }
+                if (itemCode != ascendCatalyst)
+                {
+                    player.SendMessage(0, $"[Aetherkin] {entity.GetName()} is bonded! Offer its Ascension catalyst ({FormatCatalystName(ascendCatalyst)}) to trigger Ascension.", EnumChatType.Notification);
                     handled = EnumHandling.PreventDefault;
                     return;
                 }
@@ -254,15 +347,15 @@ namespace Aetherkin
                 }
             }
 
-            // 2. Resonance Prism Attunement / Bonding!
-            if (itemCode.StartsWith("aetherkin:resonanceprism-", StringComparison.Ordinal))
+            // 3. Resonance Prism Status Hum on already-bonded companions
+            if (IsBonded && itemCode.StartsWith("aetherkin:resonanceprism-", StringComparison.Ordinal))
             {
                 HandlePrismInteract(player, itemCode);
                 handled = EnumHandling.PreventDefault;
                 return;
             }
 
-            // 3. Diet-Aware Hand-Feeding (builds Trust, restores Satiety, accelerates dynamic Growth!)
+            // 4. Diet-Aware Hand-Feeding (builds Trust, restores Satiety, accelerates dynamic Growth!)
             if (stack != null && MatchesDiet(stack))
             {
                 HandleFeed(player, slot);
@@ -270,9 +363,43 @@ namespace Aetherkin
                 return;
             }
 
-            // 4. Empty-Hand Interaction on Bonded Companions: Sneak = Follow/Stay toggle; Normal = Ethical Perk Harvest!
+            // 5. Wild & Foreign Rideable Mount Gate: players must earn Trust & Resonance Bond before mounting sky/cavern creatures!
+            if (isRideable && !IsBonded)
+            {
+                // Allow Fang & Forge capture gear to pass through untouched on weakened wild beasts
+                if (itemCode is "fangforge:snare-rope" or "fangforge:bait-sedative") return;
+                player.SendMessage(0, $"[Aetherkin] {entity.GetName()} is wild — feed it ({dietDisplay}) to build Trust ({(int)Trust}/{bondTrustNeeded}), then attune a Resonance Prism before riding!", EnumChatType.Notification);
+                handled = EnumHandling.PreventDefault;
+                return;
+            }
+            if (isRideable && IsBonded && OwnerUid != player.PlayerUID)
+            {
+                player.SendMessage(0, $"[Aetherkin] {entity.GetName()} is bonded to {OwnerName} and refuses other riders.", EnumChatType.Notification);
+                handled = EnumHandling.PreventDefault;
+                return;
+            }
+
+            // 6. Empty-Hand Interaction on Bonded Companions:
+            //    - On rideable mounts: Sneak+Right-click harvests daily ethical shed (or toggles Follow/Stay); plain Right-click mounts!
+            //    - On non-rideable companions: Sneak toggles Follow/Stay; plain Right-click harvests daily ethical shed!
             if (stack == null && IsBonded && OwnerUid == player.PlayerUID)
             {
+                if (isRideable)
+                {
+                    if (byEntity.Controls.Sneak)
+                    {
+                        if (!TryGrantEthicalPerk(player, byEntity))
+                        {
+                            bool nextFollow = !IsFollowing;
+                            entity.WatchedAttributes.SetBool(AttrFollow, nextFollow);
+                            player.SendMessage(0, $"[Aetherkin] {entity.GetName()} is now {(nextFollow ? "following you" : "staying here")}.", EnumChatType.Notification);
+                        }
+                        handled = EnumHandling.PreventDefault;
+                    }
+                    // Plain right-click falls through cleanly to EntityBehaviorRideable!
+                    return;
+                }
+
                 if (byEntity.Controls.Sneak)
                 {
                     bool nextFollow = !IsFollowing;
@@ -309,14 +436,6 @@ namespace Aetherkin
             return false;
         }
 
-        bool MatchesCatalyst(string itemCode)
-        {
-            if (string.IsNullOrEmpty(itemCode)) return false;
-            if (itemCode == ascendCatalyst) return true;
-            // Brass Prism also works as a universal Ascension catalyst alongside species collars/harnesses
-            return itemCode == "aetherkin:resonanceprism-brass";
-        }
-
         void HandleFeed(IServerPlayer player, ItemSlot slot)
         {
             slot.TakeOut(1);
@@ -324,6 +443,8 @@ namespace Aetherkin
 
             float newSat = Math.Min(1.0f, Satiety + 0.38f);
             float newTrust = Math.Min(100f, Trust + 22f);
+            simSatiety = newSat;
+            lastSyncedSat = newSat;
             entity.WatchedAttributes.SetFloat(AttrSatiety, newSat);
             entity.WatchedAttributes.SetFloat(AttrTrust, newTrust);
             entity.GetBehavior<EntityBehaviorAetherGrowth>()?.NotifyFed(1.0f);
@@ -367,7 +488,11 @@ namespace Aetherkin
 
             SpawnBurst(ColorUtil.ToRgba(240, 86, 252, 248), 28);
             entity.World.PlaySoundAt(new AssetLocation("game:sounds/effect/translocate-active"), entity, null, true, 16f);
-            player.SendMessage(0, $"[Aetherkin] Resonance Bond formed with {entity.GetName()}! (Sneak + right-click to toggle Follow/Stay.)", EnumChatType.Notification);
+
+            string tip = entity.GetBehavior<EntityBehaviorRideable>() != null
+                ? "Right-click to mount (Space ascend · Ctrl descend · Shift dismount) · Sneak+Right-click for daily shed / Follow."
+                : "Sneak + right-click to toggle Follow/Stay · Right-click for daily ethical shed.";
+            player.SendMessage(0, $"[Aetherkin] Resonance Bond formed with {entity.GetName()}! {tip}", EnumChatType.Notification);
         }
 
         bool TryAscend(IServerPlayer player, ItemSlot slot)
@@ -384,11 +509,9 @@ namespace Aetherkin
             adult.WatchedAttributes.SetInt("generation", Math.Max(2, entity.WatchedAttributes.GetInt("generation", 0)));
             adult.Attributes.SetBool("tamed", true);
 
-            if (slot.Itemstack?.Collectible?.Code?.ToString() != "aetherkin:resonanceprism-brass")
-            {
-                slot.TakeOut(1);
-                slot.MarkDirty();
-            }
+            // Always consume 1 Ascension catalyst cleanly!
+            slot.TakeOut(1);
+            slot.MarkDirty();
 
             SpawnBurst(ColorUtil.ToRgba(255, 164, 255, 246), 42);
             entity.World.PlaySoundAt(new AssetLocation("game:sounds/effect/translocate-active"), entity, null, true, 20f);
@@ -438,11 +561,17 @@ namespace Aetherkin
                 case "quartz_shed":
                 {
                     string sp = entity.Code?.Path ?? "";
-                    string mat = sp == "sovereignwyrm" ? "aetherkin:lung-jadescale" : "aetherkin:prism-shard";
+                    string mat = sp == "sovereignwyrm"
+                        ? "aetherkin:lung-jadescale"
+                        : sp is "quartzback" or "geodekit"
+                            ? "aetherkin:qback-plate"
+                            : "aetherkin:prism-shard";
                     granted = GiveItem(player, mat, 2) || GiveItem(player, "game:clearquartz", 1);
                     giftText = sp == "sovereignwyrm"
                         ? "shed 2 resonant Royal Jade Scales"
-                        : "shed 2 luminous Amethyst Prism Shards";
+                        : sp is "quartzback" or "geodekit"
+                            ? "shed 2 crystalline Quartzback Shingle-Plates"
+                            : "shed 2 luminous Amethyst Prism Shards";
                     break;
                 }
                 case "wind_gift":
@@ -452,7 +581,9 @@ namespace Aetherkin
                         ? "aetherkin:tide-coralfrill"
                         : sp is "galewingmanta" or "driftray"
                             ? "aetherkin:manta-spur"
-                            : "aetherkin:lung-jadescale";
+                            : sp is "glacierstrigid" or "rimeowlet"
+                                ? "aetherkin:strigid-plume"
+                                : "aetherkin:lung-jadescale";
                     granted = GiveItem(player, mat, 2) || GiveItem(player, "game:feather", 2);
                     giftText = "shared 2 resonant molted materials with you";
                     break;
@@ -495,6 +626,14 @@ namespace Aetherkin
             p.SelfPropelled = true;
             entity.World.SpawnParticles(p);
         }
+
+        static string FormatCatalystName(string code) => code switch
+        {
+            "aetherkin:temporalcollar" => "Temporal Collar",
+            "aetherkin:skyharness" => "Sky Harness",
+            "aetherkin:resonanceprism-brass" => "Brass Resonance Prism",
+            _ => code
+        };
 
         static string FormatDirectiveLabel(string dir) => dir switch
         {

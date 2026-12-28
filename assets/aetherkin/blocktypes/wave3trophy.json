@@ -1,0 +1,59 @@
+{
+  "code": "wave3trophy",
+  "variantgroups": [
+    {
+      "code": "kind",
+      "states": [
+        "strigidlantern",
+        "quartzgeode"
+      ]
+    }
+  ],
+  "drawtype": "Cube",
+  "blockmaterialByType": {
+    "wave3trophy-strigidlantern": "Wood",
+    "wave3trophy-quartzgeode": "Stone"
+  },
+  "resistance": 3.0,
+  "lightAbsorption": 99,
+  "lightHsvByType": {
+    "wave3trophy-strigidlantern": [
+      34,
+      4,
+      15
+    ],
+    "wave3trophy-quartzgeode": [
+      48,
+      5,
+      16
+    ]
+  },
+  "textures": {
+    "all": {
+      "base": "aetherkin:block/wave3trophy-{kind}"
+    }
+  },
+  "creativeinventory": {
+    "general": [
+      "*"
+    ],
+    "decorative": [
+      "*"
+    ],
+    "aetherkin": [
+      "*"
+    ]
+  },
+  "soundsByType": {
+    "wave3trophy-strigidlantern": {
+      "place": "game:block/planks",
+      "hit": "game:block/planks",
+      "break": "game:block/planks"
+    },
+    "wave3trophy-quartzgeode": {
+      "place": "game:block/rock-hit-pickaxe",
+      "hit": "game:block/rock-hit-pickaxe",
+      "break": "game:block/rock-break-pickaxe"
+    }
+  }
+}

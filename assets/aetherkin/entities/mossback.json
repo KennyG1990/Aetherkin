@@ -137,9 +137,53 @@
         "code": "breathe"
       },
       {
+        "code": "emotionstates",
+        "states": [
+          {
+            "code": "aggressiveondamage",
+            "duration": 25,
+            "chance": 1,
+            "slot": 2,
+            "priority": 2,
+            "accumType": "noaccum"
+          }
+        ]
+      },
+      {
         "code": "taskai",
         "aiCreatureType": "LandCreature",
         "aitasks": [
+          {
+            "code": "meleeattack",
+            "priority": 2.2,
+            "entityCodes": [
+              "player"
+            ],
+            "damage": 7,
+            "damageTier": 2,
+            "damageType": "BluntAttack",
+            "minDist": 1.8,
+            "minVerDist": 1.5,
+            "slot": 1,
+            "mincooldown": 1500,
+            "maxcooldown": 1800,
+            "attackDurationMs": 800,
+            "damagePlayerAtMs": 450,
+            "animation": "run",
+            "animationSpeed": 1.4,
+            "sound": "game:creature/bear/attack",
+            "whenInEmotionState": "aggressiveondamage"
+          },
+          {
+            "code": "seekentity",
+            "priority": 2.0,
+            "entityCodes": [],
+            "movespeed": 0.022,
+            "seekingRange": 18,
+            "animation": "run",
+            "animationSpeed": 1.5,
+            "whenInEmotionState": "aggressiveondamage"
+          },
           {
             "code": "getoutofwater",
             "priority": 1.5,
@@ -236,8 +280,8 @@
     }
   },
   "sounds": {
-    "hurt": "game:creature/deer/hurt",
-    "death": "game:creature/deer/die"
+    "hurt": "game:creature/animal/mammal/hooved/deer/elk-hurt*",
+    "death": "game:creature/animal/mammal/hooved/deer/elk-death*"
   },
   "idleSoundChance": 0.0,
   "behaviorConfigs": {

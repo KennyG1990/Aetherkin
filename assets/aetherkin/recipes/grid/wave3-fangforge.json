@@ -1,0 +1,48 @@
+[
+  {
+    "enabled": false,
+    "ingredientPattern": "AS",
+    "shapeless": true,
+    "ingredients": {
+      "A": {
+        "type": "item",
+        "code": "aetherkin:armor-*-strigid",
+        "name": "part"
+      },
+      "S": {
+        "type": "item",
+        "code": "fangforge:armorsphere-*"
+      }
+    },
+    "width": 2,
+    "height": 1,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:armor-{part}-strigid",
+      "quantity": 1
+    }
+  },
+  {
+    "enabled": false,
+    "ingredientPattern": "AS",
+    "shapeless": true,
+    "ingredients": {
+      "A": {
+        "type": "item",
+        "code": "aetherkin:armor-*-quartzback",
+        "name": "part"
+      },
+      "S": {
+        "type": "item",
+        "code": "fangforge:armorsphere-*"
+      }
+    },
+    "width": 2,
+    "height": 1,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:armor-{part}-quartzback",
+      "quantity": 1
+    }
+  }
+]

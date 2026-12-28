@@ -10,7 +10,7 @@ status: Design Ready (VS 1.22+)
 
 > *Every Aetherkin encounter — whether tracked across storm-swept peaks with a falx and hunting knife, or patiently bonded through diet and Resonance Prisms — feeds a deep, Monster Hunter-inspired survival crafting loop rooted in Vintage Story `1.22+` metallurgy, tailoring, masonry, and temporal lore.*
 
-> **Two-Mod Parallel Architecture (Zero Hard Coupling):** The core Monster Hunter engine (crown-scaled carving, Part-Break rolls, 4-Rank weapon upgrades, socketed charms/jewels, Lv 1–5 Armor Spheres, 2pc/3pc armor set bonuses, Trophy Plaques, and infusion catalysts) lives in **[Fang & Forge](https://github.com/KennyG1990/FangAndForge)** (`fangforge`) — a standalone mod that works out-of-the-box on **vanilla Vintage Story creatures** (bears, wolves, moose, elk, bighorn sheep, boars, hyenas, drifters, shivers, bowtorns, locusts, bells) even without Aetherkin installed. This 6-file specification defines the **Aetherkin Expansion & Compatibility Pack** (`assets/aetherkin/config/fangforge/packs/*.json`), which plugs into **Fang & Forge** at runtime with **zero compile-time DLL dependency in either direction** — matching Aetherkin's proven zero-dependency plug-in pattern for Kin & Craft (`AetherSocietyBridge`).
+> **Two-Mod Parallel Architecture (Zero Hard Coupling):** The core Monster Hunter engine (crown-scaled carving, Part-Break rolls, 4-Rank physical weapon upgrades, explosive hunter ordnance, socketed jewels, Lv 1–5 Armor Spheres, 2pc/3pc armor set bonuses, and Trophy Plaques) lives in **[Fang & Forge](https://github.com/KennyG1990/FangAndForge)** (`fangforge`) — a standalone mod that works out-of-the-box on **vanilla Vintage Story creatures** (bears, wolves, moose, deer, bighorn sheep, boars, hyenas, drifters, shivers, bowtorns, locusts, bells) even without Aetherkin installed. This specification defines the **Aetherkin Expansion & Compatibility Pack** (`assets/aetherkin/config/fangforge/packs/*.json`), which plugs into **Fang & Forge** at runtime with **zero compile-time DLL dependency in either direction** and **zero player magic/spells** — matching Aetherkin's proven zero-dependency plug-in pattern for Kin & Craft (`AetherSocietyBridge`).
 
 ---
 
@@ -23,9 +23,9 @@ status: Design Ready (VS 1.22+)
 | [MATERIAL_DROPS_LAND.md](MATERIAL_DROPS_LAND.md) | Land & Coastal creature drop rosters (`Chronofox`, `Kiln Drake`, `Tidehound`, `Mossback` + all Stage I juveniles) | 8 species · **33** distinct materials |
 | [WEAPONS_AND_UPGRADES.md](WEAPONS_AND_UPGRADES.md) | 6 weapon classes, 4-Rank branching upgrade tree, Resonance Socket & Jewel/Charm system, VS `1.22` C# blueprint | 6 classes · 18 branching lines · 14 jewels |
 | [ARMOR_SETS.md](ARMOR_SETS.md) | Complete 3-piece armor sets for all 8 adult families + Sovereign Wyrm, 2pc/3pc set bonuses, Lv 1–5 Armor Sphere upgrades | 9 full sets (27 pieces) · Lv 1–5 scaling |
-| [BUILDING_AND_MAGIC.md](BUILDING_AND_MAGIC.md) | Resonant homestead architecture, Trophy & Crown Plaques, and Five-Affinity Resonance Magic / Infusion systems | 8 building suites · 15 grounded spells |
+| [BUILDING_AND_ORDNANCE.md](BUILDING_AND_ORDNANCE.md) | Resonant homestead architecture, Trophy & Crown Plaques, creature natural elemental attacks & grounded explosive hunter ordnance (zero player magic) | 8 building suites · 4 elemental monster attacks · explosive ordnance |
 
-**Total Roster Coverage:** **17 live species** · **71 distinct creature materials** · **3 Resonance Armor Spheres** · **14 Resonance Jewels** · **9 full armor sets** · **18 weapon upgrade lines** · **8 architectural block suites** · **5 Resonance Magic schools**.
+**Total Roster Coverage:** **17+ live species** · **71+ distinct creature materials** · **3 Armor Spheres** · **14 Trophy Jewels** · **9 full armor sets** · **18 physical weapon upgrade lines** · **8 architectural block suites** · **Zero player magic/spells**.
 
 ---
 
@@ -54,7 +54,7 @@ flowchart LR
 
 ### Design Invariants
 1. **Renewable Stewardship (`Bond / Ethical Shed`):** Well-fed bonded partners (`Satiety ≥ 40%`, `EntityBehaviorAetherEcology`) reliably shed **Common** and select **Uncommon** creature materials once per in-game day (replacing the current placeholder vanilla drops like `flaxfibers`, `feather`, and `charcoal`), plus a rare **Weekly Molt** at `Trust = 100` for mature/elder companions. Naturalists can sustainably craft starter armor, building blocks, and Rank I–II gear without slaughtering their mounts.
-2. **High-Stakes Hunts (`Hunt / Carve`):** Internal **Resonance Organs** (barometric swim-bladders, chrono-glands, furnace-throat sacs, refraction eye-lenses, crystal/volcanic marrow) and apex **Heartstones / Mantles / Trophies** are **hunt-exclusive carves** from wild or fallen specimens. Forging Rank III–IV weapons, endgame armor upgrades, and Tier 3 Resonance Magic Foci rewards real expedition hunting.
+2. **High-Stakes Hunts (`Hunt / Carve`):** Internal **Resonance Organs** (barometric swim-bladders, chrono-glands, furnace-throat sacs, refraction eye-lenses, crystal/volcanic marrow) and apex **Heartstones / Mantles / Trophies** are **hunt-exclusive carves** from wild or fallen specimens. Forging Rank III–IV physical weapons, endgame armor upgrades, and heavy explosive hunter ordnance rewards real expedition hunting.
 3. **Precision Carve & Tool-Tier Bonus (Part-Break Analogue):** Without requiring invasive Harmony bone-hitbox patches, **[Fang & Forge](https://github.com/KennyG1990/FangAndForge)**'s `EntityBehaviorCrownHarvest` checks two clean VS-native signals at death & carve time:
    - **Knife Tier Bonus:** Carving with **Iron/Meteoric Iron** (`+12%` rare roll) or **Steel** (`+22%` rare roll) knives increases secondary drop rolls on hard plates, horns, and lenses; copper/bronze knives suffice for pelts, silk, and common scales.
    - **Combat Break Flag (`fangforgePartBreak`):** Landing a heavy blunt blow (`Warhammer/Mace`), piercing crit (`Spear/Arrow`), or breaking `≥ 35%` of an adult creature's HP in its final phase flags `"fangforgePartBreak" = true` in `WatchedAttributes`, granting **+1 guaranteed break-table roll** (antler spurs, wing-blades, brow-spires, claws, or carapace slabs) upon carving — directly mirroring Monster Hunter part breaks.
@@ -95,8 +95,8 @@ All creature materials follow a strict, predictable Vintage Story `1.22` item-co
 - **Upgrade Catalysts & Jewels:** `aetherkin:armorsphere-{tier}`, `aetherkin:weaponcore-resonant`, `aetherkin:jewel-{trait}`.
 - **Weapons:** `aetherkin:{class}-{branch}` (e.g., `aetherkin:falx-chrono`, `aetherkin:glaive-sovereign`).
 - **Armor:** `aetherkin:armor-{slot}-{set}` (e.g., `aetherkin:armor-head-sovereign`, `aetherkin:armor-body-kiln`, `aetherkin:armor-legs-chrono`).
-- **Building Blocks:** `aetherkin:build-{family}-{variant}` & `aetherkin:trophy-plaque-{material}`.
-- **Resonance Magic:** `aetherkin:focus-{affinity}`, `aetherkin:staff-{affinity}`, `aetherkin:talisman-{affinity}`.
+- **Building Blocks:** `aetherkin:build-{family}-{variant}` & `fangforge:trophyblock-*`.
+- **Hunter Ordnance:** Physical/explosive hunter charges (`fangforge:bomb-barrel`, `fangforge:bomb-concussive`, future Aetherkin upgraded barrels & harpoons — zero player magic!).
 
 ### Five Rarity Tiers
 
@@ -105,8 +105,8 @@ All creature materials follow a strict, predictable Vintage Story `1.22` item-co
 | **Common** | `#D8E4EC` (Mist) | `64` | `100%` (`1–4` qty) | Carve + Daily Ethical Shed + Juvenile Carve | Base armor, Rank I weapons, building blocks |
 | **Uncommon** | `#7CE6A2` (Jade) | `32` | `55%–85%` (`1–2` qty) | Carve + Select Ethical Shed + Part Break | Rank I–II weapons, armor lining, functional blocks |
 | **Rare** | `#6CC4FF` (Cerulean) | `16` | `25%–45%` (`1` qty) | Wild Adult Carve (Organs hunt-exclusive; plumes/plates rare high-trust molt) | Rank II–III weapons, Armor Lv 2–3, Tier 1–2 Jewels |
-| **Mantle / Gem** | `#C98BFF` (Amethyst) | `8` | `8%–18%` (`1` qty; boosted by Elder/Silver Crown) | Wild Adult/Elder Carve + Part Break | Rank III–IV weapons, Apex Armor pieces, Tier 3 Jewels, Foci |
-| **Crown Ancient** | `#FFD166` (Gold Crown) | `4` | `5%–15%` (only on Gold Crown / Great Elder+ / Ancient Mountain-Coiler) | Wild Gold Crown / Ancient Hunt-Exclusive | Rank IV Sovereign Masterwork, Armor Lv 5, Grand Ritual Staves |
+| **Mantle / Gem** | `#C98BFF` (Amethyst) | `8` | `8%–18%` (`1` qty; boosted by Elder/Silver Crown) | Wild Adult/Elder Carve + Part Break | Rank III–IV weapons, Apex Armor pieces, Tier 3 Jewels, Ordnance & Trophy Halls |
+| **Crown Ancient** | `#FFD166` (Gold Crown) | `4` | `5%–15%` (only on Gold Crown / Great Elder+ / Ancient Mountain-Coiler) | Wild Gold Crown / Ancient Hunt-Exclusive | Rank IV Sovereign Masterwork, Armor Lv 5, Monumental Trophy Halls |
 
 ---
 
@@ -133,7 +133,7 @@ All hunting & crafting progression integrates with **Kin & Craft (`villagersampl
 | **Crown & Carve Engine** | Generic `EntityBehaviorCrownHarvest` (`IHarvestableDrops`) + `fangforgePartBreak` tracker + Crown Plaque renderer (ships full vanilla VS beast/horror drop packs) | Publishes live `aetherScale`, `aetherBaseScale`, `indeterminate`, `aetherOwnerUid` in `WatchedAttributes`; ships `71` `aetherkin:` materials + 17 creature drop packs | `assets/aetherkin/config/fangforge/packs/*.json` + `WatchedAttributes` + `fangforge:crown-carve` & `fangforge:crown-record` events |
 | **Weapons & Sockets** | Generic `CollectibleBehaviorUpgradableWeapon`, socketed Jewel engine, `BlockEntityUpgradeAnvil` | Ships 18 Aetherkin weapon branches (`aetherkin:{class}-*`), 14 Resonance Jewels (`aetherkin:jewel-*`), and branching JSON recipes | Standard `fangforge*` `ITreeAttribute` weapon/socket schema + `ObjectCache["fangforge.weaponTraits"]` |
 | **Armor Sets & Spheres** | Generic `ItemUpgradableArmor` (Lv 1–5 Armor Spheres) + `EntityBehaviorArmorSetBonus` engine (`"fangforge-armorset"`) | Ships 9 Aetherkin armor sets (27 pieces), 3 Resonance Armor Spheres, and 2pc/3pc affinity bonus pack definitions | `config/fangforge/packs/aetherkin_armor.json` + `ObjectCache["fangforge.armorBonuses"]` |
-| **Architecture & Magic** | Generic `BlockEntityTrophyPlaque` + zero-mana-bar conduit framework (`fangforgeCharge`) | Ships 8 resonant building suites, Crown Trophy models, and 5 Affinity Resonance Magic schools (15 spells) | `fangforgeRecord*` trophy tags + `ObjectCache["fangforge.infusionSpells"]` |
+| **Architecture & Ordnance** | Generic `BlockEntityTrophyPlaque` + `ItemHunterBomb` explosive ordnance framework | Ships 8 resonant building suites, Crown Trophy models, creature elemental retaliation & Aetherkin blast ordnance | `fangforgeRecord*` trophy tags + `fangforgeGroundedUntil` grounding signal |
 
 > **Standalone Safety:** Uninstalling **Fang & Forge** leaves Aetherkin 100% playable (creatures, dynamic growth, diets, bonding, riding, ethical sheds); uninstalling Aetherkin leaves **Fang & Forge** 100% playable on vanilla Vintage Story wildlife and temporal horrors.
 
@@ -147,4 +147,4 @@ Each phase delivers the generic capability in **[Fang & Forge](https://github.co
 | **Phase B** | **Creature Armor Sets, Set Bonuses & Lv 1–5 Armor Spheres** | Generic `ItemUpgradableArmor` + `EntityBehaviorArmorSetBonus` + Armor Sphere upgrade flow + vanilla beast armor sets | 9 armor `itemtypes/armor/*.json` (27 pieces), 3 `armorsphere-*` recipes, `config/fangforge/packs/aetherkin_armor.json`, `fangforge.armorBonuses` callbacks | Equipping 2pc/3pc activates bonuses & HUD tooltip; Lv 1 → Lv 5 upgrade preserves durability & scales stats across both vanilla-beast and Aetherkin sets. |
 | **Phase C** | **Weapons, 4-Rank Branching Tree & Resonance Sockets** | Generic `CollectibleBehaviorUpgradableWeapon` + Jewel socketing + `BlockEntityUpgradeAnvil` + vanilla beast weapon lines | 6 weapon classes (18 branches), 14 `jewel-*` items, branching upgrade JSON recipes & `fangforge.weaponTraits` callbacks | Iron/Steel bases branch cleanly across Ranks I–IV; socketing/unsocketing Jewels modifies live stats & tooltips cleanly with zero DLL coupling. |
 | **Phase D** | **Resonant Building Materials & Crown Trophy Plaques** | Generic `BlockEntityTrophyPlaque` (reads `fangforgeRecord*` stack attributes) + vanilla Trophy Hall blocks | 8 `blocktypes/building/*.json` suites + Aetherkin mounted antlers/horns/crests & plaque variants | Blocks emit proper HSV light / greenhouse warmth / winter heat; Crown Plaques persist & render both vanilla and Aetherkin Crown records across save/reload. |
-| **Phase E** | **Five-Affinity Resonance Magic & Infusion** | Generic charge-based conduit & `fangforge.infusionSpells` bus (zero mana bar) | `ItemResonanceFocus` / Staves / Talismans, flora oil recharge, and all 15 Five-Affinity survival spells | Zero mana bar; Clear Quartz / flora oil / bonded companion recharge works; all 15 spells trigger cleanly on client & server without desync. |
+| **Phase E** | **Creature Elemental Combat & Heavy Hunter Ordnance** | Generic `ItemHunterBomb` explosive/concussive framework (zero player magic) | Natural creature fire/water/storm/crystal retaliation (`AetherElementalAttacks.cs`) + Kiln-Ember Blast Barrels & Prism Flash-Charges | Zero player spells; creatures breathe fire/spit water when provoked; blast barrels & flash-charges crack armor and ground flyers cleanly. |

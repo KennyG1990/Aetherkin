@@ -587,6 +587,90 @@ namespace Aetherkin
                 new[] { "Tail" },
             },
         };
+
+        // --- Wave 3 Alpine Tundra & Deep Cavern Rig Profiles ---
+
+        public static AetherRigProfile RimeOwlet() => new()
+        {
+            IsFlyer = true,
+            AlignToTerrainSlope = false,
+            SpineTurnGain = 0.26f,
+            BankRollGain = 0.42f,
+            MaxBankDeg = 28f,
+            BreathAmpDeg = 1.7f,
+            BreathFreqHz = 0.56f,
+            GazeRangeBlocks = 12f,
+            AbdomenBone = null,
+            NeckBone = null,
+            CollarBone = null,
+            LeftWingBones = new[] { "WingL_Inner", "WingL_Tip" },
+            RightWingBones = new[] { "WingR_Inner", "WingR_Tip" },
+            TailChains = new[]
+            {
+                new[] { "Tail1" },
+            },
+        };
+
+        public static AetherRigProfile GlacierStrigid() => new()
+        {
+            IsFlyer = true,
+            AlignToTerrainSlope = false,
+            SpineTurnGain = 0.20f,
+            BankRollGain = 0.46f,
+            MaxBankDeg = 34f,
+            BreathAmpDeg = 1.4f,
+            BreathFreqHz = 0.34f,
+            GazeRangeBlocks = 16f,
+            AbdomenBone = null,
+            CollarBone = null,
+            LeftWingBones = new[] { "WingL_Inner", "WingL_Mid", "WingL_Tip" },
+            RightWingBones = new[] { "WingR_Inner", "WingR_Mid", "WingR_Tip" },
+            TailChains = new[]
+            {
+                new[] { "Tail1", "Tail2" },
+            },
+        };
+
+        public static AetherRigProfile GeodeKit() => new()
+        {
+            IsFlyer = false,
+            AlignToTerrainSlope = true,
+            SampleHalfLength = 0.40f,
+            SpineTurnGain = 0.26f,
+            BankRollGain = 0.06f,
+            MaxBankDeg = 7f,
+            BreathAmpDeg = 1.8f,
+            BreathFreqHz = 0.56f,
+            GazeRangeBlocks = 9f,
+            AbdomenBone = null,
+            NeckBone = null,
+            CollarBone = null,
+            TailChains = new[]
+            {
+                new[] { "Tail1", "Tail2" },
+            },
+        };
+
+        public static AetherRigProfile Quartzback() => new()
+        {
+            IsFlyer = false,
+            AlignToTerrainSlope = true,
+            SampleHalfLength = 0.86f,
+            SpineTurnGain = 0.16f,
+            BankRollGain = 0.05f,
+            MaxBankDeg = 6f,
+            BreathAmpDeg = 1.6f,
+            BreathFreqHz = 0.30f,
+            GazeRangeBlocks = 12f,
+            AbdomenBone = null,
+            LeftEarBone = null,
+            RightEarBone = null,
+            CollarBone = null,
+            TailChains = new[]
+            {
+                new[] { "Tail1", "Tail2", "Tail3" },
+            },
+        };
     }
 
     /// <summary>

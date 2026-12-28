@@ -85,6 +85,16 @@ PAGE_MAP: dict[str, tuple[str, str | None]] = {
         f"| In-Game (VS 1.22 Natural Spawn) | 3D Model Render |\n|---|---|\n"
         f"| ![Mossback In-Game]({RAW_BASE}/ingame-mossback.png) | ![Mossback 3D Render]({RAW_BASE}/render-mossback.png) |\n",
     ),
+    "fauna/glacier-strigid.md": (
+        "Glacier-Strigid",
+        f"| Concept Art | 3D Model Render |\n|---|---|\n"
+        f"| ![Glacier Strigid Concept]({RAW_BASE}/concept-wave3-tundra.jpg) | ![Glacier Strigid 3D Render]({RAW_BASE}/render-glacierstrigid.png) |\n",
+    ),
+    "fauna/quartzback.md": (
+        "Quartzback",
+        f"| Concept Art | 3D Model Render |\n|---|---|\n"
+        f"| ![Quartzback Concept]({RAW_BASE}/concept-wave3-cavern.jpg) | ![Quartzback 3D Render]({RAW_BASE}/render-quartzback.png) |\n",
+    ),
     # --- Stage I Juveniles (8) ---
     "fauna/glimmerkit.md": (
         "Glimmerkit",
@@ -125,6 +135,16 @@ PAGE_MAP: dict[str, tuple[str, str | None]] = {
         "Pebble-Shell",
         f"| In-Game (VS 1.22 Natural Spawn) | 3D Model Render |\n|---|---|\n"
         f"| ![Pebble Shell In-Game]({RAW_BASE}/ingame-pebbleshell.png) | ![Pebble Shell 3D Render]({RAW_BASE}/render-pebbleshell.png) |\n",
+    ),
+    "fauna/rime-owlet.md": (
+        "Rime-Owlet",
+        f"| 3D Model Render | Wave 3 Twilight Glow |\n|---|---|\n"
+        f"| ![Rime Owlet 3D Render]({RAW_BASE}/render-rimeowlet.png) | ![Wave 3 Twilight Glow]({RAW_BASE}/render-wave3-twilight.png) |\n",
+    ),
+    "fauna/geode-kit.md": (
+        "Geode-Kit",
+        f"| 3D Model Render | Wave 3 Twilight Glow |\n|---|---|\n"
+        f"| ![Geode Kit 3D Render]({RAW_BASE}/render-geodekit.png) | ![Wave 3 Twilight Glow]({RAW_BASE}/render-wave3-twilight.png) |\n",
     ),
     # --- Herbarium (5 Symbiotic Flora) ---
     "flora/aetherbloom.md": (
@@ -206,12 +226,14 @@ def build_sidebar() -> str:
 - **[Prism Wyvern]({WIKI_BASE}/Prism-Wyvern)** ← [Quartz Hatchling]({WIKI_BASE}/Quartz-Hatchling)
 - **[Galewing Manta]({WIKI_BASE}/Galewing-Manta)** ← [Drift Ray]({WIKI_BASE}/Drift-Ray)
 - **[Lumenmoth]({WIKI_BASE}/Lumenmoth)** ← [Silkgrub]({WIKI_BASE}/Silkgrub)
+- **[Glacier Strigid]({WIKI_BASE}/Glacier-Strigid)** ← [Rime Owlet]({WIKI_BASE}/Rime-Owlet)
 
 ### Companions & Guardians (Stage II)
 - **[Chronofox]({WIKI_BASE}/Chronofox)** ← [Glimmerkit]({WIKI_BASE}/Glimmerkit)
 - **[Kiln Drake]({WIKI_BASE}/Kiln-Drake)** ← [Cinder Newt]({WIKI_BASE}/Cinder-Newt)
 - **[Tidehound]({WIKI_BASE}/Tidehound)** ← [Kelp Pup]({WIKI_BASE}/Kelp-Pup)
 - **[Mossback]({WIKI_BASE}/Mossback)** ← [Pebble Shell]({WIKI_BASE}/Pebble-Shell)
+- **[Quartzback]({WIKI_BASE}/Quartzback)** ← [Geode Kit]({WIKI_BASE}/Geode-Kit)
 
 ### Herbarium (Flora)
 - **[Aetherbloom]({WIKI_BASE}/Aetherbloom)** *(Temporal)*

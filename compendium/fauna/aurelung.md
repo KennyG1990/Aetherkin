@@ -31,7 +31,7 @@ status: Live Prototype
 | **Natural Density** | Worldgen `0.028` tries/chunk · Solitary (`groupSize 1`) · Runtime max `3` (chance `0.0025`) |
 | **Activity Peak** | All-Day & Twilight (rides high ridge thermals `~6.5+` blocks above peaks) |
 | **Diet** | High-altitude cloud moisture, mountain game, and [Cloudspire Reed](../flora/cloudspire-reed.md) jade plumes |
-| **Taming Requirement** | *(Planned full-mod loop)* [Cloudspire Reed](../flora/cloudspire-reed.md) Wind-Chime Beacon + Gold-Brass Storm Resonance Prism + Dragon Saddle *(currently directly rideable in prototype)* |
+| **Taming Requirement** | Hand-feed favorite diet (`clearquartz`, `meat`, `fish`, `fruit`) to `80` Trust + **Brass Resonance Prism** (`aetherkin:resonanceprism-brass`), or ascend a bonded [Cloudling](cloudling.md) |
 | **Ascension Line** | *(Planned Stage I)* Cloudling → **Aurelung** (Stage II) → *(Planned Stage III)* Tempest Sovereign |
 | **Implementation Status** | **Live Prototype** (spawns naturally, swims serenely through skies, rideable with 3D flight + 5-layer `AetherProceduralRig` in VS `1.22`) |
 
@@ -89,7 +89,7 @@ Synced directly to `assets/aetherkin/entities/aurelung.json`:
 
 ## 6. Taming & Resonance Bonding
 
-> **Prototype Note:** In the live prototype, wild Aurelungs carry `attributes.tamed: true` and their dragon saddle so you can **right-click to mount and test-fly immediately**. The full bonding loop below defines the target survival progression.
+> **Live Bonding Requirement:** Wild Aurelungs spawn **untamed** and refuse wild riders — earn Trust with their preferred diet and attune a **Brass Resonance Prism** before mounting (or ascend a bonded [Cloudling](cloudling.md)).
 
 - **Preparation *(Designed)*:** Build a hilltop perch ringed with **Harmonic Wind-Chime Beacons** crafted from [Cloudspire Reed](../flora/cloudspire-reed.md), bring `6` fresh Jade Plume Bundles, and craft a **Gold-Brass Storm Resonance Prism** infused with Storm-Zephyr oil.
 - **Approach & Trust Protocol *(Designed)*:**
@@ -114,7 +114,7 @@ Synced directly to `assets/aetherkin/entities/aurelung.json`:
 - **Live Flight Controls (`EntityBehaviorAetherFlight`):**
   - **Mount:** Right-click the dragon saddle (`Rider` AP).
   - **Steer:** `W / A / S / D` steers smoothly at the fastest cruise speed in the roster (`0.34`, sprint boost `1.45×` = `0.493`).
-  - **Altitude:** `Space` ascends swiftly (`0.18`); `Shift`/`Ctrl` descends (`0.16`); zero fall damage (`fallDamageMultiplier: 0.0`).
+  - **Altitude:** `Space` ascends swiftly (`0.18`); `Ctrl` descends (`0.16`, while `Shift` dismounts cleanly); zero fall damage (`fallDamageMultiplier: 0.0`).
 - **Expedition Utility *(Designed)*:** Premier continental explorer — outpaces [Galewing Mantas](galewing-manta.md) across mountain ranges and stays remarkably nimble in tight valley turns despite its length.
 - **Combat Profile:** Durable `65` HP apex mount; proud and resilient enough to shrug off stray arrows while carrying its rider cleanly out of danger.
 

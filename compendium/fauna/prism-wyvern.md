@@ -31,7 +31,7 @@ status: Live Prototype
 | **Natural Density** | Worldgen `0.03` tries/chunk · Solitary (`groupSize 1`) · Runtime max `4` (chance `0.003`) |
 | **Activity Peak** | Crepuscular & Nocturnal (wings refract starlight and twilight brilliantly) |
 | **Diet** | Mineral-rich quartz grit, mountain game, and [Aetherbloom](../flora/aetherbloom.md) nectar |
-| **Taming Requirement** | *(Planned full-mod loop)* Clear Quartz Shards + [Aetherbloom](../flora/aetherbloom.md) Oil + Brass-Quartz Resonance Prism *(currently directly rideable in prototype)* |
+| **Taming Requirement** | Hand-feed favorite diet (`clearquartz`, `meat`, `berry`) to `80` Trust + **Brass Resonance Prism** (`aetherkin:resonanceprism-brass`), or ascend a bonded [Quartz Hatchling](quartz-hatchling.md) |
 | **Ascension Line** | *(Planned Stage I)* Quartz Hatchling → **Prism Wyvern** (Stage II) |
 | **Implementation Status** | **Live Prototype** (spawns naturally, glides cleanly, rideable with 3D flight + 5-layer `AetherProceduralRig` in VS `1.22`) |
 
@@ -89,7 +89,7 @@ Synced directly to `assets/aetherkin/entities/prismwyvern.json`:
 
 ## 6. Taming & Resonance Bonding
 
-> **Prototype Note:** Live prototype Prism Wyverns carry `attributes.tamed: true` and their leather saddle so you can **right-click to mount and test-fly immediately**. The full ritual below describes the target survival progression.
+> **Live Bonding Requirement:** Wild Prism Wyverns spawn **untamed** and refuse wild riders — earn Trust with their preferred diet and attune a **Brass Resonance Prism** before mounting, or ascend a bonded [Quartz Hatchling](quartz-hatchling.md).
 
 - **Preparation *(Designed)*:** Bring `4–6` **Clear Quartz Crystals** glazed in [Aetherbloom](../flora/aetherbloom.md) Nectar, fresh meat, and a **Brass-Quartz Temporal Resonance Prism**.
 - **Approach & Trust Protocol *(Designed)*:**
@@ -114,7 +114,7 @@ Synced directly to `assets/aetherkin/entities/prismwyvern.json`:
 - **Live Flight Controls (`EntityBehaviorAetherFlight`):**
   - **Mount:** Right-click the wyvern saddle (`Rider` AP).
   - **Steer:** `W / A / S / D` steers crisply (`cruiseSpeed: 0.32`, sprint boost `1.45×` = `0.464`).
-  - **Altitude:** `Space` climbs (`0.17`); `Shift`/`Ctrl` descends (`0.15`); `fallDamageMultiplier: 0.0`.
+  - **Altitude:** `Space` climbs (`0.17`); `Ctrl` descends (`0.15`, while `Shift` dismounts cleanly); `fallDamageMultiplier: 0.0`.
 - **Prospecting Utility *(Designed)*:** When gliding low over stone cliffs or open canyons, a bonded Prism Wyvern's wing prisms chime softly above rich quartz, amethyst, or silver seams.
 - **Combat Profile:** Sturdy `55` HP agile aerial defender; swift vertical getaway and high resilience against minor strikes.
 

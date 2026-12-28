@@ -1,0 +1,32 @@
+{
+  "code": "qback",
+  "maxstacksize": 64,
+  "variantgroups": [
+    {
+      "code": "part",
+      "states": [
+        "plate",
+        "claw",
+        "geodesac",
+        "prismcore"
+      ]
+    }
+  ],
+  "behaviors": [],
+  "textures": {
+    "all": {
+      "base": "aetherkin:item/materials/qback-{part}"
+    }
+  },
+  "creativeinventory": {
+    "general": [
+      "*"
+    ],
+    "items": [
+      "*"
+    ],
+    "aetherkin": [
+      "*"
+    ]
+  }
+}

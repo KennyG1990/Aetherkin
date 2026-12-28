@@ -1,0 +1,485 @@
+{
+  "packId": "aetherkin:wave3-tundra-cavern",
+  "priority": 105,
+  "requiredMods": [
+    "aetherkin"
+  ],
+  "dropProfiles": [
+    {
+      "entityPatterns": [
+        "aetherkin:glacierstrigid"
+      ],
+      "family": "aetherkin:glacial-strigidae",
+      "carvePulls": 2,
+      "suppressCrownOnBonded": true,
+      "scaleConfig": {
+        "scaleAttr": "aetherScale",
+        "minSpawnScale": 0.94,
+        "maxSpawnScale": 1.32,
+        "maxScale": 2.2,
+        "baseLengthBlocks": 2.9,
+        "indeterminate": true,
+        "silverThreshold": 1.55,
+        "goldThreshold": 1.95,
+        "miniThreshold": 0.98
+      },
+      "drops": [
+        {
+          "code": "aetherkin:strigid-plume",
+          "rarity": "common",
+          "qtyMin": 2,
+          "qtyMax": 4,
+          "chance": 1.0
+        },
+        {
+          "code": "aetherkin:strigid-talon",
+          "rarity": "uncommon",
+          "qtyMin": 1,
+          "qtyMax": 2,
+          "chance": 0.8
+        },
+        {
+          "code": "aetherkin:strigid-frostgland",
+          "rarity": "rare",
+          "qtyMin": 1,
+          "qtyMax": 2,
+          "chance": 0.5
+        },
+        {
+          "code": "aetherkin:strigid-crestcrown",
+          "rarity": "mantle",
+          "qtyMin": 1,
+          "qtyMax": 1,
+          "chance": 0.28,
+          "minCrown": "silver",
+          "stampTrophyRecord": true
+        }
+      ],
+      "partBreakDrops": [
+        {
+          "code": "aetherkin:strigid-talon",
+          "rarity": "uncommon",
+          "qtyMin": 2,
+          "qtyMax": 2,
+          "chance": 1.0
+        }
+      ],
+      "combatProfile": {
+        "breakableZones": [
+          "head",
+          "wings",
+          "tail",
+          "limbs"
+        ],
+        "weaknesses": [
+          "pierce",
+          "fire"
+        ],
+        "zoneBreakDrops": {
+          "head": [
+            {
+              "code": "aetherkin:strigid-crestcrown",
+              "rarity": "mantle",
+              "qtyMin": 1,
+              "qtyMax": 1,
+              "chance": 1.0,
+              "stampTrophyRecord": true
+            }
+          ],
+          "wings": [
+            {
+              "code": "aetherkin:strigid-plume",
+              "rarity": "common",
+              "qtyMin": 2,
+              "qtyMax": 4,
+              "chance": 1.0
+            },
+            {
+              "code": "aetherkin:strigid-frostgland",
+              "rarity": "rare",
+              "qtyMin": 1,
+              "qtyMax": 1,
+              "chance": 0.75
+            }
+          ],
+          "limbs": [
+            {
+              "code": "aetherkin:strigid-talon",
+              "rarity": "uncommon",
+              "qtyMin": 2,
+              "qtyMax": 2,
+              "chance": 1.0
+            }
+          ]
+        },
+        "captureDrops": [
+          {
+            "code": "aetherkin:strigid-plume",
+            "rarity": "common",
+            "qtyMin": 2,
+            "qtyMax": 3,
+            "chance": 1.0
+          },
+          {
+            "code": "aetherkin:strigid-frostgland",
+            "rarity": "rare",
+            "qtyMin": 1,
+            "qtyMax": 1,
+            "chance": 0.65
+          }
+        ]
+      }
+    },
+    {
+      "entityPatterns": [
+        "aetherkin:rimeowlet"
+      ],
+      "family": "aetherkin:glacial-strigidae",
+      "carvePulls": 1,
+      "suppressCrownOnBonded": true,
+      "drops": [
+        {
+          "code": "aetherkin:strigid-plume",
+          "rarity": "common",
+          "qtyMin": 1,
+          "qtyMax": 2,
+          "chance": 1.0
+        },
+        {
+          "code": "aetherkin:strigid-talon",
+          "rarity": "common",
+          "qtyMin": 1,
+          "qtyMax": 1,
+          "chance": 0.45
+        }
+      ]
+    },
+    {
+      "entityPatterns": [
+        "aetherkin:quartzback"
+      ],
+      "family": "aetherkin:cavern-manidae",
+      "carvePulls": 2,
+      "suppressCrownOnBonded": true,
+      "scaleConfig": {
+        "scaleAttr": "aetherScale",
+        "minSpawnScale": 0.94,
+        "maxSpawnScale": 1.34,
+        "maxScale": 2.3,
+        "baseLengthBlocks": 2.6,
+        "indeterminate": true,
+        "silverThreshold": 1.6,
+        "goldThreshold": 2.0,
+        "miniThreshold": 0.98
+      },
+      "drops": [
+        {
+          "code": "aetherkin:qback-plate",
+          "rarity": "common",
+          "qtyMin": 2,
+          "qtyMax": 4,
+          "chance": 1.0
+        },
+        {
+          "code": "aetherkin:qback-claw",
+          "rarity": "uncommon",
+          "qtyMin": 1,
+          "qtyMax": 2,
+          "chance": 0.8
+        },
+        {
+          "code": "aetherkin:qback-geodesac",
+          "rarity": "rare",
+          "qtyMin": 1,
+          "qtyMax": 2,
+          "chance": 0.5
+        },
+        {
+          "code": "aetherkin:qback-prismcore",
+          "rarity": "mantle",
+          "qtyMin": 1,
+          "qtyMax": 1,
+          "chance": 0.28,
+          "minCrown": "silver",
+          "stampTrophyRecord": true
+        }
+      ],
+      "partBreakDrops": [
+        {
+          "code": "aetherkin:qback-claw",
+          "rarity": "uncommon",
+          "qtyMin": 2,
+          "qtyMax": 2,
+          "chance": 1.0
+        }
+      ],
+      "combatProfile": {
+        "breakableZones": [
+          "head",
+          "carapace",
+          "tail",
+          "limbs"
+        ],
+        "weaknesses": [
+          "blunt",
+          "pierce"
+        ],
+        "zoneBreakDrops": {
+          "carapace": [
+            {
+              "code": "aetherkin:qback-prismcore",
+              "rarity": "mantle",
+              "qtyMin": 1,
+              "qtyMax": 1,
+              "chance": 1.0,
+              "stampTrophyRecord": true
+            }
+          ],
+          "tail": [
+            {
+              "code": "aetherkin:qback-plate",
+              "rarity": "common",
+              "qtyMin": 2,
+              "qtyMax": 4,
+              "chance": 1.0
+            },
+            {
+              "code": "aetherkin:qback-geodesac",
+              "rarity": "rare",
+              "qtyMin": 1,
+              "qtyMax": 1,
+              "chance": 0.75
+            }
+          ],
+          "limbs": [
+            {
+              "code": "aetherkin:qback-claw",
+              "rarity": "uncommon",
+              "qtyMin": 2,
+              "qtyMax": 2,
+              "chance": 1.0
+            }
+          ]
+        },
+        "captureDrops": [
+          {
+            "code": "aetherkin:qback-plate",
+            "rarity": "common",
+            "qtyMin": 2,
+            "qtyMax": 3,
+            "chance": 1.0
+          },
+          {
+            "code": "aetherkin:qback-geodesac",
+            "rarity": "rare",
+            "qtyMin": 1,
+            "qtyMax": 1,
+            "chance": 0.65
+          }
+        ]
+      }
+    },
+    {
+      "entityPatterns": [
+        "aetherkin:geodekit"
+      ],
+      "family": "aetherkin:cavern-manidae",
+      "carvePulls": 1,
+      "suppressCrownOnBonded": true,
+      "drops": [
+        {
+          "code": "aetherkin:qback-plate",
+          "rarity": "common",
+          "qtyMin": 1,
+          "qtyMax": 2,
+          "chance": 1.0
+        },
+        {
+          "code": "aetherkin:qback-claw",
+          "rarity": "common",
+          "qtyMin": 1,
+          "qtyMax": 1,
+          "chance": 0.45
+        }
+      ]
+    }
+  ],
+  "armorSets": [
+    {
+      "setId": "aetherkin:strigid",
+      "displayName": "Glacier Down Mantle",
+      "pieces": {
+        "head": "aetherkin:armor-head-strigid",
+        "body": "aetherkin:armor-body-strigid",
+        "legs": "aetherkin:armor-legs-strigid"
+      },
+      "upgradeParts": {
+        "lv2": "aetherkin:strigid-plume",
+        "lv3": "aetherkin:strigid-talon",
+        "lv4": "aetherkin:strigid-frostgland",
+        "lv5": "aetherkin:strigid-crestcrown"
+      },
+      "bonus2pc": {
+        "name": "Alpine Stride",
+        "summary": "+7% Walk Speed & +12% Ranged/Spear Precision",
+        "stats": {
+          "walkspeed": 0.07,
+          "rangedWeaponsDamage": 0.12
+        }
+      },
+      "bonus3pc": {
+        "name": "Glacial Down Insulation",
+        "summary": "+15% Ranged & +12% Melee Damage + Blizzard Thermal Resilience",
+        "stats": {
+          "rangedWeaponsDamage": 0.15,
+          "meleeWeaponsDamage": 0.12
+        },
+        "customHook": "fangforge:ursine_warmth_3pc"
+      }
+    },
+    {
+      "setId": "aetherkin:quartzback",
+      "displayName": "Quartzback Bastion",
+      "pieces": {
+        "head": "aetherkin:armor-head-quartzback",
+        "body": "aetherkin:armor-body-quartzback",
+        "legs": "aetherkin:armor-legs-quartzback"
+      },
+      "upgradeParts": {
+        "lv2": "aetherkin:qback-plate",
+        "lv3": "aetherkin:qback-claw",
+        "lv4": "aetherkin:qback-geodesac",
+        "lv5": "aetherkin:qback-prismcore"
+      },
+      "bonus2pc": {
+        "name": "Cavern Bulwark",
+        "summary": "+12% Melee Impact & +12% Mining Speed",
+        "stats": {
+          "meleeWeaponsDamage": 0.12,
+          "miningSpeedMul": 0.12
+        }
+      },
+      "bonus3pc": {
+        "name": "Geode Juggernaut",
+        "summary": "+20% Melee Impact, +25% Mining Speed & Heavy Footing (+4% Walk Speed)",
+        "stats": {
+          "meleeWeaponsDamage": 0.2,
+          "miningSpeedMul": 0.25,
+          "walkspeed": 0.04
+        }
+      }
+    }
+  ],
+  "weaponLines": [
+    {
+      "code": "aetherkin:spear-strigid",
+      "weaponClass": "spear",
+      "ranks": [
+        {
+          "rank": 1,
+          "damage": 5.4,
+          "tier": 4,
+          "durability": 780,
+          "sockets": 1,
+          "majorSockets": 0
+        },
+        {
+          "rank": 2,
+          "damage": 6.2,
+          "tier": 4,
+          "durability": 1120,
+          "sockets": 2,
+          "majorSockets": 0
+        },
+        {
+          "rank": 3,
+          "damage": 7.1,
+          "tier": 5,
+          "durability": 1520,
+          "sockets": 2,
+          "majorSockets": 1
+        },
+        {
+          "rank": 4,
+          "damage": 8.1,
+          "tier": 6,
+          "durability": 1960,
+          "sockets": 3,
+          "majorSockets": 2
+        }
+      ],
+      "innateTraits": [
+        {
+          "type": "bonusDamageVsTags",
+          "tags": [
+            "predator",
+            "rust-creature"
+          ],
+          "multiplier": 1.25
+        }
+      ]
+    },
+    {
+      "code": "aetherkin:falx-quartzback",
+      "weaponClass": "falx",
+      "ranks": [
+        {
+          "rank": 1,
+          "damage": 5.5,
+          "tier": 4,
+          "durability": 760,
+          "sockets": 1,
+          "majorSockets": 0
+        },
+        {
+          "rank": 2,
+          "damage": 6.4,
+          "tier": 4,
+          "durability": 1140,
+          "sockets": 2,
+          "majorSockets": 0
+        },
+        {
+          "rank": 3,
+          "damage": 7.3,
+          "tier": 5,
+          "durability": 1580,
+          "sockets": 2,
+          "majorSockets": 1
+        },
+        {
+          "rank": 4,
+          "damage": 8.4,
+          "tier": 6,
+          "durability": 2080,
+          "sockets": 3,
+          "majorSockets": 2
+        }
+      ],
+      "innateTraits": [
+        {
+          "type": "bonusDamageVsTags",
+          "tags": [
+            "rust-creature",
+            "mechanical"
+          ],
+          "multiplier": 1.3
+        }
+      ]
+    }
+  ],
+  "trophies": [
+    {
+      "itemCode": "aetherkin:strigid-crestcrown",
+      "mountShape": "aetherkin:block/wave3trophy-strigidlantern",
+      "mountScale": 1.0,
+      "offsetY": 0.0
+    },
+    {
+      "itemCode": "aetherkin:qback-prismcore",
+      "mountShape": "aetherkin:block/wave3trophy-quartzgeode",
+      "mountScale": 1.0,
+      "offsetY": 0.0
+    }
+  ]
+}

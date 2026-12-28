@@ -4,7 +4,6 @@
   "tags": [
     "animal",
     "habitat-air",
-    "tamed",
     "aetherkin"
   ],
   "weight": 220,
@@ -20,9 +19,6 @@
   "eyeHeight": 0.75,
   "fallDamageMultiplier": 0.0,
   "drops": [],
-  "attributes": {
-    "tamed": true
-  },
   "behaviorConfigs": {
     "controlledphysics": {
       "stepHeight": 1.5
@@ -213,6 +209,9 @@
         "code": "gait"
       },
       {
+        "code": "aetherecology"
+      },
+      {
         "code": "rideable"
       },
       {
@@ -220,9 +219,6 @@
       },
       {
         "code": "aethergrowth"
-      },
-      {
-        "code": "aetherecology"
       }
     ],
     "animations": [
@@ -289,6 +285,9 @@
         "code": "gait"
       },
       {
+        "code": "aetherecology"
+      },
+      {
         "code": "rideable"
       },
       {
@@ -299,9 +298,6 @@
       },
       {
         "code": "aethergrowth"
-      },
-      {
-        "code": "aetherecology"
       }
     ],
     "spawnconditions": {
@@ -359,8 +355,8 @@
     }
   },
   "sounds": {
-    "hurt": "game:creature/deer/hurt",
-    "death": "game:creature/deer/die"
+    "hurt": "game:creature/erel/hurt",
+    "death": "game:creature/erel/dive"
   },
   "idleSoundChance": 0.0
 }

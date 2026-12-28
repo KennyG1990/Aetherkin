@@ -33,7 +33,7 @@ namespace Aetherkin
             api.RegisterEntity("Aetherkin.EntityTidehound", typeof(EntityTidehound));
             api.RegisterEntity("Aetherkin.EntityMossback", typeof(EntityMossback));
 
-            // Stage I Juveniles completing all 8 evolution lines (17 total creatures)
+            // Stage I Juveniles completing all 8 Wave 1-2 evolution lines
             api.RegisterEntity("Aetherkin.EntityCloudling", typeof(EntityCloudling));
             api.RegisterEntity("Aetherkin.EntityQuartzHatchling", typeof(EntityQuartzHatchling));
             api.RegisterEntity("Aetherkin.EntityCinderNewt", typeof(EntityCinderNewt));
@@ -42,6 +42,12 @@ namespace Aetherkin
             api.RegisterEntity("Aetherkin.EntityKelpPup", typeof(EntityKelpPup));
             api.RegisterEntity("Aetherkin.EntityPebbleShell", typeof(EntityPebbleShell));
 
+            // Wave 3 Alpine Tundra & Deep Cavern Families (21 total creatures)
+            api.RegisterEntity("Aetherkin.EntityRimeOwlet", typeof(EntityRimeOwlet));
+            api.RegisterEntity("Aetherkin.EntityGlacierStrigid", typeof(EntityGlacierStrigid));
+            api.RegisterEntity("Aetherkin.EntityGeodeKit", typeof(EntityGeodeKit));
+            api.RegisterEntity("Aetherkin.EntityQuartzback", typeof(EntityQuartzback));
+
             api.RegisterEntityBehaviorClass("aetherflight", typeof(EntityBehaviorAetherFlight));
             api.RegisterEntityBehaviorClass("aethergrowth", typeof(EntityBehaviorAetherGrowth));
             api.RegisterEntityBehaviorClass("aetherecology", typeof(EntityBehaviorAetherEcology));
@@ -49,7 +55,7 @@ namespace Aetherkin
             fangForgeBridge = new AetherFangForgeBridge();
             fangForgeBridge.Register(api);
 
-            api.Logger.Notification("[aetherkin] Registered 17 Aetherkin creatures + dynamic growth, ecology & flight behaviors on {0}.", api.Side);
+            api.Logger.Notification("[aetherkin] Registered 21 Aetherkin creatures + dynamic growth, ecology, elemental defense & flight behaviors on {0}.", api.Side);
         }
 
         public override void StartServerSide(ICoreServerAPI api)

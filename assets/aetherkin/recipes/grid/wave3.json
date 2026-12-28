@@ -1,0 +1,272 @@
+[
+  {
+    "ingredientPattern": "PPP,PCP",
+    "ingredients": {
+      "P": {
+        "type": "item",
+        "code": "aetherkin:strigid-plume",
+        "quantity": 1
+      },
+      "C": {
+        "type": "item",
+        "code": "aetherkin:strigid-crestcrown",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 2,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:armor-head-strigid",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": "PFP,PPP,PTP",
+    "ingredients": {
+      "P": {
+        "type": "item",
+        "code": "aetherkin:strigid-plume",
+        "quantity": 1
+      },
+      "F": {
+        "type": "item",
+        "code": "aetherkin:strigid-frostgland",
+        "quantity": 1
+      },
+      "T": {
+        "type": "item",
+        "code": "aetherkin:strigid-talon",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:armor-body-strigid",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": "PPP,P P,T T",
+    "ingredients": {
+      "P": {
+        "type": "item",
+        "code": "aetherkin:strigid-plume",
+        "quantity": 1
+      },
+      "T": {
+        "type": "item",
+        "code": "aetherkin:strigid-talon",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:armor-legs-strigid",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": " CT, FS,S  ",
+    "ingredients": {
+      "C": {
+        "type": "item",
+        "code": "aetherkin:strigid-crestcrown",
+        "quantity": 1
+      },
+      "T": {
+        "type": "item",
+        "code": "aetherkin:strigid-talon",
+        "quantity": 1
+      },
+      "F": {
+        "type": "item",
+        "code": "aetherkin:strigid-frostgland",
+        "quantity": 1
+      },
+      "S": {
+        "type": "item",
+        "code": "game:stick",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:spear-strigid",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": "PCP,WFW,WWW",
+    "ingredients": {
+      "P": {
+        "type": "item",
+        "code": "aetherkin:strigid-plume",
+        "quantity": 1
+      },
+      "C": {
+        "type": "item",
+        "code": "aetherkin:strigid-crestcrown",
+        "quantity": 1
+      },
+      "F": {
+        "type": "item",
+        "code": "aetherkin:strigid-frostgland",
+        "quantity": 1
+      },
+      "W": {
+        "type": "item",
+        "code": "game:plank-*",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "block",
+      "code": "aetherkin:wave3trophy-strigidlantern",
+      "quantity": 2
+    }
+  },
+  {
+    "ingredientPattern": "PPP,PMP",
+    "ingredients": {
+      "P": {
+        "type": "item",
+        "code": "aetherkin:qback-plate",
+        "quantity": 1
+      },
+      "M": {
+        "type": "item",
+        "code": "aetherkin:qback-prismcore",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 2,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:armor-head-quartzback",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": "PGP,PPP,PCP",
+    "ingredients": {
+      "P": {
+        "type": "item",
+        "code": "aetherkin:qback-plate",
+        "quantity": 1
+      },
+      "G": {
+        "type": "item",
+        "code": "aetherkin:qback-geodesac",
+        "quantity": 1
+      },
+      "C": {
+        "type": "item",
+        "code": "aetherkin:qback-claw",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:armor-body-quartzback",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": "PPP,P P,C C",
+    "ingredients": {
+      "P": {
+        "type": "item",
+        "code": "aetherkin:qback-plate",
+        "quantity": 1
+      },
+      "C": {
+        "type": "item",
+        "code": "aetherkin:qback-claw",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:armor-legs-quartzback",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": " CM,CGS, S ",
+    "ingredients": {
+      "C": {
+        "type": "item",
+        "code": "aetherkin:qback-claw",
+        "quantity": 1
+      },
+      "M": {
+        "type": "item",
+        "code": "aetherkin:qback-prismcore",
+        "quantity": 1
+      },
+      "G": {
+        "type": "item",
+        "code": "aetherkin:qback-geodesac",
+        "quantity": 1
+      },
+      "S": {
+        "type": "item",
+        "code": "game:stick",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:falx-quartzback",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": "PMP,QGQ,PPP",
+    "ingredients": {
+      "P": {
+        "type": "item",
+        "code": "aetherkin:qback-plate",
+        "quantity": 1
+      },
+      "M": {
+        "type": "item",
+        "code": "aetherkin:qback-prismcore",
+        "quantity": 1
+      },
+      "G": {
+        "type": "item",
+        "code": "aetherkin:qback-geodesac",
+        "quantity": 1
+      },
+      "Q": {
+        "type": "item",
+        "code": "game:clearquartz",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "block",
+      "code": "aetherkin:wave3trophy-quartzgeode",
+      "quantity": 2
+    }
+  }
+]

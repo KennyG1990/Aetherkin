@@ -90,7 +90,7 @@ Synced directly to `assets/aetherkin/entities/galewingmanta.json`:
 
 ## 6. Taming & Resonance Bonding
 
-> **Prototype Note:** In the live prototype, wild Galewing Mantas carry `attributes.tamed: true` and their sky-raft saddle so you can **right-click to mount and test-fly immediately** (`WASD`, `Space`, `Shift/Ctrl`, `Sprint`). The full survival taming sequence below defines the target full-mod progression.
+> **Live Bonding Requirement:** Wild Galewing Mantas spawn **untamed** and refuse wild riders — earn Trust with their preferred diet and attune a **Brass Resonance Prism** before mounting (`WASD`, `Space` ascend, `Ctrl` descend, `Shift` dismount, `Sprint`), or ascend a bonded [Drift Ray](drift-ray.md).
 
 - **Preparation:** Harvest `6–8` buoyant [Tideglass Kelp](../flora/tideglass-kelp.md) fronds (bundled into a **Luminous Kelp Lure**), craft a **Tin-Bronze Zephyr Resonance Prism** infused with Tideglass oil, and assemble a **Leather Sky-Raft Saddle** (cured leather + oiled linen + brass lantern).
 - **Approach & Trust Protocol *(Designed)*:**
@@ -116,7 +116,7 @@ Synced directly to `assets/aetherkin/entities/galewingmanta.json`:
 - **Live Flight Controls (`EntityBehaviorAetherFlight`):**
   - **Mount:** Right-click any seat (`interactMountAnySeat: true`, `Rider` AP with `bodyYawLimit: 1.8`).
   - **Steer:** `W / A / S / D` steers smoothly along rider view yaw (forward cruise speed `0.28`, sprint boost `1.45×` = `0.406`).
-  - **Altitude:** `Space` ascends (`0.15`), `Shift` or `Ctrl` descends (`0.14`); releasing altitude controls settles into a stable buoyant hover with gentle natural bobbing.
+  - **Altitude:** `Space` ascends (`0.15`), `Ctrl` descends (`0.14`, while `Shift` dismounts cleanly); releasing altitude controls settles into a stable buoyant hover with gentle natural bobbing.
   - **Fall Safety:** `fallDamageMultiplier: 0.0` — zero crash/fall damage during controlled descents.
 - **Expedition & Cargo Utility *(Designed)*:** Dual side saddlebags provide mobile overland inventory storage, and the hanging **Brass Sky-Lantern** (fueled by [Tideglass Kelp](../flora/tideglass-kelp.md) oil) casts warm light down over dark canyons during nocturnal flights.
 - **Combat Profile:** Sturdy `45` HP peaceful mount. Designed for graceful evasion, vertical escape, and scouting rather than aerial brawling; riders should keep ranged threats below maximum climb range.

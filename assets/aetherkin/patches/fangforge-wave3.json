@@ -1,0 +1,218 @@
+[
+  {
+    "file": "aetherkin:entities/rimeowlet.json",
+    "op": "add",
+    "path": "/client/behaviors/-",
+    "value": {
+      "code": "harvestable"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/rimeowlet.json",
+    "op": "add",
+    "path": "/server/behaviors/-",
+    "value": {
+      "code": "harvestable",
+      "duration": 3.5,
+      "fixedweight": true,
+      "drops": []
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/glacierstrigid.json",
+    "op": "add",
+    "path": "/client/behaviors/-",
+    "value": {
+      "code": "harvestable"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/glacierstrigid.json",
+    "op": "add",
+    "path": "/server/behaviors/-",
+    "value": {
+      "code": "harvestable",
+      "duration": 3.5,
+      "fixedweight": true,
+      "drops": []
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/geodekit.json",
+    "op": "add",
+    "path": "/client/behaviors/-",
+    "value": {
+      "code": "harvestable"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/geodekit.json",
+    "op": "add",
+    "path": "/server/behaviors/-",
+    "value": {
+      "code": "harvestable",
+      "duration": 3.5,
+      "fixedweight": true,
+      "drops": []
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/quartzback.json",
+    "op": "add",
+    "path": "/client/behaviors/-",
+    "value": {
+      "code": "harvestable"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:entities/quartzback.json",
+    "op": "add",
+    "path": "/server/behaviors/-",
+    "value": {
+      "code": "harvestable",
+      "duration": 3.5,
+      "fixedweight": true,
+      "drops": []
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:itemtypes/weapons/strigidspear.json",
+    "op": "add",
+    "path": "/behaviors/-",
+    "value": {
+      "name": "fangforgeweapon"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:itemtypes/weapons/quartzbackblade.json",
+    "op": "add",
+    "path": "/behaviors/-",
+    "value": {
+      "name": "fangforgeweapon"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:itemtypes/armor/strigid.json",
+    "op": "add",
+    "path": "/behaviors/-",
+    "value": {
+      "name": "fangforgearmor"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:itemtypes/armor/quartzback.json",
+    "op": "add",
+    "path": "/behaviors/-",
+    "value": {
+      "name": "fangforgearmor"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:itemtypes/materials/strigid.json",
+    "op": "add",
+    "path": "/behaviors/-",
+    "value": {
+      "name": "fangforgetrophy"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:itemtypes/materials/qback.json",
+    "op": "add",
+    "path": "/behaviors/-",
+    "value": {
+      "name": "fangforgetrophy"
+    },
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:recipes/grid/wave3-fangforge.json",
+    "op": "replace",
+    "path": "/0/enabled",
+    "value": true,
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  },
+  {
+    "file": "aetherkin:recipes/grid/wave3-fangforge.json",
+    "op": "replace",
+    "path": "/1/enabled",
+    "value": true,
+    "dependsOn": [
+      {
+        "modid": "fangforge"
+      }
+    ]
+  }
+]

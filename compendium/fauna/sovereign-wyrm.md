@@ -101,14 +101,14 @@ All interactions work live in-game via `EntityBehaviorAetherEcology`:
   - `1.8× – 2.79×` (~13.5–21 blocks): **Elder**
   - `2.8× – 4.19×` (~21–31.5 blocks): **Great Elder Wyrm**
   - `4.2× – 6.50×` (~31.5–48.8 blocks): **Ancient Mountain-Coiler**
-- **Lineage Connection:** Young [Cloudlings](cloudling.md) ascend into [Aurelungs](aurelung.md) with a **Tideglass Sky-Harness** or **Brass Resonance Prism**; Aurelungs themselves also carry Indeterminate Resonant Growth (up to `3.8×`, awakening their own Mountain-Coil instinct past `2.2×`), while wild Sovereign Wyrms represent centuries-old ancients already dominating the high peaks.
+- **Lineage Connection:** Young [Cloudlings](cloudling.md) ascend into [Aurelungs](aurelung.md) with a **Tideglass Sky-Harness** (consumed on Ascension once bonded); Aurelungs themselves also carry Indeterminate Resonant Growth (up to `3.8×`, awakening their own Mountain-Coil instinct past `2.2×`), while wild Sovereign Wyrms represent centuries-old ancients already dominating the high peaks.
 
 ---
 
 ## 8. Partner Utility, Riding & Combat
 
 - **Colossal Sky-Mount Controls (`EntityBehaviorAetherFlight`):**
-  - **Mount:** Right-click to board (`Rider` AP).
+  - **Mount:** Right-click a bonded Sovereign Wyrm to board (`Rider` AP; `Space` ascends, `Ctrl` descends, `Shift` dismounts cleanly).
   - **Flight:** Fastest sky-mount in Aetherkin (`cruiseSpeed: 0.42`, sprint `1.45×` = `0.61`, `ascendSpeed: 0.22`, `descendSpeed: 0.20`, zero fall damage).
 - **Non-Lethal Daily Gift (`quartz_shed`):** Right-click a fed, bonded Sovereign Wyrm with an empty hand once per in-game day to receive a **Shed Clear Quartz** crystal without ever harming the dragon.
 - **Combat Profile:** `180` HP titan; serene and non-aggressive toward travelers and settlements unless provoked.

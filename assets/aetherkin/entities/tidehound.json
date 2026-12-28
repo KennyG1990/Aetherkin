@@ -133,9 +133,53 @@
         "code": "breathe"
       },
       {
+        "code": "emotionstates",
+        "states": [
+          {
+            "code": "aggressiveondamage",
+            "duration": 25,
+            "chance": 1,
+            "slot": 2,
+            "priority": 2,
+            "accumType": "noaccum"
+          }
+        ]
+      },
+      {
         "code": "taskai",
         "aiCreatureType": "LandCreature",
         "aitasks": [
+          {
+            "code": "meleeattack",
+            "priority": 2.2,
+            "entityCodes": [
+              "player"
+            ],
+            "damage": 6,
+            "damageTier": 2,
+            "damageType": "SlashingAttack",
+            "minDist": 1.6,
+            "minVerDist": 1.5,
+            "slot": 1,
+            "mincooldown": 1500,
+            "maxcooldown": 1800,
+            "attackDurationMs": 800,
+            "damagePlayerAtMs": 450,
+            "animation": "run",
+            "animationSpeed": 1.4,
+            "sound": "game:creature/wolf/attack",
+            "whenInEmotionState": "aggressiveondamage"
+          },
+          {
+            "code": "seekentity",
+            "priority": 2.0,
+            "entityCodes": [],
+            "movespeed": 0.042,
+            "seekingRange": 18,
+            "animation": "run",
+            "animationSpeed": 1.5,
+            "whenInEmotionState": "aggressiveondamage"
+          },
           {
             "code": "wander",
             "priority": 1.0,
@@ -226,7 +270,7 @@
   },
   "sounds": {
     "hurt": "game:creature/wolf/hurt",
-    "death": "game:creature/wolf/die",
+    "death": "game:creature/wolf/hurt",
     "idle": {
       "path": "game:creature/fox/yip",
       "pitch": {

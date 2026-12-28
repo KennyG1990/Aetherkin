@@ -1,0 +1,117 @@
+[
+  {
+    "enabled": false,
+    "ingredientPattern": "WS",
+    "shapeless": true,
+    "ingredients": {
+      "W": {
+        "type": "item",
+        "code": "aetherkin:falx-*",
+        "name": "branch"
+      },
+      "S": {
+        "type": "item",
+        "code": "fangforge:armorsphere-*"
+      }
+    },
+    "width": 2,
+    "height": 1,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:falx-{branch}",
+      "quantity": 1
+    }
+  },
+  {
+    "enabled": false,
+    "ingredientPattern": "WJ",
+    "shapeless": true,
+    "ingredients": {
+      "W": {
+        "type": "item",
+        "code": "aetherkin:falx-*",
+        "name": "branch"
+      },
+      "J": {
+        "type": "item",
+        "code": "fangforge:jewel-*"
+      }
+    },
+    "width": 2,
+    "height": 1,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:falx-{branch}",
+      "quantity": 1
+    }
+  },
+  {
+    "enabled": false,
+    "ingredientPattern": "WS",
+    "shapeless": true,
+    "ingredients": {
+      "W": {
+        "type": "item",
+        "code": "aetherkin:spear-*",
+        "name": "branch"
+      },
+      "S": {
+        "type": "item",
+        "code": "fangforge:armorsphere-*"
+      }
+    },
+    "width": 2,
+    "height": 1,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:spear-{branch}",
+      "quantity": 1
+    }
+  },
+  {
+    "enabled": false,
+    "ingredientPattern": "WJ",
+    "shapeless": true,
+    "ingredients": {
+      "W": {
+        "type": "item",
+        "code": "aetherkin:spear-*",
+        "name": "branch"
+      },
+      "J": {
+        "type": "item",
+        "code": "fangforge:jewel-*"
+      }
+    },
+    "width": 2,
+    "height": 1,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:spear-{branch}",
+      "quantity": 1
+    }
+  },
+  {
+    "enabled": false,
+    "ingredientPattern": "AS",
+    "shapeless": true,
+    "ingredients": {
+      "A": {
+        "type": "item",
+        "code": "aetherkin:armor-*-sovereign",
+        "name": "part"
+      },
+      "S": {
+        "type": "item",
+        "code": "fangforge:armorsphere-*"
+      }
+    },
+    "width": 2,
+    "height": 1,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:armor-{part}-sovereign",
+      "quantity": 1
+    }
+  }
+]

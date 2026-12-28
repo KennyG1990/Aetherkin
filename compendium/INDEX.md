@@ -17,9 +17,9 @@ Unlike isolated monster packs, every creature and plant in **Aetherkin** belongs
 
 ---
 
-## Fauna Registry (Bestiary — 17 Live Species · 8 Families + Ancient Mountain-Coiler)
+## Fauna Registry (Bestiary — 21 Live Species · 10 Families + Ancient Mountain-Coiler)
 
-All seventeen creatures are built with native Vintage Story `1.22` cuboid JSON shapes, painterly `128×128` atlases, emissive `"glow"` bioluminescence, **dynamic per-entity size scaling** (including indeterminate ancient dragons), **live diets, bonding, Ascension, and ethical perks**, natural worldgen & runtime spawning, and tailored 5-layer `AetherProceduralRig` profiles:
+All twenty-one creatures are built with native Vintage Story `1.22` cuboid JSON shapes, painterly `128×128` atlases, emissive `"glow"` bioluminescence, **dynamic per-entity size scaling** (including indeterminate ancient dragons & elders), **live diets, bonding, Ascension, tactical combat & natural elemental defense, and ethical perks**, natural worldgen & runtime spawning, and tailored 5-layer `AetherProceduralRig` profiles:
 
 ### Stage III Ancient Colossus
 
@@ -39,6 +39,8 @@ All seventeen creatures are built with native Vintage Story `1.22` cuboid JSON s
 | **Pyroclastic Draconidae** | [Cinder Newt](fauna/cinder-newt.md) (`cindernewt`) | [Kiln Drake](fauna/kiln-drake.md) (`kilndrake`) | Pyroclastic / Kiln | Surface | Forge Guard |
 | **Haline Canidae** | [Kelp Pup](fauna/kelp-pup.md) (`kelppup`) | [Tidehound](fauna/tidehound.md) (`tidehound`) | Tidal / Haline | Coastal | Amphibious Scout |
 | **Sylvan Testudinidae** | [Pebble Shell](fauna/pebble-shell.md) (`pebbleshell`) | [Mossback](fauna/mossback.md) (`mossback`) | Lumen / Sylvan | Surface | Pack Garden |
+| **Glacial Strigidae** | [Rime Owlet](fauna/rime-owlet.md) (`rimeowlet`) | [Glacier Strigid](fauna/glacier-strigid.md) (`glacierstrigid`) | Zephyr / Glacial | Alpine Tundra → Sky | **Yes (Sky-Mount)** |
+| **Cavern Manidae** | [Geode Kit](fauna/geode-kit.md) (`geodekit`) | [Quartzback Pangolin](fauna/quartzback.md) (`quartzback`) | Temporal / Karst | Limestone Caverns | **Yes (Land Mount)** |
 
 ---
 

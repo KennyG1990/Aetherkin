@@ -124,9 +124,34 @@
         "code": "breathe"
       },
       {
+        "code": "emotionstates",
+        "states": [
+          {
+            "code": "fleeondamage",
+            "duration": 18,
+            "chance": 1,
+            "slot": 2,
+            "priority": 5,
+            "accumType": "max"
+          }
+        ]
+      },
+      {
         "code": "taskai",
         "aiCreatureType": "LandCreature",
         "aitasks": [
+          {
+            "code": "fleeentity",
+            "priority": 2.0,
+            "entityCodes": [
+              "player"
+            ],
+            "seekingRange": 20,
+            "movespeed": 0.032,
+            "animation": "run",
+            "animationSpeed": 1.6,
+            "whenInEmotionState": "fleeondamage"
+          },
           {
             "code": "wander",
             "priority": 1.0,

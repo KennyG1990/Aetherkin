@@ -133,9 +133,53 @@
         "code": "breathe"
       },
       {
+        "code": "emotionstates",
+        "states": [
+          {
+            "code": "aggressiveondamage",
+            "duration": 25,
+            "chance": 1,
+            "slot": 2,
+            "priority": 2,
+            "accumType": "noaccum"
+          }
+        ]
+      },
+      {
         "code": "taskai",
         "aiCreatureType": "LandCreature",
         "aitasks": [
+          {
+            "code": "meleeattack",
+            "priority": 2.2,
+            "entityCodes": [
+              "player"
+            ],
+            "damage": 9,
+            "damageTier": 2,
+            "damageType": "SlashingAttack",
+            "minDist": 2.1,
+            "minVerDist": 1.5,
+            "slot": 1,
+            "mincooldown": 1500,
+            "maxcooldown": 1800,
+            "attackDurationMs": 800,
+            "damagePlayerAtMs": 450,
+            "animation": "run",
+            "animationSpeed": 1.4,
+            "sound": "game:creature/bear/attack",
+            "whenInEmotionState": "aggressiveondamage"
+          },
+          {
+            "code": "seekentity",
+            "priority": 2.0,
+            "entityCodes": [],
+            "movespeed": 0.036,
+            "seekingRange": 18,
+            "animation": "run",
+            "animationSpeed": 1.5,
+            "whenInEmotionState": "aggressiveondamage"
+          },
           {
             "code": "getoutofwater",
             "priority": 1.8,
@@ -233,7 +277,7 @@
   },
   "sounds": {
     "hurt": "game:creature/bear/hurt",
-    "death": "game:creature/bear/die"
+    "death": "game:creature/bear/flee"
   },
   "idleSoundChance": 0.008,
   "behaviorConfigs": {

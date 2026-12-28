@@ -6,7 +6,7 @@ division: Herbaceous
 affinity: Temporal / Quartz
 growth_stages: 4
 cultivable: true
-status: Designed (Compendium Anchor)
+status: Live Prototype
 ---
 
 # Aetherbloom (*Crystallanthus vesperis*)
@@ -17,7 +17,7 @@ status: Designed (Compendium Anchor)
 
 | Field | Value |
 |---|---|
-| **Mod ID** | `aetherkin:aetherbloom` |
+| **Mod ID** | `aetherkin:aetherflora-aetherbloom` (block) · `aetherkin:botanical-aetherbloom` (harvested petal) |
 | **Scientific Name** | *Crystallanthus vesperis* |
 | **Division & Habit** | Herbaceous resonant perennial |
 | **Resonance Affinity** | Temporal / Quartz |
@@ -29,7 +29,7 @@ status: Designed (Compendium Anchor)
 | **Harvest & Yield** | Knife → `2–3` Aetherbloom Petals + `1` Seed Cluster (at Stage 4 twilight peak) |
 | **Primary Fauna Synergies** | [Glimmerkit](../fauna/glimmerkit.md), [Chronofox](../fauna/chronofox.md), *(Planned)* Prism Wyvern |
 | **Key Craft Outputs** | Aetherbloom Nectar, Temporal Prism Oil, Stage II Ascension Glaze, Pale Cyan Dye |
-| **Implementation Status** | **Designed** (Core botanical specification for Phase 2 Flora & Taming update) |
+| **Implementation Status** | **Live Prototype** (spawns naturally in VS `1.22.8` via `worldgen/blockpatches/aetherflora.json`, emits soft twilight light `HSV [35,5,10]`, harvests petals + replantable stems, grants `+32` symbiotic flora Trust bonus when fed, and crafts Resonance Prisms & Nesting Beds) |
 
 ---
 

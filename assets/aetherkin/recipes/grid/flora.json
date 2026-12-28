@@ -1,0 +1,115 @@
+[
+  {
+    "ingredientPattern": " P ,CQC, P ",
+    "ingredients": {
+      "P": {
+        "type": "item",
+        "code": "aetherkin:botanical-aetherbloom",
+        "quantity": 1
+      },
+      "C": {
+        "type": "item",
+        "code": "game:ingot-copper",
+        "quantity": 1
+      },
+      "Q": {
+        "type": "item",
+        "code": "game:clearquartz",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:resonanceprism-copper",
+      "quantity": 2
+    }
+  },
+  {
+    "ingredientPattern": " F ,LQL, F ",
+    "ingredients": {
+      "F": {
+        "type": "item",
+        "code": "aetherkin:botanical-tideglasskelp",
+        "quantity": 1
+      },
+      "L": {
+        "type": "item",
+        "code": "game:leather-normal-plain",
+        "quantity": 1
+      },
+      "Q": {
+        "type": "item",
+        "code": "game:clearquartz",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "aetherkin:skyharness",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": "GBG,DMD,GGG",
+    "ingredients": {
+      "G": {
+        "type": "item",
+        "code": "game:drygrass",
+        "quantity": 1
+      },
+      "B": {
+        "type": "item",
+        "code": "aetherkin:botanical-*",
+        "quantity": 1
+      },
+      "D": {
+        "type": "item",
+        "code": "game:stick",
+        "quantity": 1
+      },
+      "M": {
+        "type": "item",
+        "code": "aetherkin:botanical-canopyglowmoss",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "block",
+      "code": "aetherkin:nestbed",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": "GBG,DGD,GGG",
+    "ingredients": {
+      "G": {
+        "type": "item",
+        "code": "game:drygrass",
+        "quantity": 1
+      },
+      "B": {
+        "type": "item",
+        "code": "aetherkin:botanical-*",
+        "quantity": 1
+      },
+      "D": {
+        "type": "item",
+        "code": "game:stick",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "block",
+      "code": "aetherkin:nestbed",
+      "quantity": 1
+    }
+  }
+]

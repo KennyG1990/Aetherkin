@@ -1,0 +1,30 @@
+{
+  "code": "botanical",
+  "maxstacksize": 64,
+  "variantgroups": [
+    {
+      "code": "species",
+      "states": [
+        "aetherbloom",
+        "tideglasskelp",
+        "canopyglowmoss",
+        "cinderwort",
+        "cloudspirereed"
+      ]
+    }
+  ],
+  "texture": {
+    "base": "aetherkin:item/flora/{species}"
+  },
+  "creativeinventory": {
+    "general": [
+      "*"
+    ],
+    "items": [
+      "*"
+    ],
+    "aetherkin": [
+      "*"
+    ]
+  }
+}

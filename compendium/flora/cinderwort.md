@@ -6,7 +6,7 @@ division: Succulent / Pyroclastic Herb
 affinity: Pyroclastic / Kiln
 growth_stages: 4
 cultivable: true
-status: Designed (Compendium Anchor)
+status: Live Prototype
 ---
 
 # Cinderwort (*Ignisflora basaltica*)
@@ -17,7 +17,7 @@ status: Designed (Compendium Anchor)
 
 | Field | Value |
 |---|---|
-| **Mod ID** | `aetherkin:cinderwort` |
+| **Mod ID** | `aetherkin:aetherflora-cinderwort` (block) · `aetherkin:botanical-cinderwort` (harvested ember-bud) |
 | **Scientific Name** | *Ignisflora basaltica* |
 | **Division & Habit** | Heat-loving pyroclastic succulent perennial |
 | **Resonance Affinity** | Pyroclastic / Kiln |
@@ -29,7 +29,7 @@ status: Designed (Compendium Anchor)
 | **Harvest & Yield** | Knife or Tongs → `2` Cinderwort Bulbs + `1` Ember-Seed Pod |
 | **Primary Fauna Synergies** | [Kiln Drake](../fauna/kiln-drake.md) |
 | **Key Craft Outputs** | Pyroclastic Prism Oil, Hearth-Spice Treat, Heatproof Harness Wax, Forge Flux |
-| **Implementation Status** | **Designed** (Core Pyroclastic flora specification for Phase 2 Flora & Taming update) |
+| **Implementation Status** | **Live Prototype** (spawns naturally across arid basalt/volcanic highlands via `worldgen/blockpatches/aetherflora.json`, emits ember light `HSV [5,7,11]`, grants `+32` symbiotic flora Trust bonus, and crafts Resonant Nesting Beds) |
 
 ---
 

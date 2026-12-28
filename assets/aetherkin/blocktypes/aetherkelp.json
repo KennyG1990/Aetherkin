@@ -1,0 +1,92 @@
+{
+  "code": "aetherkelp",
+  "class": "BlockWaterPlant",
+  "behaviors": [
+    {
+      "name": "Unstable"
+    }
+  ],
+  "variantgroups": [
+    {
+      "code": "species",
+      "states": [
+        "tideglass"
+      ]
+    }
+  ],
+  "shape": {
+    "base": "aetherkin:block/flora/tideglasskelp"
+  },
+  "textures": {
+    "flora": {
+      "base": "aetherkin:block/flora/tideglasskelp"
+    }
+  },
+  "drawtype": "JSONAndWater",
+  "renderpass": "liquid",
+  "faceCullMode": "liquid",
+  "blockmaterial": "Plant",
+  "randomizeRotations": true,
+  "randomDrawOffset": true,
+  "vertexFlags": {
+    "windMode": "WaterPlant"
+  },
+  "sideopaque": {
+    "all": false
+  },
+  "sidesolid": {
+    "all": false
+  },
+  "replaceable": 3000,
+  "lightAbsorption": 0,
+  "resistance": 0.5,
+  "lightHsv": [
+    31,
+    6,
+    10
+  ],
+  "collisionbox": null,
+  "selectionbox": {
+    "x1": 0.125,
+    "y1": 0.0,
+    "z1": 0.125,
+    "x2": 0.875,
+    "y2": 0.85,
+    "z2": 0.875
+  },
+  "drops": [
+    {
+      "type": "item",
+      "code": "aetherkin:botanical-tideglasskelp",
+      "quantity": {
+        "avg": 1.6,
+        "var": 0.6
+      }
+    },
+    {
+      "type": "block",
+      "code": "aetherkin:aetherkelp-tideglass",
+      "quantity": {
+        "avg": 0.65,
+        "var": 0.35
+      }
+    }
+  ],
+  "sounds": {
+    "place": "game:block/plant",
+    "break": "game:block/plant",
+    "hit": "game:block/plant"
+  },
+  "materialDensity": 1100,
+  "creativeinventory": {
+    "general": [
+      "*"
+    ],
+    "flora": [
+      "*"
+    ],
+    "aetherkin": [
+      "*"
+    ]
+  }
+}

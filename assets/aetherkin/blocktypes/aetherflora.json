@@ -1,0 +1,119 @@
+{
+  "code": "aetherflora",
+  "class": "BlockPlant",
+  "behaviors": [
+    {
+      "name": "Unstable"
+    }
+  ],
+  "variantgroups": [
+    {
+      "code": "species",
+      "states": [
+        "aetherbloom",
+        "canopyglowmoss",
+        "cinderwort",
+        "cloudspirereed"
+      ]
+    }
+  ],
+  "shape": {
+    "base": "aetherkin:block/flora/{species}"
+  },
+  "textures": {
+    "flora": {
+      "base": "aetherkin:block/flora/{species}"
+    }
+  },
+  "drawtype": "JSON",
+  "renderpass": "OpaqueNoCull",
+  "blockmaterial": "Plant",
+  "randomizeRotations": true,
+  "randomDrawOffset": true,
+  "sideopaque": {
+    "all": false
+  },
+  "sidesolid": {
+    "all": false
+  },
+  "replaceable": 3000,
+  "lightAbsorption": 0,
+  "resistance": 0.4,
+  "lightHsvByType": {
+    "*-aetherbloom": [
+      35,
+      5,
+      10
+    ],
+    "*-canopyglowmoss": [
+      18,
+      6,
+      9
+    ],
+    "*-cinderwort": [
+      5,
+      7,
+      11
+    ],
+    "*-cloudspirereed": [
+      10,
+      4,
+      9
+    ]
+  },
+  "collisionbox": null,
+  "selectionboxByType": {
+    "*-canopyglowmoss": {
+      "x1": 0.05,
+      "y1": 0.0,
+      "z1": 0.05,
+      "x2": 0.95,
+      "y2": 0.22,
+      "z2": 0.95
+    },
+    "*": {
+      "x1": 0.15,
+      "y1": 0.0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 0.85,
+      "z2": 0.85
+    }
+  },
+  "dropsByType": {
+    "*": [
+      {
+        "type": "item",
+        "code": "aetherkin:botanical-{species}",
+        "quantity": {
+          "avg": 1.6,
+          "var": 0.6
+        }
+      },
+      {
+        "type": "block",
+        "code": "aetherkin:aetherflora-{species}",
+        "quantity": {
+          "avg": 0.65,
+          "var": 0.35
+        }
+      }
+    ]
+  },
+  "sounds": {
+    "place": "game:block/plant",
+    "break": "game:block/plant",
+    "hit": "game:block/plant"
+  },
+  "creativeinventory": {
+    "general": [
+      "*"
+    ],
+    "flora": [
+      "*"
+    ],
+    "aetherkin": [
+      "*"
+    ]
+  }
+}

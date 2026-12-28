@@ -1,0 +1,204 @@
+{
+  "textureWidth": 32,
+  "textureHeight": 32,
+  "textures": {
+    "flora": "aetherkin:block/flora/canopyglowmoss"
+  },
+  "elements": [
+    {
+      "name": "MossMat",
+      "from": [
+        0.5,
+        0.0,
+        0.5
+      ],
+      "to": [
+        15.5,
+        1.4,
+        15.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 165
+        },
+        "north": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 165
+        },
+        "south": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 165
+        },
+        "east": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 165
+        },
+        "west": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 165
+        }
+      }
+    },
+    {
+      "name": "MossTuft1",
+      "from": [
+        3.0,
+        1.4,
+        3.5
+      ],
+      "to": [
+        7.5,
+        2.8,
+        7.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 165
+        },
+        "north": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 165
+        },
+        "south": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 165
+        },
+        "east": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 165
+        },
+        "west": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 165
+        }
+      }
+    },
+    {
+      "name": "MossTuft2",
+      "from": [
+        9.0,
+        1.4,
+        8.5
+      ],
+      "to": [
+        13.5,
+        2.6,
+        13.0
+      ],
+      "faces": {
+        "up": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 165
+        },
+        "north": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 165
+        },
+        "south": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 165
+        },
+        "east": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 165
+        },
+        "west": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 165
+        }
+      }
+    }
+  ]
+}

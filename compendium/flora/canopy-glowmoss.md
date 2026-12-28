@@ -6,7 +6,7 @@ division: Bryophyte / Moss
 affinity: Lumen / Sylvan
 growth_stages: 4
 cultivable: true
-status: Designed (Compendium Anchor)
+status: Live Prototype
 ---
 
 # Canopy Glowmoss (*Bryum lucens*)
@@ -17,7 +17,7 @@ status: Designed (Compendium Anchor)
 
 | Field | Value |
 |---|---|
-| **Mod ID** | `aetherkin:canopyglowmoss` |
+| **Mod ID** | `aetherkin:aetherflora-canopyglowmoss` (block) · `aetherkin:botanical-canopyglowmoss` (harvested tuft) |
 | **Scientific Name** | *Bryum lucens* |
 | **Division & Habit** | Epiphytic & forest-floor luminous bryophyte |
 | **Resonance Affinity** | Lumen / Sylvan |
@@ -29,7 +29,7 @@ status: Designed (Compendium Anchor)
 | **Harvest & Yield** | Knife → `2–4` Glowmoss Tufts + `1` Golden Spore-Cap (leaves base pad to regrow) |
 | **Primary Fauna Synergies** | [Lumenmoth](../fauna/lumenmoth.md), [Mossback](../fauna/mossback.md) |
 | **Key Craft Outputs** | Sylvan Prism Oil, Golden Spore Bait, Carapace Poultice, Warm Forest Lantern Pigment |
-| **Implementation Status** | **Designed** (Core Sylvan flora specification for Phase 2 Flora & Taming update) |
+| **Implementation Status** | **Live Prototype** (spawns naturally in humid old-growth forests via `worldgen/blockpatches/aetherflora.json`, emits honey-emerald light `HSV [18,6,9]`, grants `+32` symbiotic flora Trust bonus, and crafts Resonant Nesting Beds) |
 
 ---
 

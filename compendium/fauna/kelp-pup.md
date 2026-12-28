@@ -24,7 +24,7 @@ status: Live Prototype
 | **Family & Stage** | Haline Canidae — Stage I (Amphibious Otter-Pup) |
 | **Resonance Affinity** | Tidal / Haline |
 | **Role** | Playful Coastal Starter Companion & Future Amphibious Tracker |
-| **Size & Weight** | Hitbox `0.60 × 0.50` blocks (`0.60 × 0.25` prone) · `8 kg` · Eye Height `0.40` |
+| **Size & Weight Range** | Ranges from `~0.7–1.0` blocks at spawn (`0.85×–1.15×`, `5–11 kg`), maturing up to `~1.0` blocks (`1.22×`, `13 kg`) |
 | **Vitality** | `12` HP · Fall Damage Multiplier `1.0` |
 | **Procedural Rig** | `AetherRigProfile.KelpPup()` — lively spine turn curve, 2-link glowing aqua tail spring, cute coral ear flicks, slope alignment, curious gaze tracking, `PlantStop` & `StandUp` bridges |
 | **Spawn Climate** | `-15°C` to `36°C` · Rain `0.10–1.0` |

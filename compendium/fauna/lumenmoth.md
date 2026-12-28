@@ -24,7 +24,7 @@ status: Live Prototype
 | **Family & Stage** | Sylvan Saturniidae — Stage II (Giant Canopy Glider) |
 | **Resonance Affinity** | Lumen / Sylvan |
 | **Role** | Gentle Forest Sky-Glider, Night Pollinator & Safe Beginner Flying Mount |
-| **Size & Weight** | Hitbox `1.4 × 0.95` blocks (`1.4 × 0.45` prone) · `110 kg` · Eye Height `0.78` |
+| **Size & Weight Range** | Ranges from `~2.4–3.3` blocks at spawn (`0.92×–1.28×`, `89–205 kg`), maturing up to `~4.3` blocks (`1.65×`, `385 kg`) |
 | **Vitality** | `32` HP · Fall Damage Multiplier `0.0` (immune to fall damage) |
 | **Procedural Rig** | `AetherRigProfile.Lumenmoth()` — dual forewing + trailing hindwing elastic flex, twin golden feathery antenna spring chains, gentle canopy banking up to `26°`, `AirbrakeFlare` |
 | **Spawn Climate** | `-10°C` to `34°C` · Rain `0.15–1.0` |

@@ -396,6 +396,14 @@ def main():
                     d("wyrm-stormheart", "ancient", 1, 1, 0.35, min_crown="gold", trophy=True),
                 ],
                 "partBreakDrops": [d("wyrm-antlercrown", "mantle", 1, 1, 1.0, trophy=True)],
+                "combatProfile": {
+                    "breakableZones": ["head", "tail", "wings", "carapace", "limbs", "core"],
+                    "weaknesses": ["pierce", "temporal"],
+                    "zoneBreakDrops": {
+                        "head": [d("wyrm-antlercrown", "mantle", 1, 1, 1.0, trophy=True)],
+                        "tail": [d("lung-stormfin", "uncommon", 2, 3, 1.0), d("wyrm-jadeplate", "rare", 1, 2, 0.85)],
+                    },
+                },
             },
             {
                 "entityPatterns": ["aetherkin:aurelung"],
@@ -414,6 +422,14 @@ def main():
                     d("lung-imperialplate", "ancient", 1, 1, 0.22, min_crown="gold"),
                 ],
                 "partBreakDrops": [d("lung-antlerspur", "uncommon", 2, 2, 1.0)],
+                "combatProfile": {
+                    "breakableZones": ["head", "tail", "wings", "limbs", "core"],
+                    "weaknesses": ["pierce"],
+                    "zoneBreakDrops": {
+                        "head": [d("lung-antlerspur", "uncommon", 2, 2, 1.0)],
+                        "tail": [d("lung-cloudmane", "rare", 1, 1, 1.0)],
+                    },
+                },
             },
             {
                 "entityPatterns": ["aetherkin:prismwyvern"],
@@ -433,6 +449,14 @@ def main():
                     d("prism-heartstone", "ancient", 1, 1, 0.22, min_crown="gold", trophy=True),
                 ],
                 "partBreakDrops": [d("prism-wingblade", "uncommon", 2, 2, 1.0)],
+                "combatProfile": {
+                    "breakableZones": ["head", "wings", "tail", "carapace", "core"],
+                    "weaknesses": ["blunt"],
+                    "zoneBreakDrops": {
+                        "head": [d("prism-lens", "rare", 1, 1, 0.85)],
+                        "tail": [d("prism-shard", "common", 2, 4, 1.0)],
+                    },
+                },
             },
             {
                 "entityPatterns": ["aetherkin:galewingmanta"],
@@ -487,6 +511,14 @@ def main():
                     d("fox-heartstone", "ancient", 1, 1, 0.25, min_crown="gold", trophy=True),
                 ],
                 "partBreakDrops": [d("fox-tailplume", "uncommon", 2, 2, 1.0)],
+                "combatProfile": {
+                    "breakableZones": ["head", "tail", "limbs"],
+                    "weaknesses": ["slash"],
+                    "zoneBreakDrops": {
+                        "head": [d("fox-fang", "uncommon", 2, 2, 1.0)],
+                        "tail": [d("fox-tailplume", "uncommon", 1, 2, 1.0)],
+                    },
+                },
             },
             {
                 "entityPatterns": ["aetherkin:kilndrake"],
@@ -506,6 +538,14 @@ def main():
                     d("kiln-hearthruby", "ancient", 1, 1, 0.24, min_crown="gold", trophy=True),
                 ],
                 "partBreakDrops": [d("kiln-slagclaw", "uncommon", 2, 2, 1.0)],
+                "combatProfile": {
+                    "breakableZones": ["head", "tail", "carapace", "limbs", "core"],
+                    "weaknesses": ["blunt", "tidal"],
+                    "zoneBreakDrops": {
+                        "head": [d("kiln-obsidianfang", "uncommon", 2, 2, 1.0)],
+                        "tail": [d("kiln-basaltplate", "common", 2, 3, 1.0)],
+                    },
+                },
             },
             {
                 "entityPatterns": ["aetherkin:tidehound"],
@@ -542,6 +582,14 @@ def main():
                     d("moss-heartgem", "ancient", 1, 1, 0.24, min_crown="gold", trophy=True),
                 ],
                 "partBreakDrops": [d("moss-carapace", "uncommon", 2, 2, 1.0)],
+                "combatProfile": {
+                    "breakableZones": ["head", "carapace", "limbs"],
+                    "weaknesses": ["blunt", "fire"],
+                    "zoneBreakDrops": {
+                        "head": [d("moss-resinsap", "uncommon", 1, 2, 1.0)],
+                        "carapace": [d("moss-rootplate", "rare", 1, 1, 1.0)],
+                    },
+                },
             },
             # Stage I Juveniles (Common/Uncommon only — never Rare/Mantle/Ancient!)
             {"entityPatterns": ["aetherkin:cloudling"], "family": "aetherkin:zephyr-lungidae", "carvePulls": 1, "drops": [d("lung-jadescale", "common", 1, 2, 1.0), d("lung-cloudwhisker", "common", 1, 1, 0.55)]},

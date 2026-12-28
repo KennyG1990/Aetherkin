@@ -24,7 +24,7 @@ status: Live Prototype
 | **Family & Stage** | Zephyr Lungidae — Stage II (Apex Sky-Serpent) |
 | **Resonance Affinity** | Zephyr / Storm |
 | **Role** | High-Speed Long-Range Sky Mount & Alpine Expedition Dragon |
-| **Size & Weight** | Hitbox `1.6 × 1.1` blocks (`1.6 × 0.55` prone) · `260 kg` · Eye Height `0.95` |
+| **Size & Weight Range** | Starts at `~4.6–7.1` blocks (`0.95×–1.48×`, `230–615 kg`) and **grows with age up to `~24.8` blocks** (`3.80×`, `4,900 kg`) · **Indeterminate Elder Morphology:** grows `4 → 9` tail segments, `4 → 10` legs & imperial antler crowns |
 | **Vitality** | `65` HP · Fall Damage Multiplier `0.0` (immune to fall damage) |
 | **Procedural Rig** | `AetherRigProfile.Aurelung()` — 5-link serpentine undulating tail chain (`TailSeg1..4` + `TailPlume`), dual golden whisker spring chains, turn-anticipating dragon head gaze, inward sky-banking up to `36°`, `AirbrakeFlare` |
 | **Spawn Climate** | `-25°C` to `34°C` · Rain `0.05–1.0` |

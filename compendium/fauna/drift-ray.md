@@ -24,7 +24,7 @@ status: Live Prototype
 | **Family & Stage** | Zephyr Mobulidae — Stage I (Baby Sky-Ray) |
 | **Resonance Affinity** | Zephyr / Barometric |
 | **Role** | Gentle Hovering Coastal Companion & Future Cargo Sky-Mount |
-| **Size & Weight** | Hitbox `0.78 × 0.52` blocks (`0.78 × 0.28` prone) · `18 kg` · Eye Height `0.42` |
+| **Size & Weight Range** | Ranges from `~1.0–1.4` blocks at spawn (`0.86×–1.16×`, `12–26 kg`), maturing up to `~1.5` blocks (`1.26×`, `32 kg`) |
 | **Vitality** | `14` HP · Fall Damage Multiplier `0.0` |
 | **Procedural Rig** | `AetherRigProfile.DriftRay()` — 2-segment glowing wingtips, twin short tail ribbon springs, playful banking up to `28°`, `AirbrakeFlare` |
 | **Spawn Climate** | `-20°C` to `38°C` · Rain `0.0–1.0` |

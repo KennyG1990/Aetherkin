@@ -24,7 +24,7 @@ status: Live Prototype
 | **Family & Stage** | Temporal Vulpinidae — Stage II (Adult) |
 | **Resonance Affinity** | Temporal / Quartz |
 | **Role** | Tracking Companion, Rift-Calm Partner & Twilight Scout |
-| **Size & Weight** | Hitbox `0.85 × 0.75` blocks (`0.85 × 0.35` prone) · `12 kg` · Eye Height `0.65` |
+| **Size & Weight Range** | Ranges from `~1.3–1.8` blocks at spawn (`0.88×–1.18×`, `9–18 kg`), maturing up to `~2.0` blocks (`1.32×`, `24 kg`) |
 | **Vitality** | `18` HP · Fall Damage Multiplier `1.0` |
 | **Procedural Rig** | `AetherRigProfile.Chronofox()` — twin 4-link spring tails, terrain-slope pitch, gaze anticipation, ear micro-flicks, collar medallion sway, `PlantStop` & `StandUp` bridges |
 | **Spawn Climate** | `-25°C` to `34°C` · Rain `0.05–1.0` |

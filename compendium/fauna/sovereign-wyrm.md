@@ -24,7 +24,7 @@ status: Live Prototype
 | **Family & Stage** | Zephyr Lungidae — Stage III (Ancient Mountain-Coiler Colossus) |
 | **Resonance Affinity** | Zephyr / Storm |
 | **Role** | Colossal Indeterminate-Growth Sky Dragon, Mountain-Coiler & Sovereign Mount |
-| **Dynamic Size & Growth** | Spawns at `2.20× – 4.00×` (~`16.5 – 30` blocks long) and **grows indeterminately** across in-game years & feedings up to `6.50×` (~`48.8` blocks long!) · `1,200 kg` base weight |
+| **Size & Weight Range** | Starts at `~16.5–30.0` blocks (`2.20×–4.00×`, `6,800–25,350 kg`) and **grows with age up to `~66.3` blocks** (`6.50×`, `73,700 kg`) · **Indeterminate Elder Morphology:** grows `10 → 16` articulated spine segments, `4 → 12` legs & twin royal antler crowns |
 | **Vitality** | `180` HP · Fall Damage Multiplier `0.0` (immune to fall damage) |
 | **Procedural Rig** | `AetherRigProfile.SovereignWyrm()` — 11-link cascading serpentine spring spine (`Seg1..Seg10` + `TailPlume`), dual golden whisker springs, inward sky-banking up to `32°`, extended `FrustumSphereRadius` so 49-block elders never clip out of view |
 | **Spawn Climate** | `-30°C` to `34°C` · Rain `0.05–1.0` |

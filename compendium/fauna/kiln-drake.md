@@ -24,7 +24,7 @@ status: Live Prototype
 | **Family & Stage** | Pyroclastic Draconidae — Stage II (Heavy Forge Drake) |
 | **Resonance Affinity** | Pyroclastic / Kiln |
 | **Role** | Heavy Armored Guard Partner, Smithy Heat Companion & Cold-Weather Ally |
-| **Size & Weight** | Hitbox `1.35 × 1.1` blocks (`1.35 × 0.5` prone) · `185 kg` · Eye Height `0.92` |
+| **Size & Weight Range** | Starts at `~2.3–3.4` blocks (`0.94×–1.35×`, `160–390 kg`) and **grows with age up to `~6.0` blocks** (`2.40×`, `1,650 kg`) · **Indeterminate Elder Morphology:** grows `4 → 6` titan legs, volcanic dorsal chimneys & twin caldera horns |
 | **Vitality** | `60` HP · Fall Damage Multiplier `1.0` |
 | **Procedural Rig** | `AetherRigProfile.KilnDrake()` — terrain-slope pitch alignment, breathing ember wing-mantle flare, 3-link heavy armored tail spring, gaze tracking, `PlantStop` & `StandUp` bridges |
 | **Spawn Climate** | `-5°C` to `48°C` · Rain `0.0–0.85` |

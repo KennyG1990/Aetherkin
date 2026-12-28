@@ -24,7 +24,7 @@ status: Live Prototype
 | **Family & Stage** | Sylvan Testudinidae — Stage I (Baby Mushroom Tortoise) |
 | **Resonance Affinity** | Lumen / Sylvan |
 | **Role** | Cozy Garden Pet, Mini Nightlight & Future Living-Garden Pack Tortoise |
-| **Size & Weight** | Hitbox `0.65 × 0.58` blocks (`0.65 × 0.32` prone) · `18 kg` · Eye Height `0.34` |
+| **Size & Weight Range** | Ranges from `~0.7–1.0` blocks at spawn (`0.85×–1.15×`, `12–26 kg`), maturing up to `~1.1` blocks (`1.25×`, `31 kg`) |
 | **Vitality** | `18` HP · Fall Damage Multiplier `1.0` |
 | **Procedural Rig** | `AetherRigProfile.PebbleShell()` — steady terrain-slope shell tilt, gentle breathing heave, slow curious gaze tracking, sturdy tail sway, `PlantStop` & `StandUp` bridges |
 | **Spawn Climate** | `-12°C` to `34°C` · Rain `0.15–1.0` |

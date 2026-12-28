@@ -24,7 +24,7 @@ status: Live Prototype
 | **Family & Stage** | Quartz Draconidae — Stage I (Wingless Crystal Lizard) |
 | **Resonance Affinity** | Temporal / Quartz |
 | **Role** | Ground Companion & Future Crystalline Sky-Mount |
-| **Size & Weight** | Hitbox `0.65 × 0.45` blocks (`0.65 × 0.25` prone) · `11 kg` · Eye Height `0.36` |
+| **Size & Weight Range** | Ranges from `~0.8–1.0` blocks at spawn (`0.86×–1.16×`, `8–16 kg`), maturing up to `~1.1` blocks (`1.24×`, `19 kg`) |
 | **Vitality** | `16` HP · Fall Damage Multiplier `1.0` |
 | **Procedural Rig** | `AetherRigProfile.QuartzHatchling()` — lively spine turn curve, 2-link crystal-bud tail spring, terrain-slope alignment, curious gaze tracking, `PlantStop` & `StandUp` bridges |
 | **Spawn Climate** | `-22°C` to `34°C` · Rain `0.0–1.0` |

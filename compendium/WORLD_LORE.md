@@ -83,6 +83,7 @@ Eastern Lung dragons ([Cloudling](fauna/cloudling.md), [Aurelung](fauna/aurelung
    - **Piezoelectric Storm-Arc Breath:** Venting brief jets of metabolic $\text{H}_2$ across piezoelectric quartz-lined whiskers (`aetherkin:lung-whisker`) ignites natural electrostatic storm-arcs without a drop of magic.
    - **Why Heavy Drakes Stay Grounded:** Dense basalt-armored [Kiln Drakes](fauna/kiln-drake.md) and stone-shelled [Mossbacks](fauna/mossback.md) carry more than `4×` the bulk density of buoyant Lung dragons — real gravity keeps them strictly terrestrial.
    - **Bladder-Vent Grounding (Fang & Forge):** Fracturing a Lung dragon's `core` or `carapace` — or detonating a **Concussive Flash-Charge** nearby — shocks its dorsal bladder valves open, plunging buoyancy (`0.90 → 0.35`) and dropping the dragon toward terrain under real gravity until its chambers re-pressurize.
+   - **Harpoon Tethering & Sky Tug-of-War (Fang & Forge + Atlas Core):** Every flying Aetherkin publishes its true scale-adjusted biological mass (`72 kg` Lumenmoths up to `8,739–26,614 kg` Elder Sovereign Wyrms). Firing a **Fang & Forge Heavy Harpoon Gun** into an airborne beast pits real mass and thrust against the hunter's vessel or ground brace: a heavy airship reels in smaller flyers cleanly, while an Elder Sovereign Wyrm will physically haul a light unanchored skiff across the sky until the crew drops anchor, snaps the chain, or leaps out along the taut cable for an **Aerial Boarding Strike** (`+45%` damage, `+65%` part-break).
 
 ---
 

@@ -10,48 +10,49 @@ Unlike isolated monster packs, every creature and plant in **Aetherkin** belongs
 
 | Document | Purpose |
 |---|---|
-| [World Lore — The Resonance Awakening](WORLD_LORE.md) | Why Aetherkin fauna and resonant flora exist within Vintage Story's geology, seasons, and temporal mechanics; Resonance Prisms & Ascension Catalysts. |
+| [World Lore — The Resonance Awakening](WORLD_LORE.md) | Why Aetherkin fauna and resonant flora exist within Vintage Story's geology, seasons, and temporal mechanics; the Five Resonance Affinities, Resonance Prisms & Ascension Catalysts. |
 | [Standard Fauna Entry Template](templates/FAUNA_TEMPLATE.md) | Mandatory Wikipedia-style schema (YAML frontmatter + Infobox + 10 standardized sections) for every creature species and stage. |
-| [Standard Flora Entry Template](templates/FLORA_TEMPLATE.md) | Mandatory botanical schema (YAML frontmatter + Infobox + 8 standardized sections) for every resonant plant, fungus, and aquatic flora. |
+| [Standard Flora Entry Template](templates/FLORA_TEMPLATE.md) | Mandatory botanical schema (YAML frontmatter + Infobox + 8 standardized sections) for every resonant plant, moss, reed, and marine flora. |
 
 ---
 
-## Fauna Registry (Bestiary)
+## Fauna Registry (Bestiary — 9 Live Species)
 
-### Live Prototype Species (Implemented & In-World Verified)
+All nine flagship creatures are built with native Vintage Story `1.22` cuboid JSON shapes, painterly `128×128` atlases, emissive `"glow"` bioluminescence, natural worldgen & runtime spawning, and the 5-layer `AetherProceduralRig`:
 
-| Common Name | Mod ID | Binomial | Stage | Affinity | Habitat | Tame / Ride | Entry |
+| Common Name | Mod ID | Binomial | Stage | Affinity | Habitat | Role | Entry |
 |---|---|---|---|---|---|---|---|
-| **Glimmerkit** | `aetherkin:glimmerkit` | *Vulpes temporalis* (juv.) | Stage I (Juvenile) | Temporal / Quartz | Temperate meadows & woods | Tameable companion | [glimmerkit.md](fauna/glimmerkit.md) |
-| **Chronofox** | `aetherkin:chronofox` | *Vulpes temporalis* | Stage II (Adult) | Temporal / Quartz | Temperate woodlands & clearings | Tameable partner | [chronofox.md](fauna/chronofox.md) |
-| **Galewing Manta** | `aetherkin:galewingmanta` | *Mobula aetheria* | Stage II (Adult) | Zephyr / Barometric | Open valleys, cliffs & coasts (Air) | Tameable sky-mount | [galewing-manta.md](fauna/galewing-manta.md) |
-
-### Planned Roster (Catalogued for Upcoming Compendium Volumes)
-
-| Family | Planned Line (Stage I → II → III) | Affinity | Ecological Niche | Status |
-|---|---|---|---|---|
-| **Aurelung** | Cloudling → Aurelung Sky-Serpent | Zephyr / Storm | Alpine cloud-glider & two-seat wind-drake | Concept complete |
-| **Prism Wyvern** | Quartz Hatchling → Prism Wyvern | Temporal / Quartz | Crystalline cavern wyvern & mineral resonator | Concept complete |
-| **Kiln Drake** | Cinder Newt → Kiln Drake | Pyroclastic / Kiln | Basalt-vent forge dragon & bloomery helper | Concept complete |
-| **Lumenmoth** | Silkgrub → Giant Lumenmoth | Lumen / Sylvan | Nocturnal canopy glider & lantern pollinator | Concept complete |
-| **Tidehound** | Kelp Pup → Reef Tidehound | Tidal / Haline | Amphibious coastal tracker & diving mount | Concept complete |
-| **Mossback** | Pebble Shell → Ancient Mossback | Lumen / Sylvan | Mobile herb-garden tortoise & slow pack beast | Concept complete |
+| **Glimmerkit** | `aetherkin:glimmerkit` | *Vulpes temporalis* (juv.) | Stage I | Temporal / Quartz | Surface | Starter companion | [glimmerkit.md](fauna/glimmerkit.md) |
+| **Chronofox** | `aetherkin:chronofox` | *Vulpes temporalis* | Stage II | Temporal / Quartz | Surface | Twilight scout & rift-calm partner | [chronofox.md](fauna/chronofox.md) |
+| **Galewing Manta** | `aetherkin:galewingmanta` | *Mobula aetheria* | Stage II | Zephyr / Barometric | Sky | Rideable cargo sky-mount | [galewing-manta.md](fauna/galewing-manta.md) |
+| **Aurelung** | `aetherkin:aurelung` | *Draco nimbus* | Stage II | Zephyr / Storm | Sky | Rideable apex Eastern sky-serpent | [aurelung.md](fauna/aurelung.md) |
+| **Prism Wyvern** | `aetherkin:prismwyvern` | *Draco crystallinus* | Stage II | Temporal / Quartz | Sky | Rideable crystalline wyvern | [prism-wyvern.md](fauna/prism-wyvern.md) |
+| **Lumenmoth** | `aetherkin:lumenmoth` | *Phalaena lucerna* | Stage II | Lumen / Sylvan | Canopy / Sky | Rideable gentle canopy glider | [lumenmoth.md](fauna/lumenmoth.md) |
+| **Kiln Drake** | `aetherkin:kilndrake` | *Salamandra fornax* | Stage II | Pyroclastic / Kiln | Surface | Heavy armored forge-drake guard | [kiln-drake.md](fauna/kiln-drake.md) |
+| **Tidehound** | `aetherkin:tidehound` | *Canis pelagius* | Stage II | Tidal / Haline | Coastal | Amphibious coastal tracker | [tidehound.md](fauna/tidehound.md) |
+| **Mossback** | `aetherkin:mossback` | *Testudo sylvestris* | Stage II | Lumen / Sylvan | Surface | Living-garden pack tortoise | [mossback.md](fauna/mossback.md) |
 
 ---
 
-## Flora Registry (Herbarium)
+## Flora Registry (Herbarium — All 5 Resonance Affinities)
 
 | Common Name | Mod ID | Binomial | Affinity | Primary Biome | Key Fauna Synergies | Entry |
 |---|---|---|---|---|---|---|
-| **Aetherbloom** | `aetherkin:aetherbloom` | *Crystallanthus vesperis* | Temporal / Quartz | Quartz-rich temperate clearings | Glimmerkit & Chronofox lure, Prism oil, Stage II Ascension nectar | [aetherbloom.md](flora/aetherbloom.md) |
-| **Tideglass Kelp** | `aetherkin:tideglasskelp` | *Laminaria vitrea* | Zephyr / Tidal | Cold-to-temperate coastal shelves | Galewing Manta aerial forage, lure bundle, brass-lantern fuel | [tideglass-kelp.md](flora/tideglass-kelp.md) |
+| **Aetherbloom** | `aetherkin:aetherbloom` | *Crystallanthus vesperis* | Temporal / Quartz | Quartz-rich temperate clearings | Glimmerkit, Chronofox, Prism Wyvern | [aetherbloom.md](flora/aetherbloom.md) |
+| **Tideglass Kelp** | `aetherkin:tideglasskelp` | *Laminaria vitrea* | Zephyr / Tidal | Cold-to-temperate coastal shelves | Galewing Manta, Tidehound, Aurelung | [tideglass-kelp.md](flora/tideglass-kelp.md) |
+| **Canopy Glowmoss** | `aetherkin:canopyglowmoss` | *Bryum lucens* | Lumen / Sylvan | Old-growth damp woodlands & peat | Lumenmoth, Mossback | [canopy-glowmoss.md](flora/canopy-glowmoss.md) |
+| **Cinderwort** | `aetherkin:cinderwort` | *Ignisflora basaltica* | Pyroclastic / Kiln | Basalt scree, warm ridges & hearths | Kiln Drake | [cinderwort.md](flora/cinderwort.md) |
+| **Cloudspire Reed** | `aetherkin:cloudspirereed` | *Ventusgramen altum* | Zephyr / Storm | Windy alpine passes & highland crests | Aurelung, Galewing Manta, Prism Wyvern | [cloudspire-reed.md](flora/cloudspire-reed.md) |
 
 ---
 
-## Ecological Web at a Glance
+## The Five Ecological Webs at a Glance
 
-- **Temperate Quartz Clearings:** Quartz veins feed [Aetherbloom](flora/aetherbloom.md) → Aetherbloom twilight nectar attracts wild [Glimmerkits](fauna/glimmerkit.md) and [Chronofoxes](fauna/chronofox.md) → distilled Aetherbloom oil tunes the Temporal Resonance Prism used to bond and ascend a Glimmerkit into a Chronofox.
-- **Windy Valleys & Coastal Shelves:** Coastal currents nourish [Tideglass Kelp](flora/tideglass-kelp.md) → buoyant luminous fronds draw soaring [Galewing Mantas](fauna/galewing-manta.md) down from high thermals → pressed kelp oil fuels the manta's hanging brass sky-lantern and waterproofs sky-raft leather.
+- **Temporal / Quartz Meadows & Ridges:** Clear quartz feeds [Aetherbloom](flora/aetherbloom.md) → twilight nectar sustains [Glimmerkits](fauna/glimmerkit.md), [Chronofoxes](fauna/chronofox.md), and soaring [Prism Wyverns](fauna/prism-wyvern.md).
+- **Zephyr / Storm Highlands & Coasts:** Singing [Cloudspire Reeds](flora/cloudspire-reed.md) summon high-altitude [Aurelungs](fauna/aurelung.md), while buoyant coastal [Tideglass Kelp](flora/tideglass-kelp.md) draws gliding [Galewing Mantas](fauna/galewing-manta.md) down from ridge thermals.
+- **Lumen / Sylvan Old-Growth Canopies:** Shaded [Canopy Glowmoss](flora/canopy-glowmoss.md) nourishes hovering [Lumenmoths](fauna/lumenmoth.md) overhead and grows directly atop the living carapaces of wandering [Mossbacks](fauna/mossback.md).
+- **Pyroclastic / Kiln Basalt Ridges:** Heat-loving [Cinderwort](flora/cinderwort.md) stokes the molten chest furnaces of armored [Kiln Drakes](fauna/kiln-drake.md) and flourishes beside player bloomeries.
+- **Tidal / Haline Shorelines & Bays:** Saltwater beds of [Tideglass Kelp](flora/tideglass-kelp.md) feed fast amphibious [Tidehounds](fauna/tidehound.md) and waterproof their coastal courier harnesses.
 
 ---
 

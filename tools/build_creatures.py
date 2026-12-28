@@ -1042,14 +1042,24 @@ def count_elements(elems: list[dict[str, Any]]) -> int:
 
 
 def main() -> None:
-    cf = build_chronofox()
-    gk = build_glimmerkit()
-    gm = build_galewingmanta()
+    from creatures_land import build_kilndrake, build_mossback, build_tidehound
+    from creatures_sky import build_aurelung, build_lumenmoth, build_prismwyvern
+
+    specs = [
+        ("chronofox", build_chronofox()),
+        ("glimmerkit", build_glimmerkit()),
+        ("galewingmanta", build_galewingmanta()),
+        ("aurelung", build_aurelung()),
+        ("prismwyvern", build_prismwyvern()),
+        ("lumenmoth", build_lumenmoth()),
+        ("kilndrake", build_kilndrake()),
+        ("tidehound", build_tidehound()),
+        ("mossback", build_mossback()),
+    ]
     if not (ROOT / "modicon.png").exists():
         build_modicon()
-    print(f"chronofox:     {count_elements(cf['elements'])} cuboids, {len(cf['animations'])} animations")
-    print(f"glimmerkit:    {count_elements(gk['elements'])} cuboids, {len(gk['animations'])} animations")
-    print(f"galewingmanta: {count_elements(gm['elements'])} cuboids, {len(gm['animations'])} animations")
+    for name, doc in specs:
+        print(f"{name:14s} {count_elements(doc['elements']):3d} cuboids, {len(doc['animations'])} animations")
 
 
 if __name__ == "__main__":

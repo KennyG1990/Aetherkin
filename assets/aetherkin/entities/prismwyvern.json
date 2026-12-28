@@ -1,0 +1,125 @@
+{
+  "code": "prismwyvern",
+  "class": "Aetherkin.EntityPrismWyvern",
+  "tags": ["animal", "habitat-air", "tamed", "aetherkin"],
+  "weight": 210,
+  "habitat": "Air",
+  "hitboxSize": { "x": 1.5, "y": 1.1 },
+  "deadHitboxSize": { "x": 1.5, "y": 0.5 },
+  "eyeHeight": 0.9,
+  "fallDamageMultiplier": 0.0,
+  "drops": [],
+  "attributes": {
+    "tamed": true
+  },
+  "behaviorConfigs": {
+    "controlledphysics": {
+      "stepHeight": 1.5
+    },
+    "floatupwhenstuck": { "onlyWhenDead": true },
+    "aetherflight": {
+      "cruiseSpeed": 0.32,
+      "wildGlideSpeed": 0.05,
+      "ascendSpeed": 0.17,
+      "descendSpeed": 0.15,
+      "hoverClearance": 5.0
+    },
+    "gait": {
+      "idleGaits": { "Land": "idle", "Sea": "swimidle" },
+      "gaits": [
+        { "code": "idle", "movespeed": 0.0, "animation": "hover", "animationSpeed": 1.0, "weight": 1 },
+        { "code": "walk", "movespeed": 0.045, "yawMultiplier": 1.2, "fallbackGaitCode": "idle", "animation": "hover", "animationSpeed": 1.2, "weight": 8 },
+        { "code": "fly", "movespeed": 0.10, "yawMultiplier": 1.0, "fallbackGaitCode": "walk", "animation": "fly", "animationSpeed": 1.3, "weight": 10, "blendMode": "Average" },
+        { "code": "swimidle", "movespeed": 0.0, "environment": "Sea", "animation": "hover", "animationSpeed": 1.0, "weight": 1 },
+        { "code": "swimforth", "movespeed": 0.05, "environment": "Sea", "fallbackGaitCode": "swimidle", "animation": "fly", "animationSpeed": 1.2, "weight": 8 }
+      ]
+    },
+    "rideable": {
+      "interactMountAnySeat": true,
+      "seats": [
+        {
+          "apName": "Rider",
+          "bodyYawLimit": 1.8,
+          "controllable": true,
+          "riderOffset": { "x": 0.0, "y": -0.35, "z": 0.0 },
+          "eyeOffsetX": -0.2
+        }
+      ],
+      "rideableGaitOrder": {
+        "Land": ["idle", "walk", "fly"],
+        "Sea": ["swimidle", "swimforth"]
+      },
+      "controls": {
+        "idle": { "riderAnim": { "animation": "rideelk-idle", "animationSpeed": 1, "weight": 1, "withFpVariant": true, "blendMode": "Average" } },
+        "walk": { "riderAnim": { "animation": "rideelk-walk", "animationSpeed": 1, "weight": 1, "withFpVariant": true, "blendMode": "Average" } },
+        "fly": { "riderAnim": { "animation": "rideelk-run", "animationSpeed": 1.1, "weight": 1, "withFpVariant": true, "blendMode": "Average" } },
+        "swimidle": { "riderAnim": { "animation": "rideelk-idle", "animationSpeed": 1, "weight": 1, "withFpVariant": true, "blendMode": "Average" } },
+        "swimforth": { "riderAnim": { "animation": "rideelk-walk", "animationSpeed": 1, "weight": 1, "withFpVariant": true, "blendMode": "Average" } }
+      }
+    }
+  },
+  "client": {
+    "renderer": "Shape",
+    "shape": { "base": "aetherkin:entity/prismwyvern" },
+    "textures": {
+      "skin": { "base": "aetherkin:entity/prismwyvern" }
+    },
+    "behaviors": [
+      { "code": "repulseagents" },
+      { "code": "controlledphysics" },
+      { "code": "interpolateposition" },
+      { "code": "floatupwhenstuck" },
+      { "code": "gait" },
+      { "code": "rideable" },
+      { "code": "aetherflight" }
+    ],
+    "animations": [
+      { "code": "hurt", "animation": "hurt", "animationSpeed": 1.8, "weight": 10, "blendMode": "AddAverage" },
+      { "code": "die", "animation": "die", "animationSpeed": 1.0, "weight": 10, "blendMode": "Average", "triggeredBy": { "onControls": ["dead"] } },
+      { "code": "fly", "animation": "fly", "animationSpeed": 1.25, "blendMode": "Average", "easeInSpeed": 3, "easeOutSpeed": 3 },
+      { "code": "hover", "animation": "hover", "animationSpeed": 1.0, "blendMode": "Average", "easeInSpeed": 3, "easeOutSpeed": 3, "triggeredBy": { "defaultAnim": true } }
+    ]
+  },
+  "server": {
+    "behaviors": [
+      { "code": "repulseagents" },
+      { "code": "controlledphysics" },
+      { "code": "health", "currenthealth": 55, "maxhealth": 55 },
+      { "code": "floatupwhenstuck" },
+      { "code": "breathe" },
+      { "code": "gait" },
+      { "code": "rideable" },
+      { "code": "aetherflight" },
+      { "code": "entitystatetags" }
+    ],
+    "spawnconditions": {
+      "worldgen": {
+        "TriesPerChunk": { "avg": 0.03, "var": 0 },
+        "tryOnlySurface": true,
+        "groupSize": { "dist": "uniform", "avg": 1, "var": 0 },
+        "insideBlockCodes": ["game:air", "game:tallgrass-*", "game:snowlayer-*", "game:flower-*"],
+        "minTemp": -22,
+        "maxTemp": 34,
+        "minRain": 0.0,
+        "maxRain": 1.0
+      },
+      "runtime": {
+        "group": "neutral",
+        "tryOnlySurface": true,
+        "chance": 0.003,
+        "maxQuantity": 4,
+        "groupSize": { "dist": "uniform", "avg": 1, "var": 0 },
+        "insideBlockCodes": ["game:air", "game:tallgrass-*", "game:snowlayer-*", "game:flower-*"],
+        "minTemp": -22,
+        "maxTemp": 34,
+        "minRain": 0.0,
+        "maxRain": 1.0
+      }
+    }
+  },
+  "sounds": {
+    "hurt": "game:creature/deer/hurt",
+    "death": "game:creature/deer/die"
+  },
+  "idleSoundChance": 0.0
+}

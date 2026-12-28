@@ -156,6 +156,211 @@ namespace Aetherkin
         }
     }
 
+    /// <summary>Rideable jade-and-gold Eastern sky-serpent with serpentine 5-link spring wave and cloud wisps.</summary>
+    public class EntityAurelung : EntityAetherBase
+    {
+        float wispAccum;
+
+        public override bool ApplyGravity => !Alive;
+
+        protected override AetherRigProfile CreateRigProfile() => AetherRigProfile.Aurelung();
+
+        public override void OnGameTick(float dt)
+        {
+            base.OnGameTick(dt);
+            if (Api?.Side != EnumAppSide.Client || !Alive) return;
+
+            wispAccum += dt;
+            if (wispAccum < 0.16f) return;
+            wispAccum = 0f;
+
+            var p = new SimpleParticleProperties(
+                1, 2,
+                ColorUtil.ToRgba(175, 162, 248, 232),
+                new Vec3d(Pos.X - 0.8, Pos.Y + 0.35, Pos.Z - 0.8),
+                new Vec3d(Pos.X + 0.8, Pos.Y + 0.85, Pos.Z + 0.8),
+                new Vec3f(-0.12f, 0.04f, -0.12f),
+                new Vec3f(0.12f, 0.18f, 0.12f),
+                1.05f,
+                -0.02f,
+                0.22f, 0.38f,
+                EnumParticleModel.Quad
+            );
+            p.VertexFlags = 195;
+            Api.World.SpawnParticles(p);
+        }
+    }
+
+    /// <summary>Rideable crystalline amethyst wyvern with prism wing-blades and shimmering violet motes.</summary>
+    public class EntityPrismWyvern : EntityAetherBase
+    {
+        float prismAccum;
+
+        public override bool ApplyGravity => !Alive;
+
+        protected override AetherRigProfile CreateRigProfile() => AetherRigProfile.PrismWyvern();
+
+        public override void OnGameTick(float dt)
+        {
+            base.OnGameTick(dt);
+            if (Api?.Side != EnumAppSide.Client || !Alive) return;
+
+            prismAccum += dt;
+            if (prismAccum < 0.20f) return;
+            prismAccum = 0f;
+
+            var p = new SimpleParticleProperties(
+                1, 2,
+                ColorUtil.ToRgba(195, 214, 138, 255),
+                new Vec3d(Pos.X - 0.9, Pos.Y + 0.25, Pos.Z - 0.9),
+                new Vec3d(Pos.X + 0.9, Pos.Y + 0.85, Pos.Z + 0.9),
+                new Vec3f(-0.08f, -0.05f, -0.08f),
+                new Vec3f(0.08f, 0.14f, 0.08f),
+                0.95f,
+                0.0f,
+                0.14f, 0.26f,
+                EnumParticleModel.Quad
+            );
+            p.VertexFlags = 220;
+            Api.World.SpawnParticles(p);
+        }
+    }
+
+    /// <summary>Rideable velvety emerald-and-gold canopy glider moth shedding warm golden lantern pollen.</summary>
+    public class EntityLumenmoth : EntityAetherBase
+    {
+        float pollenAccum;
+
+        public override bool ApplyGravity => !Alive;
+
+        protected override AetherRigProfile CreateRigProfile() => AetherRigProfile.Lumenmoth();
+
+        public override void OnGameTick(float dt)
+        {
+            base.OnGameTick(dt);
+            if (Api?.Side != EnumAppSide.Client || !Alive) return;
+
+            pollenAccum += dt;
+            if (pollenAccum < 0.18f) return;
+            pollenAccum = 0f;
+
+            var p = new SimpleParticleProperties(
+                1, 2,
+                ColorUtil.ToRgba(190, 248, 222, 118),
+                new Vec3d(Pos.X - 0.85, Pos.Y + 0.15, Pos.Z - 0.85),
+                new Vec3d(Pos.X + 0.85, Pos.Y + 0.55, Pos.Z + 0.85),
+                new Vec3f(-0.06f, -0.10f, -0.06f),
+                new Vec3f(0.06f, 0.02f, 0.06f),
+                1.25f,
+                0.01f,
+                0.12f, 0.22f,
+                EnumParticleModel.Quad
+            );
+            p.VertexFlags = 225;
+            Api.World.SpawnParticles(p);
+        }
+    }
+
+    /// <summary>Heavy basalt-and-ember forge drake trailing warm glowing sparks.</summary>
+    public class EntityKilnDrake : EntityAetherBase
+    {
+        float emberAccum;
+
+        protected override AetherRigProfile CreateRigProfile() => AetherRigProfile.KilnDrake();
+
+        public override void OnGameTick(float dt)
+        {
+            base.OnGameTick(dt);
+            if (Api?.Side != EnumAppSide.Client || !Alive) return;
+
+            emberAccum += dt;
+            if (emberAccum < 0.24f) return;
+            emberAccum = 0f;
+
+            var p = new SimpleParticleProperties(
+                1, 2,
+                ColorUtil.ToRgba(210, 255, 142, 42),
+                new Vec3d(Pos.X - 0.45, Pos.Y + 0.45, Pos.Z - 0.45),
+                new Vec3d(Pos.X + 0.45, Pos.Y + 0.90, Pos.Z + 0.45),
+                new Vec3f(-0.08f, 0.28f, -0.08f),
+                new Vec3f(0.08f, 0.65f, 0.08f),
+                0.85f,
+                -0.06f,
+                0.14f, 0.26f,
+                EnumParticleModel.Quad
+            );
+            p.VertexFlags = 240;
+            p.SelfPropelled = true;
+            Api.World.SpawnParticles(p);
+        }
+    }
+
+    /// <summary>Sleek sea-teal and coral-finned coastal hound shedding aqua sea-spray motes.</summary>
+    public class EntityTidehound : EntityAetherBase
+    {
+        float mistAccum;
+
+        protected override AetherRigProfile CreateRigProfile() => AetherRigProfile.Tidehound();
+
+        public override void OnGameTick(float dt)
+        {
+            base.OnGameTick(dt);
+            if (Api?.Side != EnumAppSide.Client || !Alive) return;
+
+            mistAccum += dt;
+            if (mistAccum < 0.28f) return;
+            mistAccum = 0f;
+
+            var p = new SimpleParticleProperties(
+                1, 1,
+                ColorUtil.ToRgba(175, 112, 238, 242),
+                new Vec3d(Pos.X - 0.35, Pos.Y + 0.35, Pos.Z - 0.35),
+                new Vec3d(Pos.X + 0.35, Pos.Y + 0.65, Pos.Z + 0.35),
+                new Vec3f(-0.07f, 0.14f, -0.07f),
+                new Vec3f(0.07f, 0.32f, 0.07f),
+                0.70f,
+                0.04f,
+                0.14f, 0.22f,
+                EnumParticleModel.Quad
+            );
+            p.VertexFlags = 185;
+            Api.World.SpawnParticles(p);
+        }
+    }
+
+    /// <summary>Gentle armored living-garden forest tortoise shedding warm golden mushroom spores.</summary>
+    public class EntityMossback : EntityAetherBase
+    {
+        float sporeAccum;
+
+        protected override AetherRigProfile CreateRigProfile() => AetherRigProfile.Mossback();
+
+        public override void OnGameTick(float dt)
+        {
+            base.OnGameTick(dt);
+            if (Api?.Side != EnumAppSide.Client || !Alive) return;
+
+            sporeAccum += dt;
+            if (sporeAccum < 0.34f) return;
+            sporeAccum = 0f;
+
+            var p = new SimpleParticleProperties(
+                1, 2,
+                ColorUtil.ToRgba(175, 224, 242, 118),
+                new Vec3d(Pos.X - 0.55, Pos.Y + 0.95, Pos.Z - 0.55),
+                new Vec3d(Pos.X + 0.55, Pos.Y + 1.35, Pos.Z + 0.55),
+                new Vec3f(-0.04f, 0.08f, -0.04f),
+                new Vec3f(0.04f, 0.22f, 0.04f),
+                1.30f,
+                -0.01f,
+                0.12f, 0.22f,
+                EnumParticleModel.Quad
+            );
+            p.VertexFlags = 205;
+            Api.World.SpawnParticles(p);
+        }
+    }
+
     /// <summary>
     /// Live-tunable sky-flight & serene wild-gliding controller for rideable flying mounts.
     /// Wild/unmounted mantas soar gently in wide sky-circles above terrain; while ridden,

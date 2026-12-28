@@ -193,10 +193,13 @@ namespace Aetherkin
         // Flyer-specific bones
         public string[] LeftWingBones = Array.Empty<string>();
         public string[] RightWingBones = Array.Empty<string>();
+        public string[] ExtraLeftWingBones = Array.Empty<string>();
+        public string[] ExtraRightWingBones = Array.Empty<string>();
         public string LanternBone;
 
-        // Trailing spring chains (tails, ribbons)
+        // Trailing & head-mounted spring chains (tails, ribbons, whiskers, antennae)
         public string[][] TailChains = Array.Empty<string[]>();
+        public string[][] HeadChains = Array.Empty<string[]>();
 
         public static AetherRigProfile Chronofox() => new()
         {
@@ -259,6 +262,141 @@ namespace Aetherkin
                 new[] { "TailR_Base", "TailR_Tip" },
             },
         };
+
+        public static AetherRigProfile Aurelung() => new()
+        {
+            IsFlyer = true,
+            AlignToTerrainSlope = false,
+            SpineTurnGain = 0.24f,
+            BankRollGain = 0.50f,
+            MaxBankDeg = 36f,
+            BreathAmpDeg = 1.4f,
+            BreathFreqHz = 0.34f,
+            GazeRangeBlocks = 16f,
+            AbdomenBone = null,
+            LeftEarBone = null,
+            RightEarBone = null,
+            CollarBone = null,
+            TailChains = new[]
+            {
+                new[] { "TailSeg1", "TailSeg2", "TailSeg3", "TailSeg4", "TailPlume" },
+            },
+            HeadChains = new[]
+            {
+                new[] { "WhiskerL_Base", "WhiskerL_Tip" },
+                new[] { "WhiskerR_Base", "WhiskerR_Tip" },
+            },
+        };
+
+        public static AetherRigProfile PrismWyvern() => new()
+        {
+            IsFlyer = true,
+            AlignToTerrainSlope = false,
+            SpineTurnGain = 0.20f,
+            BankRollGain = 0.48f,
+            MaxBankDeg = 34f,
+            BreathAmpDeg = 1.3f,
+            BreathFreqHz = 0.36f,
+            GazeRangeBlocks = 15f,
+            AbdomenBone = null,
+            LeftEarBone = null,
+            RightEarBone = null,
+            CollarBone = null,
+            LeftWingBones = new[] { "WingL_Inner", "WingL_Mid", "WingL_Tip" },
+            RightWingBones = new[] { "WingR_Inner", "WingR_Mid", "WingR_Tip" },
+            TailChains = new[]
+            {
+                new[] { "Tail1", "Tail2", "Tail3" },
+            },
+        };
+
+        public static AetherRigProfile Lumenmoth() => new()
+        {
+            IsFlyer = true,
+            AlignToTerrainSlope = false,
+            SpineTurnGain = 0.14f,
+            BankRollGain = 0.38f,
+            MaxBankDeg = 26f,
+            BreathAmpDeg = 1.5f,
+            BreathFreqHz = 0.40f,
+            GazeRangeBlocks = 12f,
+            NeckBone = null,
+            LeftEarBone = null,
+            RightEarBone = null,
+            CollarBone = null,
+            LeftWingBones = new[] { "WingL_Inner", "WingL_Outer" },
+            RightWingBones = new[] { "WingR_Inner", "WingR_Outer" },
+            ExtraLeftWingBones = new[] { "HindWingL" },
+            ExtraRightWingBones = new[] { "HindWingR" },
+            HeadChains = new[]
+            {
+                new[] { "AntennaL_Base", "AntennaL_Tip" },
+                new[] { "AntennaR_Base", "AntennaR_Tip" },
+            },
+        };
+
+        public static AetherRigProfile KilnDrake() => new()
+        {
+            IsFlyer = false,
+            AlignToTerrainSlope = true,
+            SampleHalfLength = 0.85f,
+            SpineTurnGain = 0.18f,
+            BankRollGain = 0.05f,
+            MaxBankDeg = 7f,
+            BreathAmpDeg = 2.2f,
+            BreathFreqHz = 0.32f,
+            GazeRangeBlocks = 12f,
+            AbdomenBone = null,
+            LeftEarBone = null,
+            RightEarBone = null,
+            CollarBone = null,
+            LeftWingBones = new[] { "WingL_Inner", "WingL_Tip" },
+            RightWingBones = new[] { "WingR_Inner", "WingR_Tip" },
+            TailChains = new[]
+            {
+                new[] { "Tail1", "Tail2", "Tail3" },
+            },
+        };
+
+        public static AetherRigProfile Tidehound() => new()
+        {
+            IsFlyer = false,
+            AlignToTerrainSlope = true,
+            SampleHalfLength = 0.65f,
+            SpineTurnGain = 0.26f,
+            BankRollGain = 0.09f,
+            MaxBankDeg = 11f,
+            BreathAmpDeg = 1.8f,
+            BreathFreqHz = 0.50f,
+            GazeRangeBlocks = 11f,
+            AbdomenBone = null,
+            CollarBone = null,
+            TailChains = new[]
+            {
+                new[] { "Tail1", "Tail2", "Tail3" },
+            },
+        };
+
+        public static AetherRigProfile Mossback() => new()
+        {
+            IsFlyer = false,
+            AlignToTerrainSlope = true,
+            SampleHalfLength = 0.78f,
+            SpineTurnGain = 0.10f,
+            BankRollGain = 0.03f,
+            MaxBankDeg = 5f,
+            BreathAmpDeg = 1.0f,
+            BreathFreqHz = 0.24f,
+            GazeRangeBlocks = 9f,
+            AbdomenBone = null,
+            LeftEarBone = null,
+            RightEarBone = null,
+            CollarBone = null,
+            TailChains = new[]
+            {
+                new[] { "Tail" },
+            },
+        };
     }
 
     /// <summary>
@@ -287,7 +425,10 @@ namespace Aetherkin
         readonly ProceduralBone lantern;
         readonly ProceduralBone[] wingL;
         readonly ProceduralBone[] wingR;
+        readonly ProceduralBone[] extraWingL;
+        readonly ProceduralBone[] extraWingR;
         readonly List<ProceduralSpringChain> tailChains = new();
+        readonly List<ProceduralSpringChain> headChains = new();
 
         public float YawOffset { get; set; }
         public float PitchOffset { get; set; }
@@ -330,6 +471,8 @@ namespace Aetherkin
 
             wingL = BindArray(profile.LeftWingBones, baseFreq: 3.4f, freqDrop: 0.45f, baseDamp: 0.78f);
             wingR = BindArray(profile.RightWingBones, baseFreq: 3.4f, freqDrop: 0.45f, baseDamp: 0.78f);
+            extraWingL = BindArray(profile.ExtraLeftWingBones, baseFreq: 2.8f, freqDrop: 0.35f, baseDamp: 0.72f);
+            extraWingR = BindArray(profile.ExtraRightWingBones, baseFreq: 2.8f, freqDrop: 0.35f, baseDamp: 0.72f);
 
             for (int c = 0; c < profile.TailChains.Length; c++)
             {
@@ -343,6 +486,22 @@ namespace Aetherkin
                         swayAmpDeg: profile.IsFlyer ? 4.2f : 5.0f,
                         swayFreqHz: profile.IsFlyer ? 0.52f : 0.68f,
                         phaseOffset: c * (float)Math.PI * 0.85f
+                    ));
+                }
+            }
+
+            for (int c = 0; c < profile.HeadChains.Length; c++)
+            {
+                var links = BindArray(profile.HeadChains[c], baseFreq: 4.4f, freqDrop: 0.65f, baseDamp: 0.48f);
+                if (links.Length > 0)
+                {
+                    headChains.Add(new ProceduralSpringChain(
+                        links,
+                        yawDragGain: 0.28f,
+                        pitchDragGain: 0.22f,
+                        swayAmpDeg: 5.5f,
+                        swayFreqHz: 0.90f,
+                        phaseOffset: c * (float)Math.PI * 0.75f
                     ));
                 }
             }
@@ -434,11 +593,15 @@ namespace Aetherkin
             else
                 DriveQuadrupedRig(clampedDt);
 
-            // 5. Drive cascading secondary-motion spring chains (tails / ribbons)
+            // 5. Drive cascading secondary-motion spring chains (tails / ribbons / whiskers / antennae)
             float speedRatio = GameMath.Clamp(smoothedSpeedXZ * 10f, 0f, 1.5f);
             for (int i = 0; i < tailChains.Count; i++)
             {
                 tailChains[i].Update(clampedDt, elapsed, smoothedTurnRate, smoothedFwdAccel, smoothedVertVel, speedRatio);
+            }
+            for (int i = 0; i < headChains.Count; i++)
+            {
+                headChains[i].Update(clampedDt, elapsed, smoothedTurnRate, smoothedFwdAccel, smoothedVertVel, speedRatio);
             }
         }
 
@@ -618,6 +781,13 @@ namespace Aetherkin
 
             // Subtle bounce & sway on Chronofox temporal medallion
             collar?.Drive(-bodyRoll * 0.9f, -spineYaw * 0.35f, GameMath.Clamp(smoothedSpeedXZ * 110f + Math.Abs(breath) * 2.2f, -15f, 24f), dt);
+
+            // Grounded winged drakes (e.g., Kiln Drake): subtle breathing wing mantle & run-flare
+            float wingFlare = CurrentState == AetherFlowState.Run ? -10f : (CurrentState == AetherFlowState.PlantStop ? -14f : 0f);
+            for (int i = 0; i < wingL.Length; i++)
+                wingL[i]?.Drive(wingFlare - breath * 1.4f, 0f, 0f, dt);
+            for (int i = 0; i < wingR.Length; i++)
+                wingR[i]?.Drive(-wingFlare + breath * 1.4f, 0f, 0f, dt);
         }
 
         void DriveFlyerRig(float dt)
@@ -632,6 +802,24 @@ namespace Aetherkin
                 : 0f;
 
             body?.Drive(bankRoll, 0f, climbPitch + flarePitch + breath * 0.5f, dt);
+
+            // Head & neck gaze tracking + turn anticipation for winged dragons/serpents/moths
+            if (head != null || neck != null)
+            {
+                float spineYaw = GameMath.Clamp(smoothedTurnRate * profile.SpineTurnGain, -22f, 22f);
+                (float gazeYawDeg, float gazePitchDeg) = ComputeSmoothGaze();
+                float leadYaw = GameMath.Clamp(gazeYawDeg * 0.65f + spineYaw * 0.85f + YawOffset, -42f, 42f);
+                float leadPitch = GameMath.Clamp(gazePitchDeg * 0.55f - climbPitch * 0.45f + PitchOffset, -24f, 24f);
+                if (neck != null)
+                {
+                    neck.Drive(-bankRoll * 0.25f, leadYaw * 0.45f, leadPitch * 0.42f, dt);
+                    head?.Drive(-bankRoll * 0.35f, leadYaw * 0.55f, leadPitch * 0.58f, dt);
+                }
+                else
+                {
+                    head?.Drive(-bankRoll * 0.35f, leadYaw * 0.80f, leadPitch * 0.75f, dt);
+                }
+            }
 
             // Velocity-reactive aerodynamic wing sweep & elastic dihedral flex across Inner -> Mid -> Tip
             float speedSweep = GameMath.Clamp(smoothedSpeedXZ * 55f, 0f, 16f);
@@ -650,6 +838,10 @@ namespace Aetherkin
                 // Right wing (-Z): +X lifts UP, -Y sweeps BACK
                 wingR[i]?.Drive(-diveFlex * seg - flareCup * 0.5f, -(speedSweep + flareCup) * (0.55f + i * 0.25f), 0f, dt);
             }
+            for (int i = 0; i < extraWingL.Length; i++)
+                extraWingL[i]?.Drive(diveFlex * 0.8f + flareCup * 0.35f, speedSweep * 0.45f, 0f, dt);
+            for (int i = 0; i < extraWingR.Length; i++)
+                extraWingR[i]?.Drive(-diveFlex * 0.8f - flareCup * 0.35f, -speedSweep * 0.45f, 0f, dt);
 
             // Hanging brass lantern pendulum: trails backward (+X -> +degOffZ) with airspeed, swings forward on braking, damped roll against bank
             if (lantern != null)

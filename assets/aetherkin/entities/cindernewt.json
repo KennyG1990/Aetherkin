@@ -19,7 +19,8 @@
   "eyeHeight": 0.34,
   "drops": [],
   "client": {
-    "renderer": "Shape",
+    "renderer": "AetherShape",
+    "pitchStep": false,
     "shape": {
       "base": "aetherkin:entity/cindernewt"
     },

@@ -117,6 +117,7 @@ namespace Aetherkin
         bool stateInitialized;
         bool mountStateInit;
         int lastObservedLandingSeq;
+        double fallsFrom = double.NaN;
         int lastRemoteUdpTick = int.MinValue;
         double lastRemoteUdpAdvanceSec = -10.0;
 
@@ -378,7 +379,9 @@ namespace Aetherkin
 
             // Detect vertical touchdown landing impact on both client and server (sequence-numbered so each landing fires ONCE!)
             double curVertVelBps = double.IsFinite(entity.Pos.Motion.Y) ? entity.Pos.Motion.Y * VsTickRate : 0.0;
-            if (!wasOnGround && entity.OnGround && prevVertVelBps < -1.8)
+            // One step down is a step, not a landing
+            fallsFrom = entity.OnGround && wasOnGround || !double.IsFinite(fallsFrom) ? entity.Pos.Y : Math.Max(fallsFrom, entity.Pos.Y);
+            if (!wasOnGround && entity.OnGround && prevVertVelBps < -1.8 && fallsFrom - entity.Pos.Y > 1.2)
             {
                 float impact = GameMath.Clamp((float)((-prevVertVelBps - 1.5) / 8.5), 0.12f, 1.0f);
                 PendingLandingImpact = Math.Max(PendingLandingImpact, impact);
@@ -389,6 +392,7 @@ namespace Aetherkin
                     entity.WatchedAttributes.SetInt(AttrLandingSeq, nextSeq);
                 }
             }
+            if (entity.OnGround) fallsFrom = entity.Pos.Y;
             wasOnGround = entity.OnGround;
             prevVertVelBps = curVertVelBps;
 

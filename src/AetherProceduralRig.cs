@@ -1305,7 +1305,7 @@ namespace Aetherkin
                 {
                     double size = Math.Max(0.05, entity.Properties?.Client?.Size ?? 1f);
                     double ahead = gait is { Legs: > 0 } && body != null && JointAlong(ab.RootPoses, body.Pose, Mat4f.Create()) is { } joint ? joint - gait.Middle : 0;
-                    footing = new AetherFooting(entity, profile.SampleHalfLength * 1.15 * size, legLength * 0.1 * size, ahead * size);
+                    footing = new AetherFooting(entity, profile.SampleHalfLength * 1.15 * size, legLength * 0.45 * size, ahead * size);
                     if (previous?.footing != null) footing.ContinueFrom(previous.footing);
                     mount = entity.GetInterface<IMountable>();
                 }
@@ -1487,7 +1487,7 @@ namespace Aetherkin
 
         public void OnFrame(float dt)
         {
-            if (dt <= 0f) return;
+            if (dt <= 0f || !double.IsFinite(entity.Pos.X + entity.Pos.Y + entity.Pos.Z + entity.Pos.Yaw)) return;
             float clampedDt = Math.Min(dt, 0.05f);
             frameTime = Math.Min(dt, 0.2f); // the clips do not slow down in a slow frame
             if (!entity.Alive)
@@ -1606,7 +1606,7 @@ namespace Aetherkin
             // 5. The ground under the whole creature: how steep it is, and how high the body rides over it
             if (footing != null)
             {
-                footing.Update(clampedDt, sinceDrawn, smoothedSpeedBps, mount?.AnyMounted() == true);
+                footing.Update(Math.Min(sinceDrawn, 0.3f), sinceDrawn, smoothedSpeedBps, mount?.AnyMounted() == true);
                 smoothedSlopeDeg = -(float)footing.SlopeDeg; // uphill the nose goes up, which is a turn the other way
                 if (entity.Properties?.Client?.Renderer is AetherShapeRenderer drawn) drawn.Lift = (float)footing.Lift;
             }
@@ -2158,7 +2158,7 @@ namespace Aetherkin
         {
             if (entity.Api is not ICoreClientAPI capi) return (0f, 0f);
             var playerEnt = capi.World?.Player?.Entity;
-            if (playerEnt == null) return (0f, 0f);
+            if (playerEnt == null || playerEnt.MountedOn?.Entity == entity) return (0f, 0f); // it does not look round at its own rider
 
             double dx = playerEnt.Pos.X - entity.Pos.X;
             double dy = (playerEnt.Pos.Y + playerEnt.LocalEyePos.Y) - (entity.Pos.Y + entity.Properties.EyeHeight);

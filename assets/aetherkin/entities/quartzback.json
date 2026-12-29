@@ -246,6 +246,9 @@
       },
       {
         "code": "rideable"
+      },
+      {
+        "code": "aetherlocomotion"
       }
     ],
     "animations": [
@@ -427,6 +430,9 @@
       },
       {
         "code": "rideable"
+      },
+      {
+        "code": "aetherlocomotion"
       }
     ],
     "spawnconditions": {

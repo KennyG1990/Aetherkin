@@ -949,16 +949,26 @@ namespace Aetherkin
     ///     top-of-world warm inversion ceiling) + Chrysopelea lifting-body ribs &amp; S-wave fin aero-swimming!
     ///   - Zero-DLL Atlas Core integration (`AetherAtlasBridge`): respects RopeWerks tethers and moving airship decks.
     /// </summary>
-    public class EntityBehaviorAetherFlight : EntityBehavior
+    public class EntityBehaviorAetherFlight : EntityBehavior, IRenderer
     {
         public const string AttrFlightEffort = "aetherFlightEffort";
         public const string AttrFlightState = "aetherFlightState";
         public const string AttrAirDensity = "aetherAirDensity";
         public const string AttrBuoyancyTrim = "aetherBuoyancyTrim";
         public const string AttrTetherStrain = "aetherTetherStrain";
+        public const string AttrAirbraking = "aetherAirbraking";
 
         const double VsTickRate = 60.0;
         const double HydrogenDensity = 0.089;
+
+        ICoreClientAPI capi;
+        bool rendererRegistered;
+        double clientYaw;
+        double clientYawVelRad;
+        bool clientYawInit;
+
+        public double RenderOrder => 1.1; // Runs right AFTER EntityBehaviorRideable (1.0) on client frames
+        public int RenderRange => 128;
 
         float cruiseSpeed = 0.28f;
         float wildGlideSpeed = 0.045f;
@@ -975,11 +985,33 @@ namespace Aetherkin
         Vec3d cachedWind = new();
         double cachedRidgeUpdraft;
 
+        // AK-SPEC-23: Rotational inertia & linear acceleration/jerk telemetry for smooth AAA flight feel!
+        double yawVelRad;
+        double prevFwdSpeedBps;
+        double prevFwdAccel;
+        double prevLatAccel;
+        float clientSmoothedAirspeed;
+        bool clientFlyingClip;
+
+        public float LiveSpeedBps { get; private set; }
+        public float LiveFwdAccel { get; private set; }
+        public float LiveLatAccel { get; private set; }
+        public float LiveYawVelDeg { get; private set; }
+        public float LiveJerk { get; private set; }
+        public float LiveSlipDeg { get; private set; }
+        public bool LiveAirbraking { get; private set; }
+
         float lastSyncedEffort = -1f;
         string lastSyncedState = "";
         float lastSyncedRho = -1f;
         float lastSyncedTrim = -1f;
         float lastSyncedTetherStrain = -1f;
+        float lastSyncedYawVel = -99f;
+        float lastSyncedFwdAccel = -99f;
+        float lastSyncedLatAccel = -99f;
+        float lastSyncedSlip = -99f;
+        float lastSyncedSpeed = -1f;
+        bool lastSyncedAirbraking;
         float tetherRoarCooldown;
 
         public EntityBehaviorAetherFlight(Entity entity) : base(entity) { }
@@ -1000,6 +1032,94 @@ namespace Aetherkin
             aero = AetherAtmosphere.GetProfile(entity.Code?.Path);
             bobPhase = (float)((entity.EntityId % 31) * 0.21);
             turnDir = (entity.EntityId % 2 == 0) ? 1f : -1f;
+            capi = entity.Api as ICoreClientAPI;
+            if (capi != null && !rendererRegistered && !AetherkinSystem.Rests(entity.Api))
+            {
+                capi.Event.RegisterRenderer(this, EnumRenderStage.Before, "aetherflightyaw");
+                rendererRegistered = true;
+            }
+        }
+
+        public override void OnEntityDespawn(EntityDespawnData despawn)
+        {
+            base.OnEntityDespawn(despawn);
+            if (capi != null && rendererRegistered)
+            {
+                capi.Event.UnregisterRenderer(this, EnumRenderStage.Before);
+                rendererRegistered = false;
+            }
+        }
+
+        public void Dispose()
+        {
+            if (capi != null && rendererRegistered)
+            {
+                capi.Event.UnregisterRenderer(this, EnumRenderStage.Before);
+                rendererRegistered = false;
+            }
+        }
+
+        public void OnRenderFrame(float dt, EnumRenderStage stage)
+        {
+            if (capi == null || capi.IsGamePaused || !entity.Alive || AetherkinSystem.Rests(entity.Api)) return;
+            var rideable = entity.GetBehavior<EntityBehaviorRideable>();
+            IMountableSeat activeSeat = null;
+            if (rideable?.Seats != null)
+            {
+                foreach (var s in rideable.Seats)
+                {
+                    if (s?.Passenger != null && s.CanControl && capi.World?.Player?.Entity != null && s.Passenger.EntityId == capi.World.Player.Entity.EntityId)
+                    {
+                        activeSeat = s;
+                        break;
+                    }
+                }
+            }
+            if (activeSeat == null)
+            {
+                clientYawInit = false;
+                return;
+            }
+
+            float stepDt = Math.Min(Math.Max(dt, 0.001f), 0.05f);
+            if (!clientYawInit)
+            {
+                clientYaw = entity.Pos.Yaw;
+                clientYawVelRad = 0.0;
+                clientYawInit = true;
+            }
+
+            // Mirror server rotational inertia at full render framerate so EntityBehaviorRideable never snaps dragon yaw!
+            var ctrl = activeSeat.Controls;
+            bool steering = ctrl.Forward || ctrl.Backward || ctrl.Left || ctrl.Right || clientSmoothedAirspeed > 1.2f;
+            double totalMassKg = AetherAtmosphere.ComputeBiologicalMassKg(entity) + AetherAtmosphere.EstimateRiderPayloadKg(activeSeat.Passenger);
+            double massInertiaFactor = Math.Pow(Math.Max(12.0, totalMassKg) / 140.0, 0.28);
+            double speedTurnScale = 1.0 / (1.0 + 0.042 * clientSmoothedAirspeed);
+            double maxYawRate = GameMath.Clamp(2.15 / massInertiaFactor * speedTurnScale, 0.52, 2.75);
+            double maxYawAccel = GameMath.Clamp(8.0 / massInertiaFactor, 2.0, 12.5);
+
+            if (steering)
+            {
+                double yawErr = WrapAngle(activeSeat.Passenger.Pos.Yaw - clientYaw);
+                double desiredRate = GameMath.Clamp(yawErr * 3.4, -maxYawRate, maxYawRate);
+                double alpha = GameMath.Clamp((desiredRate - clientYawVelRad) * 6.8, -maxYawAccel, maxYawAccel);
+                clientYawVelRad = GameMath.Clamp(clientYawVelRad + alpha * stepDt, -maxYawRate, maxYawRate);
+            }
+            else
+            {
+                double alpha = GameMath.Clamp(-clientYawVelRad * 6.0, -maxYawAccel, maxYawAccel);
+                clientYawVelRad += alpha * stepDt;
+                if (Math.Abs(clientYawVelRad) < 0.01) clientYawVelRad = 0.0;
+            }
+            clientYaw = WrapAngle(clientYaw + clientYawVelRad * stepDt);
+            if (double.IsFinite(clientYaw))
+                entity.Pos.Yaw = (float)clientYaw;
+            if (activeSeat.Passenger is EntityPlayer ep && activeSeat.Config != null)
+            {
+                float mountCenter = entity.Pos.Yaw + activeSeat.Config.MountRotation.Y * GameMath.DEG2RAD;
+                if (ep.BodyYawLimits != null) ep.BodyYawLimits.X = mountCenter;
+                if (ep.HeadYawLimits != null) ep.HeadYawLimits.X = mountCenter;
+            }
         }
 
         void SyncTelemetry(float effort, string state, double rho, double trim, float tetherStrain = 0f)
@@ -1033,6 +1153,36 @@ namespace Aetherkin
                 lastSyncedTetherStrain = fStrain;
                 entity.WatchedAttributes.SetFloat(AttrTetherStrain, fStrain);
             }
+            if (Math.Abs(LiveSpeedBps - lastSyncedSpeed) >= 0.25f)
+            {
+                lastSyncedSpeed = LiveSpeedBps;
+                entity.WatchedAttributes.SetFloat(EntityBehaviorAetherLocomotion.AttrPhysSpeed, LiveSpeedBps);
+            }
+            if (Math.Abs(LiveFwdAccel - lastSyncedFwdAccel) >= 0.35f)
+            {
+                lastSyncedFwdAccel = LiveFwdAccel;
+                entity.WatchedAttributes.SetFloat(EntityBehaviorAetherLocomotion.AttrPhysFwdAccel, LiveFwdAccel);
+            }
+            if (Math.Abs(LiveLatAccel - lastSyncedLatAccel) >= 0.35f)
+            {
+                lastSyncedLatAccel = LiveLatAccel;
+                entity.WatchedAttributes.SetFloat(EntityBehaviorAetherLocomotion.AttrPhysLatAccel, LiveLatAccel);
+            }
+            if (Math.Abs(LiveYawVelDeg - lastSyncedYawVel) >= 4.0f)
+            {
+                lastSyncedYawVel = LiveYawVelDeg;
+                entity.WatchedAttributes.SetFloat(EntityBehaviorAetherLocomotion.AttrPhysYawVel, LiveYawVelDeg);
+            }
+            if (Math.Abs(LiveSlipDeg - lastSyncedSlip) >= 2.5f)
+            {
+                lastSyncedSlip = LiveSlipDeg;
+                entity.WatchedAttributes.SetFloat(EntityBehaviorAetherLocomotion.AttrPhysSlipDeg, LiveSlipDeg);
+            }
+            if (LiveAirbraking != lastSyncedAirbraking)
+            {
+                lastSyncedAirbraking = LiveAirbraking;
+                entity.WatchedAttributes.SetBool(AttrAirbraking, LiveAirbraking);
+            }
         }
 
         public override void OnGameTick(float dt)
@@ -1062,17 +1212,35 @@ namespace Aetherkin
             // Suppress VS's duplicate built-in gravity so our exact 9.81 m/s^2 Atlas-parity force integrator owns vertical motion!
             if (agent != null) agent.Controls.IsFlying = true;
 
-            // Client only drives base flight/hover animation clips (server owns authoritative forces!)
+            // Client drives flight/hover clips from real smoothed physics airspeed & thrust effort (hysteresis prevents mid-glide snap!)
             if (entity.Api.Side == EnumAppSide.Client)
             {
+                float obsSpeed = (float)Math.Sqrt(entity.Pos.Motion.X * entity.Pos.Motion.X + entity.Pos.Motion.Z * entity.Pos.Motion.Z) * 60f;
+                float syncedSpeed = entity.WatchedAttributes.GetFloat(EntityBehaviorAetherLocomotion.AttrPhysSpeed, obsSpeed);
+                float curAirspeed = Math.Max(obsSpeed, syncedSpeed);
+                clientSmoothedAirspeed += (curAirspeed - clientSmoothedAirspeed) * Math.Min(1f, stepDt * 6.5f);
+
+                LiveSpeedBps = clientSmoothedAirspeed;
+                LiveFwdAccel = entity.WatchedAttributes.GetFloat(EntityBehaviorAetherLocomotion.AttrPhysFwdAccel, 0f);
+                LiveLatAccel = entity.WatchedAttributes.GetFloat(EntityBehaviorAetherLocomotion.AttrPhysLatAccel, 0f);
+                LiveYawVelDeg = entity.WatchedAttributes.GetFloat(EntityBehaviorAetherLocomotion.AttrPhysYawVel, 0f);
+                LiveSlipDeg = entity.WatchedAttributes.GetFloat(EntityBehaviorAetherLocomotion.AttrPhysSlipDeg, 0f);
+                LiveAirbraking = entity.WatchedAttributes.GetBool(AttrAirbraking, false);
+
                 if (activeSeat?.Passenger != null)
                 {
                     EntityControls ctrl = activeSeat.Controls;
-                    bool moving = ctrl.Forward || ctrl.Backward || ctrl.Left || ctrl.Right || ctrl.Jump || ctrl.Up || ctrl.CtrlKey || ctrl.Down;
-                    string anim = moving ? "fly" : "hover";
+                    bool throttling = ctrl.Forward || ctrl.Jump || ctrl.Up || ctrl.Sprint;
+                    float effort = entity.WatchedAttributes.GetFloat(AttrFlightEffort, 0f);
+                    if (!clientFlyingClip && (clientSmoothedAirspeed > 3.0f || (throttling && effort > 0.40f)))
+                        clientFlyingClip = true;
+                    else if (clientFlyingClip && clientSmoothedAirspeed < 1.55f && !throttling)
+                        clientFlyingClip = false;
+
+                    string anim = clientFlyingClip ? "fly" : "hover";
                     if (!entity.AnimManager.IsAnimationActive(anim))
                     {
-                        entity.AnimManager.StopAnimation(moving ? "hover" : "fly");
+                        entity.AnimManager.StopAnimation(clientFlyingClip ? "hover" : "fly");
                         entity.AnimManager.StartAnimation(anim);
                     }
                 }
@@ -1125,18 +1293,27 @@ namespace Aetherkin
             double desiredVertVel = 0.0; // blocks/s
             bool sprintBoost = false;
             bool deliberateVent = false;
+            bool airbraking = false;
+            bool hasSteeringGoal = false;
+            double desiredYawGoal = entity.Pos.Yaw;
+
+            double vx0 = entity.Pos.Motion.X * VsTickRate;
+            double vz0 = entity.Pos.Motion.Z * VsTickRate;
+            double curHorizSpd0 = Math.Sqrt(vx0 * vx0 + vz0 * vz0);
 
             if (activeSeat?.Passenger != null)
             {
                 EntityControls ctrl = activeSeat.Controls;
-                double yaw = activeSeat.Passenger.Pos.Yaw;
+                double riderYaw = activeSeat.Passenger.Pos.Yaw;
                 desiredFwd = (ctrl.Forward ? 1.0 : 0.0) - (ctrl.Backward ? 1.0 : 0.0);
                 desiredStrafe = (ctrl.Left ? 1.0 : 0.0) - (ctrl.Right ? 1.0 : 0.0);
                 sprintBoost = ctrl.Sprint;
 
-                if (Math.Abs(desiredFwd) > 0.01 || Math.Abs(desiredStrafe) > 0.01)
+                // AK-SPEC-23: Never teleport entity.Pos.Yaw! Steer smoothly toward rider's look yaw with mass-scaled rotational inertia!
+                if (Math.Abs(desiredFwd) > 0.01 || Math.Abs(desiredStrafe) > 0.01 || curHorizSpd0 > 1.2)
                 {
-                    entity.Pos.Yaw = (float)yaw;
+                    desiredYawGoal = riderYaw;
+                    hasSteeringGoal = true;
                 }
 
                 double maxClimb = Math.Max(3.5, ascendSpeed * VsTickRate * 0.72);
@@ -1248,17 +1425,40 @@ namespace Aetherkin
                     }
                 }
 
-                double yawErr = WrapAngle(desiredYaw - entity.Pos.Yaw);
-                entity.Pos.Yaw += (float)GameMath.Clamp(yawErr, -0.95 * stepDt, 0.95 * stepDt);
+                desiredYawGoal = desiredYaw;
+                hasSteeringGoal = true;
                 desiredFwd = wildEffort;
                 desiredVertVel = GameMath.Clamp((desiredY - entity.Pos.Y) * 0.65, -3.5, 4.2);
                 deliberateVent = desiredVertVel < -1.8;
             }
 
+            // 3.5. Rotational Inertia Integrator (tau = I * alpha): heavier & larger dragons sweep gracefully instead of snapping!
+            double massInertiaFactor = Math.Pow(Math.Max(12.0, totalMassKg) / 140.0, 0.28);
+            double speedTurnScale = 1.0 / (1.0 + 0.042 * curHorizSpd0);
+            double maxYawRate = GameMath.Clamp((activeSeat?.Passenger != null ? 2.15 : 1.55) / massInertiaFactor * speedTurnScale, 0.52, 2.75);
+            double maxYawAccel = GameMath.Clamp((activeSeat?.Passenger != null ? 8.0 : 6.2) / massInertiaFactor, 2.0, 12.5);
+
+            if (hasSteeringGoal)
+            {
+                double yawErr = WrapAngle(desiredYawGoal - entity.Pos.Yaw);
+                double desiredRate = GameMath.Clamp(yawErr * (activeSeat?.Passenger != null ? 3.4 : 2.8), -maxYawRate, maxYawRate);
+                double alpha = GameMath.Clamp((desiredRate - yawVelRad) * 6.8, -maxYawAccel, maxYawAccel);
+                yawVelRad = GameMath.Clamp(yawVelRad + alpha * stepDt, -maxYawRate, maxYawRate);
+            }
+            else
+            {
+                // Smoothly arrest turn rate when hovering with no steering input
+                double alpha = GameMath.Clamp(-yawVelRad * 6.0, -maxYawAccel, maxYawAccel);
+                yawVelRad += alpha * stepDt;
+                if (Math.Abs(yawVelRad) < 0.01) yawVelRad = 0.0;
+            }
+            if (double.IsFinite(entity.Pos.Yaw + yawVelRad * stepDt))
+                entity.Pos.Yaw = (float)WrapAngle(entity.Pos.Yaw + yawVelRad * stepDt);
+
             // 4. REAL FORCE INTEGRATION (blocks/sec & Newtons, exact Atlas Core Air.Density & Gravity = 9.81!)
-            double vx = entity.Pos.Motion.X * VsTickRate;
+            double vx = vx0;
             double vy = entity.Pos.Motion.Y * VsTickRate;
-            double vz = entity.Pos.Motion.Z * VsTickRate;
+            double vz = vz0;
 
             // Apparent airspeed relative to local wind (plus orographic ridge updraft!)
             double relVx = vx - cachedWind.X;
@@ -1273,10 +1473,17 @@ namespace Aetherkin
             double leftX = Math.Cos(yawCur);
             double leftZ = -Math.Sin(yawCur);
 
+            // Decompose current velocity into heading-forward & heading-lateral components (for coasting, airbraking, & keel drift!)
+            double vFwdCur = vx * fwdX + vz * fwdZ;
+            double vLatCur = vx * leftX + vz * leftZ;
+            bool mountedCoasting = activeSeat?.Passenger != null && Math.Abs(desiredFwd) < 0.05 && Math.Abs(desiredStrafe) < 0.05;
+            airbraking = activeSeat?.Passenger != null && desiredFwd < -0.1 && vFwdCur > 1.2;
+
             double rho = Math.Max(0.15, cachedAirDensity);
             double densityRatio = rho / AetherAtmosphere.SeaLevelRefDensity;
             double weightN = totalMassKg * AetherAtmosphere.Gravity;
             double areaEff = Math.Max(0.5, aero.BaseAreaM2 * Math.Pow(scale, 1.95));
+            double horizAccelGain = GameMath.Clamp(2.15 / massInertiaFactor, 0.72, 2.45);
 
             double fxN = 0.0;
             double fyN = -weightN; // Real downward gravity EVERY tick!
@@ -1288,36 +1495,62 @@ namespace Aetherkin
             if (aero.Mode == AetherFlightMode.BarometricSerpentine)
             {
                 // === CLASS II: WINGLESS SKY DRAGONS (Archimedes H2 Swim-Bladders + Chrysopelea Lifting-Body Aero-Swimming) ===
-                // Archimedes static lift scales with real local air density vs Hydrogen density (0.089 kg/m^3)!
                 double archRatio = Math.Max(0.0, (rho - HydrogenDensity) / (AetherAtmosphere.SeaLevelRefDensity - HydrogenDensity));
                 double ventFactor = bladderRuptured ? 0.35 : (deliberateVent ? 0.56 : 1.0);
                 double rawBuoyancyTrim = aero.SeaLevelBuoyancy * archRatio * ventFactor;
-                // Static lift acts on the dragon's internal displaced bladder volume (scales with dry biological mass, NOT rider armor!)
                 double buoyancyN = dryMassKg * AetherAtmosphere.Gravity * rawBuoyancyTrim;
                 fyN += buoyancyN;
                 buoyancyTrimOut = buoyancyN / Math.Max(1.0, weightN);
 
-                // Chrysopelea flattened lifting-body ribs generate real aerodynamic lift from forward airspeed
-                double ribLiftN = 0.5 * rho * horizAirspeed * horizAirspeed * (areaEff * 0.42) * 0.55;
-                ribLiftN = Math.Min(ribLiftN, weightN * 0.45);
+                double ribLiftN = 0.5 * rho * horizAirspeed * horizAirspeed * (areaEff * 0.42) * 0.55 * (bladderRuptured ? 0.55 : 1.0);
+                ribLiftN = Math.Min(ribLiftN, weightN * (bladderRuptured ? 0.25 : 0.45));
                 fyN += ribLiftN;
 
-                // Anguilliform S-wave serpentine fin propulsion (`aetherkin:lung-stormfin`)
                 double maxWaveThrustN = dryMassKg * AetherAtmosphere.Gravity * aero.MaxThrustToWeight * densityRatio * (bladderRuptured ? 0.35 : 1.0);
                 double targetSpeed = (activeSeat?.Passenger != null
                     ? (sprintBoost ? aero.CruiseAirspeed * 1.40 : aero.CruiseAirspeed)
                     : Math.Max(2.8, wildGlideSpeed * VsTickRate * 1.35));
 
-                double goalVx = (fwdX * desiredFwd + leftX * desiredStrafe) * targetSpeed + cachedWind.X * 0.25;
-                double goalVz = (fwdZ * desiredFwd + leftZ * desiredStrafe) * targetSpeed + cachedWind.Z * 0.25;
-                double reqAx = GameMath.Clamp((goalVx - vx) * 2.2, -12.0, 12.0);
-                double reqAz = GameMath.Clamp((goalVz - vz) * 2.2, -12.0, 12.0);
-                double reqHorizN = totalMassKg * Math.Sqrt(reqAx * reqAx + reqAz * reqAz);
-                double horizScale = reqHorizN > maxWaveThrustN && reqHorizN > 1e-4 ? (maxWaveThrustN / reqHorizN) : 1.0;
-                fxN += totalMassKg * reqAx * horizScale;
-                fzN += totalMassKg * reqAz * horizScale;
+                double appliedHorizN = 0.0;
+                if (mountedCoasting)
+                {
+                    // Natural momentum coasting: let aerodynamic drag bleed speed smoothly; gently stabilize only below 1.2 b/s!
+                    if (curHorizSpd0 < 1.2 && curHorizSpd0 > 0.05)
+                    {
+                        fxN -= totalMassKg * vx * 0.85;
+                        fzN -= totalMassKg * vz * 0.85;
+                    }
+                }
+                else if (airbraking)
+                {
+                    // Active serpentine S-flare airbrake opposes forward velocity smoothly
+                    double brakeAcc = GameMath.Clamp(-vFwdCur * 2.2, -9.0 / massInertiaFactor, 0.0);
+                    double brakeN = totalMassKg * brakeAcc;
+                    fxN += fwdX * brakeN;
+                    fzN += fwdZ * brakeN;
+                    appliedHorizN = Math.Abs(brakeN);
+                }
+                else
+                {
+                    double goalVx = (fwdX * desiredFwd + leftX * desiredStrafe) * targetSpeed + cachedWind.X * 0.25;
+                    double goalVz = (fwdZ * desiredFwd + leftZ * desiredStrafe) * targetSpeed + cachedWind.Z * 0.25;
+                    double reqAx = GameMath.Clamp((goalVx - vx) * horizAccelGain, -10.5 / massInertiaFactor, 10.5 / massInertiaFactor);
+                    double reqAz = GameMath.Clamp((goalVz - vz) * horizAccelGain, -10.5 / massInertiaFactor, 10.5 / massInertiaFactor);
+                    double reqHorizN = totalMassKg * Math.Sqrt(reqAx * reqAx + reqAz * reqAz);
+                    double horizScale = reqHorizN > maxWaveThrustN && reqHorizN > 1e-4 ? (maxWaveThrustN / reqHorizN) : 1.0;
+                    fxN += totalMassKg * reqAx * horizScale;
+                    fzN += totalMassKg * reqAz * horizScale;
+                    appliedHorizN = reqHorizN * horizScale;
+                }
 
-                // Vertical serpentine aero-swimming counters remaining apparent weight (and cannot beat top-of-world warm inversion!)
+                // Aerodynamic keel force smoothly bends side-slip momentum into sweeping turn arcs!
+                if (Math.Abs(vLatCur) > 0.15)
+                {
+                    double keelMag = Math.Min(totalMassKg * Math.Abs(vLatCur) * 2.2, 0.5 * rho * areaEff * 0.55 * Math.Abs(vLatCur) * (Math.Abs(vLatCur) + 2.2));
+                    fxN -= leftX * Math.Sign(vLatCur) * keelMag;
+                    fzN -= leftZ * Math.Sign(vLatCur) * keelMag;
+                }
+
                 double vertDemandN = totalMassKg * GameMath.Clamp((desiredVertVel - vy) * 2.8, -10.0, 12.0);
                 double apparentGravityRemN = Math.Max(0.0, -fyN);
                 double totalVertWaveReq = Math.Max(0.0, apparentGravityRemN + vertDemandN);
@@ -1326,7 +1559,7 @@ namespace Aetherkin
                 fyN += appliedVertWaveN;
 
                 effortOut = maxWaveThrustN > 1e-3
-                    ? GameMath.Clamp((appliedVertWaveN + reqHorizN * horizScale * 0.45) / maxWaveThrustN, 0.08, 1.0)
+                    ? GameMath.Clamp((appliedVertWaveN + appliedHorizN * 0.45) / maxWaveThrustN, 0.08, 1.0)
                     : 0.0;
 
                 if (bladderRuptured || (deliberateVent && vy < -1.2))
@@ -1342,7 +1575,6 @@ namespace Aetherkin
                 double wingAreaEff = areaEff * (wingsShredded ? 0.45 : 1.0);
                 double stallSpeed = Math.Sqrt((2.0 * weightN) / Math.Max(0.1, rho * wingAreaEff * aero.MaxLiftCoeff));
 
-                // Dynamic wing lift from real forward airspeed (falls off smoothly below stall speed!)
                 double stallFactor = horizAirspeed >= stallSpeed
                     ? 1.0
                     : Math.Pow(horizAirspeed / Math.Max(0.5, stallSpeed), 2.0);
@@ -1352,25 +1584,20 @@ namespace Aetherkin
                     : 0.0;
                 double effCl = desiredVertVel >= -0.2 ? Math.Max(targetCl, neededCl) : targetCl;
                 double wingLiftN = 0.5 * rho * horizAirspeed * horizAirspeed * wingAreaEff * effCl * stallFactor;
-                // Cap passive aerodynamic lift smoothly near weight + controlled climb so wings don't rocket into orbit
                 double maxUsefulWingLift = weightN * (1.0 + GameMath.Clamp(desiredVertVel * 0.12, -0.35, 0.55));
                 wingLiftN = Math.Min(wingLiftN, Math.Max(0.0, maxUsefulWingLift));
 
-                // Orographic ridge updraft adds free vertical aerodynamic lift!
                 double updraftLiftN = 0.5 * rho * cachedRidgeUpdraft * Math.Max(2.0, horizAirspeed) * wingAreaEff * 0.45;
 
-                // Powered flapping downstroke thrust (drops smoothly at Atlas Core warm inversion ceiling & when shredded!)
                 double energy = ecology?.Energy ?? 0.85f;
                 double staminaMult = activeSeat?.Passenger != null ? GameMath.Clamp(0.45 + energy * 0.65, 0.45, 1.05) : 1.0;
                 double maxFlapThrustN = dryMassKg * AetherAtmosphere.Gravity * aero.MaxThrustToWeight * densityRatio * staminaMult;
                 if (densityRatio < 0.68)
                 {
-                    // Warm top-of-world inversion ceiling (Air.Outside) chokes powered climb just like Atlas Core balloons
                     maxFlapThrustN *= GameMath.Clamp((densityRatio - 0.45) / 0.23, 0.15, 1.0);
                 }
                 if (wingsShredded || combatGrounded)
                 {
-                    // Torn/shredded wings lose airfoil camber (CL collapse) so total lift + flapping stays <= 0.62 mg even in high wind!
                     wingLiftN = Math.Min(wingLiftN * 0.30, weightN * 0.22);
                     updraftLiftN *= 0.20;
                     maxFlapThrustN = Math.Min(maxFlapThrustN * 0.35, weightN * 0.40);
@@ -1382,16 +1609,42 @@ namespace Aetherkin
                     : Math.Max(3.2, wildGlideSpeed * VsTickRate * 1.45));
                 if (wingsShredded || combatGrounded) targetSpeed *= 0.45;
 
-                double goalVx = (fwdX * desiredFwd + leftX * desiredStrafe) * targetSpeed + cachedWind.X * 0.30;
-                double goalVz = (fwdZ * desiredFwd + leftZ * desiredStrafe) * targetSpeed + cachedWind.Z * 0.30;
-                double reqAx = GameMath.Clamp((goalVx - vx) * 2.5, -14.0, 14.0);
-                double reqAz = GameMath.Clamp((goalVz - vz) * 2.5, -14.0, 14.0);
-                double reqHorizN = totalMassKg * Math.Sqrt(reqAx * reqAx + reqAz * reqAz);
-                double horizScale = reqHorizN > maxFlapThrustN * 0.85 && reqHorizN > 1e-4 ? (maxFlapThrustN * 0.85 / reqHorizN) : 1.0;
-                fxN += totalMassKg * reqAx * horizScale;
-                fzN += totalMassKg * reqAz * horizScale;
+                if (mountedCoasting)
+                {
+                    // Real aerodynamic glide coasting when rider lets off throttle (gently arrests only below 1.2 b/s hover!)
+                    if (curHorizSpd0 < 1.2 && curHorizSpd0 > 0.05)
+                    {
+                        fxN -= totalMassKg * vx * 0.90;
+                        fzN -= totalMassKg * vz * 0.90;
+                    }
+                }
+                else if (airbraking)
+                {
+                    // Active Airbrake Flare: cupped wings + reverse-flap backstroke brake cleanly even in tailwinds!
+                    double brakeAcc = GameMath.Clamp(-vFwdCur * 2.6, -11.5 / massInertiaFactor, 0.0);
+                    fxN += fwdX * totalMassKg * brakeAcc;
+                    fzN += fwdZ * totalMassKg * brakeAcc;
+                }
+                else
+                {
+                    double goalVx = (fwdX * desiredFwd + leftX * desiredStrafe) * targetSpeed + cachedWind.X * 0.30;
+                    double goalVz = (fwdZ * desiredFwd + leftZ * desiredStrafe) * targetSpeed + cachedWind.Z * 0.30;
+                    double reqAx = GameMath.Clamp((goalVx - vx) * horizAccelGain, -12.0 / massInertiaFactor, 12.0 / massInertiaFactor);
+                    double reqAz = GameMath.Clamp((goalVz - vz) * horizAccelGain, -12.0 / massInertiaFactor, 12.0 / massInertiaFactor);
+                    double reqHorizN = totalMassKg * Math.Sqrt(reqAx * reqAx + reqAz * reqAz);
+                    double horizScale = reqHorizN > maxFlapThrustN * 0.85 && reqHorizN > 1e-4 ? (maxFlapThrustN * 0.85 / reqHorizN) : 1.0;
+                    fxN += totalMassKg * reqAx * horizScale;
+                    fzN += totalMassKg * reqAz * horizScale;
+                }
 
-                // Vertical flapping fills only the deficit that wing gliding lift didn't already cover!
+                // Aerodynamic keel / dihedral restoring force curves momentum naturally through banked turns!
+                if (Math.Abs(vLatCur) > 0.15)
+                {
+                    double keelMag = Math.Min(totalMassKg * Math.Abs(vLatCur) * 2.4, 0.5 * rho * wingAreaEff * 0.32 * Math.Abs(vLatCur) * (Math.Abs(vLatCur) + 2.5));
+                    fxN -= leftX * Math.Sign(vLatCur) * keelMag;
+                    fzN -= leftZ * Math.Sign(vLatCur) * keelMag;
+                }
+
                 double vertDemandN = totalMassKg * GameMath.Clamp((desiredVertVel - vy) * 3.0, -11.0, 13.0);
                 double deficitN = Math.Max(0.0, (-fyN) + vertDemandN);
                 double appliedFlapVertN = Math.Min(deficitN, maxFlapThrustN);
@@ -1401,12 +1654,10 @@ namespace Aetherkin
                     ? GameMath.Clamp(appliedFlapVertN / maxFlapThrustN, 0.0, 1.0)
                     : 1.0;
 
-                // Stall detection & natural dive-to-recover-airspeed coupling!
                 bool stalling = !entity.OnGround && (wingsShredded || combatGrounded || (horizAirspeed < stallSpeed * 0.85 && fyN < -weightN * 0.15));
                 if (stalling)
                 {
                     flightStateOut = "stalling";
-                    // Gentle nose-down pitch trades falling energy into forward recovery airspeed
                     fxN += fwdX * weightN * 0.18;
                     fzN += fwdZ * weightN * 0.18;
                 }
@@ -1425,14 +1676,15 @@ namespace Aetherkin
             }
 
             // 5. Quadratic aerodynamic drag opposing relative airflow (exact Atlas Core q = 0.5 * rho * v^2 * C_D * S!)
-            // Torn/grounded wings have reduced canopy area and cannot parachute on weak updrafts!
             if (totalAirspeed > 0.05)
             {
-                double dragArea = (wingsShredded || combatGrounded) ? areaEff * 0.42 : areaEff;
+                // Only widen wing area into a 2.4x flare parachute when moving INTO the air (headwind/calm),
+                // never opening a downwind spinnaker sail when flying in a strong storm tailwind!
+                bool airbrakeOpposesMotion = airbraking && (vx * relVx + vz * relVz) > 0.0;
+                double dragArea = (wingsShredded || combatGrounded) ? areaEff * 0.42 : (airbrakeOpposesMotion ? areaEff * 2.4 : areaEff);
                 double inducedDragCoeff = aero.AspectRatio > 0.5 ? (0.35 / (Math.PI * 0.85 * aero.AspectRatio)) : 0.02;
                 double cd = aero.DragCoeff + inducedDragCoeff;
                 double dragMag = 0.5 * rho * totalAirspeed * (totalAirspeed + 0.5) * dragArea * cd;
-                // Stability cap so drag never overshoots zero airspeed in one tick (mirrors AtlasCore Forces.Drag)
                 double maxDrag = totalMassKg * totalAirspeed / Math.Max(0.02, stepDt) * 0.45;
                 if (dragMag > maxDrag) dragMag = maxDrag;
                 fxN -= dragMag * (relVx / totalAirspeed);
@@ -1443,13 +1695,11 @@ namespace Aetherkin
             }
 
             // 5.5. External Harpoon / Rope Tether Force (Newton's 3rd-Law coupling with Atlas Core ships & Fang & Forge winches!)
-            // When Atlas Core #81 RopeYard already integrated dv directly into Pos.Motion (`tetherAppliedByAtlas == true`),
-            // avoid double-applying F/m while still driving struggle effort & procedural rig tension!
             if (hasExternalTether && tetherForceN != null)
             {
                 if (!tetherAppliedByAtlas)
                 {
-                    double maxTetherAccel = 22.0; // Anti-Clang bound: real tether pull cannot exceed 22 m/s^2 on the flyer
+                    double maxTetherAccel = 22.0;
                     double maxTetherForceN = totalMassKg * maxTetherAccel;
                     double mag = tetherForceN.Length();
                     if (mag > 1e-3 && double.IsFinite(mag))
@@ -1464,26 +1714,48 @@ namespace Aetherkin
             }
 
             // 6. Integrate real acceleration a = F / m into VS Motion
-            vx += (fxN / totalMassKg) * stepDt;
-            vy += (fyN / totalMassKg) * stepDt;
-            vz += (fzN / totalMassKg) * stepDt;
+            double axMps2 = fxN / totalMassKg;
+            double ayMps2 = fyN / totalMassKg;
+            double azMps2 = fzN / totalMassKg;
+            vx += axMps2 * stepDt;
+            vy += ayMps2 * stepDt;
+            vz += azMps2 * stepDt;
 
-            // Clamp terminal speeds safely so chunks never glitch
             double maxHoriz = Math.Max(14.0, aero.CruiseAirspeed * 1.95);
             double curHoriz = Math.Sqrt(vx * vx + vz * vz);
             if (curHoriz > maxHoriz)
             {
                 vx *= maxHoriz / curHoriz;
                 vz *= maxHoriz / curHoriz;
+                curHoriz = maxHoriz;
             }
             vy = GameMath.Clamp(vy, -18.0, 12.0);
-
-            // Prevent sinking through solid floor when grounded
             if (entity.OnGround && vy < 0.0) vy = 0.0;
 
-            entity.Pos.Motion.X = vx / VsTickRate;
-            entity.Pos.Motion.Y = vy / VsTickRate;
-            entity.Pos.Motion.Z = vz / VsTickRate;
+            if (double.IsFinite(vx)) entity.Pos.Motion.X = vx / VsTickRate;
+            if (double.IsFinite(vy)) entity.Pos.Motion.Y = vy / VsTickRate;
+            if (double.IsFinite(vz)) entity.Pos.Motion.Z = vz / VsTickRate;
+
+            // Update live kinematics telemetry for procedural rig (acceleration, centripetal G, jerk, aerodynamic slip)
+            double newFwd = vx * fwdX + vz * fwdZ;
+            double newLat = vx * leftX + vz * leftZ;
+            double fwdAccOut = GameMath.Clamp((newFwd - prevFwdSpeedBps) / Math.Max(0.015, stepDt), -18.0, 18.0);
+            double latAccOut = GameMath.Clamp(axMps2 * leftX + azMps2 * leftZ + newFwd * yawVelRad, -18.0, 18.0);
+            double invDt = 1.0 / Math.Max(0.015, stepDt);
+            double jerkOut = GameMath.Clamp(Math.Sqrt(Math.Pow((fwdAccOut - prevFwdAccel) * invDt, 2) + Math.Pow((latAccOut - prevLatAccel) * invDt, 2)), 0.0, 60.0);
+            double slipDegOut = curHoriz > 0.6 ? Math.Atan2(newLat, Math.Abs(newFwd) + 0.35) * (180.0 / Math.PI) : 0.0;
+
+            prevFwdSpeedBps = newFwd;
+            prevFwdAccel = fwdAccOut;
+            prevLatAccel = latAccOut;
+
+            LiveSpeedBps = (float)curHoriz;
+            LiveFwdAccel = (float)fwdAccOut;
+            LiveLatAccel = (float)latAccOut;
+            LiveYawVelDeg = (float)(yawVelRad * (180.0 / Math.PI));
+            LiveJerk = (float)jerkOut;
+            LiveSlipDeg = (float)GameMath.Clamp(slipDegOut, -75.0, 75.0);
+            LiveAirbraking = airbraking;
 
             SyncTelemetry((float)effortOut, flightStateOut, rho, buoyancyTrimOut, hasExternalTether ? tetherStrain : 0f);
         }
@@ -1528,9 +1800,8 @@ namespace Aetherkin
 
         static double WrapAngle(double rad)
         {
-            while (rad > Math.PI) rad -= 2.0 * Math.PI;
-            while (rad < -Math.PI) rad += 2.0 * Math.PI;
-            return rad;
+            if (!double.IsFinite(rad)) return 0.0;
+            return Math.IEEERemainder(rad, 2.0 * Math.PI);
         }
     }
 }

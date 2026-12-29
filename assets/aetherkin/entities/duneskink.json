@@ -62,6 +62,9 @@
       },
       {
         "code": "aetherecology"
+      },
+      {
+        "code": "aetherlocomotion"
       }
     ],
     "animations": [
@@ -211,6 +214,9 @@
       },
       {
         "code": "aetherecology"
+      },
+      {
+        "code": "aetherlocomotion"
       }
     ],
     "spawnconditions": {

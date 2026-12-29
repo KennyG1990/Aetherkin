@@ -18,7 +18,12 @@ namespace Aetherkin
 
         public void Step(float target, float frequencyHz, float dampingRatio, float dt)
         {
-            if (dt <= 0f) return;
+            if (dt <= 0f || !float.IsFinite(dt) || !float.IsFinite(target)) return;
+            if (!float.IsFinite(Value) || !float.IsFinite(Velocity))
+            {
+                Value = 0f;
+                Velocity = 0f;
+            }
             // Substep if framerate dips so stiff springs never overshoot or diverge.
             int steps = dt > 0.025f ? 2 : 1;
             float h = Math.Min(dt, 0.05f) / steps;
@@ -31,6 +36,11 @@ namespace Aetherkin
                 float accel = (target - Value) * omega2 - Velocity * twoZetaOmega;
                 Velocity += accel * h;
                 Value += Velocity * h;
+            }
+            if (!float.IsFinite(Value) || !float.IsFinite(Velocity))
+            {
+                Value = 0f;
+                Velocity = 0f;
             }
         }
 
@@ -48,7 +58,9 @@ namespace Aetherkin
 
     /// <summary>
     /// High-level contextual locomotion state driving transition bridges ("animation depends on
-    /// your last animation"): e.g. Run -> PlantStop -> Idle, Sit -> StandUp -> Walk, Fly -> AirbrakeFlare -> Hover.
+    /// your last animation"): e.g. Idle -> LaunchDrive -> Run -> SkidTurn -> PlantStop -> Idle,
+    /// Sit -> StandUp -> Walk, Idle -> PivotStep -> Idle, Airborne -> LandingCrouch -> Idle,
+    /// Fly -> AirbrakeFlare -> Hover.
     /// </summary>
     public enum AetherFlowState
     {
@@ -61,10 +73,18 @@ namespace Aetherkin
         Hover,
         Fly,
         AirbrakeFlare,
-        Airborne
+        Airborne,
+        LaunchDrive,
+        SkidTurn,
+        PivotStep,
+        LandingCrouch
     }
 
-    /// <summary>Per-bone spring smoother + zero-pop pose inertializer writing into ElementPose.degOffX/Y/Z.</summary>
+    /// <summary>
+    /// Per-bone 2nd-order spring smoother + true frame-to-frame Bollo Pose Inertializer writing into ElementPose.degOffX/Y/Z.
+    /// Continuously observes ElementPose.degX/Y/Z rendered by ClientAnimator so any animation switch, stop, or abrupt
+    /// keyframe jump is absorbed mathematically into InertialX/Y/Z with zero visual pop!
+    /// </summary>
     public sealed class ProceduralBone
     {
         public readonly string Name;
@@ -73,7 +93,11 @@ namespace Aetherkin
         public SpringFloat InertialX, InertialY, InertialZ;
         public float Freq;
         public float Damping;
+
         float lastOutX, lastOutY, lastOutZ;
+        float lastClipX, lastClipY, lastClipZ;
+        float clipVelX, clipVelY, clipVelZ;
+        bool hasClipSample;
 
         public ProceduralBone(string name, ElementPose pose, float freq = 3.2f, float damping = 0.85f)
         {
@@ -83,20 +107,101 @@ namespace Aetherkin
             Damping = damping;
         }
 
-        public void Drive(float goalX, float goalY, float goalZ, float dt)
+        /// <summary>
+        /// Observes the keyframe clip pose rendered by ClientAnimator on the prior frame and captures any
+        /// transition discontinuity into the critically damped InertialX/Y/Z residual for mathematically zero-pop blends!
+        /// </summary>
+        public bool ObserveClipAndInertialize(float dt, bool transitionOccurred)
+        {
+            float cx = Pose.degX;
+            float cy = Pose.degY;
+            float cz = Pose.degZ;
+            if (!hasClipSample)
+            {
+                lastClipX = cx; lastClipY = cy; lastClipZ = cz;
+                clipVelX = 0f; clipVelY = 0f; clipVelZ = 0f;
+                hasClipSample = true;
+                return false;
+            }
+
+            float safeDt = Math.Max(0.004f, dt);
+            float dx = WrapDeg(cx - lastClipX);
+            float dy = WrapDeg(cy - lastClipY);
+            float dz = WrapDeg(cz - lastClipZ);
+
+            float predDx = clipVelX * safeDt;
+            float predDy = clipVelY * safeDt;
+            float predDz = clipVelZ * safeDt;
+
+            float jumpX = dx - predDx;
+            float jumpY = dy - predDy;
+            float jumpZ = dz - predDz;
+
+            bool popped = transitionOccurred || Math.Abs(jumpX) > 4.2f || Math.Abs(jumpY) > 4.2f || Math.Abs(jumpZ) > 4.2f;
+            if (popped)
+            {
+                // Absorb the exact clip discontinuity so (newClip + Target + Inertial) == (oldClip + oldTarget + oldInertial)!
+                float absorbX = GameMath.Clamp(-dx, -48f, 48f);
+                float absorbY = GameMath.Clamp(-dy, -48f, 48f);
+                float absorbZ = GameMath.Clamp(-dz, -48f, 48f);
+                if (Math.Abs(absorbX) > 0.35f || Math.Abs(absorbY) > 0.35f || Math.Abs(absorbZ) > 0.35f)
+                {
+                    InertialX.AddOffset(absorbX, GameMath.Clamp(clipVelX * 0.45f, -180f, 180f));
+                    InertialY.AddOffset(absorbY, GameMath.Clamp(clipVelY * 0.45f, -180f, 180f));
+                    InertialZ.AddOffset(absorbZ, GameMath.Clamp(clipVelZ * 0.45f, -180f, 180f));
+                }
+                clipVelX *= 0.25f;
+                clipVelY *= 0.25f;
+                clipVelZ *= 0.25f;
+            }
+            else
+            {
+                float alpha = Math.Min(1f, safeDt * 14f);
+                clipVelX += (GameMath.Clamp(dx / safeDt, -260f, 260f) - clipVelX) * alpha;
+                clipVelY += (GameMath.Clamp(dy / safeDt, -260f, 260f) - clipVelY) * alpha;
+                clipVelZ += (GameMath.Clamp(dz / safeDt, -260f, 260f) - clipVelZ) * alpha;
+            }
+
+            lastClipX = cx;
+            lastClipY = cy;
+            lastClipZ = cz;
+            return popped;
+        }
+
+        public void Drive(float goalX, float goalY, float goalZ, float dt, float inertialFreqHz = 3.2f)
         {
             TargetX.Step(goalX, Freq, Damping, dt);
             TargetY.Step(goalY, Freq, Damping, dt);
             TargetZ.Step(goalZ, Freq, Damping, dt);
 
-            // Inertialization residual always decays critically (damping = 1.0) back to zero.
-            InertialX.Step(0f, 3.6f, 1.0f, dt);
-            InertialY.Step(0f, 3.6f, 1.0f, dt);
-            InertialZ.Step(0f, 3.6f, 1.0f, dt);
+            // Inertialization residual decays critically (zeta = 1.0) back to zero with zero overshoot!
+            InertialX.Step(0f, inertialFreqHz, 1.0f, dt);
+            InertialY.Step(0f, inertialFreqHz, 1.0f, dt);
+            InertialZ.Step(0f, inertialFreqHz, 1.0f, dt);
 
-            float outX = GameMath.Clamp(TargetX.Value + InertialX.Value, -75f, 75f);
-            float outY = GameMath.Clamp(TargetY.Value + InertialY.Value, -75f, 75f);
-            float outZ = GameMath.Clamp(TargetZ.Value + InertialZ.Value, -75f, 75f);
+            float outX = GameMath.Clamp(TargetX.Value + InertialX.Value, -78f, 78f);
+            float outY = GameMath.Clamp(TargetY.Value + InertialY.Value, -78f, 78f);
+            float outZ = GameMath.Clamp(TargetZ.Value + InertialZ.Value, -78f, 78f);
+
+            Pose.degOffX = outX;
+            Pose.degOffY = outY;
+            Pose.degOffZ = outZ;
+
+            lastOutX = outX;
+            lastOutY = outY;
+            lastOutZ = outZ;
+        }
+
+        /// <summary>Drives purely inertialized bones (passive skeleton bones) so they never pop across clip switches.</summary>
+        public void DriveInertialOnly(float dt, float inertialFreqHz = 3.2f)
+        {
+            InertialX.Step(0f, inertialFreqHz, 1.0f, dt);
+            InertialY.Step(0f, inertialFreqHz, 1.0f, dt);
+            InertialZ.Step(0f, inertialFreqHz, 1.0f, dt);
+
+            float outX = GameMath.Clamp(InertialX.Value, -55f, 55f);
+            float outY = GameMath.Clamp(InertialY.Value, -55f, 55f);
+            float outZ = GameMath.Clamp(InertialZ.Value, -55f, 55f);
 
             Pose.degOffX = outX;
             Pose.degOffY = outY;
@@ -115,7 +220,16 @@ namespace Aetherkin
             InertialZ.AddOffset(kickZ, -TargetZ.Velocity * velScale);
         }
 
+        public float InertialMagnitudeDeg =>
+            (float)Math.Sqrt(InertialX.Value * InertialX.Value + InertialY.Value * InertialY.Value + InertialZ.Value * InertialZ.Value);
+
         public (float x, float y, float z) LastOutput => (lastOutX, lastOutY, lastOutZ);
+
+        static float WrapDeg(float d)
+        {
+            if (!float.IsFinite(d)) return 0f;
+            return (float)Math.IEEERemainder(d, 360.0);
+        }
     }
 
     /// <summary>Cascading multi-segment spring chain (tails, antennae, wingtips, hanging lanterns).</summary>
@@ -995,13 +1109,14 @@ namespace Aetherkin
     }
 
     /// <summary>
-    /// Reusable, zero-Harmony procedural animation rig implementing IHeadController.
-    /// Runs every client render frame right before ClientAnimator builds GPU bone matrices:
-    ///   - Layer 1: Context-aware locomotion flow states (PlantStop, StandUp, AirbrakeFlare) + gait phase sync
-    ///   - Layer 2: Zero-pop per-bone pose inertialization across state changes
-    ///   - Layer 3: Velocity-driven spine bending, flight banking, climb/dive pitch & gaze anticipation
-    ///   - Layer 4: 2nd-order cascading spring chains (twin tails, ears, hanging brass lantern, wingtips)
-    ///   - Layer 5: Ground slope pitch alignment for natural uphill/downhill locomotion
+    /// Reusable, zero-Harmony procedural animation rig implementing IHeadController (Horizon Zero Dawn / RDR2 /
+    /// Assassin's Creed locomotion architecture):
+    ///   - Layer 1: Full-skeleton auto-binding &amp; true Bollo frame-to-frame Pose Inertialization (zero clip pop!)
+    ///   - Layer 2: Physics-coupled Flow State Machine (LaunchDrive, SkidTurn, PlantStop, PivotStep, LandingCrouch, StandUp, AirbrakeFlare)
+    ///   - Layer 3: Coordinated centripetal banking, jerk-recovery whip cascade (head -&gt; shoulders -&gt; spine -&gt; hips -&gt; tail), &amp; gaze lead
+    ///   - Layer 4: Procedural leg articulation (braking heel brace, launch push-off, drift lean, turn-in-place pivot steps, landing suspension)
+    ///   - Layer 5: Velocity-locked stride/wingbeat cadence (AnimationSpeed foot-lock) &amp; smooth mass-scaled clip EaseIn/EaseOut
+    ///   - Layer 6: 2nd-order cascading spring chains (tails, whiskers, antennae, lanterns) &amp; terrain slope alignment
     /// </summary>
     public sealed class AetherProceduralRig : IHeadController
     {
@@ -1009,6 +1124,7 @@ namespace Aetherkin
         readonly IAnimationManager animManager;
         readonly AetherRigProfile profile;
         readonly List<ProceduralBone> allBones = new();
+        readonly HashSet<string> boundNames = new(StringComparer.OrdinalIgnoreCase);
 
         readonly ProceduralBone body;
         readonly ProceduralBone abdomen;
@@ -1025,28 +1141,58 @@ namespace Aetherkin
         readonly List<ProceduralSpringChain> tailChains = new();
         readonly List<ProceduralSpringChain> headChains = new();
 
+        // Auto-discovered leg & passive skeleton bones for full-body procedural physics & zero-pop inertialization
+        readonly List<ProceduralBone> legFLUpper = new();
+        readonly List<ProceduralBone> legFRUpper = new();
+        readonly List<ProceduralBone> legBLUpper = new();
+        readonly List<ProceduralBone> legBRUpper = new();
+        readonly List<ProceduralBone> legFLLower = new();
+        readonly List<ProceduralBone> legFRLower = new();
+        readonly List<ProceduralBone> legBLLower = new();
+        readonly List<ProceduralBone> legBRLower = new();
+        readonly List<ProceduralBone> passiveBones = new();
+        readonly Dictionary<string, float> baseClipSpeeds = new(StringComparer.OrdinalIgnoreCase);
+        // Keyed by RunningAnimation (reference equality!) to avoid VS AnimationMetaData's mutable value-equality GetHashCode!
+        readonly Dictionary<RunningAnimation, AnimationMetaData> ownedMetasByAnim = new();
+
         public float YawOffset { get; set; }
         public float PitchOffset { get; set; }
 
         public AetherFlowState CurrentState { get; private set; }
         public AetherFlowState PreviousState { get; private set; }
         public long FramesDriven { get; private set; }
+        public int BoundBoneCount => allBones.Count;
+        public int BoundLegBoneCount =>
+            legFLUpper.Count + legFRUpper.Count + legBLUpper.Count + legBRUpper.Count +
+            legFLLower.Count + legFRLower.Count + legBLLower.Count + legBRLower.Count;
+        public int ClipTransitionsInertialized { get; private set; }
+        public float MaxActiveInertialDeg { get; private set; }
 
         float elapsed;
         float stateTimer;
         float transitionBridgeRemaining;
         float prevYaw;
-        float prevSpeedXZ;
+        float prevSpeedBps;
+        double prevPosX, prevPosZ;
         float smoothedTurnRate;
         float smoothedFwdAccel;
-        float smoothedSpeedXZ;
+        float smoothedLatAccel;
+        float smoothedSpeedBps;
         float smoothedVertVel;
+        float smoothedSlipDeg;
+        float smoothedJerk;
         float smoothedSlopeDeg;
         float slopeSampleCooldown;
         float earTwitchTimer = 2.5f;
         float earTwitchSide = 1f;
         float earTwitchPulse;
         float gaitPhase;
+        float pivotPhase;
+        float massWeightFactor = 1f;
+        float inertialFreqHz = 3.2f;
+        SpringFloat landingSpring;
+        int prevAnimHash;
+        int pendingTransitionFrames;
         bool initializedKinematics;
 
         public AetherProceduralRig(IAnimationManager animationManager, EntityAgent entity, AetherRigProfile profile)
@@ -1055,10 +1201,14 @@ namespace Aetherkin
             this.entity = entity;
             this.profile = profile;
 
-            body = Bind(profile.BodyBone, freq: 3.4f, damping: 0.92f);
+            double massKg = AetherAtmosphere.ComputeBiologicalMassKg(entity);
+            massWeightFactor = GameMath.Clamp((float)Math.Pow(Math.Max(8.0, massKg) / 110.0, 0.24), 0.72f, 1.85f);
+            inertialFreqHz = GameMath.Clamp(3.65f / massWeightFactor, 2.1f, 4.4f);
+
+            body = Bind(profile.BodyBone, freq: 3.4f / (0.85f + 0.15f * massWeightFactor), damping: 0.92f);
             abdomen = Bind(profile.AbdomenBone, freq: 3.0f, damping: 0.85f);
-            neck = Bind(profile.NeckBone, freq: 3.8f, damping: 0.88f);
-            head = Bind(profile.HeadBone, freq: 4.4f, damping: 0.84f);
+            neck = Bind(profile.NeckBone, freq: 4.1f, damping: 0.88f);
+            head = Bind(profile.HeadBone, freq: 4.8f, damping: 0.84f);
             earL = Bind(profile.LeftEarBone, freq: 5.5f, damping: 0.62f);
             earR = Bind(profile.RightEarBone, freq: 5.5f, damping: 0.62f);
             collar = Bind(profile.CollarBone, freq: 4.0f, damping: 0.55f);
@@ -1122,17 +1272,86 @@ namespace Aetherkin
                 }
             }
 
+            // Auto-discover ALL remaining skeleton bones (especially all legs/paws & Elder limbs) for full-body inertialization!
+            if (animManager?.Animator is AnimatorBase ab && ab.RootPoses != null)
+            {
+                DiscoverSkeletonBones(ab.RootPoses, hasLegAncestor: false);
+            }
+
             CurrentState = profile.IsFlyer ? AetherFlowState.Hover : AetherFlowState.Idle;
             PreviousState = CurrentState;
         }
 
+        void DiscoverSkeletonBones(List<ElementPose> poses, bool hasLegAncestor)
+        {
+            if (poses == null) return;
+            for (int i = 0; i < poses.Count; i++)
+            {
+                var p = poses[i];
+                string name = p?.ForElement?.Name;
+                bool childHasLegAncestor = hasLegAncestor;
+                if (!string.IsNullOrEmpty(name) && !boundNames.Contains(name))
+                {
+                    string lo = name.ToLowerInvariant();
+                    // Only bind top-level articulated limb roots as primary upper joints (!hasLegAncestor) so child
+                    // Talon*/Paw* bones under Leg* never double-rotate (P1-1), while root Paw* on Cloudling still binds!
+                    bool isPrimaryUpper = !hasLegAncestor && (
+                        lo is "legfl" or "legfr" or "legbl" or "legbr"
+                        or "legfl_upper" or "legfr_upper" or "legbl_upper" or "legbr_upper"
+                        or "leg1l" or "leg1r" or "leg2l" or "leg2r" or "leg3l" or "leg3r"
+                        or "legl" or "legr"
+                        or "talonfl" or "talonfr" or "talonbl" or "talonbr"
+                        or "pawfl" or "pawfr" or "pawbl" or "pawbr");
+                    bool isPrimaryLower =
+                        lo is "legfl_lower" or "legfr_lower" or "legbl_lower" or "legbr_lower"
+                        or "legfl_fore" or "legfr_fore" or "legbl_fore" or "legbr_fore";
+
+                    if (isPrimaryUpper || isPrimaryLower)
+                    {
+                        childHasLegAncestor = true;
+                        bool isBack = lo.Contains("bl") || lo.Contains("br") || lo.StartsWith("leg3");
+                        bool isRight = lo.Contains("fr") || lo.Contains("br") || lo == "legr" || lo.EndsWith("1r") || lo.EndsWith("2r") || lo.EndsWith("3r");
+
+                        var pb = new ProceduralBone(name, p, freq: isPrimaryLower ? 5.2f : 4.2f, damping: 0.84f);
+                        allBones.Add(pb);
+                        boundNames.Add(name);
+
+                        if (isBack)
+                        {
+                            if (isRight) (isPrimaryLower ? legBRLower : legBRUpper).Add(pb);
+                            else (isPrimaryLower ? legBLLower : legBLUpper).Add(pb);
+                        }
+                        else
+                        {
+                            if (isRight) (isPrimaryLower ? legFRLower : legFRUpper).Add(pb);
+                            else (isPrimaryLower ? legFLLower : legFLUpper).Add(pb);
+                        }
+                    }
+                    else
+                    {
+                        // Decorative leg child plates/paws/claws/talons & all other skeleton bones stay in passiveBones:
+                        // they inherit parent leg swing cleanly with zero double-rotation while getting 100% zero-pop inertialization!
+                        var pb = new ProceduralBone(name, p, freq: 3.6f, damping: 0.90f);
+                        allBones.Add(pb);
+                        passiveBones.Add(pb);
+                        boundNames.Add(name);
+                    }
+                }
+                if (p?.ChildElementPoses != null && p.ChildElementPoses.Count > 0)
+                {
+                    DiscoverSkeletonBones(p.ChildElementPoses, childHasLegAncestor);
+                }
+            }
+        }
+
         ProceduralBone Bind(string boneName, float freq, float damping)
         {
-            if (string.IsNullOrEmpty(boneName) || animManager?.Animator == null) return null;
+            if (string.IsNullOrEmpty(boneName) || animManager?.Animator == null || boundNames.Contains(boneName)) return null;
             ElementPose pose = animManager.Animator.GetPosebyName(boneName);
             if (pose == null) return null;
             var pb = new ProceduralBone(boneName, pose, freq, damping);
             allBones.Add(pb);
+            boundNames.Add(boneName);
             return pb;
         }
 
@@ -1150,6 +1369,18 @@ namespace Aetherkin
             return list.ToArray();
         }
 
+        int ComputeActiveAnimationHash()
+        {
+            var dict = animManager?.ActiveAnimationsByAnimCode;
+            if (dict == null || dict.Count == 0) return 0;
+            int h = dict.Count * 397;
+            foreach (var k in dict.Keys)
+            {
+                h ^= StringComparer.OrdinalIgnoreCase.GetHashCode(k);
+            }
+            return h;
+        }
+
         public void OnFrame(float dt)
         {
             if (dt <= 0f || !entity.Alive) return;
@@ -1158,41 +1389,115 @@ namespace Aetherkin
             stateTimer += clampedDt;
             FramesDriven++;
 
-            // 1. Measure real-time kinematics from entity motion & heading
+            // 1. Read authoritative physics kinematics from AetherLocomotion / AetherFlight (with remote client displacement fallback!)
             float yaw = entity.Pos.Yaw;
-            float vx = (float)entity.Pos.Motion.X;
+            double curX = entity.Pos.X;
+            double curZ = entity.Pos.Z;
             float vy = (float)entity.Pos.Motion.Y;
-            float vz = (float)entity.Pos.Motion.Z;
-            float speedXZ = (float)Math.Sqrt(vx * vx + vz * vz);
 
             if (!initializedKinematics)
             {
                 prevYaw = yaw;
-                prevSpeedXZ = speedXZ;
+                prevPosX = curX;
+                prevPosZ = curZ;
+                prevSpeedBps = 0f;
+                prevAnimHash = ComputeActiveAnimationHash();
                 initializedKinematics = true;
             }
+
+            var loco = !profile.IsFlyer ? entity.GetBehavior<EntityBehaviorAetherLocomotion>() : null;
+            var flight = profile.IsFlyer ? entity.GetBehavior<EntityBehaviorAetherFlight>() : null;
+
+            double dispVx = (curX - prevPosX) / Math.Max(0.004f, clampedDt);
+            double dispVz = (curZ - prevPosZ) / Math.Max(0.004f, clampedDt);
+            float dispSpeedBps = GameMath.Clamp((float)Math.Sqrt(dispVx * dispVx + dispVz * dispVz), 0f, 24f);
+            float motionSpeedBps = (float)Math.Sqrt(entity.Pos.Motion.X * entity.Pos.Motion.X + entity.Pos.Motion.Z * entity.Pos.Motion.Z) * 60f;
+            float rawSpeedBps = loco != null && loco.LiveSpeedBps > 0.02f
+                ? loco.LiveSpeedBps
+                : (flight != null && flight.LiveSpeedBps > 0.02f ? flight.LiveSpeedBps : Math.Max(motionSpeedBps, dispSpeedBps));
 
             float rawDeltaYaw = WrapAngleRad(yaw - prevYaw);
             float rawTurnDegPerSec = (rawDeltaYaw * (180f / (float)Math.PI)) / Math.Max(0.004f, clampedDt);
             rawTurnDegPerSec = GameMath.Clamp(rawTurnDegPerSec, -220f, 220f);
-            float rawFwdAccel = GameMath.Clamp((speedXZ - prevSpeedXZ) / Math.Max(0.004f, clampedDt), -3.5f, 3.5f);
+            if (loco != null && Math.Abs(loco.LiveYawVelDeg) > 1.5f)
+                rawTurnDegPerSec = loco.LiveYawVelDeg;
+            else if (flight != null && Math.Abs(flight.LiveYawVelDeg) > 1.5f)
+                rawTurnDegPerSec = flight.LiveYawVelDeg;
+
+            float rawFwdAccel = loco != null && Math.Abs(loco.LiveFwdAccel) > 0.05f
+                ? loco.LiveFwdAccel
+                : (flight != null && Math.Abs(flight.LiveFwdAccel) > 0.05f
+                    ? flight.LiveFwdAccel
+                    : GameMath.Clamp((rawSpeedBps - prevSpeedBps) / Math.Max(0.004f, clampedDt), -14f, 14f));
+
+            float rawLatAccel = loco != null ? loco.LiveLatAccel : (flight != null ? flight.LiveLatAccel : (rawSpeedBps * (rawTurnDegPerSec * ((float)Math.PI / 180f))));
+            float rawSlipDeg = loco != null ? loco.LiveSlipDeg : (flight != null ? flight.LiveSlipDeg : 0f);
+            float rawJerk = loco != null ? loco.LiveJerk : (flight != null ? flight.LiveJerk : Math.Abs(rawFwdAccel - smoothedFwdAccel) / Math.Max(0.01f, clampedDt));
 
             prevYaw = yaw;
-            prevSpeedXZ = speedXZ;
+            prevPosX = curX;
+            prevPosZ = curZ;
+            prevSpeedBps = rawSpeedBps;
 
             float smooth = Math.Min(1f, clampedDt * 8.5f);
             smoothedTurnRate += (rawTurnDegPerSec - smoothedTurnRate) * smooth;
-            smoothedFwdAccel += (rawFwdAccel - smoothedFwdAccel) * Math.Min(1f, clampedDt * 6.0f);
-            smoothedSpeedXZ += (speedXZ - smoothedSpeedXZ) * smooth;
+            smoothedFwdAccel += (rawFwdAccel - smoothedFwdAccel) * Math.Min(1f, clampedDt * 6.5f);
+            smoothedLatAccel += (rawLatAccel - smoothedLatAccel) * Math.Min(1f, clampedDt * 6.5f);
+            smoothedSpeedBps += (rawSpeedBps - smoothedSpeedBps) * smooth;
             smoothedVertVel += (vy - smoothedVertVel) * smooth;
+            smoothedSlipDeg += (rawSlipDeg - smoothedSlipDeg) * Math.Min(1f, clampedDt * 7.0f);
+            smoothedJerk += (rawJerk - smoothedJerk) * Math.Min(1f, clampedDt * 5.5f);
 
-            // Advance continuous locomotion stride phase so walk <-> run syncs footsteps smoothly
-            gaitPhase = (gaitPhase + clampedDt * (0.8f + smoothedSpeedXZ * 16f)) % 1f;
+            // Detect touchdown landing impact and kick damped suspension crouch spring!
+            if (loco != null)
+            {
+                float impact = loco.ConsumeLandingImpact();
+                if (impact > 0.12f)
+                {
+                    landingSpring.AddOffset(impact * 16f, impact * 45f);
+                    if (!profile.IsFlyer && CurrentState != AetherFlowState.Sit)
+                        TransitionTo(AetherFlowState.LandingCrouch, bridgeSeconds: 0.32f + impact * 0.18f);
+                }
+            }
+            landingSpring.Step(0f, 3.8f / (0.85f + 0.15f * massWeightFactor), 0.72f, clampedDt);
 
-            // 2. Context-aware Flow State Machine ("animation depends on your last animation")
-            UpdateFlowState(clampedDt);
+            // Advance continuous locomotion stride & pivot phases
+            float strideLen = (float)(loco?.StrideLengthBlocks ?? 1.8);
+            gaitPhase = (gaitPhase + clampedDt * Math.Max(0.4f, smoothedSpeedBps / Math.Max(0.8f, strideLen))) % 1f;
+            if (Math.Abs(smoothedTurnRate) > 14f && smoothedSpeedBps < 0.65f)
+            {
+                pivotPhase = (pivotPhase + clampedDt * (Math.Abs(smoothedTurnRate) / 48f + 1.4f)) % 1f;
+            }
 
-            // 3. Optional terrain slope sampling (every ~0.12s for cheap zero-GC ground awareness)
+            // 2. True Full-Skeleton Pose Inertialization: latch 2 frames across clip switch because HeadController.OnFrame
+            // runs BEFORE ClientAnimator.OnFrame (P2-1), ensuring both Frame N and Frame N+1 absorb every sub-threshold seam!
+            int curAnimHash = ComputeActiveAnimationHash();
+            bool clipSetChanged = curAnimHash != prevAnimHash;
+            prevAnimHash = curAnimHash;
+            if (clipSetChanged)
+            {
+                ClipTransitionsInertialized++;
+                pendingTransitionFrames = 2;
+            }
+            bool transitionActive = clipSetChanged || pendingTransitionFrames > 0;
+            if (pendingTransitionFrames > 0) pendingTransitionFrames--;
+
+            float maxInert = 0f;
+            for (int i = 0; i < allBones.Count; i++)
+            {
+                allBones[i].ObserveClipAndInertialize(clampedDt, transitionActive);
+                float mag = allBones[i].InertialMagnitudeDeg;
+                if (mag > maxInert) maxInert = mag;
+            }
+            MaxActiveInertialDeg = maxInert;
+
+            // 3. Context-aware Flow State Machine ("animation depends on your last animation")
+            UpdateFlowState(clampedDt, loco, flight);
+
+            // 4. Sync VS ClientAnimator clip ease rates & velocity-locked AnimationSpeed (zero foot-skating!)
+            SyncAnimatorToPhysics(loco, flight);
+
+            // 5. Optional terrain slope sampling (every ~0.12s for cheap zero-GC ground awareness)
             if (profile.AlignToTerrainSlope)
             {
                 slopeSampleCooldown -= clampedDt;
@@ -1203,28 +1508,88 @@ namespace Aetherkin
                 }
             }
 
-            // 4. Drive procedural rig layers
+            // 6. Drive procedural rig layers (torso, neck, head, wings, legs, passive inertial bones)
             if (profile.IsFlyer)
                 DriveFlyerRig(clampedDt);
             else
-                DriveQuadrupedRig(clampedDt);
+                DriveQuadrupedRig(clampedDt, loco);
 
-            // 5. Drive cascading secondary-motion spring chains (tails / ribbons / whiskers / antennae)
-            float speedRatio = GameMath.Clamp(smoothedSpeedXZ * 10f, 0f, 1.5f);
+            // Drive all remaining passive skeleton bones so their inertialization residuals smoothly settle to 0
+            for (int i = 0; i < passiveBones.Count; i++)
+            {
+                passiveBones[i].DriveInertialOnly(clampedDt, inertialFreqHz);
+            }
+
+            // 7. Drive cascading secondary-motion spring chains (tails / ribbons / whiskers / antennae)
+            float speedRatio = GameMath.Clamp(smoothedSpeedBps * 0.16f, 0f, 1.6f);
             float tetherStrain = GameMath.Clamp(entity.WatchedAttributes.GetFloat("aetherTetherStrain", 0f), 0f, 1f);
             float aeroEffort = Math.Max(GameMath.Clamp(entity.WatchedAttributes.GetFloat("aetherFlightEffort", 0f), 0f, 1f), tetherStrain);
             bool ventingDive = entity.WatchedAttributes.GetString("aetherFlightState", "") == "venting";
+            // Normalize fwdAccel into chain drag scale + add slip whip!
+            float chainTurnDrive = smoothedTurnRate - smoothedSlipDeg * 1.45f;
+            float chainAccelDrive = smoothedFwdAccel * 0.22f;
             for (int i = 0; i < tailChains.Count; i++)
             {
-                tailChains[i].Update(clampedDt, elapsed, smoothedTurnRate, smoothedFwdAccel, smoothedVertVel, speedRatio, aeroEffort, ventingDive);
+                tailChains[i].Update(clampedDt, elapsed, chainTurnDrive, chainAccelDrive, smoothedVertVel, speedRatio, aeroEffort, ventingDive);
             }
             for (int i = 0; i < headChains.Count; i++)
             {
-                headChains[i].Update(clampedDt, elapsed, smoothedTurnRate, smoothedFwdAccel, smoothedVertVel, speedRatio, aeroEffort * 0.4f, ventingDive);
+                headChains[i].Update(clampedDt, elapsed, chainTurnDrive * 0.85f, chainAccelDrive, smoothedVertVel, speedRatio, aeroEffort * 0.4f, ventingDive);
             }
         }
 
-        void UpdateFlowState(float dt)
+        void SyncAnimatorToPhysics(EntityBehaviorAetherLocomotion loco, EntityBehaviorAetherFlight flight)
+        {
+            var anims = animManager?.Animator?.Animations;
+            if (anims == null) return;
+
+            float smoothEase = GameMath.Clamp(4.2f / massWeightFactor, 2.2f, 4.5f);
+            float strideLen = (float)(loco?.StrideLengthBlocks ?? 1.8);
+            float aeroEffort = GameMath.Clamp(entity.WatchedAttributes.GetFloat("aetherFlightEffort", 0.35f), 0f, 1f);
+
+            for (int i = 0; i < anims.Length; i++)
+            {
+                var ra = anims[i];
+                if (ra?.meta == null || !ra.Running) continue;
+                string code = ra.Animation?.Code ?? "";
+                if (code == "die" || code == "hurt") continue;
+
+                // P0-2: Clone shared EntityProperties AnimationMetaData keyed by RunningAnimation reference
+                // (never HashSet<AnimationMetaData>, because VS AnimationMetaData overrides GetHashCode on mutable AnimationSpeed!)
+                if (!ownedMetasByAnim.TryGetValue(ra, out var ownedMeta) || !ReferenceEquals(ra.meta, ownedMeta))
+                {
+                    var cloned = ra.meta.Clone();
+                    ra.meta = cloned;
+                    ownedMetasByAnim[ra] = cloned;
+                }
+
+                // Softly tame VS's default 10.0 snap ease into smooth weight-scaled cross-fades
+                if (ra.meta.EaseInSpeed > smoothEase) ra.meta.EaseInSpeed = smoothEase;
+                if (ra.meta.EaseOutSpeed > smoothEase) ra.meta.EaseOutSpeed = smoothEase;
+
+                if (!baseClipSpeeds.TryGetValue(code, out float baseSpd))
+                {
+                    baseSpd = Math.Max(0.25f, ra.meta.AnimationSpeed);
+                    baseClipSpeeds[code] = baseSpd;
+                }
+
+                if (!profile.IsFlyer && (code == "walk" || code == "run"))
+                {
+                    float refSpd = code == "run" ? strideLen * 2.85f : strideLen * 1.45f;
+                    float ratio = GameMath.Clamp(smoothedSpeedBps / Math.Max(0.6f, refSpd), 0.55f, 1.80f);
+                    ra.meta.AnimationSpeed = baseSpd * ratio;
+                }
+                else if (profile.IsFlyer && (code == "fly" || code == "hover"))
+                {
+                    float effortScale = code == "fly"
+                        ? GameMath.Clamp(0.68f + aeroEffort * 0.62f + smoothedSpeedBps * 0.025f, 0.65f, 1.65f)
+                        : GameMath.Clamp(0.75f + aeroEffort * 0.50f, 0.70f, 1.45f);
+                    ra.meta.AnimationSpeed = baseSpd * effortScale;
+                }
+            }
+        }
+
+        void UpdateFlowState(float dt, EntityBehaviorAetherLocomotion loco, EntityBehaviorAetherFlight flight)
         {
             if (transitionBridgeRemaining > 0f)
             {
@@ -1234,14 +1599,14 @@ namespace Aetherkin
             AetherFlowState desired;
             if (profile.IsFlyer)
             {
-                bool fast = smoothedSpeedXZ > 0.085f || animManager.IsAnimationActive("fly");
-                if (!fast && CurrentState == AetherFlowState.Fly && smoothedFwdAccel < -0.18f)
+                bool fast = smoothedSpeedBps > 3.2f || animManager.IsAnimationActive("fly");
+                bool airbrakeReq = (flight != null && flight.LiveAirbraking) || (CurrentState == AetherFlowState.Fly && smoothedFwdAccel < -2.4f);
+                if (airbrakeReq && CurrentState != AetherFlowState.AirbrakeFlare)
                 {
-                    // Fly -> Hover bridges smoothly through an aerodynamic Airbrake Flare!
                     TransitionTo(AetherFlowState.AirbrakeFlare, bridgeSeconds: 0.55f);
                     return;
                 }
-                if (CurrentState == AetherFlowState.AirbrakeFlare && transitionBridgeRemaining > 0f)
+                if (CurrentState == AetherFlowState.AirbrakeFlare && (transitionBridgeRemaining > 0f || (flight != null && flight.LiveAirbraking)))
                     return;
 
                 desired = fast ? AetherFlowState.Fly : AetherFlowState.Hover;
@@ -1249,8 +1614,12 @@ namespace Aetherkin
             else
             {
                 bool sitting = animManager.IsAnimationActive("sit");
-                bool running = animManager.IsAnimationActive("run") || smoothedSpeedXZ > 0.032f;
-                bool walking = animManager.IsAnimationActive("walk") || smoothedSpeedXZ > 0.004f;
+                bool braking = (loco != null && loco.LiveIsBraking) || smoothedFwdAccel < -2.6f;
+                bool launching = smoothedFwdAccel > 2.2f && smoothedSpeedBps > 0.35f && smoothedSpeedBps < 4.5f;
+                bool skidding = smoothedSpeedBps > 2.2f && (Math.Abs(smoothedSlipDeg) > 13f || Math.Abs(smoothedLatAccel) > 4.8f);
+                bool pivoting = smoothedSpeedBps < 0.65f && Math.Abs(smoothedTurnRate) > 16f && entity.OnGround;
+                bool running = animManager.IsAnimationActive("run") || smoothedSpeedBps > 3.4f;
+                bool walking = animManager.IsAnimationActive("walk") || smoothedSpeedBps > 0.30f;
 
                 if (!entity.OnGround && Math.Abs(smoothedVertVel) > 0.06f)
                 {
@@ -1260,9 +1629,12 @@ namespace Aetherkin
                 {
                     desired = AetherFlowState.Sit;
                 }
+                else if (CurrentState == AetherFlowState.LandingCrouch && transitionBridgeRemaining > 0f)
+                {
+                    return;
+                }
                 else if (CurrentState == AetherFlowState.Sit && (walking || running))
                 {
-                    // Sit -> Walk bridges through a natural StandUp rise instead of sliding while seated!
                     TransitionTo(AetherFlowState.StandUp, bridgeSeconds: 0.38f);
                     return;
                 }
@@ -1270,22 +1642,44 @@ namespace Aetherkin
                 {
                     return;
                 }
+                else if (braking && (CurrentState == AetherFlowState.Run || CurrentState == AetherFlowState.SkidTurn || smoothedSpeedBps > 1.6f))
+                {
+                    if (CurrentState != AetherFlowState.PlantStop)
+                        TransitionTo(AetherFlowState.PlantStop, bridgeSeconds: 0.44f);
+                    return;
+                }
+                else if (CurrentState == AetherFlowState.PlantStop && (transitionBridgeRemaining > 0f || (braking && smoothedSpeedBps > 0.4f)))
+                {
+                    return;
+                }
+                else if (skidding)
+                {
+                    desired = AetherFlowState.SkidTurn;
+                }
+                else if (launching && (CurrentState == AetherFlowState.Idle || CurrentState == AetherFlowState.PivotStep || CurrentState == AetherFlowState.StandUp))
+                {
+                    TransitionTo(AetherFlowState.LaunchDrive, bridgeSeconds: 0.35f);
+                    return;
+                }
+                else if (CurrentState == AetherFlowState.LaunchDrive && transitionBridgeRemaining > 0f)
+                {
+                    return;
+                }
                 else if (running)
                 {
                     desired = AetherFlowState.Run;
+                }
+                else if (pivoting)
+                {
+                    desired = AetherFlowState.PivotStep;
                 }
                 else if (walking)
                 {
                     desired = AetherFlowState.Walk;
                 }
-                else if ((CurrentState == AetherFlowState.Run || (CurrentState == AetherFlowState.Walk && smoothedFwdAccel < -0.12f)) && stateTimer > 0.25f)
+                else if (CurrentState == AetherFlowState.Run && stateTimer > 0.25f)
                 {
-                    // Run -> Idle bridges through a physical PlantStop deceleration recoil!
                     TransitionTo(AetherFlowState.PlantStop, bridgeSeconds: 0.42f);
-                    return;
-                }
-                else if (CurrentState == AetherFlowState.PlantStop && transitionBridgeRemaining > 0f)
-                {
                     return;
                 }
                 else
@@ -1296,7 +1690,6 @@ namespace Aetherkin
 
             if (desired != CurrentState)
             {
-                // Phase-sync walk <-> run stride frame so legs never teleport on speed change
                 if ((CurrentState == AetherFlowState.Walk && desired == AetherFlowState.Run) ||
                     (CurrentState == AetherFlowState.Run && desired == AetherFlowState.Walk))
                 {
@@ -1313,26 +1706,27 @@ namespace Aetherkin
             stateTimer = 0f;
             transitionBridgeRemaining = bridgeSeconds;
 
-            // Trigger zero-pop Pose Inertialization across all bones + contextual momentum kicks!
-            float stopKickZ = next == AetherFlowState.PlantStop ? -8.5f
-                            : next == AetherFlowState.AirbrakeFlare ? -12.0f
+            // Contextual physical weight-transfer kicks layered onto per-bone pose inertialization
+            float stopKickZ = next == AetherFlowState.PlantStop ? -9.5f
+                            : next == AetherFlowState.AirbrakeFlare ? -13.0f
                             : next == AetherFlowState.StandUp ? 10.0f
+                            : next == AetherFlowState.LaunchDrive ? 7.5f
+                            : next == AetherFlowState.LandingCrouch ? 8.5f
                             : 0f;
 
             for (int i = 0; i < allBones.Count; i++)
             {
                 var b = allBones[i];
-                float kickZ = (b == body) ? stopKickZ : (b == head ? -stopKickZ * 0.6f : 0f);
-                b.AbsorbTransition(0f, 0f, kickZ, velScale: 0.30f);
+                float kickZ = (b == body) ? stopKickZ : (b == head ? -stopKickZ * 0.65f : 0f);
+                b.AbsorbTransition(0f, 0f, kickZ, velScale: 0.32f);
             }
 
-            // Secondary momentum surge on lantern / tails when braking hard
             if (next == AetherFlowState.PlantStop || next == AetherFlowState.AirbrakeFlare)
             {
-                lantern?.TargetZ.Impulse(-55f);
+                lantern?.TargetZ.Impulse(-58f);
                 foreach (var chain in tailChains)
                     if (chain.Links.Length > 0)
-                        chain.Links[0].TargetZ.Impulse(38f);
+                        chain.Links[0].TargetZ.Impulse(42f);
             }
         }
 
@@ -1345,44 +1739,58 @@ namespace Aetherkin
             }
         }
 
-        void DriveQuadrupedRig(float dt)
+        void DriveQuadrupedRig(float dt, EntityBehaviorAetherLocomotion loco)
         {
             float breath = (float)Math.Sin(elapsed * profile.BreathFreqHz * (2f * (float)Math.PI)) * profile.BreathAmpDeg;
+            float landingDeg = landingSpring.Value;
 
-            // Contextual flow pitch & lean
+            // Physics-driven contextual pitch (nose UP = negative Z, nose DOWN = positive Z)
+            float accelPitch = GameMath.Clamp(smoothedFwdAccel * 1.45f, -10f, 9f);
             float flowPitch = CurrentState switch
             {
-                AetherFlowState.PlantStop => -7.5f,
+                AetherFlowState.PlantStop => -9.5f + Math.Min(0f, smoothedFwdAccel * 0.7f),
+                AetherFlowState.LaunchDrive => 7.5f,
+                AetherFlowState.SkidTurn => -4.5f,
                 AetherFlowState.StandUp => -6.0f * (transitionBridgeRemaining / 0.38f),
-                AetherFlowState.Run => 4.0f,
+                AetherFlowState.LandingCrouch => landingDeg * 0.45f,
+                AetherFlowState.Run => 3.5f + accelPitch * 0.45f,
                 AetherFlowState.Airborne => GameMath.Clamp(-smoothedVertVel * 48f, -18f, 18f),
-                _ => GameMath.Clamp(smoothedFwdAccel * 5.0f, -5f, 5f)
+                _ => accelPitch * 0.55f
             };
 
-            // Spine curves gracefully into turns: head & neck anticipate, abdomen trails
-            float spineYaw = GameMath.Clamp(smoothedTurnRate * profile.SpineTurnGain, -24f, 24f);
-            float bodyRoll = GameMath.Clamp(smoothedTurnRate * profile.BankRollGain, -profile.MaxBankDeg, profile.MaxBankDeg);
-            float bodyPitch = GameMath.Clamp(smoothedSlopeDeg + flowPitch + breath * 0.45f, -28f, 28f);
+            // Coordinated centripetal cornering lean (real bicycle/horse physics: bank = atan(latAccel / g)!)
+            float centripetalBankDeg = (float)(Math.Atan(smoothedLatAccel / AetherAtmosphere.Gravity) * (180.0 / Math.PI));
+            float bodyRoll = GameMath.Clamp(
+                smoothedTurnRate * profile.BankRollGain * 0.55f + centripetalBankDeg * 0.65f,
+                -profile.MaxBankDeg * 1.45f,
+                profile.MaxBankDeg * 1.45f
+            );
 
-            body?.Drive(bodyRoll, spineYaw * 0.25f, bodyPitch, dt);
-            abdomen?.Drive(-bodyRoll * 0.4f, -spineYaw * 0.65f, -smoothedSlopeDeg * 0.25f - breath * 0.35f, dt);
+            // Jerk-recovery anticipation cascade: head & neck lead FIRST, shoulders curve, hips swing with lateral slip!
+            float spineYaw = GameMath.Clamp(smoothedTurnRate * profile.SpineTurnGain, -26f, 26f);
+            float slipHipYaw = GameMath.Clamp(-smoothedSlipDeg * 0.55f, -22f, 22f);
+            float bodyPitch = GameMath.Clamp(smoothedSlopeDeg + flowPitch + landingDeg * 0.35f + breath * 0.45f, -30f, 30f);
 
-            // Gaze tracking: smoothly look toward nearest player (or lead into turn direction)
+            body?.Drive(bodyRoll, spineYaw * 0.28f, bodyPitch, dt, inertialFreqHz);
+            abdomen?.Drive(-bodyRoll * 0.42f, -spineYaw * 0.62f + slipHipYaw, -smoothedSlopeDeg * 0.25f - breath * 0.35f - landingDeg * 0.25f, dt, inertialFreqHz);
+
+            // Vestibular head stabilization & turn-lead gaze anticipation
             (float gazeYawDeg, float gazePitchDeg) = ComputeSmoothGaze();
-            float headLeadYaw = GameMath.Clamp(gazeYawDeg + spineYaw * 0.75f + YawOffset, -48f, 48f);
-            float headLeadPitch = GameMath.Clamp(gazePitchDeg - bodyPitch * 0.55f + PitchOffset, -28f, 28f);
+            float jerkLeadBoost = 1f + GameMath.Clamp(smoothedJerk * 0.03f, 0f, 0.45f);
+            float headLeadYaw = GameMath.Clamp(gazeYawDeg + spineYaw * 0.90f * jerkLeadBoost + YawOffset, -52f, 52f);
+            float headLeadPitch = GameMath.Clamp(gazePitchDeg - bodyPitch * 0.65f + PitchOffset, -30f, 30f);
 
             if (neck != null)
             {
-                neck.Drive(0f, headLeadYaw * 0.42f, headLeadPitch * 0.38f - breath * 0.5f, dt);
-                head?.Drive(-bodyRoll * 0.45f, headLeadYaw * 0.58f, headLeadPitch * 0.62f, dt);
+                neck.Drive(-bodyRoll * 0.30f, headLeadYaw * 0.45f, headLeadPitch * 0.40f - breath * 0.5f, dt, inertialFreqHz);
+                head?.Drive(-bodyRoll * 0.60f, headLeadYaw * 0.55f, headLeadPitch * 0.60f, dt, inertialFreqHz);
             }
             else
             {
-                head?.Drive(-bodyRoll * 0.45f, headLeadYaw * 0.85f, headLeadPitch * 0.80f - breath * 0.35f, dt);
+                head?.Drive(-bodyRoll * 0.65f, headLeadYaw * 0.85f, headLeadPitch * 0.80f - breath * 0.35f, dt, inertialFreqHz);
             }
 
-            // Expressive ear micro-life (alert swivel + periodic independent flick + speed layback)
+            // Expressive ear micro-life (alert swivel + periodic flick + sprint/brake layback)
             earTwitchTimer -= dt;
             if (earTwitchTimer <= 0f)
             {
@@ -1391,52 +1799,149 @@ namespace Aetherkin
                 earTwitchPulse = 1f;
             }
             earTwitchPulse = Math.Max(0f, earTwitchPulse - dt * 5.2f);
-            float earLayback = CurrentState == AetherFlowState.Run ? -16f : (CurrentState == AetherFlowState.PlantStop ? -10f : 0f);
+            float earLayback = CurrentState == AetherFlowState.Run || CurrentState == AetherFlowState.LaunchDrive ? -16f
+                             : (CurrentState == AetherFlowState.PlantStop || CurrentState == AetherFlowState.SkidTurn ? -12f : 0f);
             float twitchL = earTwitchSide > 0f ? (float)Math.Sin(earTwitchPulse * Math.PI) * 15f : 0f;
             float twitchR = earTwitchSide < 0f ? (float)Math.Sin(earTwitchPulse * Math.PI) * 15f : 0f;
 
-            earL?.Drive(twitchL * 0.6f, GameMath.Clamp(gazeYawDeg * 0.18f, -12f, 12f), earLayback - twitchL, dt);
-            earR?.Drive(-twitchR * 0.6f, GameMath.Clamp(gazeYawDeg * 0.18f, -12f, 12f), earLayback - twitchR, dt);
+            earL?.Drive(twitchL * 0.6f, GameMath.Clamp(gazeYawDeg * 0.18f, -12f, 12f), earLayback - twitchL, dt, inertialFreqHz);
+            earR?.Drive(-twitchR * 0.6f, GameMath.Clamp(gazeYawDeg * 0.18f, -12f, 12f), earLayback - twitchR, dt, inertialFreqHz);
 
             // Subtle bounce & sway on Chronofox temporal medallion
-            collar?.Drive(-bodyRoll * 0.9f, -spineYaw * 0.35f, GameMath.Clamp(smoothedSpeedXZ * 110f + Math.Abs(breath) * 2.2f, -15f, 24f), dt);
+            collar?.Drive(-bodyRoll * 0.9f, -spineYaw * 0.35f, GameMath.Clamp(smoothedSpeedBps * 3.2f + Math.Abs(breath) * 2.2f, -15f, 24f), dt, inertialFreqHz);
 
-            // Grounded winged drakes (e.g., Kiln Drake): subtle breathing wing mantle & run-flare
-            float wingFlare = CurrentState == AetherFlowState.Run ? -10f : (CurrentState == AetherFlowState.PlantStop ? -14f : 0f);
+            // Grounded winged drakes (e.g., Kiln Drake): mantle flare on brake/launch/skid
+            float wingFlare = CurrentState == AetherFlowState.PlantStop || CurrentState == AetherFlowState.SkidTurn ? -16f
+                            : (CurrentState == AetherFlowState.Run || CurrentState == AetherFlowState.LaunchDrive ? -11f : 0f);
             for (int i = 0; i < wingL.Length; i++)
-                wingL[i]?.Drive(wingFlare - breath * 1.4f, 0f, 0f, dt);
+                wingL[i]?.Drive(wingFlare - breath * 1.4f, 0f, 0f, dt, inertialFreqHz);
             for (int i = 0; i < wingR.Length; i++)
-                wingR[i]?.Drive(-wingFlare + breath * 1.4f, 0f, 0f, dt);
+                wingR[i]?.Drive(-wingFlare + breath * 1.4f, 0f, 0f, dt, inertialFreqHz);
+
+            // Layer 4: Procedural Leg Articulation (Braking Brace, Launch Push, Skid Lean, Pivot-Step, Landing Suspension, Slope Adaptation!)
+            DriveProceduralLegs(dt, bodyRoll, landingDeg);
+        }
+
+        void DriveProceduralLegs(float dt, float bodyRoll, float landingDeg)
+        {
+            if (BoundLegBoneCount == 0) return;
+
+            // Remember right-hand rule around +Z (left) for downward legs (-Y):
+            //   -degOffZ swings foot FORWARD (-X); +degOffZ swings foot BACKWARD (+X)!
+            float frontUpperZ = 0f, frontLowerZ = 0f;
+            float backUpperZ = 0f, backLowerZ = 0f;
+            float legRollX = GameMath.Clamp(-bodyRoll * 0.45f, -14f, 14f);
+            float legTurnY = GameMath.Clamp(smoothedTurnRate * 0.08f, -12f, 12f);
+
+            // 1. Braking / PlantStop: front legs reach forward to brace, hind legs tuck under hips!
+            if (CurrentState == AetherFlowState.PlantStop)
+            {
+                float brakeIntensity = GameMath.Clamp(0.55f + Math.Abs(smoothedFwdAccel) * 0.08f, 0.45f, 1.15f);
+                frontUpperZ -= 22f * brakeIntensity; // Reach forward (-X)
+                frontLowerZ += 12f * brakeIntensity; // Lock heel forward
+                backUpperZ -= 16f * brakeIntensity;  // Hind legs tuck forward under squat
+                backLowerZ += 20f * brakeIntensity;  // Flex hock into crouch
+            }
+            // 2. LaunchDrive: hind legs drive rearward (+X), forelegs reach into acceleration stride!
+            else if (CurrentState == AetherFlowState.LaunchDrive)
+            {
+                float launchInt = GameMath.Clamp(smoothedFwdAccel * 0.14f, 0.35f, 1.0f);
+                frontUpperZ -= 10f * launchInt;
+                backUpperZ += 18f * launchInt;
+                backLowerZ -= 12f * launchInt;
+            }
+            // 3. SkidTurn: wide lateral brace + front legs dig into slip direction
+            else if (CurrentState == AetherFlowState.SkidTurn)
+            {
+                float slipInt = GameMath.Clamp(Math.Abs(smoothedSlipDeg) / 28f, 0.35f, 1.0f);
+                frontUpperZ -= 12f * slipInt;
+                backUpperZ -= 8f * slipInt;
+                legRollX += Math.Sign(smoothedSlipDeg) * 10f * slipInt;
+            }
+
+            // 4. Landing suspension crouch (2nd-order spring bounce on touchdown!)
+            if (Math.Abs(landingDeg) > 0.25f)
+            {
+                frontUpperZ -= landingDeg * 1.15f;
+                frontLowerZ += landingDeg * 1.35f;
+                backUpperZ += landingDeg * 1.05f;
+                backLowerZ -= landingDeg * 1.25f;
+            }
+
+            // 5. Terrain slope counter-reach so feet follow uphill/downhill grades naturally
+            if (Math.Abs(smoothedSlopeDeg) > 1.5f)
+            {
+                frontUpperZ -= smoothedSlopeDeg * 0.42f;
+                backUpperZ += smoothedSlopeDeg * 0.35f;
+            }
+
+            // 6. Turn-in-place PivotStep: alternating diagonal foot lifts so stationary turns step organically!
+            float flPivotZ = 0f, frPivotZ = 0f, blPivotZ = 0f, brPivotZ = 0f;
+            float flPivotLowZ = 0f, frPivotLowZ = 0f, blPivotLowZ = 0f, brPivotLowZ = 0f;
+            if (CurrentState == AetherFlowState.PivotStep)
+            {
+                float dir = Math.Sign(smoothedTurnRate);
+                float waveA = (float)Math.Sin(pivotPhase * 2.0 * Math.PI);
+                float liftA = Math.Max(0f, waveA);
+                float liftB = Math.Max(0f, -waveA);
+                flPivotZ = -dir * waveA * 14f;
+                brPivotZ = dir * waveA * 12f;
+                frPivotZ = dir * waveA * 14f;
+                blPivotZ = -dir * waveA * 12f;
+                flPivotLowZ = liftA * 18f;
+                brPivotLowZ = liftA * 16f;
+                frPivotLowZ = liftB * 18f;
+                blPivotLowZ = liftB * 16f;
+            }
+
+            DriveLegList(legFLUpper, legRollX, legTurnY, frontUpperZ + flPivotZ, dt);
+            DriveLegList(legFRUpper, legRollX, legTurnY, frontUpperZ + frPivotZ, dt);
+            DriveLegList(legBLUpper, -legRollX * 0.7f, -legTurnY * 0.7f, backUpperZ + blPivotZ, dt);
+            DriveLegList(legBRUpper, -legRollX * 0.7f, -legTurnY * 0.7f, backUpperZ + brPivotZ, dt);
+
+            DriveLegList(legFLLower, 0f, 0f, frontLowerZ + flPivotLowZ, dt);
+            DriveLegList(legFRLower, 0f, 0f, frontLowerZ + frPivotLowZ, dt);
+            DriveLegList(legBLLower, 0f, 0f, backLowerZ + blPivotLowZ, dt);
+            DriveLegList(legBRLower, 0f, 0f, backLowerZ + brPivotLowZ, dt);
+        }
+
+        void DriveLegList(List<ProceduralBone> list, float gx, float gy, float gz, float dt)
+        {
+            for (int i = 0; i < list.Count; i++)
+                list[i].Drive(gx, gy, gz, dt, inertialFreqHz);
         }
 
         void DriveFlyerRig(float dt)
         {
             float breath = (float)Math.Sin(elapsed * profile.BreathFreqHz * (2f * (float)Math.PI)) * profile.BreathAmpDeg;
 
-            // Banking roll inward into turns (+turnRate = left turn -> +degOffX dips left wing) & climb/dive pitch + AirbrakeFlare!
-            float bankRoll = GameMath.Clamp(smoothedTurnRate * profile.BankRollGain * (0.75f + smoothedSpeedXZ * 4.5f), -profile.MaxBankDeg, profile.MaxBankDeg);
+            // Coordinated aerodynamic banking: blends real centripetal G-load bank atan(v*omega/g) with turn rate!
+            float centripetalBank = (float)(Math.Atan(smoothedLatAccel / AetherAtmosphere.Gravity) * (180.0 / Math.PI));
+            float rawBank = smoothedTurnRate * profile.BankRollGain * (0.55f + smoothedSpeedBps * 0.06f) + centripetalBank * 0.55f;
+            float bankRoll = GameMath.Clamp(rawBank, -profile.MaxBankDeg * 1.25f, profile.MaxBankDeg * 1.25f);
             float climbPitch = GameMath.Clamp(-smoothedVertVel * 115f, -24f, 24f);
+            float accelPitch = GameMath.Clamp(smoothedFwdAccel * 0.9f, -7f, 7f);
             float flarePitch = CurrentState == AetherFlowState.AirbrakeFlare
-                ? -14f * (float)Math.Sin((transitionBridgeRemaining / 0.55f) * Math.PI)
+                ? -15f * Math.Max(0.45f, (float)Math.Sin(GameMath.Clamp(transitionBridgeRemaining / 0.55f, 0f, 1f) * Math.PI))
                 : 0f;
 
-            body?.Drive(bankRoll, 0f, climbPitch + flarePitch + breath * 0.5f, dt);
+            body?.Drive(bankRoll, GameMath.Clamp(-smoothedSlipDeg * 0.25f, -14f, 14f), climbPitch + accelPitch + flarePitch + breath * 0.5f, dt, inertialFreqHz);
 
-            // Head & neck gaze tracking + turn anticipation for winged dragons/serpents/moths
+            // Head & neck gaze tracking + turn anticipation (head looks into the turn FIRST on jerk turns!)
             if (head != null || neck != null)
             {
-                float spineYaw = GameMath.Clamp(smoothedTurnRate * profile.SpineTurnGain, -22f, 22f);
+                float spineYaw = GameMath.Clamp(smoothedTurnRate * profile.SpineTurnGain, -24f, 24f);
                 (float gazeYawDeg, float gazePitchDeg) = ComputeSmoothGaze();
-                float leadYaw = GameMath.Clamp(gazeYawDeg * 0.65f + spineYaw * 0.85f + YawOffset, -42f, 42f);
-                float leadPitch = GameMath.Clamp(gazePitchDeg * 0.55f - climbPitch * 0.45f + PitchOffset, -24f, 24f);
+                float leadYaw = GameMath.Clamp(gazeYawDeg * 0.65f + spineYaw * 0.95f + YawOffset, -46f, 46f);
+                float leadPitch = GameMath.Clamp(gazePitchDeg * 0.55f - climbPitch * 0.48f + PitchOffset, -26f, 26f);
                 if (neck != null)
                 {
-                    neck.Drive(-bankRoll * 0.25f, leadYaw * 0.45f, leadPitch * 0.42f, dt);
-                    head?.Drive(-bankRoll * 0.35f, leadYaw * 0.55f, leadPitch * 0.58f, dt);
+                    neck.Drive(-bankRoll * 0.28f, leadYaw * 0.45f, leadPitch * 0.42f, dt, inertialFreqHz);
+                    head?.Drive(-bankRoll * 0.42f, leadYaw * 0.55f, leadPitch * 0.58f, dt, inertialFreqHz);
                 }
                 else
                 {
-                    head?.Drive(-bankRoll * 0.35f, leadYaw * 0.80f, leadPitch * 0.75f, dt);
+                    head?.Drive(-bankRoll * 0.45f, leadYaw * 0.80f, leadPitch * 0.75f, dt, inertialFreqHz);
                 }
             }
 
@@ -1448,35 +1953,49 @@ namespace Aetherkin
             bool isGliding = flightState == "gliding" && tetherStrain < 0.15f;
             bool isFlapping = flightState == "flapping" || tetherStrain >= 0.15f;
 
-            float speedSweep = GameMath.Clamp(smoothedSpeedXZ * 55f, 0f, 16f) + (isGliding ? 5f : 0f);
+            float speedSweep = GameMath.Clamp(smoothedSpeedBps * 1.45f, 0f, 18f) + (isGliding ? 5f : 0f);
             float diveFlex = GameMath.Clamp(smoothedVertVel * 55f, -12f, 12f);
-            float flareCup = CurrentState == AetherFlowState.AirbrakeFlare ? -10f : 0f;
-            float activeFlap = isFlapping ? (float)Math.Sin(elapsed * (11f + aeroEffort * 7f)) * (7f + aeroEffort * 9f) : 0f;
+            float flareCup = CurrentState == AetherFlowState.AirbrakeFlare ? -12f : 0f;
+            float activeFlap = isFlapping ? (float)Math.Sin(elapsed * (10.5f + aeroEffort * 6.5f)) * (7f + aeroEffort * 9f) : 0f;
             float stallBuffet = (isStalling ? (float)Math.Sin(elapsed * 29f) * 4.5f : 0f) + (tetherStrain > 0.25f ? (float)Math.Sin(elapsed * 23f) * (tetherStrain * 6.5f) : 0f);
 
             for (int i = 0; i < wingL.Length; i++)
             {
                 float seg = 1f + i * 0.35f;
-                // Left wing (+Z): -X lifts UP, +Y sweeps BACK
-                wingL[i]?.Drive(diveFlex * seg + flareCup * 0.5f + activeFlap * seg + stallBuffet * (0.5f + i * 0.4f), (speedSweep + flareCup) * (0.55f + i * 0.25f), 0f, dt);
+                wingL[i]?.Drive(diveFlex * seg + flareCup * 0.55f + activeFlap * seg + stallBuffet * (0.5f + i * 0.4f), (speedSweep + flareCup) * (0.55f + i * 0.25f), 0f, dt, inertialFreqHz);
             }
             for (int i = 0; i < wingR.Length; i++)
             {
                 float seg = 1f + i * 0.35f;
-                // Right wing (-Z): +X lifts UP, -Y sweeps BACK
-                wingR[i]?.Drive(-diveFlex * seg - flareCup * 0.5f - activeFlap * seg - stallBuffet * (0.5f + i * 0.4f), -(speedSweep + flareCup) * (0.55f + i * 0.25f), 0f, dt);
+                wingR[i]?.Drive(-diveFlex * seg - flareCup * 0.55f - activeFlap * seg - stallBuffet * (0.5f + i * 0.4f), -(speedSweep + flareCup) * (0.55f + i * 0.25f), 0f, dt, inertialFreqHz);
             }
             for (int i = 0; i < extraWingL.Length; i++)
-                extraWingL[i]?.Drive(diveFlex * 0.8f + flareCup * 0.35f + activeFlap * 0.6f, speedSweep * 0.45f, 0f, dt);
+                extraWingL[i]?.Drive(diveFlex * 0.8f + flareCup * 0.35f + activeFlap * 0.6f, speedSweep * 0.45f, 0f, dt, inertialFreqHz);
             for (int i = 0; i < extraWingR.Length; i++)
-                extraWingR[i]?.Drive(-diveFlex * 0.8f - flareCup * 0.35f - activeFlap * 0.6f, -speedSweep * 0.45f, 0f, dt);
+                extraWingR[i]?.Drive(-diveFlex * 0.8f - flareCup * 0.35f - activeFlap * 0.6f, -speedSweep * 0.45f, 0f, dt, inertialFreqHz);
 
-            // Hanging brass lantern pendulum: trails backward (+X -> +degOffZ) with airspeed, swings forward on braking, damped roll against bank
+            // Tuck flyer legs sleekly backward during high-speed flight, extend down when airbraking/hovering!
+            if (BoundLegBoneCount > 0)
+            {
+                float tuckZ = CurrentState == AetherFlowState.AirbrakeFlare
+                    ? -18f // Reach talons forward to prepare landing/flare
+                    : GameMath.Clamp(smoothedSpeedBps * 2.4f, 0f, 26f); // Tuck legs cleanly rearward at cruise!
+                DriveLegList(legFLUpper, -bankRoll * 0.2f, 0f, tuckZ, dt);
+                DriveLegList(legFRUpper, -bankRoll * 0.2f, 0f, tuckZ, dt);
+                DriveLegList(legBLUpper, -bankRoll * 0.2f, 0f, tuckZ * 1.15f, dt);
+                DriveLegList(legBRUpper, -bankRoll * 0.2f, 0f, tuckZ * 1.15f, dt);
+                DriveLegList(legFLLower, 0f, 0f, -tuckZ * 0.4f, dt);
+                DriveLegList(legFRLower, 0f, 0f, -tuckZ * 0.4f, dt);
+                DriveLegList(legBLLower, 0f, 0f, -tuckZ * 0.4f, dt);
+                DriveLegList(legBRLower, 0f, 0f, -tuckZ * 0.4f, dt);
+            }
+
+            // Hanging brass lantern pendulum: trails backward with airspeed, swings forward on braking, damped roll against bank
             if (lantern != null)
             {
                 float swingRoll = GameMath.Clamp(-bankRoll * 0.35f + (float)Math.Sin(elapsed * 2.1f) * 4.0f, -34f, 34f);
-                float swingBack = GameMath.Clamp(smoothedSpeedXZ * 135f + smoothedFwdAccel * 18f + flarePitch * 0.7f, -28f, 38f);
-                lantern.Drive(swingRoll, 0f, swingBack, dt);
+                float swingBack = GameMath.Clamp(smoothedSpeedBps * 2.8f + smoothedFwdAccel * 2.6f + flarePitch * 0.7f, -28f, 38f);
+                lantern.Drive(swingRoll, 0f, swingBack, dt, inertialFreqHz);
             }
         }
 
@@ -1526,9 +2045,8 @@ namespace Aetherkin
 
         static float WrapAngleRad(float rad)
         {
-            while (rad > Math.PI) rad -= (float)(2.0 * Math.PI);
-            while (rad < -Math.PI) rad += (float)(2.0 * Math.PI);
-            return rad;
+            if (!float.IsFinite(rad)) return 0f;
+            return (float)Math.IEEERemainder(rad, 2.0 * Math.PI);
         }
     }
 }

@@ -1759,7 +1759,6 @@
     {
       "name": "idle",
       "code": "idle",
-      "version": 1,
       "quantityframes": 36,
       "onActivityStopped": "EaseOut",
       "onAnimationEnd": "Repeat",
@@ -1917,7 +1916,6 @@
     {
       "name": "walk",
       "code": "walk",
-      "version": 1,
       "quantityframes": 22,
       "onActivityStopped": "EaseOut",
       "onAnimationEnd": "Repeat",
@@ -2171,7 +2169,6 @@
     {
       "name": "run",
       "code": "run",
-      "version": 1,
       "quantityframes": 14,
       "onActivityStopped": "EaseOut",
       "onAnimationEnd": "Repeat",
@@ -2393,7 +2390,6 @@
     {
       "name": "sit",
       "code": "sit",
-      "version": 1,
       "quantityframes": 24,
       "onActivityStopped": "EaseOut",
       "onAnimationEnd": "Repeat",
@@ -2541,7 +2537,6 @@
     {
       "name": "hurt",
       "code": "hurt",
-      "version": 1,
       "quantityframes": 12,
       "onActivityStopped": "EaseOut",
       "onAnimationEnd": "Stop",
@@ -2598,8 +2593,7 @@
     {
       "name": "die",
       "code": "die",
-      "version": 1,
-      "quantityframes": 16,
+      "quantityframes": 15,
       "onActivityStopped": "EaseOut",
       "onAnimationEnd": "Hold",
       "keyframes": [
@@ -2617,15 +2611,90 @@
           }
         },
         {
-          "frame": 14,
+          "frame": 3,
           "elements": {
             "Body": {
               "offsetX": 0.0,
-              "offsetY": -2.2,
-              "offsetZ": 0.0,
+              "offsetY": 0.59,
+              "offsetZ": -0.13
+            }
+          }
+        },
+        {
+          "frame": 6,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": 0.51,
+              "offsetZ": -0.44
+            }
+          }
+        },
+        {
+          "frame": 10,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.13,
+              "offsetZ": 0.68
+            }
+          }
+        },
+        {
+          "frame": 13,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": 0.02,
+              "offsetZ": 0.57,
               "rotationX": 92.0,
               "rotationY": 0.0,
               "rotationZ": 0.0
+            },
+            "LegFL": {
+              "rotationX": -5.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "LegFR": {
+              "rotationX": -45.0,
+              "rotationY": -8.0,
+              "rotationZ": 0.0
+            },
+            "LegBL": {
+              "rotationX": -5.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "LegBR": {
+              "rotationX": -35.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "Head": {
+              "rotationX": 0.0,
+              "rotationY": 10.0,
+              "rotationZ": -15.0
+            },
+            "Tail1": {
+              "rotationX": 0.0,
+              "rotationY": -8.0,
+              "rotationZ": 2.0
+            },
+            "Tail2": {
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 2.0
+            },
+            "WingBudL": {
+              "rotationX": -100.0,
+              "rotationY": -35.0,
+              "rotationZ": -4.0
+            },
+            "WingBudR": {
+              "rotationX": 35.0,
+              "rotationY": 0.0,
+              "rotationZ": 20.0
             }
           }
         }

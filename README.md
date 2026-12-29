@@ -112,7 +112,7 @@ All thirty-three creatures (16 Stage I juveniles, 16 Stage II adults, plus the c
 
 ## Kin & Craft + Society Sim Plug-In Integration
 
-**Aetherkin** runs 100% standalone, and **automatically plugs into [Kin & Craft](https://github.com/KennyG1990/kin-and-craft) (`villagersample`) + Society Sim** whenever both mods are enabled (zero hard DLL dependency):
+**Aetherkin** runs 100% standalone, and **automatically plugs into [Kin & Craft](https://github.com/KennyG1990/kin-and-craft) + Society Sim** whenever both mods are enabled (zero hard DLL dependency):
 
 - **Linked Mods Registration (`config/villagerlink.json`):** Appears natively on Kin & Craft's Linked Mods UI and obeys its admin on/off switch (`villagers.off`).
 - **New Villager Profession — Prism Wright (`config/villagertrades/prismwright.json`):** Society Sim villagers adopt the **Prism Wright** trade (`skill: glass`), crafting real **Copper & Brass Resonance Prisms**, **Temporal Brass Collars**, and **Tideglass Sky-Harnesses** in village workshops, stocking town chests, and remembering their craft in Society Sim conversations.
@@ -133,9 +133,9 @@ A reusable rig, without Harmony, that adds motion on top of each creature's clip
 5. **Trailing parts:** tails, whiskers, antennae, ears and lanterns follow on springs.
 6. **Slopes:** the body tilts with the ground.
 
-The feet are not pinned to the ground yet, so they can still slide a little.
+The feet are not pinned to the ground yet: they slide while a creature walks.
 
-`tools/motion` plays the clips of every species on the game's own animator, without starting the game. It starts, stops, hits, grows and kills each creature, on even and uneven frames, and fails when a bone jumps:
+`tools/motion` plays the clips of every species on the game's own animator, without starting the game. It starts, stops, hits, grows and kills each creature, on even and uneven frames, and fails when a bone jumps or when a wing, leg, neck or tail comes off the body. It also measures how far feet slide and how dead bodies lie on the ground:
 
 ```powershell
 dotnet build tools/motion -c Release
@@ -158,8 +158,8 @@ Browse all **43 encyclopedia pages** on the **[Aetherkin GitHub Wiki](https://gi
 ## Build & Play
 
 ```powershell
-# Compile the mod
-dotnet build AetherkinMod.csproj
+# Build dist/aetherkin_<version>.zip. Copy that file into the Mods folder of the game yourself
+python tools/package.py
 
 # Regenerate cuboid shapes, painterly atlases & item icons (Waves 1–5)
 python tools/build_creatures.py
@@ -170,6 +170,8 @@ python tools/creatures_wave5.py
 # Sync compendium/ -> cloned Aetherkin.wiki repository
 python tools/sync_wiki.py path/to/Aetherkin.wiki
 ```
+
+The source folder itself runs in VS Live only. The plain game compiles source mods without the .NET parts Aetherkin needs, so it takes the archive.
 
 ### Flying & Rideable Mount Controls (Sovereign Wyrm · Pyroclast Wyvern · Canopy Stag-Drake · Tempest Leviathan · Boreal Dragon · Sirocco Drake · Aurelung · Prism Wyvern · Galewing Manta · Lumenmoth · Glacier Strigid · Quartzback · Bogstalker)
 - **Bond First:** Feed favorite foods to build Trust, then attune a Resonance Prism to bond before riding.

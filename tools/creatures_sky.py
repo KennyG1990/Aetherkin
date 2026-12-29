@@ -480,7 +480,7 @@ def build_prismwyvern() -> dict[str, Any]:
         ], on_end="Stop"),
         make_anim("die", 16, [
             (0, {"Body": kf()}),
-            (14, {"Body": kf(oy=-7.0, rx=160.0)}),
+            (14, {"Body": kf(oy=-7.0, rx=94.0)}),
         ], on_end="Hold"),
     ]
 
@@ -660,7 +660,7 @@ def build_lumenmoth() -> dict[str, Any]:
         ], on_end="Stop"),
         make_anim("die", 16, [
             (0, {"Body": kf()}),
-            (14, {"Body": kf(oy=-7.0, rx=165.0)}),
+            (14, {"Body": kf(oy=-7.0, rx=92.0)}),
         ], on_end="Hold"),
     ]
 

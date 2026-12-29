@@ -7,7 +7,7 @@ version: 1.0
 
 # Kin & Craft + Society Sim Integration
 
-> *Aetherkin runs completely standalone — and automatically plugs into **Kin & Craft (`villagersample`)** and its **Society Sim** economy whenever both mods are installed.*
+> *Aetherkin runs completely standalone — and automatically plugs into **Kin & Craft** and its **Society Sim** economy whenever both mods are installed.*
 
 ## 1. Zero-Dependency Plug-In Architecture
 
@@ -15,7 +15,7 @@ You never need to install **Kin & Craft** to play **Aetherkin**, and uninstallin
 
 1. **First-Party Linked Mod Recognition:** Aetherkin registers `"Moshine"` in `modinfo.json` and ships `assets/aetherkin/config/villagerlink.json`. Whenever both mods are enabled, **Kin & Craft** automatically lists **Aetherkin** on its **Linked Mods** page with an admin on/off toggle.
 2. **Respects the Village Switch (`villagers.off`):** At server startup (`ExecuteOrder = 0.5`), `AetherkinSystem.Rests(api)` checks `api.ObjectCache["villagers.off"]` — matching `RopeWerks` and `Horizons & Hulls`. If a server admin switches Aetherkin off for a world, Aetherkin rests cleanly without interfering.
-3. **Zero Hard DLL Coupling:** `src/AetherSocietyBridge.cs` detects `api.ModLoader.IsModEnabled("villagersample")` at runtime with zero compile-time dependency on `Villagers.dll`.
+3. **Zero Hard DLL Coupling:** `src/AetherSocietyBridge.cs` recognises Kin & Craft by the note it leaves when it starts, whatever its version, with zero compile-time dependency on `Villagers.dll`.
 
 ---
 

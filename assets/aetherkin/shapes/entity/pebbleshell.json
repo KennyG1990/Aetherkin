@@ -1118,7 +1118,6 @@
     {
       "name": "idle",
       "code": "idle",
-      "version": 1,
       "quantityframes": 36,
       "onActivityStopped": "EaseOut",
       "onAnimationEnd": "Repeat",
@@ -1170,7 +1169,6 @@
     {
       "name": "walk",
       "code": "walk",
-      "version": 1,
       "quantityframes": 20,
       "onActivityStopped": "EaseOut",
       "onAnimationEnd": "Repeat",
@@ -1360,7 +1358,6 @@
     {
       "name": "run",
       "code": "run",
-      "version": 1,
       "quantityframes": 14,
       "onActivityStopped": "EaseOut",
       "onAnimationEnd": "Repeat",
@@ -1460,7 +1457,6 @@
     {
       "name": "sit",
       "code": "sit",
-      "version": 1,
       "quantityframes": 36,
       "onActivityStopped": "EaseOut",
       "onAnimationEnd": "Repeat",
@@ -1576,7 +1572,6 @@
     {
       "name": "hurt",
       "code": "hurt",
-      "version": 1,
       "quantityframes": 10,
       "onActivityStopped": "EaseOut",
       "onAnimationEnd": "Stop",
@@ -1625,8 +1620,7 @@
     {
       "name": "die",
       "code": "die",
-      "version": 1,
-      "quantityframes": 14,
+      "quantityframes": 15,
       "onActivityStopped": "EaseOut",
       "onAnimationEnd": "Hold",
       "keyframes": [
@@ -1644,13 +1638,73 @@
           }
         },
         {
-          "frame": 12,
+          "frame": 3,
           "elements": {
             "Body": {
               "offsetX": 0.0,
-              "offsetY": -2.0,
-              "offsetZ": 0.0,
+              "offsetY": 0.64,
+              "offsetZ": -0.14
+            }
+          }
+        },
+        {
+          "frame": 6,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": 0.52,
+              "offsetZ": -0.43
+            }
+          }
+        },
+        {
+          "frame": 10,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.11,
+              "offsetZ": 0.5
+            }
+          }
+        },
+        {
+          "frame": 13,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.0,
+              "offsetZ": 0.82,
               "rotationX": 90.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "LegFL": {
+              "rotationX": 45.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "LegFR": {
+              "rotationX": -45.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "LegBL": {
+              "rotationX": 45.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "LegBR": {
+              "rotationX": -45.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "Tail": {
+              "rotationX": 0.0,
+              "rotationY": -20.0,
+              "rotationZ": 0.0
+            },
+            "Head": {
+              "rotationX": 15.0,
               "rotationY": 0.0,
               "rotationZ": 0.0
             }

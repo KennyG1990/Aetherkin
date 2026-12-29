@@ -5476,7 +5476,6 @@
     {
       "name": "hover",
       "code": "hover",
-      "version": 1,
       "quantityframes": 64,
       "onActivityStopped": "EaseOut",
       "onAnimationEnd": "Repeat",
@@ -5922,7 +5921,6 @@
     {
       "name": "fly",
       "code": "fly",
-      "version": 1,
       "quantityframes": 40,
       "onActivityStopped": "EaseOut",
       "onAnimationEnd": "Repeat",
@@ -6368,7 +6366,6 @@
     {
       "name": "hurt",
       "code": "hurt",
-      "version": 1,
       "quantityframes": 12,
       "onActivityStopped": "EaseOut",
       "onAnimationEnd": "Stop",
@@ -6417,8 +6414,7 @@
     {
       "name": "die",
       "code": "die",
-      "version": 1,
-      "quantityframes": 18,
+      "quantityframes": 24,
       "onActivityStopped": "EaseOut",
       "onAnimationEnd": "Hold",
       "keyframes": [
@@ -6436,13 +6432,183 @@
           }
         },
         {
+          "frame": 6,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -3.96,
+              "offsetZ": 1.24
+            }
+          }
+        },
+        {
+          "frame": 11,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -3.32,
+              "offsetZ": 3.63
+            }
+          }
+        },
+        {
           "frame": 16,
           "elements": {
             "Body": {
               "offsetX": 0.0,
-              "offsetY": -8.0,
-              "offsetZ": 0.0,
+              "offsetY": -1.49,
+              "offsetZ": 6.83
+            }
+          }
+        },
+        {
+          "frame": 22,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": 0.68,
+              "offsetZ": 7.74,
               "rotationX": 95.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "LegFL": {
+              "rotationX": -25.0,
+              "rotationY": 4.0,
+              "rotationZ": -10.0
+            },
+            "LegFL_Fore": {
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "LegFR": {
+              "rotationX": -25.0,
+              "rotationY": 20.0,
+              "rotationZ": -35.0
+            },
+            "LegFR_Fore": {
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 35.0
+            },
+            "Neck": {
+              "rotationX": -6.0,
+              "rotationY": -15.0,
+              "rotationZ": -20.0
+            },
+            "Head": {
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": -25.0
+            },
+            "WhiskerL_Base": {
+              "rotationX": 15.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "WhiskerL_Tip": {
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 5.0
+            },
+            "WhiskerR_Base": {
+              "rotationX": 30.0,
+              "rotationY": 45.0,
+              "rotationZ": -40.0
+            },
+            "WhiskerR_Tip": {
+              "rotationX": 0.0,
+              "rotationY": 45.0,
+              "rotationZ": 0.0
+            },
+            "Seg1": {
+              "rotationX": 4.0,
+              "rotationY": 0.0,
+              "rotationZ": -2.0
+            },
+            "Seg2": {
+              "rotationX": 12.0,
+              "rotationY": 0.0,
+              "rotationZ": 2.0
+            },
+            "Seg3": {
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": -2.0
+            },
+            "Seg4": {
+              "rotationX": 12.0,
+              "rotationY": 0.0,
+              "rotationZ": 2.0
+            },
+            "Seg5": {
+              "rotationX": -8.0,
+              "rotationY": 0.0,
+              "rotationZ": -2.0
+            },
+            "Seg6": {
+              "rotationX": 8.0,
+              "rotationY": 0.0,
+              "rotationZ": 2.0
+            },
+            "Seg7": {
+              "rotationX": -12.0,
+              "rotationY": 0.0,
+              "rotationZ": -2.0
+            },
+            "Seg8": {
+              "rotationX": -12.0,
+              "rotationY": 0.0,
+              "rotationZ": 6.0
+            },
+            "Seg9": {
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 2.0
+            },
+            "Seg10": {
+              "rotationX": 12.0,
+              "rotationY": 0.0,
+              "rotationZ": -2.0
+            },
+            "RibbonL_Seg6": {
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "RibbonR_Seg6": {
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "LegBL": {
+              "rotationX": -45.0,
+              "rotationY": 4.0,
+              "rotationZ": -5.0
+            },
+            "LegBL_Fore": {
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": -60.0
+            },
+            "LegBR": {
+              "rotationX": -45.0,
+              "rotationY": -20.0,
+              "rotationZ": -10.0
+            },
+            "LegBR_Fore": {
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 55.0
+            },
+            "RibbonL_Seg2": {
+              "rotationX": 15.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "RibbonR_Seg2": {
+              "rotationX": 0.0,
               "rotationY": 0.0,
               "rotationZ": 0.0
             }

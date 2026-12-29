@@ -4459,7 +4459,6 @@
     {
       "name": "hover",
       "code": "hover",
-      "version": 1,
       "quantityframes": 42,
       "onActivityStopped": "EaseOut",
       "onAnimationEnd": "Repeat",
@@ -4777,7 +4776,6 @@
     {
       "name": "fly",
       "code": "fly",
-      "version": 1,
       "quantityframes": 30,
       "onActivityStopped": "EaseOut",
       "onAnimationEnd": "Repeat",
@@ -5127,7 +5125,6 @@
     {
       "name": "hurt",
       "code": "hurt",
-      "version": 1,
       "quantityframes": 12,
       "onActivityStopped": "EaseOut",
       "onAnimationEnd": "Stop",
@@ -5184,8 +5181,7 @@
     {
       "name": "die",
       "code": "die",
-      "version": 1,
-      "quantityframes": 16,
+      "quantityframes": 24,
       "onActivityStopped": "EaseOut",
       "onAnimationEnd": "Hold",
       "keyframes": [
@@ -5203,15 +5199,125 @@
           }
         },
         {
-          "frame": 14,
+          "frame": 6,
           "elements": {
             "Body": {
               "offsetX": 0.0,
-              "offsetY": -8.2,
-              "offsetZ": 0.0,
+              "offsetY": -1.83,
+              "offsetZ": 0.56
+            }
+          }
+        },
+        {
+          "frame": 11,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -1.79,
+              "offsetZ": 1.92
+            }
+          }
+        },
+        {
+          "frame": 16,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -1.24,
+              "offsetZ": 5.32
+            }
+          }
+        },
+        {
+          "frame": 22,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": 0.49,
+              "offsetZ": 6.95,
               "rotationX": 94.0,
               "rotationY": 0.0,
               "rotationZ": 0.0
+            },
+            "LegFL": {
+              "rotationX": -15.0,
+              "rotationY": 0.0,
+              "rotationZ": -5.0
+            },
+            "LegFR": {
+              "rotationX": -45.0,
+              "rotationY": -16.0,
+              "rotationZ": -10.0
+            },
+            "LegBL": {
+              "rotationX": -15.0,
+              "rotationY": 0.0,
+              "rotationZ": 15.0
+            },
+            "LegBR": {
+              "rotationX": -45.0,
+              "rotationY": -20.0,
+              "rotationZ": 0.0
+            },
+            "WingL_Inner": {
+              "rotationX": -85.0,
+              "rotationY": -35.0,
+              "rotationZ": 4.0
+            },
+            "WingL_Mid": {
+              "rotationX": 0.0,
+              "rotationY": -30.0,
+              "rotationZ": -11.0
+            },
+            "WingL_Tip": {
+              "rotationX": 0.0,
+              "rotationY": 30.0,
+              "rotationZ": -11.0
+            },
+            "WingR_Inner": {
+              "rotationX": 80.0,
+              "rotationY": 30.0,
+              "rotationZ": 4.0
+            },
+            "WingR_Mid": {
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": -3.0
+            },
+            "WingR_Tip": {
+              "rotationX": 0.0,
+              "rotationY": 10.0,
+              "rotationZ": 1.0
+            },
+            "Neck": {
+              "rotationX": -6.0,
+              "rotationY": 5.0,
+              "rotationZ": 0.0
+            },
+            "Head": {
+              "rotationX": -10.0,
+              "rotationY": 0.0,
+              "rotationZ": 10.0
+            },
+            "Tail1": {
+              "rotationX": 12.0,
+              "rotationY": -4.0,
+              "rotationZ": 2.0
+            },
+            "Tail2": {
+              "rotationX": -4.0,
+              "rotationY": 0.0,
+              "rotationZ": 2.0
+            },
+            "Tail3": {
+              "rotationX": -4.0,
+              "rotationY": 0.0,
+              "rotationZ": -2.0
+            },
+            "Tail4": {
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 2.0
             }
           }
         }

@@ -112,12 +112,12 @@ All creature materials follow a strict, predictable Vintage Story `1.22` item-co
 
 ## 4. Kin & Craft + Society Sim Economy Hooks
 
-All hunting & crafting progression integrates with **Kin & Craft (`villagersample`)** through Aetherkin's zero-dependency `AetherSocietyBridge` (`src/AetherSocietyBridge.cs`) and `assets/aetherkin/config/villagertrades/` JSON manifests:
+All hunting & crafting progression integrates with **Kin & Craft** through Aetherkin's zero-dependency `AetherSocietyBridge` (`src/AetherSocietyBridge.cs`) and `assets/aetherkin/config/villagertrades/` JSON manifests:
 
 | Villager Profession | Role in Hunting & Craft Economy | Stock & Commission Hooks |
 |---|---|---|
 | **Prism Wright** (`prismwright`, existing) | Tunes Prisms, cuts **Resonance Jewels** (`jewel-*`), presses **Armor Spheres** (`armorsphere-*`), and buys excess creature gems/lenses. | Reads `ObjectCache["aetherkin.society.demand"]` to stock `armorsphere-quartz` and affinity jewels matching locally sighted fauna. |
-| **Blacksmith** (`blacksmith`, vanilla Kin & Craft) | Commissions metal-bonded monster weapons (e.g., *Kiln-Brand Cleaver*, *Slag-Iron Maul*) and buys `kiln-basaltplate`, `kiln-embercoal`, `prism-talonglass`. | Optional trade recipe pack enabled only when `villagersample` is loaded (`villagertrades/aether_crafts.json`). |
+| **Blacksmith** (`blacksmith`, vanilla Kin & Craft) | Commissions metal-bonded monster weapons (e.g., *Kiln-Brand Cleaver*, *Slag-Iron Maul*) and buys `kiln-basaltplate`, `kiln-embercoal`, `prism-talonglass`. | Optional trade recipe pack enabled only with Kin & Craft (`villagertrades/aether_crafts.json`). |
 | **Tailor / Weaver** (`tailor`) | Processes `moth-silk`, `fox-pelt`, `tide-pelt`, and `manta-membrane` into padded armor linings and bioluminescent banners. | Issues peaceful **Forage / Shed Orders** asking players for ethically shed silk, tufts, and scales. |
 | **Mason / Builder** (`mason`) | Crafts *Basalt Hearthbrick*, *Jade Scale Shingles*, *Tideglass Mortar*, and *Ward-Pillars* for village upgrades. | Commissions village wall/hearth fortification materials after winter cold snaps or temporal storms. |
 | **Hunter / Scout** (`hunter`) | Posts **Crown Sighting Rumors & Hunt Bounties** when `AetherSocietyBridge` detects a `Silver Crown` or `Ancient Mountain-Coiler` within `256` blocks of a village. | Publishes sighting payloads (`species`, `sizeTier`, `scale`, `peakCoords`) to `ObjectCache["aetherkin.society.bounties"]`; rewards gears or rare botanical oils on Trophy turn-in. |

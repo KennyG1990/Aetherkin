@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
 using Vintagestory.API.MathTools;
@@ -23,6 +24,71 @@ namespace Aetherkin
             if (shape?.Animations == null || done.TryGetValue(shape, out _)) return;
             done.Add(shape, shape);
             foreach (var clip in shape.Animations) Smooth(clip);
+            if (shape.Elements != null && shape.Animations.FirstOrDefault(a => a.Code == "die") is { KeyFrames: not null } die) LieDown(shape, die);
+        }
+
+        // ------------------------------------------------------------------------------------------------ falling and lying
+
+        static readonly Regex limb = new("^(Leg|Paw|Talon|Wing|HindWing|Tail|Neck|Head|Whisker|Antenna|Ribbon|Seg|Ear|Fin_Seg|Elder.*Leg|AureElder.*Leg)");
+
+        static double Volume(ShapeElement e) => e.From.Zip(e.To).Aggregate(1.0, (v, s) => v * Math.Max(0.4, Math.Abs(s.First - s.Second)));
+
+        /// <summary>
+        /// The body rests on the ground in every frame of the fall. The clip of the model says how the creature falls and
+        /// lies (tools/lay_down.py); this takes up what is left between its poses, and what an elder has grown since.
+        /// Crystals, ferns and spines may press into the ground.
+        /// </summary>
+        static void LieDown(Shape shape, Animation die)
+        {
+            var parts = new List<ShapeElement>();
+            void Collect(ShapeElement[] among) { foreach (var e in among ?? Array.Empty<ShapeElement>()) { parts.Add(e); Collect(e.Children); } }
+            Collect(shape.Elements);
+            var body = parts.FirstOrDefault(e => e.Name == "Body");
+            if (body == null) return;
+
+            // The legs an elder has grown fall like the ones they were made from
+            foreach (var e in parts)
+            {
+                var from = Regex.Match(e.Name ?? "", "^(?:Aure)?Elder[A-Za-z]*Leg[0-9]*([LR])(?:_(.+))?$");
+                if (!from.Success) continue;
+                string donor = from.Groups[2].Success ? from.Groups[2].Value : "LegF" + from.Groups[1].Value;
+                foreach (var k in die.KeyFrames)
+                    if (!k.Elements.ContainsKey(e.Name) && k.Elements.TryGetValue(donor, out var pose)) k.Elements[e.Name] = pose;
+            }
+
+            double heavy = 0.12 * parts.Max(Volume);
+            var rests = parts.Where(e => Volume(e) >= heavy || limb.IsMatch(e.Name ?? "")).ToHashSet();
+            var shown = new ElementPose();
+            float[] use = Mat4f.Create(), above = null;
+            foreach (var frame in die.KeyFrames.OrderBy(k => k.Frame).Skip(1))
+            {
+                if (!frame.Elements.TryGetValue("Body", out var asked) || asked.OffsetX == null || asked.RotationX == null) continue;
+                double low = double.MaxValue;
+                void Look(ShapeElement e, float[] m)
+                {
+                    shown.Clear();
+                    if (frame.Elements.TryGetValue(e.Name ?? "", out var k))
+                    {
+                        shown.degX = (float)(k.RotationX ?? 0); shown.degY = (float)(k.RotationY ?? 0); shown.degZ = (float)(k.RotationZ ?? 0);
+                        shown.translateX = (float)(k.OffsetX ?? 0) / 16; shown.translateY = (float)(k.OffsetY ?? 0) / 16; shown.translateZ = (float)(k.OffsetZ ?? 0) / 16;
+                    }
+                    var own = Mat4f.Create();
+                    Mat4f.Identity(use);
+                    Mat4f.Mul(own, m, e.GetLocalTransformMatrix(0, use, shown));
+                    if (ReferenceEquals(e, body)) above = own;
+                    if (rests.Contains(e))
+                    {
+                        double x = (e.To[0] - e.From[0]) / 16, y = (e.To[1] - e.From[1]) / 16, z = (e.To[2] - e.From[2]) / 16;
+                        low = Math.Min(low, own[13] + Math.Min(0, own[1] * x) + Math.Min(0, own[5] * y) + Math.Min(0, own[9] * z));
+                    }
+                    foreach (var c in e.Children ?? Array.Empty<ShapeElement>()) Look(c, own);
+                }
+                foreach (var e in shape.Elements) Look(e, Mat4f.Create());
+                if (low == double.MaxValue || above == null) continue;
+                // A shift of the body turns with the body: straight up is the second row of its matrix
+                double up = -low * 16, size = above[1] * above[1] + above[5] * above[5] + above[9] * above[9];
+                asked.OffsetX += up * above[1] / size; asked.OffsetY += up * above[5] / size; asked.OffsetZ += up * above[9] / size;
+            }
         }
 
         /// <summary>

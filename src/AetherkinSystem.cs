@@ -15,10 +15,14 @@ namespace Aetherkin
 
         /// <summary>True when Kin &amp; Craft's Linked Mods toggle has switched Aetherkin off for this world.</summary>
         public static bool Rests(ICoreAPI api) =>
-            api?.ObjectCache != null &&
-            api.ObjectCache.TryGetValue("villagers.off", out var off) &&
-            off is string[] mods &&
-            Array.IndexOf(mods, "aetherkin") >= 0;
+            SwitchedOff(api) is { } mods && Array.IndexOf(mods, "aetherkin") >= 0;
+
+        /// <summary>
+        /// The mods the player has switched off in Kin &amp; Craft. Kin &amp; Craft leaves this note before any mod starts, also
+        /// when nothing is off, whatever its own mod ID and version are. Null without Kin &amp; Craft.
+        /// </summary>
+        public static string[] SwitchedOff(ICoreAPI api) =>
+            api?.ObjectCache != null && api.ObjectCache.TryGetValue("villagers.off", out var off) ? off as string[] : null;
 
         public override void Start(ICoreAPI api)
         {
@@ -85,6 +89,13 @@ namespace Aetherkin
         {
             base.AssetsFinalize(api);
             AetherVocalizer.LoadConfig(api);
+            if (api is ICoreServerAPI && Rests(api))
+            {
+                // The crafting grid finds recipes through an index of its own and asks only whether they are enabled
+                foreach (var r in api.World.GridRecipes) if (r.Name?.Domain == "aetherkin") r.Enabled = false;
+                int gone = api.World.GridRecipes.RemoveAll(r => r.Name?.Domain == "aetherkin");
+                api.Logger.Notification("[aetherkin] Resting: {0} recipes left out.", gone);
+            }
         }
 
         public override void StartServerSide(ICoreServerAPI api)

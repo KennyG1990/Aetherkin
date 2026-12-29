@@ -2231,7 +2231,6 @@
     {
       "name": "hover",
       "code": "hover",
-      "version": 1,
       "quantityframes": 44,
       "onActivityStopped": "EaseOut",
       "onAnimationEnd": "Repeat",
@@ -2485,7 +2484,6 @@
     {
       "name": "fly",
       "code": "fly",
-      "version": 1,
       "quantityframes": 30,
       "onActivityStopped": "EaseOut",
       "onAnimationEnd": "Repeat",
@@ -2739,7 +2737,6 @@
     {
       "name": "hurt",
       "code": "hurt",
-      "version": 1,
       "quantityframes": 12,
       "onActivityStopped": "EaseOut",
       "onAnimationEnd": "Stop",
@@ -2788,8 +2785,7 @@
     {
       "name": "die",
       "code": "die",
-      "version": 1,
-      "quantityframes": 16,
+      "quantityframes": 23,
       "onActivityStopped": "EaseOut",
       "onAnimationEnd": "Hold",
       "keyframes": [
@@ -2807,15 +2803,135 @@
           }
         },
         {
-          "frame": 14,
+          "frame": 5,
           "elements": {
             "Body": {
               "offsetX": 0.0,
-              "offsetY": -7.0,
-              "offsetZ": 0.0,
-              "rotationX": 165.0,
+              "offsetY": -4.69,
+              "offsetZ": 1.1
+            }
+          }
+        },
+        {
+          "frame": 10,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -3.83,
+              "offsetZ": 3.54
+            }
+          }
+        },
+        {
+          "frame": 16,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -1.22,
+              "offsetZ": 6.2
+            }
+          }
+        },
+        {
+          "frame": 21,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": 0.23,
+              "offsetZ": 6.66,
+              "rotationX": 92.0,
               "rotationY": 0.0,
               "rotationZ": 0.0
+            },
+            "Leg1L": {
+              "rotationX": -10.0,
+              "rotationY": 0.0,
+              "rotationZ": -25.0
+            },
+            "Leg1R": {
+              "rotationX": 10.0,
+              "rotationY": 0.0,
+              "rotationZ": -25.0
+            },
+            "Leg2L": {
+              "rotationX": 30.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "Leg2R": {
+              "rotationX": -30.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "Leg3L": {
+              "rotationX": 35.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "Leg3R": {
+              "rotationX": -35.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "WingL_Inner": {
+              "rotationX": -80.0,
+              "rotationY": -5.0,
+              "rotationZ": 0.0
+            },
+            "WingL_Outer": {
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 1.0
+            },
+            "WingR_Inner": {
+              "rotationX": 85.0,
+              "rotationY": 5.0,
+              "rotationZ": 4.0
+            },
+            "WingR_Outer": {
+              "rotationX": 5.0,
+              "rotationY": 5.0,
+              "rotationZ": 1.0
+            },
+            "HindWingL": {
+              "rotationX": -85.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "HindWingR": {
+              "rotationX": 100.0,
+              "rotationY": 15.0,
+              "rotationZ": 20.0
+            },
+            "Head": {
+              "rotationX": -20.0,
+              "rotationY": 25.0,
+              "rotationZ": 0.0
+            },
+            "AntennaL_Base": {
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "AntennaL_Tip": {
+              "rotationX": 0.0,
+              "rotationY": -10.0,
+              "rotationZ": 0.0
+            },
+            "AntennaR_Base": {
+              "rotationX": 30.0,
+              "rotationY": -45.0,
+              "rotationZ": -30.0
+            },
+            "AntennaR_Tip": {
+              "rotationX": 30.0,
+              "rotationY": -45.0,
+              "rotationZ": -25.0
+            },
+            "Abdomen": {
+              "rotationX": 12.0,
+              "rotationY": -4.0,
+              "rotationZ": 6.0
             }
           }
         }

@@ -33,7 +33,8 @@
     }
   },
   "client": {
-    "renderer": "Shape",
+    "renderer": "AetherShape",
+    "pitchStep": false,
     "shape": {
       "base": "aetherkin:entity/geodekit"
     },

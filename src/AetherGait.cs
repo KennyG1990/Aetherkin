@@ -89,12 +89,15 @@ namespace Aetherkin
         readonly float[] model = Mat4f.Create(), local = Mat4f.Create(), upper = Mat4f.Create(), lower = Mat4f.Create();
         readonly double legLength;
         readonly BlockPos at = new(0);
-        double size = 1;
+        double size = 1, line, rises; // the line of the ground under the body: its height over the position, and how fast it rises forward
         Mode mode = Mode.Ground;
         double clock, swim, airTime, stillTime, settled, hipHeight, lastX, lastY, lastZ, velX, velZ;
         bool started;
 
         public int Legs => legs.Count;
+
+        /// <summary>The middle between the front and the hind feet, along the model, in blocks at scale 1.</summary>
+        public double Middle { get; }
 
         /// <param name="bind">Gives the rig's bone of a pose, so that the rig goes on from where the leg is when it takes over.</param>
         public AetherGait(EntityAgent entity, AnimatorBase animator, System.Func<ElementPose, ProceduralBone> bind, AetherGait previous)
@@ -112,6 +115,7 @@ namespace Aetherkin
                 leg.Front = along < 0.5;
                 leg.Middle = along > 0.2 && along < 0.8;
             }
+            Middle = (first + last) / 2;
             bool four = legs.All(l => !l.Middle);
             foreach (var leg in legs)
             {
@@ -247,7 +251,7 @@ namespace Aetherkin
         /// <param name="strides">Strides in a second at this speed.</param>
         /// <param name="turnRate">Degrees in a second.</param>
         /// <param name="stride">How far the walk or run clip is, 0 to 1, or below 0 when neither plays.</param>
-        public void Step(float dt, float gap, ComingPose coming, double strides, double turnRate, float stride, System.Func<string, float> shareOf)
+        public void Step(float dt, float gap, ComingPose coming, double strides, double turnRate, float stride, System.Func<string, float> shareOf, double lift = 0, double grade = 0, bool carried = true)
         {
             if (legs.Count == 0) return;
             double scale = Math.Max(0.05, entity.Properties?.Client?.Size ?? 1f), long_ = legLength * scale;
@@ -255,7 +259,7 @@ namespace Aetherkin
             double dx = x - lastX, dz = z - lastZ;
             lastX = x; lastY = y; lastZ = z;
             var renderer = entity.Properties?.Client?.Renderer as EntityShapeRenderer;
-            Place(scale, renderer);
+            Place(scale, renderer, lift);
             foreach (var trunk in trunks)
             {
                 Array.Copy(model, trunk.ToWorld, 16);
@@ -263,6 +267,7 @@ namespace Aetherkin
                 Mat4f.Invert(trunk.ToTrunk, trunk.ToWorld);
             }
             size = scale;
+            line = lift; rises = grade;
             foreach (var leg in legs) leg.HipAt = Times(leg.On.ToWorld, leg.Hip);
 
             // Not drawn for a while, or moved from one place to another at once: it stands as if it had always been there
@@ -279,7 +284,7 @@ namespace Aetherkin
 
             double speed = Math.Sqrt(velX * velX + velZ * velZ), froude = speed * speed / (AetherAtmosphere.Gravity * long_);
             double run = Smooth((froude - 0.5) / 3.0);
-            airTime = entity.OnGround || entity.Swimming ? 0 : airTime + dt;
+            airTime = entity.OnGround || carried || entity.Swimming ? 0 : airTime + dt;
             var next = entity.Swimming ? Mode.Water : airTime > 0.12 ? Mode.Air : Mode.Ground;
             bool changed = next != mode;
             if (changed && next == Mode.Ground)
@@ -330,9 +335,9 @@ namespace Aetherkin
             var joint = Times(above, At(e.RotationOrigin));
             var end = Times(link.ToWorld, new V(link.High.X, link.Low.Y, (link.Low.Z + link.High.Z) / 2));
             var blocks = entity.World?.BlockAccessor;
-            double floor = blocks == null ? 0 : AetherGround.Foothold(blocks, x + end.X, y + 0.6, z + end.Z, 2, entity.Pos.Dimension, at) - y;
+            double floor = blocks == null ? 0 : AetherGround.Foothold(blocks, x + end.X, y + line + rises * (end.X * Math.Sin(entity.Pos.Yaw) + end.Z * Math.Cos(entity.Pos.Yaw)) + 0.6, z + end.Z, 2, entity.Pos.Dimension, at) - y;
             if (double.IsNaN(floor)) floor = -2; // over an edge, or in a wall
-            link.Floor += (floor - link.Floor) * (1 - Math.Exp(-dt * 12));
+            link.Floor += (floor - link.Floor) * (1 - Math.Exp(-dt * 8));
             double raise = 0;
             for (int i = 0; i < 4; i++)
             {
@@ -343,7 +348,7 @@ namespace Aetherkin
             }
             if (raise > 0)
             {
-                pose.degOffZ += (float)(Math.Min(raise, 70 * Rad) / Rad);
+                pose.degOffZ += (float)(Math.Min(raise, 45 * Rad) / Rad);
                 read.degOffZ = pose.degOffZ;
                 Array.Copy(above, link.ToWorld, 16);
                 Into(link.ToWorld, e, read, local);
@@ -355,12 +360,12 @@ namespace Aetherkin
         static double Smooth(double s) { s = Math.Clamp(s, 0, 1); return s * s * (3 - 2 * s); }
 
         /// <summary>From the model to the world around the creature, as EntityShapeRenderer.loadModelMatrix does it.</summary>
-        void Place(double scale, EntityShapeRenderer renderer)
+        void Place(double scale, EntityShapeRenderer renderer, double lift)
         {
             var shape = entity.Properties?.Client?.Shape;
             float half = (entity.SelectionBox?.Y2 ?? 0f) / 2f;
             Mat4f.Identity(model);
-            Mat4f.Translate(model, model, 0f, half, 0f);
+            Mat4f.Translate(model, model, 0f, half + (float)lift, 0f);
             Mat4f.RotateX(model, model, entity.Pos.Pitch + (shape?.rotateX ?? 0f) * GameMath.DEG2RAD);
             Mat4f.RotateY(model, model, entity.Pos.Yaw + ((shape?.rotateY ?? 0f) + 90f) * GameMath.DEG2RAD);
             Mat4f.RotateZ(model, model, entity.Pos.Roll + (float)(renderer?.stepPitch ?? 0) + (shape?.rotateZ ?? 0f) * GameMath.DEG2RAD);
@@ -381,24 +386,38 @@ namespace Aetherkin
 
         void Plant(Leg leg, V at, double yaw)
         {
-            at.Y = GroundAt(leg, at.X, at.Z);
+            double found = Found(leg, at.X, at.Z);
+            at.Y = double.IsNaN(found) ? entity.Pos.Y : found;
             leg.From = leg.To = at;
             leg.Yaw = leg.FromYaw = yaw;
             leg.Swings = false;
             leg.Share = 0;
         }
 
-        /// <summary>
-        /// The ground under a foot, as far as the leg reaches. Over an edge or in front of a wall the foot stands as high as the
-        /// creature, and where the leg does not reach that far either, it hangs.
-        /// </summary>
-        double GroundAt(Leg leg, double x, double z)
+        /// <summary>The ground under a foot, or NaN when the leg does not reach it: over an edge, or in front of a step too high for it.</summary>
+        double Found(Leg leg, double x, double z)
         {
             double long_ = (Reach(leg.Thigh) + Reach(leg.Shin)) * size, sole = entity.Pos.Y + leg.HipAt.Y - leg.Neutral.Y * size;
-            bool Reaches(double top) => sole - top > 0.3 * long_ && sole - top < 1.15 * long_;
             var blocks = entity.World?.BlockAccessor;
-            double found = blocks == null ? double.NaN : AetherGround.Foothold(blocks, x, entity.Pos.Y + 1.05, z, 3, entity.Pos.Dimension, at);
-            return Reaches(found) ? found : Reaches(entity.Pos.Y) ? entity.Pos.Y : sole - 0.86 * long_;
+            double top = blocks == null ? entity.Pos.Y : AetherGround.Foothold(blocks, x, entity.Pos.Y + 1.6, z, 4, entity.Pos.Dimension, at);
+            return sole - top > 0.3 * long_ && sole - top < 1.1 * long_ ? top : double.NaN;
+        }
+
+        /// <summary>Where the foot can stand, from the place wanted back to right under the hip. If there is nothing, it hangs.</summary>
+        V Foothold(Leg leg, V wanted, V under)
+        {
+            for (double back = 0; back < 1.01; back += 0.25)
+            {
+                var place = wanted + (under - wanted) * back;
+                place.Y = Found(leg, place.X, place.Z);
+                if (!double.IsNaN(place.Y)) return place;
+            }
+            // Over a step it is drawn up, over a gap it hangs down
+            double long_ = (Reach(leg.Thigh) + Reach(leg.Shin)) * size, hip = entity.Pos.Y + leg.HipAt.Y - leg.Neutral.Y * size;
+            var blocks = entity.World?.BlockAccessor;
+            double top = blocks == null ? double.NaN : AetherGround.Foothold(blocks, wanted.X, entity.Pos.Y + 1.6, wanted.Z, 4, entity.Pos.Dimension, at);
+            wanted.Y = top > hip - 0.86 * long_ ? Math.Min(top, hip - (Folded + 0.05) * long_) : hip - 0.86 * long_;
+            return wanted;
         }
 
         void OnGround(double dt, double scale, double long_, double x, double y, double z, double yaw, double turn, double speed, double strides, double froude, double run)
@@ -443,12 +462,13 @@ namespace Aetherkin
                     if (s < 0.75)
                     {
                         var to = here + new V(velX, 0, velZ) * (walks ? left + stands : 0) + Stand(leg, scale, yaw + turn * (left + stands), under);
-                        to.Y = GroundAt(leg, to.X, to.Z);
-                        leg.To = to; leg.Yaw = yaw + turn * (left + stands);
+                        to = Foothold(leg, to, here + new V(leg.HipAt.X, 0, leg.HipAt.Z));
+                        leg.To = leg.Share <= leg.Pace * dt ? to : leg.To + (to - leg.To) * (1 - Math.Exp(-dt * 25));
+                        leg.Yaw = yaw + turn * (left + stands);
                     }
                     // It leaves with the speed of the body and has none over the ground when it arrives
                     double start = walks ? 1 - duty : 0, e = start * (s * s * s - 2 * s * s + s) + s * s * (3 - 2 * s);
-                    double up = leg.To.Y - leg.From.Y, climb = up > 0 ? Smooth(s * 1.6) : Smooth(s * 1.6 - 0.6);
+                    double up = leg.To.Y - leg.From.Y, climb = up > 0 ? Smooth(s * 2) : Smooth(s * 2 - 1);
                     // Well below the hip, and the toes hang down no further than there is room for them
                     double high = long_ * (0.2 + 0.1 * run), room = Math.Max(0.06 * long_, hipHeight - (Folded + 0.02) * long_);
                     double lift = room * (1 - Math.Exp(-high / room)) * Math.Sin(Math.PI * Math.Pow(s, 0.85));
@@ -523,6 +543,9 @@ namespace Aetherkin
             double least = Math.Max(Math.Abs(Reach(leg.Thigh) - Reach(leg.Shin)) + 0.05 * (Reach(leg.Thigh) + Reach(leg.Shin)), Folded * (Reach(leg.Thigh) + Reach(leg.Shin)));
             if (mode == Mode.Ground)
             {
+                // Down a stair the body sinks past a foot on the step behind: the foot comes along under it
+                sole.Y -= (1 - settled) * Math.Max(0, sole.Y - (leg.HipAt.Y - (Folded + 0.04) * (Reach(leg.Thigh) + Reach(leg.Shin)) * scale));
+
                 // Lying down, the hip comes too low for a foot right under it. The front feet go forward and the hind feet back, so
                 // that the knees come up beside the body and not into the ground.
                 V off = sole - leg.HipAt;
@@ -540,7 +563,7 @@ namespace Aetherkin
             // A knee never locks: close to straight, the last bit of reach costs more and more, or it would snap open and shut
             double whole = la + lb, held = Math.Max(plane, least);
             if (held > Straight * whole) held = whole * (0.995 - (0.995 - Straight) * Math.Exp(-(held / whole - Straight) / (0.995 - Straight)));
-            leg.Stretched = plane > held * 1.015 + 0.003 && !leg.Swings ? leg.Stretched + dt : 0;
+            leg.Stretched = (plane > held * 1.015 + 0.003 || plane < least * 0.95 && settled < 0.1) && !leg.Swings ? leg.Stretched + dt : 0;
             if (held != plane) d *= Math.Sqrt(held * held + aside * aside) / far;
 
             double bend = Math.Acos(Math.Clamp((held * held - la * la - lb * lb) / (2 * la * lb), -1, 1));

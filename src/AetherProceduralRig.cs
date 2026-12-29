@@ -1181,7 +1181,12 @@ namespace Aetherkin
         float smoothedSlipDeg;
         float smoothedJerk;
         float smoothedSlopeDeg;
-        float slopeSampleCooldown;
+        readonly AetherFooting footing;
+
+        /// <summary>How much higher than its position the body is drawn, in blocks.</summary>
+        public double Lift => footing?.Lift ?? 0;
+
+        readonly IMountable mount;
         float earTwitchTimer = 2.5f;
         float earTwitchSide = 1f;
         float earTwitchPulse;
@@ -1295,6 +1300,14 @@ namespace Aetherkin
                         bone.Path ??= ComingPose.PathTo(pose, ab.RootPoses);
                         return bone;
                     }, previous?.gait);
+                }
+                if (profile.AlignToTerrainSlope && !profile.IsFlyer)
+                {
+                    double size = Math.Max(0.05, entity.Properties?.Client?.Size ?? 1f);
+                    double ahead = gait is { Legs: > 0 } && body != null && JointAlong(ab.RootPoses, body.Pose, Mat4f.Create()) is { } joint ? joint - gait.Middle : 0;
+                    footing = new AetherFooting(entity, profile.SampleHalfLength * 1.15 * size, legLength * 0.1 * size, ahead * size);
+                    if (previous?.footing != null) footing.ContinueFrom(previous.footing);
+                    mount = entity.GetInterface<IMountable>();
                 }
             }
 
@@ -1590,15 +1603,12 @@ namespace Aetherkin
             // 4. Sync VS ClientAnimator clip ease rates & velocity-locked AnimationSpeed (zero foot-skating!)
             SyncAnimatorToPhysics(clampedDt);
 
-            // 5. Optional terrain slope sampling (every ~0.12s for cheap zero-GC ground awareness)
-            if (profile.AlignToTerrainSlope)
+            // 5. The ground under the whole creature: how steep it is, and how high the body rides over it
+            if (footing != null)
             {
-                slopeSampleCooldown -= clampedDt;
-                if (slopeSampleCooldown <= 0f)
-                {
-                    slopeSampleCooldown = 0.12f;
-                    smoothedSlopeDeg = SampleTerrainSlopeDeg();
-                }
+                footing.Update(clampedDt, sinceDrawn, smoothedSpeedBps, mount?.AnyMounted() == true);
+                smoothedSlopeDeg = -(float)footing.SlopeDeg; // uphill the nose goes up, which is a turn the other way
+                if (entity.Properties?.Client?.Renderer is AetherShapeRenderer drawn) drawn.Lift = (float)footing.Lift;
             }
 
             // 6. Drive procedural rig layers (torso, neck, head, wings, legs, passive inertial bones)
@@ -1635,7 +1645,7 @@ namespace Aetherkin
             if (gait is { Legs: > 0 })
             {
                 coming.Look(animManager.Animator, animManager.ActiveAnimationsByAnimCode, frameTime);
-                gait.Step(frameTime, sinceDrawn, coming, StridesPerSecond(1f), smoothedTurnRate, StrideOfClip(), shareOfClip);
+                gait.Step(frameTime, sinceDrawn, coming, StridesPerSecond(1f), smoothedTurnRate, StrideOfClip(), shareOfClip, footing?.Lift ?? 0, footing?.Grade ?? 0, footing?.Carried ?? entity.OnGround);
             }
             sinceDrawn = 0f;
         }
@@ -1912,10 +1922,10 @@ namespace Aetherkin
             // Jerk-recovery anticipation cascade: head & neck lead FIRST, shoulders curve, hips swing with lateral slip!
             float spineYaw = GameMath.Clamp(smoothedTurnRate * profile.SpineTurnGain, -26f, 26f);
             float slipHipYaw = GameMath.Clamp(-smoothedSlipDeg * 0.55f, -22f, 22f);
-            float bodyPitch = GameMath.Clamp(smoothedSlopeDeg + flowPitch + landingDeg * 0.35f + breath * 0.45f, -30f, 30f);
+            float bodyPitch = smoothedSlopeDeg + GameMath.Clamp(flowPitch + landingDeg * 0.35f + breath * 0.45f, -30f, 30f);
 
             body?.Drive(bodyRoll, spineYaw * 0.28f, bodyPitch, dt, inertialFreqHz);
-            abdomen?.Drive(-bodyRoll * 0.42f, -spineYaw * 0.62f + slipHipYaw, -smoothedSlopeDeg * 0.25f - breath * 0.35f - landingDeg * 0.25f, dt, inertialFreqHz);
+            abdomen?.Drive(-bodyRoll * 0.42f, -spineYaw * 0.62f + slipHipYaw, -breath * 0.35f - landingDeg * 0.25f, dt, inertialFreqHz);
 
             // Vestibular head stabilization & turn-lead gaze anticipation
             (float gazeYawDeg, float gazePitchDeg) = ComputeSmoothGaze();
@@ -2171,25 +2181,18 @@ namespace Aetherkin
             return (GameMath.Clamp(relYawDeg * 0.72f, -45f, 45f), GameMath.Clamp(-relPitchDeg * 0.65f, -24f, 24f));
         }
 
-        float SampleTerrainSlopeDeg()
+        /// <summary>Where the joint of a part is along the resting model, in blocks.</summary>
+        static double? JointAlong(List<ElementPose> poses, ElementPose wanted, float[] above)
         {
-            var ba = entity.World?.BlockAccessor;
-            if (ba == null) return 0f;
-            double yaw = entity.Pos.Yaw;
-            double fx = Math.Sin(yaw) * profile.SampleHalfLength;
-            double fz = Math.Cos(yaw) * profile.SampleHalfLength;
-
-            // A wall, a fence or an edge is not a slope: such an end counts as level with the feet
-            double feet = entity.Pos.Y;
-            double Height(double dx, double dz)
+            foreach (var pose in poses ?? new List<ElementPose>())
             {
-                double y = AetherGround.Below(ba, entity.Pos.X + dx, feet + 1.1, entity.Pos.Z + dz, 3, entity.Pos.Dimension, wallsCount: true);
-                return Math.Abs(y - feet) <= 1.1 ? y : feet;
+                var e = pose.ForElement; var o = e.RotationOrigin ?? new double[3];
+                if (ReferenceEquals(pose, wanted)) return above[0] * o[0] / 16 + above[4] * o[1] / 16 + above[8] * o[2] / 16 + above[12];
+                var own = Mat4f.Create();
+                Mat4f.Mul(own, above, e.GetLocalTransformMatrix(0));
+                if (JointAlong(pose.ChildElementPoses, wanted, own) is { } found) return found;
             }
-            float diff = (float)(Height(fx, fz) - Height(-fx, -fz));
-            // Going uphill (+diff): front (-X) should pitch UP -> negative rotationZ
-            float rad = (float)Math.Atan2(diff, profile.SampleHalfLength * 2f);
-            return GameMath.Clamp(-rad * (180f / (float)Math.PI) * 0.85f, -24f, 24f);
+            return null;
         }
 
         static float WrapAngleRad(float rad)

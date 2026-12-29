@@ -2219,7 +2219,6 @@
     {
       "name": "hover",
       "code": "hover",
-      "version": 1,
       "quantityframes": 32,
       "onActivityStopped": "EaseOut",
       "onAnimationEnd": "Repeat",
@@ -2441,7 +2440,6 @@
     {
       "name": "fly",
       "code": "fly",
-      "version": 1,
       "quantityframes": 24,
       "onActivityStopped": "EaseOut",
       "onAnimationEnd": "Repeat",
@@ -2663,7 +2661,6 @@
     {
       "name": "hurt",
       "code": "hurt",
-      "version": 1,
       "quantityframes": 12,
       "onActivityStopped": "EaseOut",
       "onAnimationEnd": "Stop",
@@ -2720,8 +2717,7 @@
     {
       "name": "die",
       "code": "die",
-      "version": 1,
-      "quantityframes": 16,
+      "quantityframes": 19,
       "onActivityStopped": "EaseOut",
       "onAnimationEnd": "Hold",
       "keyframes": [
@@ -2739,15 +2735,95 @@
           }
         },
         {
-          "frame": 14,
+          "frame": 4,
           "elements": {
             "Body": {
               "offsetX": 0.0,
-              "offsetY": -4.5,
-              "offsetZ": 0.0,
+              "offsetY": -1.99,
+              "offsetZ": 0.46
+            }
+          }
+        },
+        {
+          "frame": 8,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -1.44,
+              "offsetZ": 1.3
+            }
+          }
+        },
+        {
+          "frame": 13,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.69,
+              "offsetZ": 3.56
+            }
+          }
+        },
+        {
+          "frame": 17,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": 0.13,
+              "offsetZ": 3.76,
               "rotationX": 92.0,
               "rotationY": 0.0,
               "rotationZ": 0.0
+            },
+            "Head": {
+              "rotationX": -5.0,
+              "rotationY": 0.0,
+              "rotationZ": 5.0
+            },
+            "EarL": {
+              "rotationX": -8.0,
+              "rotationY": 4.0,
+              "rotationZ": 0.0
+            },
+            "EarR": {
+              "rotationX": 20.0,
+              "rotationY": 20.0,
+              "rotationZ": 25.0
+            },
+            "WingL_Inner": {
+              "rotationX": -90.0,
+              "rotationY": -35.0,
+              "rotationZ": 0.0
+            },
+            "WingL_Tip": {
+              "rotationX": 0.0,
+              "rotationY": 30.0,
+              "rotationZ": 1.0
+            },
+            "WingR_Inner": {
+              "rotationX": 100.0,
+              "rotationY": 15.0,
+              "rotationZ": 16.0
+            },
+            "WingR_Tip": {
+              "rotationX": 10.0,
+              "rotationY": 0.0,
+              "rotationZ": -3.0
+            },
+            "LegL": {
+              "rotationX": -15.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "LegR": {
+              "rotationX": -45.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "Tail1": {
+              "rotationX": -4.0,
+              "rotationY": 0.0,
+              "rotationZ": 2.0
             }
           }
         }

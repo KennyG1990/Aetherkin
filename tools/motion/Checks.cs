@@ -50,7 +50,17 @@ namespace Aetherkin.Motion
             Console.WriteLine("\n3. No change of clip shows. Largest unexpected step of a bone in one frame, in degrees.");
             Console.WriteLine($"{"species",-18}{"steady",8}  {"start/stop",-24}{"hit",-24}{"grows",-24}{"dies",-24}{"sits",-24}{"from/to rest",-24}{"uneven frames",-24}");
             Each(species, s => Changes(root, s));
-            Console.WriteLine("\n4. Other cases");
+            Console.WriteLine("\n4. Every part stays on the body it belongs to, elder shapes included. Largest gap, and furthest a joint moves off its place, in blocks over all clips.");
+            Console.WriteLine($"{"species",-18}{"grown",-34}{"elder 1",-34}{"elder 2",-34}{"elder 3",-34}");
+            Each(species, s => Together(root, s));
+            Console.WriteLine("\n5. Feet and ground: speeds in blocks per second, heights in blocks. Dead bodies have to lie on the ground, the rest is measured only.");
+            Console.WriteLine($"{"species",-18}{"walks",7}{"feet slide",12}{"feet down",11}{"lift",7}{"runs",7}{"feet slide",12}{"sits",8}{"lies dead",11}");
+            Each(species, s => OnGround(root, s));
+            Console.WriteLine("\n6. Other cases");
+            Each(species, s => Drawn(root, s));
+            Say("Every part the rig moves is drawn moving, any species", !failures.Any(f => f.Contains("moves on paper")));
+            Each(species, s => Tail(root, s));
+            Say("In a turn a tail bends with the path flown, any species", !failures.Any(f => f.Contains("path flown")));
             Each(species, s => Two(root, s));
             Say("Two of a kind do not move each other, any species", !failures.Any(f => f.Contains("next to another")));
             Each(species, s => Attack(root, s));
@@ -58,6 +68,95 @@ namespace Aetherkin.Motion
             Cost(root, "chronofox"); Cost(root, "sovereignwyrm"); Rebuilding(root, "sovereignwyrm");
             Console.WriteLine(failures.Count == 0 ? $"\nPASS: {species.Length} species" : $"\nFAIL: {failures.Count}\n  " + string.Join("\n  ", failures.Order()));
             return failures.Count == 0 ? 0 : 1;
+        }
+
+        /// <summary>No limb, neck, tail or wing may come off by more than this beyond the resting model, in blocks.</summary>
+        const double Loose = 0.05;
+
+        /// <summary>The joint of a part stays where its parent holds it, up to the engine's rounding.</summary>
+        const double Slack = 0.005;
+
+        static void Together(string root, string s)
+        {
+            var line = new StringWriter(); line.Write($"{s,-18}");
+            for (int elder = 0; elder <= (AetherElderMorphology.ComputeElderTier(s, 99f, true) > 0 ? 3 : 0); elder++)
+            {
+                var rest = Body.AtRest(new Stage(root, s, false, elder));
+                (double gap, string where) worst = (0, ""), drift = (0, "");
+                foreach (var clip in Body.Clips)
+                {
+                    if (Body.Watch(root, s, clip, elder) is not { } seen) continue;
+                    foreach (var (part, gap) in seen.Gaps)
+                        if (gap - rest.GetValueOrDefault(part) > worst.gap) worst = (gap - rest.GetValueOrDefault(part), $"{part} {clip}");
+                    foreach (var (part, way) in seen.Drift) if (way > drift.gap) drift = (way, $"{part} {clip}");
+                }
+                string who = s + (elder > 0 ? " elder " + elder : "");
+                string text = $"{worst.gap:0.00} {drift.gap:0.00} {(drift.gap > Slack ? drift.where : "")}"
+                    + Mark(worst.gap <= Loose, $"{who}: {worst.where} comes off by {worst.gap:0.00}")
+                    + Mark(drift.gap <= Slack, $"{who}: the joint of {drift.where} moves away by {drift.gap:0.00}");
+                line.Write($"{text,-34}");
+            }
+            Out.WriteLine(line);
+        }
+
+        /// <summary>The engine draws a part apart from its parent only if some clip names it. What the rig adds to any other part is lost.</summary>
+        static void Drawn(string root, string s)
+        {
+            foreach (var (clip, speed) in new[] { ("idle", 0.0), ("walk", 1.2), ("run", 5.0), ("fly", 5.0), ("hover", 0.0) })
+            {
+                var st = new Stage(root, s, true) { Speed = speed, TurnRate = 0.7 };
+                if (!st.Has(clip)) continue;
+                if (st.Profile.IsFlyer) st.Flight(0.5f, clip == "fly" ? "cruise" : "hover");
+                st.Play(clip);
+                for (int i = 0; i < 180; i++)
+                {
+                    st.Frame(Dt);
+                    foreach (var b in st.Bones)
+                        if (Math.Max(Math.Abs(b.degOffX), Math.Max(Math.Abs(b.degOffY), Math.Abs(b.degOffZ))) > 3
+                            && !(st.Joints.TryGetValue(b.ForElement.JointId, out var joint) && ReferenceEquals(joint.Element, b.ForElement)))
+                            Fail($"{s}: {b.ForElement.Name} moves on paper only");
+                }
+            }
+        }
+
+        /// <summary>A steady turn of 30 degrees a second at a cruising speed. A body that follows its own head bends by turn rate, length and speed.</summary>
+        static void Tail(string root, string s)
+        {
+            const double rate = 30, speed = 2.5;
+            var st = new Stage(root, s, true) { Speed = speed, TurnRate = rate * Math.PI / 180 };
+            if (st.Profile.IsFlyer) st.Flight(0.4f, "cruise");
+            st.Play(st.Has("fly") ? "fly" : "walk");
+            foreach (var chain in st.Profile.TailChains)
+            {
+                var links = chain.Select(n => st.Bones.FirstOrDefault(b => b.ForElement.Name == n)).Where(b => b != null).ToArray();
+                if (links.Length < 2) continue;
+                double length = links.Sum(b => Enumerable.Range(0, 3).Max(a => Math.Abs(b.ForElement.To[a] - b.ForElement.From[a]))) / 16;
+                for (int i = 0; i < 480; i++) st.Frame(Dt);
+                double bend = 0;
+                for (int i = 0; i < 900; i++) { st.Frame(Dt); bend -= links.Sum(b => b.degOffY) / 900; } // with the turn
+                double path = rate * length / speed;
+                if (bend > path * 1.1 + 6 || bend < path * 0.5) Fail($"{s}: {chain[0]} bends {bend:0} degrees in a turn, the path flown {path:0}");
+            }
+        }
+
+        static void OnGround(string root, string s)
+        {
+            var dead = Body.Watch(root, s, "die");
+            for (int elder = 0; elder <= (AetherElderMorphology.ComputeElderTier(s, 99f, true) > 0 ? 3 : 0); elder++)
+            {
+                string who = s + (elder > 0 ? " elder " + elder : "");
+                var lies = elder == 0 ? dead : Body.Watch(root, s, "die", elder);
+                var (before, fall) = Body.Falls(root, s, elder);
+                if (Math.Abs(lies.Lowest) > 0.06) Fail($"{who}: lies {lies.Lowest:0.00} over the ground when dead, {lies.LowestPart}");
+                if (lies.Trunk > (elder > 0 ? 0.3 : 0.2)) Fail($"{who}: the trunk is {lies.Trunk:0.00} over the ground when dead");
+                if (fall.Highest > before + 0.15) Fail($"{who}: is thrown up by {fall.Highest - before:0.00} when it dies");
+                if (fall.Lowest < -0.12) Fail($"{who}: goes {-fall.Lowest:0.00} into the ground as it falls, {fall.LowestPart}");
+            }
+            var walk = Body.Watch(root, s, "walk"); var run = Body.Watch(root, s, "run"); var sit = Body.Watch(root, s, "sit");
+            string F(double v) => v.ToString("0.00");
+            string gait = walk == null || !walk.HasFeet ? $"{"",56}"
+                : $"{F(walk.Speed),7}{F(walk.Slide),12}{walk.FeetDown,11:P0}{F(walk.Lift),7}{F(run?.Speed ?? 0),7}{F(run?.Slide ?? 0),12}";
+            Out.WriteLine($"{s,-18}{gait}{(sit == null || !sit.HasFeet ? "" : F(sit.DeepestFoot)),8}{F(dead.Lowest),11}  {dead.LowestPart}");
         }
 
         /// <summary>Largest change of angular speed between two frames, in degrees per second, over all bones and axes.</summary>

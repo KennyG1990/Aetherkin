@@ -1213,7 +1213,6 @@
     {
       "name": "idle",
       "code": "idle",
-      "version": 1,
       "quantityframes": 40,
       "onActivityStopped": "EaseOut",
       "onAnimationEnd": "Repeat",
@@ -1297,7 +1296,6 @@
     {
       "name": "walk",
       "code": "walk",
-      "version": 1,
       "quantityframes": 24,
       "onActivityStopped": "EaseOut",
       "onAnimationEnd": "Repeat",
@@ -1381,7 +1379,6 @@
     {
       "name": "run",
       "code": "run",
-      "version": 1,
       "quantityframes": 16,
       "onActivityStopped": "EaseOut",
       "onAnimationEnd": "Repeat",
@@ -1449,7 +1446,6 @@
     {
       "name": "sit",
       "code": "sit",
-      "version": 1,
       "quantityframes": 40,
       "onActivityStopped": "EaseOut",
       "onAnimationEnd": "Repeat",
@@ -1533,7 +1529,6 @@
     {
       "name": "hurt",
       "code": "hurt",
-      "version": 1,
       "quantityframes": 10,
       "onActivityStopped": "EaseOut",
       "onAnimationEnd": "Stop",
@@ -1582,7 +1577,6 @@
     {
       "name": "die",
       "code": "die",
-      "version": 1,
       "quantityframes": 14,
       "onActivityStopped": "EaseOut",
       "onAnimationEnd": "Hold",
@@ -1601,15 +1595,75 @@
           }
         },
         {
+          "frame": 3,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.41,
+              "offsetZ": 0.2
+            }
+          }
+        },
+        {
+          "frame": 6,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": 0.08,
+              "offsetZ": -0.61
+            }
+          }
+        },
+        {
+          "frame": 9,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.69,
+              "offsetZ": -0.59
+            }
+          }
+        },
+        {
           "frame": 12,
           "elements": {
             "Body": {
               "offsetX": 0.0,
-              "offsetY": -0.8,
-              "offsetZ": 0.0,
+              "offsetY": 0.68,
+              "offsetZ": 0.18,
               "rotationX": 165.0,
               "rotationY": 0.0,
               "rotationZ": 0.0
+            },
+            "Head": {
+              "rotationX": 0.0,
+              "rotationY": -25.0,
+              "rotationZ": 25.0
+            },
+            "AntennaL_Base": {
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "AntennaR_Base": {
+              "rotationX": 25.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "Tail1": {
+              "rotationX": 0.0,
+              "rotationY": -16.0,
+              "rotationZ": -2.0
+            },
+            "Tail2": {
+              "rotationX": 0.0,
+              "rotationY": -16.0,
+              "rotationZ": 2.0
+            },
+            "Tail3": {
+              "rotationX": 12.0,
+              "rotationY": 0.0,
+              "rotationZ": -2.0
             }
           }
         }

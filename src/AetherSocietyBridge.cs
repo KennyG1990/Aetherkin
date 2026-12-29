@@ -9,7 +9,7 @@ using Vintagestory.API.Server;
 namespace Aetherkin
 {
     /// <summary>
-    /// Optional, zero-hard-dependency two-way bridge connecting Aetherkin to Kin &amp; Craft (modid "villagersample")
+    /// Optional, zero-hard-dependency two-way bridge connecting Aetherkin to Kin &amp; Craft
     /// and its Society Sim village economy whenever both mods are enabled.
     ///
     /// Integration contract:
@@ -31,7 +31,13 @@ namespace Aetherkin
     /// </summary>
     public sealed class AetherSocietyBridge : IDisposable
     {
-        public const string KinAndCraftModId = "villagersample";
+        /// <summary>
+        /// Version of the exchange below (keys, events and their fields), as a number Kin &amp; Craft may leave beside its note.
+        /// Without it the exchange is the first one. Raise it here only for a change an older Kin &amp; Craft cannot answer.
+        /// </summary>
+        public const string ContractCacheKey = "aetherkin.society.contract";
+        public const int NeededContract = 1;
+
         public const string SnapshotCacheKey = "aetherkin.society.snapshot";
         public const string ActorsCacheKey = "aetherkin.society.actors";
         public const string DemandCacheKey = "aetherkin.society.demand";
@@ -44,16 +50,20 @@ namespace Aetherkin
         const double SightingCooldownHours = 2.0;
         const double ExternalSimStartupGraceSec = 24.0;
         const double ExternalSimActiveTtlSec = 90.0;
+        const double SilenceSec = 300.0;
 
         readonly ICoreServerAPI sapi;
         readonly Dictionary<string, double> lastSightingHour = new(StringComparer.Ordinal);
         long tickListenerId;
         bool loggedFirstBusPublish;
         bool loggedFirstExternalDirective;
+        bool loggedSilence;
         double startedAtRealSec;
+        double quietSinceRealSec;
         double lastExternalDirectiveRealSec = -1.0;
 
-        static double NowRealSec() => Environment.TickCount64 / 1000.0;
+        /// <summary>Stands still while the game is paused, as the simulation does.</summary>
+        double NowRealSec() => sapi.World.ElapsedMilliseconds / 1000.0;
 
         public bool Active { get; private set; }
         public int ExternalDirectivesReceived { get; private set; }
@@ -73,22 +83,33 @@ namespace Aetherkin
                 return;
             }
 
-            if (!sapi.ModLoader.IsModEnabled(KinAndCraftModId))
+            // The note tells that Kin & Craft is there, and the number whether it is understood. A mod ID tells neither.
+            if (AetherkinSystem.SwitchedOff(sapi) == null)
             {
-                sapi.Logger.Notification("[aetherkin] Kin & Craft ({0}) not detected; running standalone.", KinAndCraftModId);
+                sapi.Logger.Notification("[aetherkin] Kin & Craft is not here; the creatures live on their own.");
+                return;
+            }
+
+            int contract = sapi.ObjectCache.TryGetValue(ContractCacheKey, out var said) && said is int number ? number : 1;
+            if (contract < NeededContract)
+            {
+                sapi.Logger.Warning(
+                    "[aetherkin] This Kin & Craft is too old for this Aetherkin (exchange {0}, needed {1}). Update Kin & Craft; until then the creatures live on their own.",
+                    contract, NeededContract
+                );
                 return;
             }
 
             Active = true;
-            startedAtRealSec = NowRealSec();
+            startedAtRealSec = quietSinceRealSec = NowRealSec();
             lastExternalDirectiveRealSec = -1.0;
             ExternalDirectivesReceived = 0;
             loggedFirstExternalDirective = false;
+            loggedSilence = false;
             sapi.Event.RegisterEventBusListener(OnExternalDirective, 0.5, DirectiveEventName);
             tickListenerId = sapi.Event.RegisterGameTickListener(OnMonitorTick, 4000);
             sapi.Logger.Notification(
-                "[aetherkin] Kin & Craft ({0}) detected — two-way Society Sim ecological behavior bridge active (prismwright trade + actor/directive bus).",
-                KinAndCraftModId
+                "[aetherkin] Kin & Craft is here (exchange {0}): creatures report to its simulation and follow it.", contract
             );
         }
 
@@ -140,6 +161,9 @@ namespace Aetherkin
             sapi.ObjectCache.Remove(DirectivesCacheKey);
         }
 
+        /// <summary>By the class Kin &amp; Craft gives its villagers. What stands before the dot is a mod ID, and changes.</summary>
+        static bool IsResident(Entity ent) => ent.Properties?.Class?.EndsWith(".Resident", StringComparison.Ordinal) == true;
+
         void OnMonitorTick(float dt)
         {
             if (!Active || sapi?.World?.LoadedEntities == null) return;
@@ -153,12 +177,11 @@ namespace Aetherkin
             {
                 var ent = kv.Value;
                 if (ent == null || !ent.Alive || ent.Code == null) continue;
-                string domain = ent.Code.Domain;
-                if (domain == KinAndCraftModId && ent.Code.Path.StartsWith("resident", StringComparison.Ordinal))
+                if (IsResident(ent))
                 {
                     residents.Add(ent);
                 }
-                else if (domain == "aetherkin")
+                else if (ent.Code.Domain == "aetherkin")
                 {
                     aetherkin.Add(ent);
                 }
@@ -178,12 +201,14 @@ namespace Aetherkin
             float hourOfDay = sapi.World.Calendar?.HourOfDay ?? 12f;
             double radiusSq = VillageSightRadius * VillageSightRadius;
             var sightings = new List<string>();
+            int waiting = 0;
 
             foreach (var creature in aetherkin)
             {
                 var growth = creature.GetBehavior<EntityBehaviorAetherGrowth>();
                 var eco = creature.GetBehavior<EntityBehaviorAetherEcology>();
                 string species = creature.Code.Path;
+                if (eco != null && !eco.TryGetActiveDirective(out _, out _)) waiting++;
                 float scale = growth?.CurrentScale ?? 1.0f;
                 bool isJuvenile = eco?.IsJuvenile ?? false;
 
@@ -301,6 +326,21 @@ namespace Aetherkin
             statusTree.SetInt("trackedActors", actors.Count);
             statusTree.SetInt("nearSettlements", sightings.Count);
             sapi.ObjectCache[BridgeStatusCacheKey] = statusTree;
+
+            // The simulation stands still while nobody plays, and has nothing to say to a creature that is still busy with its last directive.
+            if (ExternalSimActive || waiting == 0 || sapi.World.AllOnlinePlayers.Length == 0)
+            {
+                quietSinceRealSec = NowRealSec();
+                if (ExternalSimActive) loggedSilence = false;
+            }
+            else if (!loggedSilence && NowRealSec() - quietSinceRealSec > SilenceSec)
+            {
+                loggedSilence = true;
+                sapi.Logger.Warning(
+                    "[aetherkin] {0} creatures are loaded, but the simulation of Kin & Craft {1} for {2} minutes. They live on their own. If it stays so, Kin & Craft may be too old.",
+                    actors.Count, ExternalDirectivesReceived == 0 ? "has sent them nothing" : "has fallen silent", (int)(SilenceSec / 60)
+                );
+            }
 
             if (!loggedFirstBusPublish && actors.Count > 0)
             {

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
@@ -228,67 +229,88 @@ namespace Aetherkin
         }
     }
 
-    /// <summary>Cascading multi-segment spring chain (tails, antennae, wingtips, hanging lanterns).</summary>
+    /// <summary>
+    /// A tail, a serpent's body, a whisker. It follows the way its front end has gone: each link bends as sharply as the
+    /// link ahead of it did when it was at the same place. A quick turn at speed runs down the body as a shallow curve,
+    /// a slow tight one as a strong curl.
+    /// </summary>
     public sealed class ProceduralSpringChain
     {
         public readonly ProceduralBone[] Links;
-        public readonly float YawDragGain;
         public readonly float PitchDragGain;
         public readonly float SwayAmpDeg;
         public readonly float SwayFreqHz;
         public readonly float PhaseOffset;
+        readonly float[] lengths; // of each link, in blocks at scale 1
+        readonly float[] curve; // degrees of turn for each block of way, where each link is now
+        readonly float length, mostTurnDeg;
         // The wave's own clock. Effort changes how fast it runs, never where it is.
         double phase;
 
         public ProceduralSpringChain(
             ProceduralBone[] links,
-            float yawDragGain = 0.45f,
             float pitchDragGain = 0.25f,
             float swayAmpDeg = 4.5f,
             float swayFreqHz = 0.65f,
             float phaseOffset = 0f)
         {
             Links = links;
-            YawDragGain = yawDragGain;
             PitchDragGain = pitchDragGain;
             SwayAmpDeg = swayAmpDeg;
             SwayFreqHz = swayFreqHz;
             PhaseOffset = phaseOffset;
+            curve = new float[links.Length];
+            lengths = links.Select(LengthOf).ToArray();
+            length = Math.Max(0.1f, lengths.Sum());
+            // A serpent may come round to a horseshoe, never to a ring that runs into its own head
+            mostTurnDeg = links.Length >= 8 ? 150f : links.Length == 1 ? 45f : 75f;
         }
 
-        public void ContinueFrom(ProceduralSpringChain old) => phase = old.phase;
-
-        public void Update(float dt, float turnRateDegPerSec, float fwdAccel, float vertVel, float speedRatio, float aeroEffort = 0f, bool ventingDive = false)
+        static float LengthOf(ProceduralBone link)
         {
-            float parentLagY = 0f;
-            float parentLagZ = 0f;
-            bool longSerpent = Links.Length >= 8;
-            float maxYaw = longSerpent ? 28f : 38f;
-            float maxPitch = longSerpent ? 18f : 30f;
+            var e = link?.Pose?.ForElement;
+            if (e?.From == null || e.To == null) return 0.1f;
+            return Math.Max(0.1f, (float)Enumerable.Range(0, 3).Max(axis => Math.Abs(e.To[axis] - e.From[axis])) / 16f);
+        }
+
+        public void ContinueFrom(ProceduralSpringChain old)
+        {
+            phase = old.phase;
+            for (int i = 0; i < curve.Length; i++) curve[i] = old.curve[Math.Min(i, old.curve.Length - 1)];
+        }
+
+        public void Update(float dt, float turnRateDegPerSec, float speedBps, float scale, float fwdAccel, float vertVel, float speedRatio, float aeroEffort = 0f, bool ventingDive = false)
+        {
+            int count = Links.Length;
+            bool longSerpent = count >= 8;
             float phaseStep = longSerpent ? 0.58f : 0.85f;
             // Wingless Lung dragons visibly accelerate S-wave aero-swimming thrust under heavy climb/headwind load, and tuck sleek when venting!
             float waveFreqMult = ventingDive ? 0.55f : (1f + aeroEffort * (longSerpent ? 0.85f : 0.35f));
             float waveAmpMult = ventingDive ? 0.38f : (1f + aeroEffort * (longSerpent ? 0.90f : 0.25f));
+            if (!longSerpent && count > 2) waveAmpMult *= (float)Math.Sqrt(2.0 / count); // the same swing however many links share it
 
             phase = (phase + dt * SwayFreqHz * waveFreqMult * 2.0 * Math.PI) % (2.0 * Math.PI * 5.0); // five turns: the pitch wave runs at 0.8
 
-            for (int i = 0; i < Links.Length; i++)
+            // On the spot there is no way to follow. The tail then trails through the air as if at a slow walk.
+            float full = length * scale, trail = 0.6f + 0.3f * full;
+            float way = (float)Math.Pow(Math.Pow(Math.Abs(speedBps), 4) + Math.Pow(trail, 4), 0.25);
+            float ahead = -turnRateDegPerSec / way;
+            float pitch = GameMath.Clamp((-fwdAccel * PitchDragGain - vertVel * (longSerpent ? 10f : 18f)) * (longSerpent ? count : 2.6f), longSerpent ? -70f : -45f, longSerpent ? 70f : 45f) / count;
+
+            for (int i = 0; i < count; i++)
             {
-                var link = Links[i];
-                if (link == null) continue;
+                float link = lengths[i] * scale, here = curve[i];
+                curve[i] = here + (ahead - here) * (1f - (float)Math.Exp(-way * dt / link));
+                ahead = here;
+                if (Links[i] == null) continue;
 
                 float idxFactor = Math.Min(2.45f, 1f + i * (longSerpent ? 0.16f : 0.32f));
                 float wavePhase = (float)phase + PhaseOffset - i * phaseStep;
                 float swayY = (float)Math.Sin(wavePhase) * SwayAmpDeg * waveAmpMult * idxFactor * (1f + speedRatio * 0.35f);
                 float swayZ = (float)Math.Cos(wavePhase * 0.8f) * (SwayAmpDeg * 0.42f) * waveAmpMult * idxFactor;
 
-                // Chain lags behind body turnRate & acceleration, cascading progressively down each link.
-                float targetY = GameMath.Clamp(-turnRateDegPerSec * YawDragGain * idxFactor + parentLagY * 0.42f + swayY, -maxYaw, maxYaw);
-                float targetZ = GameMath.Clamp(-fwdAccel * PitchDragGain * idxFactor - vertVel * (longSerpent ? 10f : 18f) * idxFactor + parentLagZ * 0.32f + swayZ, -maxPitch, maxPitch);
-
-                link.Drive(0f, targetY, targetZ, dt);
-                parentLagY = link.TargetY.Value;
-                parentLagZ = link.TargetZ.Value;
+                float turn = mostTurnDeg * (float)Math.Tanh(curve[i] * full / mostTurnDeg) * lengths[i] / length;
+                Links[i].Drive(0f, turn + swayY, pitch + swayZ, dt);
             }
         }
     }
@@ -815,11 +837,6 @@ namespace Aetherkin
             {
                 new[] { "Tail1", "Tail2" },
             },
-            HeadChains = new[]
-            {
-                new[] { "AntlerL" },
-                new[] { "AntlerR" },
-            },
         };
 
         public static AetherRigProfile BorealDragon() => new()
@@ -841,11 +858,6 @@ namespace Aetherkin
             TailChains = new[]
             {
                 new[] { "Tail1", "Tail2", "Tail3", "Tail4" },
-            },
-            HeadChains = new[]
-            {
-                new[] { "AntlerL" },
-                new[] { "AntlerR" },
             },
         };
 
@@ -890,11 +902,6 @@ namespace Aetherkin
             TailChains = new[]
             {
                 new[] { "Tail1", "Tail2", "Tail3", "Tail4" },
-            },
-            HeadChains = new[]
-            {
-                new[] { "HornL" },
-                new[] { "HornR" },
             },
         };
 
@@ -944,8 +951,6 @@ namespace Aetherkin
             },
             HeadChains = new[]
             {
-                new[] { "HornL" },
-                new[] { "HornR" },
                 new[] { "BarbelL" },
                 new[] { "BarbelR" },
             },
@@ -971,11 +976,6 @@ namespace Aetherkin
             {
                 new[] { "Tail1", "Tail2" },
             },
-            HeadChains = new[]
-            {
-                new[] { "AntlerL" },
-                new[] { "AntlerR" },
-            },
         };
 
         public static AetherRigProfile Bogstalker() => new()
@@ -996,11 +996,6 @@ namespace Aetherkin
             TailChains = new[]
             {
                 new[] { "Tail1", "Tail2", "Tail3" },
-            },
-            HeadChains = new[]
-            {
-                new[] { "AntlerL" },
-                new[] { "AntlerR" },
             },
         };
 
@@ -1048,11 +1043,6 @@ namespace Aetherkin
             {
                 new[] { "Tail1", "Tail2", "Tail3", "Tail4" },
             },
-            HeadChains = new[]
-            {
-                new[] { "HornL" },
-                new[] { "HornR" },
-            },
         };
 
         public static AetherRigProfile BrambleKit() => new()
@@ -1075,11 +1065,6 @@ namespace Aetherkin
             {
                 new[] { "Tail1", "Tail2" },
             },
-            HeadChains = new[]
-            {
-                new[] { "AntlerL" },
-                new[] { "AntlerR" },
-            },
         };
 
         public static AetherRigProfile CanopyStag() => new()
@@ -1101,11 +1086,6 @@ namespace Aetherkin
             TailChains = new[]
             {
                 new[] { "Tail1", "Tail2", "Tail3", "Tail4" },
-            },
-            HeadChains = new[]
-            {
-                new[] { "HornL" },
-                new[] { "HornR" },
             },
         };
     }
@@ -1258,7 +1238,6 @@ namespace Aetherkin
                 {
                     tailChains.Add(new ProceduralSpringChain(
                         links,
-                        yawDragGain: longSerpent ? 0.18f : (profile.IsFlyer ? 0.32f : 0.42f),
                         pitchDragGain: longSerpent ? 0.12f : (profile.IsFlyer ? 0.22f : 0.28f),
                         swayAmpDeg: longSerpent ? 3.2f : (profile.IsFlyer ? 4.2f : 5.0f),
                         swayFreqHz: longSerpent ? 0.32f : (profile.IsFlyer ? 0.52f : 0.68f),
@@ -1274,7 +1253,6 @@ namespace Aetherkin
                 {
                     headChains.Add(new ProceduralSpringChain(
                         links,
-                        yawDragGain: 0.28f,
                         pitchDragGain: 0.22f,
                         swayAmpDeg: 5.5f,
                         swayFreqHz: 0.90f,
@@ -1606,16 +1584,17 @@ namespace Aetherkin
             float tetherStrain = GameMath.Clamp(entity.WatchedAttributes.GetFloat("aetherTetherStrain", 0f), 0f, 1f);
             float aeroEffort = Math.Max(GameMath.Clamp(entity.WatchedAttributes.GetFloat("aetherFlightEffort", 0f), 0f, 1f), tetherStrain);
             bool ventingDive = entity.WatchedAttributes.GetString("aetherFlightState", "") == "venting";
-            // Normalize fwdAccel into chain drag scale + add slip whip!
-            float chainTurnDrive = smoothedTurnRate - smoothedSlipDeg * 1.45f;
+            // Slip is an angle and no turn: a creature that slides sideways flies the same curve
+            float chainTurnDrive = smoothedTurnRate;
             float chainAccelDrive = smoothedFwdAccel * 0.22f;
+            float chainScale = Math.Max(0.2f, entity.WatchedAttributes.GetFloat("aetherScale", 1f));
             for (int i = 0; i < tailChains.Count; i++)
             {
-                tailChains[i].Update(clampedDt, chainTurnDrive, chainAccelDrive, smoothedVertVel, speedRatio, aeroEffort, ventingDive);
+                tailChains[i].Update(clampedDt, chainTurnDrive, smoothedSpeedBps, chainScale, chainAccelDrive, smoothedVertVel, speedRatio, aeroEffort, ventingDive);
             }
             for (int i = 0; i < headChains.Count; i++)
             {
-                headChains[i].Update(clampedDt, chainTurnDrive * 0.85f, chainAccelDrive, smoothedVertVel, speedRatio, aeroEffort * 0.4f, ventingDive);
+                headChains[i].Update(clampedDt, chainTurnDrive * 0.85f, smoothedSpeedBps, chainScale, chainAccelDrive, smoothedVertVel, speedRatio, aeroEffort * 0.4f, ventingDive);
             }
         }
 
@@ -1678,6 +1657,8 @@ namespace Aetherkin
         float ClipSpeed(string code, float authored, int frames)
         {
             float effort = GameMath.Clamp(entity.WatchedAttributes.GetFloat("aetherFlightEffort", 0.35f), 0f, 1f);
+            // A tall body takes longer to fall over
+            if (code == "die") return authored / (float)Math.Sqrt(Math.Max(0.25f, entity.WatchedAttributes.GetFloat("aetherScale", 1f)));
             if (!profile.IsFlyer) return code is "walk" or "run" ? StridesPerSecond(authored * 30f / frames) * frames / 30f : authored;
             return code switch
             {

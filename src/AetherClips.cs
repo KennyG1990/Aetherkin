@@ -262,21 +262,38 @@ namespace Aetherkin
             }
         }
 
+        float Share(in Part part) => part.Meta.BlendMode == EnumAnimationBlendMode.Add || sum == 0f ? part.Easing
+            : Math.Min(1f, part.Easing / Math.Max(part.Meta.WeightCapFactor, sum / part.Meta.Weight));
+
+        /// <summary>How much of the pose comes from this clip, 0 to 1.</summary>
+        public float ShareOf(string code)
+        {
+            float share = 0f;
+            for (int i = 0; i < count; i++) if (parts[i].Meta.Code == code) share += Share(parts[i]);
+            return share;
+        }
+
         public float DegX(ProceduralBone bone)
         {
             if (bone.Path == null) return bone.Pose.degX;
-            float x = 0f;
+            Read(bone.Pose, bone.Path, scratch);
+            return scratch.degX;
+        }
+
+        readonly ElementPose scratch = new();
+
+        /// <summary>The whole pose of one part: what the clips will make of it, and what the rig has added to it.</summary>
+        public void Read(ElementPose pose, int[] path, ElementPose into)
+        {
+            into.Clear();
+            into.degOffX = pose.degOffX; into.degOffY = pose.degOffY; into.degOffZ = pose.degOffZ;
             for (int i = 0; i < count; i++)
             {
-                ref var part = ref parts[i];
-                List<ElementPose> from = part.From, to = part.To;
-                int last = bone.Path.Length - 1;
-                for (int k = 0; k < last; k++) { from = from[bone.Path[k]].ChildElementPoses; to = to[bone.Path[k]].ChildElementPoses; }
-                float share = part.Meta.BlendMode == EnumAnimationBlendMode.Add || sum == 0f ? part.Easing
-                    : Math.Min(1f, part.Easing / Math.Max(part.Meta.WeightCapFactor, sum / part.Meta.Weight));
-                x += GameMath.Lerp(from[bone.Path[last]].degX, to[bone.Path[last]].degX, part.Between) * share;
+                List<ElementPose> from = parts[i].From, to = parts[i].To;
+                int last = path.Length - 1;
+                for (int k = 0; k < last; k++) { from = from[path[k]].ChildElementPoses; to = to[path[k]].ChildElementPoses; }
+                into.Add(from[path[last]], to[path[last]], parts[i].Between, Share(parts[i]));
             }
-            return x;
         }
     }
 }

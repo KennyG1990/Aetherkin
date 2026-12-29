@@ -131,6 +131,7 @@ namespace Aetherkin
         Vec3d autoTarget;
         double autoDesiredSpeedBps;
         double autoTargetExpireSec;
+        bool wasAutoSteering;
 
         // Live client/server telemetry readable at 0ms latency by AetherProceduralRig
         public float LiveSpeedBps { get; private set; }
@@ -657,9 +658,55 @@ namespace Aetherkin
             bool hasTarget = autoTarget != null && nowSec <= autoTargetExpireSec;
             if (!hasTarget)
             {
+                if (wasAutoSteering)
+                {
+                    wasAutoSteering = false;
+                    if (entity is EntityAgent agStop) agStop.Controls.WalkVector.Set(0.0, 0.0, 0.0);
+                    if (entity.AnimManager != null)
+                    {
+                        entity.AnimManager.StopAnimation("run");
+                        entity.AnimManager.StopAnimation("walk");
+                    }
+                }
                 // Observe native VS AI velocity smoothly (zero interference with EntityBehaviorTaskAI!)
                 ObserveNativeKinematics(prof, traction, dt);
                 return;
+            }
+            wasAutoSteering = true;
+
+            // P1-1: Never cancel active combat retaliation, fleeing, or water-escape AI! Yield cleanly to combat AI.
+            var emo = entity.GetBehavior<EntityBehaviorEmotionStates>();
+            bool inCombatOrFlee = (emo != null && emo.IsInEmotionState("aggressiveondamage"))
+                               || entity.WatchedAttributes.GetLong("aetherProvokedTarget", 0) != 0;
+            var taskAi = entity.GetBehavior<EntityBehaviorTaskAI>();
+            if (!inCombatOrFlee && taskAi?.TaskManager?.ActiveTasksBySlot != null)
+            {
+                var slots = taskAi.TaskManager.ActiveTasksBySlot;
+                for (int i = 0; i < slots.Length; i++)
+                {
+                    if (slots[i] is AiTaskMeleeAttack or AiTaskSeekEntity or AiTaskFleeEntity or AiTaskGetOutOfWater)
+                    {
+                        inCombatOrFlee = true;
+                        break;
+                    }
+                }
+            }
+            if (inCombatOrFlee)
+            {
+                wasAutoSteering = false;
+                ClearAutonomousTarget();
+                ObserveNativeKinematics(prof, traction, dt);
+                return;
+            }
+            // Only pause passive idle/wander tasks while our smooth Newtonian autonomous steering owns heading & WalkVector!
+            if (taskAi?.TaskManager?.ActiveTasksBySlot != null)
+            {
+                var slots = taskAi.TaskManager.ActiveTasksBySlot;
+                for (int i = 0; i < slots.Length; i++)
+                {
+                    if (slots[i] is AiTaskWander or AiTaskIdle or AiTaskLookAround)
+                        taskAi.TaskManager.StopTask(i);
+                }
             }
 
             // Smooth Newtonian steering toward Society Sim / bonded-follow goal (NO yaw teleport or motion overwrite!)
@@ -679,7 +726,10 @@ namespace Aetherkin
             double alpha = GameMath.Clamp((targetRate - yawVelRad) * 7.0, -maxYawAcc, maxYawAcc);
             yawVelRad = GameMath.Clamp(yawVelRad + alpha * dt, -maxRate, maxRate);
             physYaw = WrapAngle(physYaw + yawVelRad * dt);
-            entity.Pos.Yaw = (float)physYaw;
+            if (double.IsFinite(physYaw))
+            {
+                entity.Pos.Yaw = (float)physYaw;
+            }
 
             // Arrival deceleration ramp (starts slowing smoothly before target so creature plants to a stop cleanly!)
             double stopDist = (curSpd * curSpd) / Math.Max(1.0, 2.0 * prof.CoastDecelMps2 * Math.Max(0.3, traction));
@@ -722,6 +772,17 @@ namespace Aetherkin
             physVx = fwdX2 * vFwd2 + leftX2 * vLat2;
             physVz = fwdZ2 * vFwd2 + leftZ2 * vLat2;
 
+            // Feed exact velocity into VS ControlledPhysics WalkVector (so PModuleOnGround never eats velocity!)
+            if (entity is EntityAgent autoAg)
+            {
+                double walkSpeedMul = Math.Max(0.15, autoAg.GetWalkSpeedMultiplier(GroundDragFactor));
+                double eqFactor = GroundDragFactor / (1.0 - GroundDragFactor);
+                double wx = (physVx / VsTickRate) * eqFactor / walkSpeedMul;
+                double wz = (physVz / VsTickRate) * eqFactor / walkSpeedMul;
+                if (!double.IsFinite(wx)) wx = 0.0;
+                if (!double.IsFinite(wz)) wz = 0.0;
+                autoAg.Controls.WalkVector.Set(wx, 0.0, wz);
+            }
             if (double.IsFinite(physVx)) entity.Pos.Motion.X = physVx / VsTickRate;
             if (double.IsFinite(physVz)) entity.Pos.Motion.Z = physVz / VsTickRate;
             if (entity.CollidedHorizontally && entity.OnGround && vFwd2 > 0.4)
@@ -730,12 +791,49 @@ namespace Aetherkin
             }
 
             double newSpd2 = Math.Sqrt(physVx * physVx + physVz * physVz);
+            // Drive real server walk/run clips so autonomous Society Sim & bonded creatures visibly trot/sprint!
+            if (entity.AnimManager != null)
+            {
+                bool shouldRun = newSpd2 > prof.WalkSpeedBps * 1.05;
+                bool shouldWalk = newSpd2 > 0.35 && !shouldRun;
+                if (shouldRun)
+                {
+                    if (!entity.AnimManager.IsAnimationActive("run"))
+                    {
+                        entity.AnimManager.StopAnimation("walk");
+                        entity.AnimManager.StopAnimation("idle");
+                        entity.AnimManager.StartAnimation("run");
+                    }
+                }
+                else if (shouldWalk)
+                {
+                    if (!entity.AnimManager.IsAnimationActive("walk"))
+                    {
+                        entity.AnimManager.StopAnimation("run");
+                        entity.AnimManager.StopAnimation("idle");
+                        entity.AnimManager.StartAnimation("walk");
+                    }
+                }
+                else
+                {
+                    if (entity.AnimManager.IsAnimationActive("run")) entity.AnimManager.StopAnimation("run");
+                    if (entity.AnimManager.IsAnimationActive("walk")) entity.AnimManager.StopAnimation("walk");
+                }
+            }
+
             double totalLat = latDec + vFwd2 * yawVelRad;
             double slipDeg2 = newSpd2 > 0.45 ? Math.Atan2(vLat2, Math.Abs(vFwd2) + 0.25) * (180.0 / Math.PI) : 0.0;
             UpdateTelemetry(newSpd2, accel, totalLat, yawVelRad * (180.0 / Math.PI), slipDeg2, traction, braking, dt);
 
             if (dist <= 2.0 && newSpd2 < 0.15)
             {
+                wasAutoSteering = false;
+                if (entity is EntityAgent agDone) agDone.Controls.WalkVector.Set(0.0, 0.0, 0.0);
+                if (entity.AnimManager != null)
+                {
+                    entity.AnimManager.StopAnimation("run");
+                    entity.AnimManager.StopAnimation("walk");
+                }
                 ClearAutonomousTarget();
             }
         }

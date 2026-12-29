@@ -20,6 +20,7 @@ namespace Aetherkin
         public const string AttrMassKg = "aetherMassKg";
         public const string AttrAtlasMassKg = "atlasMassKg";
 
+        static readonly object ApiSync = new();
         static object cachedApi;
         static Type cachedApiType;
         static MethodInfo miAboard;
@@ -31,32 +32,38 @@ namespace Aetherkin
 
         public static void ClearCache()
         {
-            cachedApi = null;
-            cachedApiType = null;
-            miAboard = null;
-            miIsOnRope = null;
-            piBodyLinearVelocity = null;
-            piBodyAirDensity = null;
-            piBodyOutsideCelsius = null;
-            piBodyWind = null;
+            lock (ApiSync)
+            {
+                cachedApi = null;
+                cachedApiType = null;
+                miAboard = null;
+                miIsOnRope = null;
+                piBodyLinearVelocity = null;
+                piBodyAirDensity = null;
+                piBodyOutsideCelsius = null;
+                piBodyWind = null;
+            }
         }
 
         static object ResolveApi(ICoreAPI api)
         {
             if (api?.ObjectCache == null) return null;
             if (!api.ObjectCache.TryGetValue(AtlasApiCacheKey, out var obj) || obj == null) return null;
-            if (!ReferenceEquals(obj, cachedApi))
+            lock (ApiSync)
             {
-                cachedApi = obj;
-                cachedApiType = obj.GetType();
-                miAboard = cachedApiType.GetMethod("Aboard", new[] { typeof(Entity) });
-                miIsOnRope = cachedApiType.GetMethod("IsOnRope", new[] { typeof(long) });
-                piBodyLinearVelocity = null;
-                piBodyAirDensity = null;
-                piBodyOutsideCelsius = null;
-                piBodyWind = null;
+                if (!ReferenceEquals(obj, cachedApi))
+                {
+                    cachedApi = obj;
+                    cachedApiType = obj.GetType();
+                    miAboard = cachedApiType.GetMethod("Aboard", new[] { typeof(Entity) });
+                    miIsOnRope = cachedApiType.GetMethod("IsOnRope", new[] { typeof(long) });
+                    piBodyLinearVelocity = null;
+                    piBodyAirDensity = null;
+                    piBodyOutsideCelsius = null;
+                    piBodyWind = null;
+                }
+                return cachedApi;
             }
-            return cachedApi;
         }
 
         public static bool IsInstalled(ICoreAPI api) => ResolveApi(api) != null;
@@ -64,12 +71,18 @@ namespace Aetherkin
         /// <summary>True when this creature is currently tethered/hanging on an Atlas Core / RopeWerks rope.</summary>
         public static bool IsOnAtlasRope(Entity entity)
         {
-            if (entity == null) return false;
-            var atlas = ResolveApi(entity.Api);
-            if (atlas == null || miIsOnRope == null) return false;
+            if (entity == null || entity.Api?.Side != EnumAppSide.Server) return false;
+            MethodInfo fn;
+            object atlas;
+            lock (ApiSync)
+            {
+                atlas = ResolveApi(entity.Api);
+                fn = miIsOnRope;
+            }
+            if (atlas == null || fn == null) return false;
             try
             {
-                return miIsOnRope.Invoke(atlas, new object[] { entity.EntityId }) is bool b && b;
+                return fn.Invoke(atlas, new object[] { entity.EntityId }) is bool b && b;
             }
             catch
             {
@@ -88,12 +101,18 @@ namespace Aetherkin
             shipWind = null;
             if (entity == null || entity.Api?.Side != EnumAppSide.Server) return false;
 
-            var atlas = ResolveApi(entity.Api);
-            if (atlas == null || miAboard == null) return false;
+            MethodInfo fn;
+            object atlas;
+            lock (ApiSync)
+            {
+                atlas = ResolveApi(entity.Api);
+                fn = miAboard;
+            }
+            if (atlas == null || fn == null) return false;
 
             try
             {
-                object body = miAboard.Invoke(atlas, new object[] { entity });
+                object body = fn.Invoke(atlas, new object[] { entity });
                 if (body == null) return false;
 
                 var bt = body.GetType();

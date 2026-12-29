@@ -121,6 +121,12 @@ namespace Aetherkin
         public static bool Apply(Shape shape, string species, int tier, float scale)
         {
             if (shape?.Elements == null || tier <= 0) return false;
+            // Clone animations before mutating keyframes so the shared base asset cache is never polluted.
+            if (shape.Animations != null)
+            {
+                shape.Animations = shape.CloneAnimations();
+            }
+
             bool changed = species switch
             {
                 "sovereignwyrm" => MorphSovereignWyrm(shape, tier),
@@ -139,12 +145,31 @@ namespace Aetherkin
 
             if (changed)
             {
+                // Critical: clear stale JointId & inverseModelTransform copied from donor elements (e.g. Seg8/LegFL)
+                // and moved elements (TailPlume), plus reset JointsById/AnimationsByCrc32 to fresh non-null dicts
+                // so VS's AnimationManager.LoadAnimator -> Shape.CollectAndResolveReferences / InitForAnimations
+                // rebuilds clean bone matrices & inverse bind poses for every grown Elder segment & leg!
+                shape.JointsById = new Dictionary<int, AnimationJoint>();
+                shape.AnimationsByCrc32 = new Dictionary<uint, Animation>();
                 for (int i = 0; i < shape.Elements.Length; i++)
                 {
+                    ResetRigCachesRecursive(shape.Elements[i]);
                     shape.Elements[i].ResolveReferences();
                 }
             }
             return changed;
+        }
+
+        static void ResetRigCachesRecursive(ShapeElement el)
+        {
+            if (el == null) return;
+            el.JointId = 0;
+            el.inverseModelTransform = null;
+            if (el.Children == null) return;
+            for (int i = 0; i < el.Children.Length; i++)
+            {
+                ResetRigCachesRecursive(el.Children[i]);
+            }
         }
 
         // ------------------------------------------------------------------

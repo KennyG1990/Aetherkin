@@ -156,7 +156,7 @@ namespace Aetherkin.Motion
                     {
                         // the first and the last frame belong to the landing and the lifting
                         if (++f.Since > 2) { f.Held += Dt; f.Slip += f.Last; }
-                        f.Last = Math.Abs(at.X - f.At.X - speed * Dt);
+                        f.Last = Math.Sqrt((at.X - f.At.X - speed * Dt) * (at.X - f.At.X - speed * Dt) + (at.Z - f.At.Z) * (at.Z - f.At.Z));
                     }
                     f.At = at;
                 }

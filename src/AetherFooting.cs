@@ -12,7 +12,7 @@ namespace Aetherkin
     public sealed class AetherFooting
     {
         const int Points = 11, Middle = Points / 2;
-        const double Steepest = 0.9, Follow = 9, Ease = 18, Shortest = 0.7;
+        const double Steepest = 0.9, Follow = 9, Ease = 18, Shortest = 0.7, End = 0.2;
 
         readonly Entity entity;
         readonly double half, clearance, ahead;
@@ -60,7 +60,7 @@ namespace Aetherkin
             else
             {
                 airTime += dt;
-                if (rising > 1.5) jumped = true;
+                if (rising > 5) jumped = true; // the game lifts a creature over a step at 4.2 blocks a second, and a jump starts at 8.2
             }
 
             cooldown -= dt;
@@ -119,10 +119,15 @@ namespace Aetherkin
                 }
             }
 
-            double sum = 0, along = 0, squares = 0;
-            for (int i = 0; i < Points; i++) { double s = (i - Middle) * apart; sum += heights[i]; along += s * heights[i]; squares += s * s; }
+            // The ends count most: that is where the feet are
+            double weights = 0, sum = 0, along = 0, squares = 0;
+            for (int i = 0; i < Points; i++)
+            {
+                double s = (i - Middle) * apart, weight = End + Math.Abs(i - Middle) / (double)Middle;
+                weights += weight; sum += weight * heights[i]; along += weight * s * heights[i]; squares += weight * s * s;
+            }
             goalGrade = Math.Clamp(along / squares, -Steepest, Steepest);
-            goal = sum / Points;
+            goal = sum / weights;
             double over = 0;
             for (int i = 0; i < Points - 1; i++) over = Math.Max(over, Math.Max(heights[i], heights[i + 1]) - goal - goalGrade * (i + 0.5 - Middle) * apart); // the edge of a step is between two points
             goal += Math.Max(0, over - clearance);

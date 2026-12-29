@@ -135,9 +135,9 @@ A reusable rig, without Harmony, that adds motion on top of each creature's clip
 
 **Feet that stand (`src/AetherGait.cs`):** a foot stays where it was put down until its turn comes, then lifts, swings and lands where the body will be. Hip, knee and ankle are worked out from that in every frame. How long a foot stands, and when a walk becomes a trot and a gallop, follows from speed, gravity and the length of the leg. A sitting creature rests on its belly or rump, and tails bend up before they go into the ground.
 
-On a stair a foot can still dip into the edge of a step for a moment.
+Before a step a foot goes up first and forward then, and it comes down behind an edge. A creature that turns on the spot steps round with two feet at a time. Still open: on a full stair a foot can dip into the edge of a step for a moment, and small creatures that run over steps move their legs too hurriedly.
 
-`tools/motion` plays the clips of every species on the game's own animator, without starting the game. It starts, stops, hits, grows and kills each creature, on even and uneven frames, and fails when a bone jumps or when a wing, leg, neck or tail comes off the body. It also measures how far feet slide and how dead bodies lie on the ground:
+`tools/motion` plays the clips of every species on the game's own animator, without starting the game. It starts, stops, hits, grows and kills each creature, on even and uneven frames, and fails when a bone jumps or when a wing, leg, neck or tail comes off the body. It also walks each land creature over stairs, a hill, half blocks and along an edge, and turns it on the spot, and measures how far feet slide, how often they are in the ground, how fast a leg turns, how much the body tips and jolts, and how dead bodies lie on the ground:
 
 ```powershell
 dotnet build tools/motion -c Release

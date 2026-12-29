@@ -83,8 +83,9 @@ All thirty-three creatures (16 Stage I juveniles, 16 Stage II adults, plus the c
 
 - **Localized Creature Weather-Forcing & Zero-DLL Weather Bus (`src/AetherWeather.cs`):** Elemental & apex Aetherkin physically reshape local microclimates — **Boreal Dragons** drive freezing `-24.0°C` alpine **blizzards**, **Pyroclast Wyverns** radiate searing `+22.0°C` volcanic **heatwaves** (`+1.8 b/s` updraft, `0.62` ash haze), **Sirocco Drakes** spin dry `+17.5°C` badlands **sandstorms** with `+1.3 b/s` thermal updrafts, **Tempest Leviathans** sweep `-4.5°C` coastal **monsoon squalls** (`11.0 b/s` wind, `+1.2 b/s` updraft, `0.88` rain, `0.22` lightning), **Bogstalkers** blanket wetlands in dense `0.86`-fog **peat bog-mists** (`-2.5°C`), **Sovereign Wyrms** amplify **thunderstorms**, and **Kiln Drakes** radiate dry `+19.0°C` **heatwaves**. Weather zones feed directly into `AetherAtmosphere.SampleAt` (densifying cold air for stronger lift & adding real swirling crosswinds), safely affect unshielded player body temperature (mitigated by Boreal/Glacier/Pyroclast/Canopy/Tempest/Bogveil/Sirocco/Ursine hunter armor), and publish zero-DLL snapshots on `ObjectCache["aetherkin.weather.influences"]`, `aetherkin.weather.sample`, and per-entity `aetherWeather*` attributes. See [`docs/specs/WEATHER_INFLUENCE_API.md`](docs/specs/WEATHER_INFLUENCE_API.md).
 - **Atlas Core Physics-Respecting Flight (`src/AetherAtmosphere.cs` + `src/AetherAtlasBridge.cs`):** Every flying creature earns its lift under real gravity ($g = 9.81\text{ m/s}^2$), altitude-thinning air (`25 m/block` lapse), wind & true airspeed (`StiffWind = 15.0 b/s`), real rider & armor payload mass, and **Atlas Core's** top-of-world warm thermal inversion ceiling (`y > MapSizeY - 56`) — with zero player magic and an optional zero-DLL bridge to `atlasphysics` for moving airship decks and real biological hull mass:
-  - **Class I — Aerodynamic Winged Flyers** (*Pyroclast Wyvern, Canopy Stag-Drake, Tempest Leviathan, Boreal Dragon, Sirocco Drake, Prism Wyvern, Glacier Strigid, Galewing Manta, Lumenmoth*): real wing area, aspect-ratio glide vs. stall speed, powered flapping stamina, orographic mountain ridge updrafts, storm crosswind buffeting, and **Fang & Forge** wing-shred gravity drops.
+  - **Class I — Aerodynamic Winged Flyers** (*Pyroclast Wyvern, Canopy Stag-Drake, Tempest Leviathan, Boreal Dragon, Sirocco Drake, Prism Wyvern, Glacier Strigid, Galewing Manta, Lumenmoth*): wing area, aspect-ratio glide vs. stall speed, powered flapping stamina, orographic mountain ridge updrafts, storm crosswind buffeting, and **Fang & Forge** wing-shred gravity drops.
   - **Class II — Wingless Sky Dragons** (*Cloudling → Aurelung → Sovereign Wyrm*): **Archimedes-Assisted Serpentine Aero-Swimming** via hollow quartz-lattice bones, segmented internal **Zephyr Swim-Bladders** (symbiotic $\text{H}_2$ offsetting `82%–92%` of dry weight), *Chrysopelea* flattened lifting-body ribs & **Storm-Crest Fin** S-wave thrust, cold alpine air advantage, venting dives, and bladder-vent grounding.
+  - **Known gap:** the wing areas and gas volumes in the calculation are larger than those of the models. The models or the weights have to change to match.
 - **6-Mood Social Vocalizations & Kin Call-and-Response (`src/AetherVocalizer.cs`):** All 16 creature families express distinct species-authentic voices across **6 moods** (`angry`, `sad`, `happy`, `mating` courtship duets, `random` ambient chatter, and kin `contact` calls), with nearby same-family creatures answering back organically within `28` blocks and dynamic pitch scaling from bright juvenile chirps to deep colossal Elder rumbles.
 - **Dynamic Sizes & Procedural Elder Morphology (`src/AetherGrowth.cs` + `src/AetherElderMorphology.cs`):** Every creature rolls a distinct genetic size and grows over time and feedings. Great Draconids (`Sovereign Wyrm`, `Pyroclast Wyvern`, `Canopy Stag-Drake`, `Tempest Leviathan`, `Boreal Dragon`, `Sirocco Drake`, `Aurelung`, `Prism Wyvern`, `Kiln Drake`), `Bogstalker`, and `Mossback` exhibit **Indeterminate Resonant Growth** AND **live procedural 3D morphology mutations** via VS `1.22` per-entity `OnTesselation` (zero Harmony) — growing extra articulated spine segments (`10 → 16`), sprouting extra leg pairs (`4 → 6 → 8 → 12` legs on ancient Sovereign Wyrms, `6` pillar legs on Elder Kiln Drakes & Mossbacks), branching frost-crystal, obsidian anvil-horn, royal amber antler, sea-crown, reed-antler & dragon antler crowns, hydrofoil & volcanic wing-spurs, triple-flail molten mace tails & triple-vane rudder flukes, double marsh-lantern throat sacs, solar dorsal sail-crests, saddle-clear magma chimneys, and living shell groves. See [`docs/specs/ELDER_MORPHOLOGY.md`](docs/specs/ELDER_MORPHOLOGY.md).
 - **Diet-Aware Hand-Feeding, Bonding & Live Ascension (`src/AetherEcology.cs`):**
@@ -123,13 +124,23 @@ Read the full integration specification on the **[Society Integration Wiki Page]
 
 ## Procedural Animation (`src/AetherProceduralRig.cs`)
 
-Zero-Harmony, reusable `IHeadController` rig driving Vintage Story's per-bone `ElementPose.degOffX/Y/Z` every client render frame across all 33 species:
+A reusable rig, without Harmony, that adds motion on top of each creature's clips every rendered frame, for all 33 species:
 
-1. **Context-Aware Flow Bridges:** `Run → PlantStop → Idle`, `Sit → StandUp → Walk`, `Fly → AirbrakeFlare → Hover`, plus `walk ↔ run` stride phase-syncing.
-2. **Per-Bone Pose Inertialization:** Critically damped residual springs eliminate transition pops across every driven bone.
-3. **Velocity-Driven Spine, Banking & Gaze:** Quadrupeds curve into turns and smoothly track approaching players; flyers bank inward up to `36°`, pitch with climb/dive, turn their heads into maneuvers, and flex multi-segment wings dynamically.
-4. **Cascading 2nd-Order Spring Chains:** Organic lag on 5-link Aurelung serpentine tails, Chronofox twin tails, golden dragon whiskers, Lumenmoth & Silkgrub antennae, coral ear-frills, and the Manta's hanging brass pendulum lantern.
-5. **Terrain-Slope Alignment:** Fore/aft ground height sampling pitches quadrupeds smoothly uphill and downhill.
+1. **Smooth clips:** the shape files hold a few drawn poses. The mod puts curves through them when a shape loads, so a leg or wing slows down before it turns round.
+2. **No jumps between clips:** every fade starts gently, a new gait takes over the stride of the one before it, and a creature that grows a new shape goes on moving as it was.
+3. **Pace from the body:** steps per second follow from leg length and speed, as measured on real animals. Short legs run quickly and long legs swing slowly.
+4. **Movement from physics:** creatures brace when they stop, push off when they start, lean into turns, look ahead, flare to brake in the air and beat their wings harder when the air asks for more.
+5. **Trailing parts:** tails, whiskers, antennae, ears and lanterns follow on springs.
+6. **Slopes:** the body tilts with the ground.
+
+The feet are not pinned to the ground yet, so they can still slide a little.
+
+`tools/motion` plays the clips of every species on the game's own animator, without starting the game. It starts, stops, hits, grows and kills each creature, on even and uneven frames, and fails when a bone jumps:
+
+```powershell
+dotnet build tools/motion -c Release
+dotnet tools/motion/bin/Release/net10.0/Motion.dll .
+```
 
 ---
 

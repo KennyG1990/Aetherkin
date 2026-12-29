@@ -72,7 +72,7 @@
         "animation": "hurt",
         "animationSpeed": 2.0,
         "weight": 10,
-        "blendMode": "AddAverage"
+        "blendMode": "Add"
       },
       {
         "code": "die",
@@ -131,6 +131,11 @@
         "code": "health",
         "currenthealth": 18,
         "maxhealth": 18
+      },
+      {
+        "code": "deaddecay",
+        "hoursToDecay": 96,
+        "decayedBlock": "game:carcass-small"
       },
       {
         "code": "floatupwhenstuck",

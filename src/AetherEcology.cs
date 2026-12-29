@@ -301,6 +301,14 @@ namespace Aetherkin
         void SteerGroundToward(Vec3d target, double speed)
         {
             if (target == null || entity.Properties.Habitat == EnumHabitat.Air) return;
+            var loco = entity.GetBehavior<EntityBehaviorAetherLocomotion>();
+            if (loco != null)
+            {
+                // Convert legacy per-tick motion target (~0.035..0.062) to blocks/sec and let Newtonian locomotion
+                // integrate real turn inertia, acceleration ramps, traction, and smooth PlantStop arrival!
+                loco.SetAutonomousTarget(target, speed * 60.0, holdSeconds: 2.6);
+                return;
+            }
             double dx = target.X - entity.Pos.X;
             double dz = target.Z - entity.Pos.Z;
             double horiz = Math.Sqrt(dx * dx + dz * dz);
@@ -310,7 +318,7 @@ namespace Aetherkin
             entity.Pos.Motion.Z = (dz / horiz) * speed;
             if (entity.CollidedHorizontally && entity.OnGround)
             {
-                entity.Pos.Motion.Y = 0.24; // Hop up 1-block ledges smoothly when following!
+                entity.Pos.Motion.Y = 0.24;
             }
         }
 

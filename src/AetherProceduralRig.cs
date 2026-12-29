@@ -401,7 +401,7 @@ namespace Aetherkin
             CollarBone = null,
             TailChains = new[]
             {
-                new[] { "Seg1", "Seg2", "Seg3", "Seg4", "Seg5", "Seg6", "Seg7", "Seg8", "Seg9", "Seg10", "TailPlume" },
+                new[] { "Seg1", "Seg2", "Seg3", "Seg4", "Seg5", "Seg6", "Seg7", "Seg8", "Seg9", "Seg10", "ElderSeg1", "ElderSeg2", "ElderSeg3", "ElderSeg4", "ElderSeg5", "ElderSeg6", "TailPlume" },
             },
             HeadChains = new[]
             {
@@ -426,7 +426,7 @@ namespace Aetherkin
             CollarBone = null,
             TailChains = new[]
             {
-                new[] { "TailSeg1", "TailSeg2", "TailSeg3", "TailSeg4", "TailPlume" },
+                new[] { "TailSeg1", "TailSeg2", "TailSeg3", "TailSeg4", "ElderSeg1", "ElderSeg2", "ElderSeg3", "ElderSeg4", "ElderSeg5", "TailPlume" },
             },
             HeadChains = new[]
             {

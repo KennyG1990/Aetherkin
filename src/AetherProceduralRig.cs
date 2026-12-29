@@ -101,6 +101,7 @@ namespace Aetherkin
         float clipVelX, clipVelY, clipVelZ;
         float goalNowX, goalNowY, goalNowZ;
         float pushZ;
+        float stroke, strokeSpeed;
         bool hasClipSample;
         float resumed = -1f;
         float poseTime;
@@ -181,6 +182,8 @@ namespace Aetherkin
             InertialZ.Step(0f, inertialFreqHz, 1.0f, dt);
 
             float outX = GameMath.Clamp(TargetX.Value + InertialX.Value + strokeX, -78f, 78f);
+            strokeSpeed = strokeX == 0f && stroke == 0f ? 0f : (strokeX - stroke) / Math.Max(dt, 0.001f);
+            stroke = strokeX;
             float outY = GameMath.Clamp(TargetY.Value + InertialY.Value, -78f, 78f);
             float outZ = GameMath.Clamp(TargetZ.Value + InertialZ.Value, -78f, 78f);
 
@@ -211,6 +214,18 @@ namespace Aetherkin
             lastOutX = outX;
             lastOutY = outY;
             lastOutZ = outZ;
+        }
+
+        /// <summary>The stroke ends here: what is left of it swings out instead of breaking off.</summary>
+        public void EndStroke() { InertialX.AddOffset(stroke, strokeSpeed); stroke = strokeSpeed = 0f; }
+
+        /// <summary>Puts the bone at exactly this turn. If the springs take over again, they go on from here.</summary>
+        public void Put(float x, float y, float z)
+        {
+            Pose.degOffX = lastOutX = x; Pose.degOffY = lastOutY = y; Pose.degOffZ = lastOutZ = z;
+            TargetX = new SpringFloat { Value = x }; TargetY = new SpringFloat { Value = y }; TargetZ = new SpringFloat { Value = z };
+            goalNowX = x; goalNowY = y; goalNowZ = z;
+            InertialX = InertialY = InertialZ = default;
         }
 
         /// <summary>A push that swings the bone out to nearly this angle and back.</summary>
@@ -1176,7 +1191,11 @@ namespace Aetherkin
         SpringFloat landingSpring;
         SpringFloat strokeGain;
         readonly ComingPose coming = new();
+        readonly System.Func<string, float> shareOfClip;
         readonly float legLength;
+        readonly AetherGait gait;
+        float sinceDrawn = 1f;
+        bool dying;
         float[] blendShares = Array.Empty<float>();
         bool blendStarted;
         bool resuming, resumed;
@@ -1266,11 +1285,22 @@ namespace Aetherkin
             {
                 DiscoverSkeletonBones(ab.RootPoses, hasLegAncestor: false);
                 legLength = LegLength(ab.RootPoses);
+                if (!profile.IsFlyer)
+                {
+                    shareOfClip = coming.ShareOf;
+                    gait = new AetherGait(entity, ab, pose =>
+                    {
+                        var bone = allBones.Find(b => ReferenceEquals(b.Pose, pose));
+                        if (bone == null) allBones.Add(bone = new ProceduralBone(pose.ForElement.Name, pose));
+                        bone.Path ??= ComingPose.PathTo(pose, ab.RootPoses);
+                        return bone;
+                    }, previous?.gait);
+                }
             }
 
             CurrentState = profile.IsFlyer ? AetherFlowState.Hover : AetherFlowState.Idle;
             PreviousState = CurrentState;
-            if (previous != null) ContinueFrom(previous);
+            if (previous != null) { sinceDrawn = previous.sinceDrawn; dying = previous.dying; ContinueFrom(previous); }
         }
 
         /// <summary>A creature that grows gets a new shape and a new rig. It goes on moving as it was.</summary>
@@ -1450,10 +1480,13 @@ namespace Aetherkin
             if (!entity.Alive)
             {
                 // The death clip has the body to itself, once it has faded in
+                if (!dying) gait?.LetGo();
+                dying = true;
                 SyncAnimatorToPhysics(clampedDt);
-                for (int i = 0; i < allBones.Count; i++) allBones[i].Drive(0f, 0f, 0f, clampedDt, inertialFreqHz);
+                for (int i = 0; i < allBones.Count; i++) { allBones[i].EndStroke(); allBones[i].Drive(0f, 0f, 0f, clampedDt, inertialFreqHz); }
                 return;
             }
+            dying = false;
             elapsed += clampedDt;
             stateTimer += clampedDt;
             FramesDriven++;
@@ -1535,6 +1568,7 @@ namespace Aetherkin
             }
 
             // The engine poses only creatures that are drawn. The rest keep their pose, and only their speeds are followed.
+            sinceDrawn += dt;
             if (!entity.IsRendered && !entity.IsShadowRendered) return;
 
             // 2. After a break in the clips, what is left of the step fades
@@ -1596,6 +1630,14 @@ namespace Aetherkin
             {
                 headChains[i].Update(clampedDt, chainTurnDrive * 0.85f, smoothedSpeedBps, chainScale, chainAccelDrive, smoothedVertVel, speedRatio, aeroEffort * 0.4f, ventingDive);
             }
+
+            // 8. The body has its place: now the legs, from where the feet stand
+            if (gait is { Legs: > 0 })
+            {
+                coming.Look(animManager.Animator, animManager.ActiveAnimationsByAnimCode, frameTime);
+                gait.Step(frameTime, sinceDrawn, coming, StridesPerSecond(1f), smoothedTurnRate, StrideOfClip(), shareOfClip);
+            }
+            sinceDrawn = 0f;
         }
 
         void SyncAnimatorToPhysics(float dt)
@@ -1680,6 +1722,14 @@ namespace Aetherkin
                 if (before != null && other.Running && other.Animation.Code == before)
                     return other.CurrentFrame / other.Animation.QuantityFrames * clip.Animation.QuantityFrames;
             return 0f;
+        }
+
+        /// <summary>How far the walk or run clip is in its stride, 0 to 1. Below 0 when neither plays.</summary>
+        float StrideOfClip()
+        {
+            foreach (var clip in animManager.Animator.Animations)
+                if (clip.Active && clip.Animation.Code is "walk" or "run") return clip.CurrentFrame / clip.Animation.QuantityFrames % 1f;
+            return -1f;
         }
 
         /// <summary>
@@ -1912,7 +1962,7 @@ namespace Aetherkin
                 wingR[i]?.Drive(-wingFlare + breath * 1.4f, 0f, 0f, dt, inertialFreqHz);
 
             // Layer 4: Procedural Leg Articulation (Braking Brace, Launch Push, Skid Lean, Pivot-Step, Landing Suspension, Slope Adaptation!)
-            DriveProceduralLegs(dt, bodyRoll, landingDeg);
+            if (gait is not { Legs: > 0 }) DriveProceduralLegs(dt, bodyRoll, landingDeg);
         }
 
         void DriveProceduralLegs(float dt, float bodyRoll, float landingDeg)

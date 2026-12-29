@@ -4722,9 +4722,9 @@
               "rotationZ": 0.0
             },
             "LegFL": {
-              "rotationX": -15.0,
+              "rotationX": -20.0,
               "rotationY": 0.0,
-              "rotationZ": 30.0
+              "rotationZ": 50.0
             },
             "TalonFL": {
               "rotationX": 1.0,

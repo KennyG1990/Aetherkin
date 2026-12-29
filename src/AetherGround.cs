@@ -42,6 +42,31 @@ namespace Aetherkin
         }
 
         /// <summary>
+        /// What a foot stands on: the highest top right under it, at most at this height, so that it finds each tread of a stair.
+        /// It goes through water. NaN when there is nothing in reach, or when it is inside a wall.
+        /// </summary>
+        public static double Foothold(IBlockAccessor blocks, double x, double y, double z, int reach, int dimension = 0, BlockPos pos = null)
+        {
+            pos ??= new BlockPos(dimension);
+            pos.Set((int)Math.Floor(x), (int)Math.Floor(y), (int)Math.Floor(z));
+            pos.dimension = dimension;
+            double fx = x - pos.X, fz = z - pos.Z;
+            for (int i = 0; i <= reach && pos.Y > 0; i++, pos.Y--)
+            {
+                var block = blocks.GetBlock(pos, BlockLayersAccess.Solid);
+                if (block == null || block.Id == 0) continue;
+                var boxes = block.GetCollisionBoxes(blocks, pos);
+                if (boxes == null) continue;
+                double top = double.NaN;
+                foreach (var b in boxes)
+                    if (fx >= b.X1 && fx <= b.X2 && fz >= b.Z1 && fz <= b.Z2 && !(b.Y2 <= top)) top = b.Y2;
+                if (double.IsNaN(top)) continue;
+                return pos.Y + top <= y + 0.01 ? pos.Y + top : double.NaN;
+            }
+            return double.NaN;
+        }
+
+        /// <summary>
         /// What a flyer keeps its distance from: the surface here and where it will be in the next three seconds, or the
         /// floor under it when it is below a roof, in a cave or under the trees.
         /// </summary>

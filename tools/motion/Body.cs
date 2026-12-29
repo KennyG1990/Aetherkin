@@ -19,11 +19,11 @@ namespace Aetherkin.Motion
         const float Dt = 1f / 60f;
 
         /// <summary>A foot closer to the ground than this carries weight.</summary>
-        const double Touching = 0.05;
+        const double Touching = 0.006, Standing = 0.0015;
 
         sealed class Part { public string Name, Limb; public ElementPose Pose, On, Parent; public bool Rests; }
 
-        sealed class Foot { public double Down, Slip, Low = 9, High = -9; public Vec3d At; public string Tip; }
+        sealed class Foot { public double Down, Held, Slip, Last, Since, Low = 9, High = -9; public Vec3d At; public Part Sole; }
 
         readonly List<Part> parts = new();
         readonly Dictionary<string, Foot> feet = new();
@@ -42,7 +42,7 @@ namespace Aetherkin.Motion
         public string LowestPart { get; private set; } = "";
         public bool HasFeet => feet.Count > 0;
         public double FeetDown => feet.Values.Average(f => f.Down) / Math.Max(watched, Dt);
-        public double Slide => feet.Values.Sum(f => f.Slip) / Math.Max(Dt, feet.Values.Sum(f => f.Down));
+        public double Slide => feet.Values.Sum(f => f.Slip) / Math.Max(Dt, feet.Values.Sum(f => f.Held));
         public double Lift => feet.Values.Max(f => f.High - f.Low);
         public double DeepestFoot => feet.Values.Min(f => f.Low);
 
@@ -126,7 +126,7 @@ namespace Aetherkin.Motion
         {
             watched += Dt;
             Trunk = 9;
-            var lowest = new Dictionary<string, (double Y, Vec3d At, string Tip)>();
+            var lowest = new Dictionary<string, (double Y, Part Part)>();
             foreach (var p in parts)
             {
                 var corners = Corners(p);
@@ -135,11 +135,7 @@ namespace Aetherkin.Motion
                 if (p.Name == "Body") Highest = Math.Max(Highest, corners.Average(c => c.Y));
                 if (p.Rests && y < Lowest) { Lowest = y; LowestPart = p.Name; }
                 if (Drifts(p) is var d && d > Drift.GetValueOrDefault(p.Name)) Drift[p.Name] = d;
-                if (p.Limb != null && (!lowest.TryGetValue(p.Limb, out var had) || y < had.Y))
-                {
-                    var sole = corners.OrderBy(c => c.Y).Take(4).ToArray();
-                    lowest[p.Limb] = (y, new Vec3d(sole.Average(c => c.X), y, sole.Average(c => c.Z)), p.Name);
-                }
+                if (p.Limb != null && (!lowest.TryGetValue(p.Limb, out var had) || y < had.Y - (Regex.IsMatch(had.Part.Name, "Foot|Paw|Claw") ? 0.001 : 0))) lowest[p.Limb] = (y, p); // of two as low, the foot
                 if (gaps && Gap(p) is var g && g > Gaps.GetValueOrDefault(p.Name)) Gaps[p.Name] = g;
             }
             foreach (var (limb, foot) in lowest)
@@ -150,11 +146,21 @@ namespace Aetherkin.Motion
                 if (foot.Y < Touching)
                 {
                     f.Down += Dt;
-                    // over the ground: what the foot moves in the model, less what the body moves the other way
-                    if (f.At != null && f.Tip == foot.Tip) f.Slip += Math.Abs(foot.At.X - f.At.X - speed * Dt);
-                    else f.Slip += speed * Dt;
                 }
-                f.At = foot.At; f.Tip = foot.Tip;
+                // over the ground: what the foot moves in the model, less what the body moves the other way
+                if (f.Sole == null && foot.Y < Standing) { f.Sole = foot.Part; f.At = null; f.Last = f.Since = 0; }
+                if (f.Sole != null && Corners(f.Sole).Min(c => c.Y) is var low && low < Standing)
+                {
+                    var at = Point(f.Sole.Pose.AnimModelMatrix, f.Sole.Pose.ForElement, 0.5, 0, 0.5);
+                    if (f.At != null)
+                    {
+                        // the first and the last frame belong to the landing and the lifting
+                        if (++f.Since > 2) { f.Held += Dt; f.Slip += f.Last; }
+                        f.Last = Math.Abs(at.X - f.At.X - speed * Dt);
+                    }
+                    f.At = at;
+                }
+                else f.Sole = null;
             }
         }
 
@@ -168,8 +174,8 @@ namespace Aetherkin.Motion
         }
 
         /// <summary>The speeds of the creature's own AI tasks, in blocks per second.</summary>
-        static double Pace(JObject entity, string clip) =>
-            entity.SelectTokens("$.server.behaviors[?(@.code=='taskai')].aitasks[*]")
+        public static double Pace(string root, string species, string clip) =>
+            JObject.Parse(File.ReadAllText(Path.Combine(root, "assets", "aetherkin", "entities", species + ".json"))).SelectTokens("$.server.behaviors[?(@.code=='taskai')].aitasks[*]")
                 .Where(t => (string)t["animation"] == clip && (clip != "walk" || (string)t["code"] == "wander"))
                 .Select(t => (double?)t["movespeed"] ?? 0).DefaultIfEmpty(0).Max() * 60 * 2.2;
 
@@ -204,7 +210,7 @@ namespace Aetherkin.Motion
 
             if (clip == "fly") st.Speed = 5;
             else if (clip is "walk" or "run")
-                st.Speed = Pace(JObject.Parse(File.ReadAllText(Path.Combine(root, "assets", "aetherkin", "entities", species + ".json"))), clip);
+                st.Speed = Pace(root, species, clip);
             if (flyer) st.Flight(0.4f, clip == "fly" ? "cruise" : "hover");
             if (clip == "die") st.Creature.Alive = false;
             st.Play(clip == "hurt" ? new[] { rest, clip } : new[] { clip });

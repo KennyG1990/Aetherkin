@@ -22,9 +22,9 @@ import numpy as np
 JOINTS = [
     (r"(Hind)?Wing\w+_Inner$|(Hind)?Wing(Bud)?[LR]$", (100, 35, 20)),
     (r"Wing\w+_(Mid|Outer|Tip)$", (75, 30, 15)),
-    (r"Leg\w+_(Lower|Fore)$", (0, 0, 60)),
+    (r"Leg\w+_(Lower|Fore)$", (0, 0, 80)),
     (r"Leg\w+_Foot$|Paw\w+$|Talon\w+$", (15, 10, 30)),
-    (r"Leg([FBM]?[LR]|\d[LR])(_Upper)?$", (45, 20, 35)),
+    (r"Leg([FBM]?[LR]|\d[LR])(_Upper)?$", (45, 20, 60)),
     (r"Neck$", (10, 25, 20)),
     (r"Head$", (30, 25, 25)),
     (r"Tail[LR]_(Base|Mid|Tip)$", (15, 20, 25)),

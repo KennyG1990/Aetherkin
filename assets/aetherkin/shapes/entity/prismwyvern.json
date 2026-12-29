@@ -3726,11 +3726,11 @@
             "LegBL": {
               "rotationX": -15.0,
               "rotationY": 0.0,
-              "rotationZ": 35.0
+              "rotationZ": 60.0
             },
             "TalonBL": {
               "rotationX": 1.0,
-              "rotationY": 2.0,
+              "rotationY": -2.0,
               "rotationZ": 0.0
             },
             "LegBR": {

@@ -966,6 +966,14 @@ namespace Aetherkin
         double clientYaw;
         double clientYawVelRad;
         bool clientYawInit;
+        double clientPhysVx;
+        double clientPhysVy;
+        double clientPhysVz;
+        bool clientFlightInit;
+        int lastRemoteUdpTick = int.MinValue;
+        double lastRemoteUdpAdvanceSec = -10.0;
+        double prevObsYaw;
+        bool hasPrevObsYaw;
 
         public double RenderOrder => 1.1; // Runs right AFTER EntityBehaviorRideable (1.0) on client frames
         public int RenderRange => 128;
@@ -1033,6 +1041,7 @@ namespace Aetherkin
             bobPhase = (float)((entity.EntityId % 31) * 0.21);
             turnDir = (entity.EntityId % 2 == 0) ? 1f : -1f;
             capi = entity.Api as ICoreClientAPI;
+            lastRemoteUdpTick = entity.Attributes?.GetInt("tick", 0) ?? 0;
             if (capi != null && !rendererRegistered && !AetherkinSystem.Rests(entity.Api))
             {
                 capi.Event.RegisterRenderer(this, EnumRenderStage.Before, "aetherflightyaw");
@@ -1078,13 +1087,16 @@ namespace Aetherkin
             if (activeSeat == null)
             {
                 clientYawInit = false;
+                clientFlightInit = false;
+                clientFlyingClip = false;
+                clientSmoothedAirspeed = 0f;
                 return;
             }
 
             float stepDt = Math.Min(Math.Max(dt, 0.001f), 0.05f);
             if (!clientYawInit)
             {
-                clientYaw = entity.Pos.Yaw;
+                clientYaw = WrapAngle(entity.Pos.Yaw);
                 clientYawVelRad = 0.0;
                 clientYawInit = true;
             }
@@ -1119,6 +1131,14 @@ namespace Aetherkin
                 float mountCenter = entity.Pos.Yaw + activeSeat.Config.MountRotation.Y * GameMath.DEG2RAD;
                 if (ep.BodyYawLimits != null) ep.BodyYawLimits.X = mountCenter;
                 if (ep.HeadYawLimits != null) ep.HeadYawLimits.X = mountCenter;
+            }
+            // Keep EntityBehaviorGait from overriding flight velocity or engaging creative-mode AirDragFlying brake!
+            if (entity is EntityAgent ag)
+            {
+                ag.Controls.IsFlying = true;
+                ag.Controls.Gliding = true;
+                ag.Controls.WalkVector.Set(0.0, 0.0, 0.0);
+                ag.Controls.FlyVector.Set(0.0, 0.0, 0.0);
             }
         }
 
@@ -1209,12 +1229,25 @@ namespace Aetherkin
 
             bobPhase += stepDt * 1.65f;
 
-            // Suppress VS's duplicate built-in gravity so our exact 9.81 m/s^2 Atlas-parity force integrator owns vertical motion!
-            if (agent != null) agent.Controls.IsFlying = true;
-
-            // Client drives flight/hover clips from real smoothed physics airspeed & thrust effort (hysteresis prevents mid-glide snap!)
-            if (entity.Api.Side == EnumAppSide.Client)
+            // Suppress VS's duplicate built-in gravity (EnumHabitat.Air) AND disable creative AirDragFlying brake (Gliding=true)
+            // so our exact 9.81 m/s^2 Atlas-parity aerodynamic integrator owns all 3 velocity axes on both controlling client & server!
+            if (agent != null)
             {
+                agent.Controls.IsFlying = true;
+                agent.Controls.Gliding = true;
+                agent.Controls.WalkVector.Set(0.0, 0.0, 0.0);
+                agent.Controls.FlyVector.Set(0.0, 0.0, 0.0);
+            }
+
+            bool isLocalClientMount = capi != null && activeSeat?.Passenger != null &&
+                capi.World?.Player?.Entity != null &&
+                activeSeat.Passenger.EntityId == capi.World.Player.Entity.EntityId;
+
+            // Remote / unmounted client observer: mirror server-synced physics telemetry cleanly
+            if (entity.Api.Side == EnumAppSide.Client && !isLocalClientMount)
+            {
+                clientFlightInit = false;
+                clientFlyingClip = false;
                 float obsSpeed = (float)Math.Sqrt(entity.Pos.Motion.X * entity.Pos.Motion.X + entity.Pos.Motion.Z * entity.Pos.Motion.Z) * 60f;
                 float syncedSpeed = entity.WatchedAttributes.GetFloat(EntityBehaviorAetherLocomotion.AttrPhysSpeed, obsSpeed);
                 float curAirspeed = Math.Max(obsSpeed, syncedSpeed);
@@ -1226,25 +1259,71 @@ namespace Aetherkin
                 LiveYawVelDeg = entity.WatchedAttributes.GetFloat(EntityBehaviorAetherLocomotion.AttrPhysYawVel, 0f);
                 LiveSlipDeg = entity.WatchedAttributes.GetFloat(EntityBehaviorAetherLocomotion.AttrPhysSlipDeg, 0f);
                 LiveAirbraking = entity.WatchedAttributes.GetBool(AttrAirbraking, false);
-
-                if (activeSeat?.Passenger != null)
-                {
-                    EntityControls ctrl = activeSeat.Controls;
-                    bool throttling = ctrl.Forward || ctrl.Jump || ctrl.Up || ctrl.Sprint;
-                    float effort = entity.WatchedAttributes.GetFloat(AttrFlightEffort, 0f);
-                    if (!clientFlyingClip && (clientSmoothedAirspeed > 3.0f || (throttling && effort > 0.40f)))
-                        clientFlyingClip = true;
-                    else if (clientFlyingClip && clientSmoothedAirspeed < 1.55f && !throttling)
-                        clientFlyingClip = false;
-
-                    string anim = clientFlyingClip ? "fly" : "hover";
-                    if (!entity.AnimManager.IsAnimationActive(anim))
-                    {
-                        entity.AnimManager.StopAnimation(clientFlyingClip ? "hover" : "fly");
-                        entity.AnimManager.StartAnimation(anim);
-                    }
-                }
                 return;
+            }
+
+            if (activeSeat == null)
+            {
+                hasPrevObsYaw = false;
+            }
+
+            // On Server: if a live controlling client is streaming authoritative MountPosition UDP packets
+            // (entity.Attributes["tick"] actively advancing), observe client-synced kinematics without fighting UDP Pos/Yaw!
+            if (entity.Api.Side == EnumAppSide.Server && activeSeat?.Passenger != null)
+            {
+                double nowSec = (entity.World?.ElapsedMilliseconds ?? 0L) / 1000.0;
+                int udpTick = entity.Attributes?.GetInt("tick", 0) ?? 0;
+                if (lastRemoteUdpTick != int.MinValue && udpTick != lastRemoteUdpTick)
+                {
+                    lastRemoteUdpAdvanceSec = nowSec;
+                }
+                lastRemoteUdpTick = udpTick;
+                if ((nowSec - lastRemoteUdpAdvanceSec) <= 0.45)
+                {
+                    double obsVx = double.IsFinite(entity.Pos.Motion.X) ? entity.Pos.Motion.X * VsTickRate : 0.0;
+                    double obsVz = double.IsFinite(entity.Pos.Motion.Z) ? entity.Pos.Motion.Z * VsTickRate : 0.0;
+                    double obsSpd = Math.Sqrt(obsVx * obsVx + obsVz * obsVz);
+                    double yawC = WrapAngle(entity.Pos.Yaw);
+                    if (!hasPrevObsYaw)
+                    {
+                        prevObsYaw = yawC;
+                        hasPrevObsYaw = true;
+                        yawVelRad = 0.0;
+                    }
+                    else
+                    {
+                        double dyaw = WrapAngle(yawC - prevObsYaw);
+                        double obsYawVel = GameMath.Clamp(dyaw / Math.Max(0.015, stepDt), -3.2, 3.2);
+                        yawVelRad += (obsYawVel - yawVelRad) * Math.Min(1.0, stepDt * 8.0);
+                        prevObsYaw = yawC;
+                    }
+                    double fX = Math.Sin(yawC), fZ = Math.Cos(yawC);
+                    double lX = Math.Cos(yawC), lZ = -Math.Sin(yawC);
+                    double vF = obsVx * fX + obsVz * fZ;
+                    double vL = obsVx * lX + obsVz * lZ;
+                    bool srvBrake = activeSeat.Controls.Backward && vF > 1.2;
+                    double obsFwdAcc = GameMath.Clamp((vF - prevFwdSpeedBps) / Math.Max(0.015, stepDt), -18.0, 18.0);
+                    double obsLatAcc = GameMath.Clamp(vF * yawVelRad, -18.0, 18.0);
+                    prevFwdSpeedBps = vF;
+                    LiveSpeedBps = (float)obsSpd;
+                    LiveFwdAccel = (float)obsFwdAcc;
+                    LiveLatAccel = (float)obsLatAcc;
+                    LiveYawVelDeg = (float)(yawVelRad * (180.0 / Math.PI));
+                    LiveSlipDeg = obsSpd > 0.6 ? (float)GameMath.Clamp(Math.Atan2(vL, Math.Abs(vF) + 0.35) * (180.0 / Math.PI), -75.0, 75.0) : 0f;
+                    LiveAirbraking = srvBrake;
+                    if ((atmoSampleAccum += stepDt) >= 0.25f)
+                    {
+                        atmoSampleAccum = 0f;
+                        AetherAtmosphere.SampleAt(entity.World, entity.Pos.XYZ, out cachedOutsideC, out cachedAirDensity, out cachedWind, out cachedRidgeUpdraft, entity.Pos.Dimension, entity.EntityId);
+                    }
+                    AetherAtlasBridge.SyncBiologicalMass(entity);
+                    AetherAtlasBridge.TryReadExternalTetherForce(entity, out _, out float srvTetherStrain, out _, out _);
+                    string srvState = aero.Mode == AetherFlightMode.BarometricSerpentine ? "swimming" : (obsSpd > 3.0 ? "gliding" : "flapping");
+                    float srvEff = GameMath.Clamp(Math.Max((float)(obsSpd / Math.Max(4.0, aero.CruiseAirspeed) * 0.65), srvTetherStrain), 0.15f, 1.0f);
+                    double srvTrim = aero.Mode == AetherFlightMode.BarometricSerpentine ? aero.SeaLevelBuoyancy : 0.0;
+                    SyncTelemetry(srvEff, srvState, cachedAirDensity, srvTrim, srvTetherStrain);
+                    return;
+                }
             }
 
             // Check external harpoon/rope tether forces (shipped Atlas Core #81 `atlasTetherFx/Fy/Fz/N` or Fang & Forge)
@@ -1254,7 +1333,8 @@ namespace Aetherkin
             // Classic passive rope hanging (no dynamic tether force): yield cleanly to Atlas Core RopeYard
             if (AetherAtlasBridge.IsOnAtlasRope(entity) && !hasExternalTether)
             {
-                SyncTelemetry(0.15f, "tethered", cachedAirDensity, 0.0, 0.25f);
+                if (entity.Api.Side == EnumAppSide.Server)
+                    SyncTelemetry(0.15f, "tethered", cachedAirDensity, 0.0, 0.25f);
                 return;
             }
 
@@ -1275,7 +1355,9 @@ namespace Aetherkin
             var growth = entity.GetBehavior<EntityBehaviorAetherGrowth>();
             var ecology = entity.GetBehavior<EntityBehaviorAetherEcology>();
             float scale = Math.Max(0.6f, growth?.CurrentScale ?? 1.0f);
-            double dryMassKg = AetherAtlasBridge.SyncBiologicalMass(entity);
+            double dryMassKg = entity.Api.Side == EnumAppSide.Server
+                ? AetherAtlasBridge.SyncBiologicalMass(entity)
+                : AetherAtmosphere.ComputeBiologicalMassKg(entity);
             double riderMassKg = activeSeat?.Passenger != null ? AetherAtmosphere.EstimateRiderPayloadKg(activeSeat.Passenger) : 0.0;
             double totalMassKg = Math.Max(4.0, dryMassKg + riderMassKg);
 
@@ -1299,6 +1381,23 @@ namespace Aetherkin
 
             double vx0 = entity.Pos.Motion.X * VsTickRate;
             double vz0 = entity.Pos.Motion.Z * VsTickRate;
+            if (isLocalClientMount)
+            {
+                if (!clientFlightInit)
+                {
+                    clientPhysVx = double.IsFinite(vx0) ? vx0 : 0.0;
+                    clientPhysVy = double.IsFinite(entity.Pos.Motion.Y) ? entity.Pos.Motion.Y * VsTickRate : 0.0;
+                    clientPhysVz = double.IsFinite(vz0) ? vz0 : 0.0;
+                    clientFlightInit = true;
+                }
+                else
+                {
+                    if (entity.CollidedHorizontally) { clientPhysVx *= 0.35; clientPhysVz *= 0.35; }
+                    if (entity.CollidedVertically) clientPhysVy *= 0.25;
+                }
+                vx0 = clientPhysVx;
+                vz0 = clientPhysVz;
+            }
             double curHorizSpd0 = Math.Sqrt(vx0 * vx0 + vz0 * vz0);
 
             if (activeSeat?.Passenger != null)
@@ -1318,11 +1417,32 @@ namespace Aetherkin
 
                 double maxClimb = Math.Max(3.5, ascendSpeed * VsTickRate * 0.72);
                 double maxDive = Math.Max(4.0, descendSpeed * VsTickRate * 0.85);
-                if (ctrl.Jump || ctrl.Up) desiredVertVel = maxClimb;
-                else if (ctrl.CtrlKey || ctrl.Down)
+                // Note: In Vintage Story, Left Ctrl is bound to BOTH Sprint AND CtrlKey!
+                // Never treat holding Sprint while flying forward as a dive command — only descend on CtrlKey while
+                // hovering (!Forward) or explicit Down, and allow gentle mouse-pitch climb/dive outside a +/-13 deg deadzone!
+                bool descendCmd = ctrl.Down || (ctrl.CtrlKey && !ctrl.Forward);
+                if (ctrl.Jump || ctrl.Up)
+                {
+                    desiredVertVel = maxClimb;
+                }
+                else if (descendCmd)
                 {
                     desiredVertVel = -maxDive;
                     deliberateVent = true;
+                }
+                else if (ctrl.Forward && activeSeat.Passenger != null)
+                {
+                    double lookUpSin = Math.Sin(activeSeat.Passenger.Pos.Pitch); // VS Pitch=PI is level, <PI up (+), >PI down (-)
+                    if (Math.Abs(lookUpSin) > 0.23)
+                    {
+                        double pitchFactor = GameMath.Clamp((Math.Abs(lookUpSin) - 0.23) / 0.55, 0.0, 1.0);
+                        desiredVertVel = lookUpSin > 0.0 ? (maxClimb * 0.85 * pitchFactor) : (-maxDive * 0.85 * pitchFactor);
+                        deliberateVent = desiredVertVel < -2.2;
+                    }
+                    else
+                    {
+                        desiredVertVel = Math.Sin(bobPhase) * 0.22;
+                    }
                 }
                 else
                 {
@@ -1438,26 +1558,34 @@ namespace Aetherkin
             double maxYawRate = GameMath.Clamp((activeSeat?.Passenger != null ? 2.15 : 1.55) / massInertiaFactor * speedTurnScale, 0.52, 2.75);
             double maxYawAccel = GameMath.Clamp((activeSeat?.Passenger != null ? 8.0 : 6.2) / massInertiaFactor, 2.0, 12.5);
 
-            if (hasSteeringGoal)
+            if (isLocalClientMount)
             {
-                double yawErr = WrapAngle(desiredYawGoal - entity.Pos.Yaw);
-                double desiredRate = GameMath.Clamp(yawErr * (activeSeat?.Passenger != null ? 3.4 : 2.8), -maxYawRate, maxYawRate);
-                double alpha = GameMath.Clamp((desiredRate - yawVelRad) * 6.8, -maxYawAccel, maxYawAccel);
-                yawVelRad = GameMath.Clamp(yawVelRad + alpha * stepDt, -maxYawRate, maxYawRate);
+                // Controlling client already integrates yaw at full 60-144 FPS in OnRenderFrame (RenderOrder 1.1)!
+                yawVelRad = clientYawVelRad;
             }
             else
             {
-                // Smoothly arrest turn rate when hovering with no steering input
-                double alpha = GameMath.Clamp(-yawVelRad * 6.0, -maxYawAccel, maxYawAccel);
-                yawVelRad += alpha * stepDt;
-                if (Math.Abs(yawVelRad) < 0.01) yawVelRad = 0.0;
+                if (hasSteeringGoal)
+                {
+                    double yawErr = WrapAngle(desiredYawGoal - entity.Pos.Yaw);
+                    double desiredRate = GameMath.Clamp(yawErr * (activeSeat?.Passenger != null ? 3.4 : 2.8), -maxYawRate, maxYawRate);
+                    double alpha = GameMath.Clamp((desiredRate - yawVelRad) * 6.8, -maxYawAccel, maxYawAccel);
+                    yawVelRad = GameMath.Clamp(yawVelRad + alpha * stepDt, -maxYawRate, maxYawRate);
+                }
+                else
+                {
+                    // Smoothly arrest turn rate when hovering with no steering input
+                    double alpha = GameMath.Clamp(-yawVelRad * 6.0, -maxYawAccel, maxYawAccel);
+                    yawVelRad += alpha * stepDt;
+                    if (Math.Abs(yawVelRad) < 0.01) yawVelRad = 0.0;
+                }
+                if (double.IsFinite(entity.Pos.Yaw + yawVelRad * stepDt))
+                    entity.Pos.Yaw = (float)WrapAngle(entity.Pos.Yaw + yawVelRad * stepDt);
             }
-            if (double.IsFinite(entity.Pos.Yaw + yawVelRad * stepDt))
-                entity.Pos.Yaw = (float)WrapAngle(entity.Pos.Yaw + yawVelRad * stepDt);
 
             // 4. REAL FORCE INTEGRATION (blocks/sec & Newtons, exact Atlas Core Air.Density & Gravity = 9.81!)
             double vx = vx0;
-            double vy = entity.Pos.Motion.Y * VsTickRate;
+            double vy = isLocalClientMount ? clientPhysVy : (entity.Pos.Motion.Y * VsTickRate);
             double vz = vz0;
 
             // Apparent airspeed relative to local wind (plus orographic ridge updraft!)
@@ -1732,6 +1860,12 @@ namespace Aetherkin
             vy = GameMath.Clamp(vy, -18.0, 12.0);
             if (entity.OnGround && vy < 0.0) vy = 0.0;
 
+            if (isLocalClientMount)
+            {
+                clientPhysVx = double.IsFinite(vx) ? vx : 0.0;
+                clientPhysVy = double.IsFinite(vy) ? vy : 0.0;
+                clientPhysVz = double.IsFinite(vz) ? vz : 0.0;
+            }
             if (double.IsFinite(vx)) entity.Pos.Motion.X = vx / VsTickRate;
             if (double.IsFinite(vy)) entity.Pos.Motion.Y = vy / VsTickRate;
             if (double.IsFinite(vz)) entity.Pos.Motion.Z = vz / VsTickRate;
@@ -1757,7 +1891,27 @@ namespace Aetherkin
             LiveSlipDeg = (float)GameMath.Clamp(slipDegOut, -75.0, 75.0);
             LiveAirbraking = airbraking;
 
-            SyncTelemetry((float)effortOut, flightStateOut, rho, buoyancyTrimOut, hasExternalTether ? tetherStrain : 0f);
+            if (isLocalClientMount)
+            {
+                clientSmoothedAirspeed += (LiveSpeedBps - clientSmoothedAirspeed) * Math.Min(1f, stepDt * 6.5f);
+                EntityControls ctrl = activeSeat.Controls;
+                bool throttling = ctrl.Forward || ctrl.Jump || ctrl.Up || ctrl.Sprint;
+                if (!clientFlyingClip && (clientSmoothedAirspeed > 3.0f || (throttling && effortOut > 0.40)))
+                    clientFlyingClip = true;
+                else if (clientFlyingClip && clientSmoothedAirspeed < 1.55f && !throttling)
+                    clientFlyingClip = false;
+
+                string anim = clientFlyingClip ? "fly" : "hover";
+                if (entity.AnimManager != null && !entity.AnimManager.IsAnimationActive(anim))
+                {
+                    entity.AnimManager.StopAnimation(clientFlyingClip ? "hover" : "fly");
+                    entity.AnimManager.StartAnimation(anim);
+                }
+            }
+            else
+            {
+                SyncTelemetry((float)effortOut, flightStateOut, rho, buoyancyTrimOut, hasExternalTether ? tetherStrain : 0f);
+            }
         }
 
         public override void GetInfoText(StringBuilder infotext)

@@ -9,6 +9,7 @@ from typing import Any
 
 from PIL import Image
 
+from knees import knees
 from lay_down import lay
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -222,7 +223,7 @@ def make_shape_doc(
         "faces": {},
         "children": root_children,
     }
-    return lay({
+    return lay(knees({
         "editor": {"collapsedPaths": "", "allAngles": True, "entityTextureMode": False},
         "textureWidth": 128,
         "textureHeight": 128,
@@ -230,7 +231,7 @@ def make_shape_doc(
         "textures": {tex_key: f"{modid}:entity/{name}"},
         "elements": [origin],
         "animations": animations,
-    })
+    }))
 
 
 def make_anim(

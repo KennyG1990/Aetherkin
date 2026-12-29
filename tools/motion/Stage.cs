@@ -44,7 +44,7 @@ namespace Aetherkin.Motion
             var type = typeof(AetherProceduralRig).Assembly.GetType("Aetherkin." + cls, true);
             Creature = (EntityAgent)Activator.CreateInstance(type);
             Creature.Code = new AssetLocation("aetherkin", species);
-            Creature.World = World.Client(Ground.With(_ => 0));
+            Creature.World = World.Client(Ground.With(_ => 4)); Creature.Pos.Y = 4;
             Creature.OnGround = true;
             Creature.IsRendered = true;
             // Without a world the engine answers with the server's behaviour list; an empty one is all the rig asks for.

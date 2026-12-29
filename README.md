@@ -133,7 +133,9 @@ A reusable rig, without Harmony, that adds motion on top of each creature's clip
 5. **Trailing parts:** tails, whiskers, antennae, ears and lanterns follow on springs.
 6. **Slopes:** the body tilts with the ground.
 
-The feet are not pinned to the ground yet: they slide while a creature walks.
+**Feet that stand (`src/AetherGait.cs`):** a foot stays where it was put down until its turn comes, then lifts, swings and lands where the body will be. Hip, knee and ankle are worked out from that in every frame. How long a foot stands, and when a walk becomes a trot and a gallop, follows from speed, gravity and the length of the leg. A sitting creature rests on its belly or rump, and tails bend up before they go into the ground.
+
+Stairs are not done yet: a creature still tips from step to step.
 
 `tools/motion` plays the clips of every species on the game's own animator, without starting the game. It starts, stops, hits, grows and kills each creature, on even and uneven frames, and fails when a bone jumps or when a wing, leg, neck or tail comes off the body. It also measures how far feet slide and how dead bodies lie on the ground:
 

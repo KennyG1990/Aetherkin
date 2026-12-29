@@ -6485,12 +6485,12 @@
             "LegFR": {
               "rotationX": -25.0,
               "rotationY": 20.0,
-              "rotationZ": -35.0
+              "rotationZ": -50.0
             },
             "LegFR_Fore": {
               "rotationX": 0.0,
               "rotationY": 0.0,
-              "rotationZ": 35.0
+              "rotationZ": 50.0
             },
             "Neck": {
               "rotationX": -6.0,
@@ -6590,7 +6590,7 @@
             "LegBL_Fore": {
               "rotationX": 0.0,
               "rotationY": 0.0,
-              "rotationZ": -60.0
+              "rotationZ": -80.0
             },
             "LegBR": {
               "rotationX": -45.0,

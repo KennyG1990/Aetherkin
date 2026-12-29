@@ -286,7 +286,7 @@
               "name": "LegFL",
               "from": [
                 0.8,
-                -2.8,
+                -1.0,
                 3.8
               ],
               "to": [
@@ -303,37 +303,37 @@
                 "north": {
                   "texture": "#skin",
                   "uv": [
-                    17,
-                    1,
-                    31,
-                    15
+                    17.0,
+                    1.0,
+                    31.0,
+                    8.368
                   ]
                 },
                 "east": {
                   "texture": "#skin",
                   "uv": [
-                    17,
-                    1,
-                    31,
-                    15
+                    17.0,
+                    1.0,
+                    31.0,
+                    8.368
                   ]
                 },
                 "south": {
                   "texture": "#skin",
                   "uv": [
-                    17,
-                    1,
-                    31,
-                    15
+                    17.0,
+                    1.0,
+                    31.0,
+                    8.368
                   ]
                 },
                 "west": {
                   "texture": "#skin",
                   "uv": [
-                    17,
-                    1,
-                    31,
-                    15
+                    17.0,
+                    1.0,
+                    31.0,
+                    8.368
                   ]
                 },
                 "up": {
@@ -354,13 +354,165 @@
                     15
                   ]
                 }
-              }
+              },
+              "children": [
+                {
+                  "name": "LegFL_Lower",
+                  "from": [
+                    0.19,
+                    -1.23,
+                    0.18
+                  ],
+                  "to": [
+                    1.71,
+                    0.912,
+                    1.62
+                  ],
+                  "rotationOrigin": [
+                    0.95,
+                    0.38,
+                    0.9
+                  ],
+                  "faces": {
+                    "north": {
+                      "texture": "#skin",
+                      "uv": [
+                        17.0,
+                        5.008,
+                        31.0,
+                        12.9
+                      ]
+                    },
+                    "east": {
+                      "texture": "#skin",
+                      "uv": [
+                        17.0,
+                        5.008,
+                        31.0,
+                        12.9
+                      ]
+                    },
+                    "south": {
+                      "texture": "#skin",
+                      "uv": [
+                        17.0,
+                        5.008,
+                        31.0,
+                        12.9
+                      ]
+                    },
+                    "west": {
+                      "texture": "#skin",
+                      "uv": [
+                        17.0,
+                        5.008,
+                        31.0,
+                        12.9
+                      ]
+                    },
+                    "up": {
+                      "texture": "#skin",
+                      "uv": [
+                        17,
+                        1,
+                        31,
+                        15
+                      ]
+                    },
+                    "down": {
+                      "texture": "#skin",
+                      "uv": [
+                        17,
+                        1,
+                        31,
+                        15
+                      ]
+                    }
+                  },
+                  "children": [
+                    {
+                      "name": "LegFL_Foot",
+                      "from": [
+                        -0.855,
+                        -0.57,
+                        -0.18
+                      ],
+                      "to": [
+                        1.71,
+                        0.19,
+                        1.62
+                      ],
+                      "rotationOrigin": [
+                        0.76,
+                        0.19,
+                        0.72
+                      ],
+                      "faces": {
+                        "north": {
+                          "texture": "#skin",
+                          "uv": [
+                            17.0,
+                            12.2,
+                            31.0,
+                            15.0
+                          ]
+                        },
+                        "east": {
+                          "texture": "#skin",
+                          "uv": [
+                            17.0,
+                            12.2,
+                            31.0,
+                            15.0
+                          ]
+                        },
+                        "south": {
+                          "texture": "#skin",
+                          "uv": [
+                            17.0,
+                            12.2,
+                            31.0,
+                            15.0
+                          ]
+                        },
+                        "west": {
+                          "texture": "#skin",
+                          "uv": [
+                            17.0,
+                            12.2,
+                            31.0,
+                            15.0
+                          ]
+                        },
+                        "up": {
+                          "texture": "#skin",
+                          "uv": [
+                            17,
+                            1,
+                            31,
+                            15
+                          ]
+                        },
+                        "down": {
+                          "texture": "#skin",
+                          "uv": [
+                            17,
+                            1,
+                            31,
+                            15
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
             },
             {
               "name": "LegFR",
               "from": [
                 0.8,
-                -2.8,
+                -1.0,
                 -0.8
               ],
               "to": [
@@ -377,37 +529,37 @@
                 "north": {
                   "texture": "#skin",
                   "uv": [
-                    17,
-                    1,
-                    31,
-                    15
+                    17.0,
+                    1.0,
+                    31.0,
+                    8.368
                   ]
                 },
                 "east": {
                   "texture": "#skin",
                   "uv": [
-                    17,
-                    1,
-                    31,
-                    15
+                    17.0,
+                    1.0,
+                    31.0,
+                    8.368
                   ]
                 },
                 "south": {
                   "texture": "#skin",
                   "uv": [
-                    17,
-                    1,
-                    31,
-                    15
+                    17.0,
+                    1.0,
+                    31.0,
+                    8.368
                   ]
                 },
                 "west": {
                   "texture": "#skin",
                   "uv": [
-                    17,
-                    1,
-                    31,
-                    15
+                    17.0,
+                    1.0,
+                    31.0,
+                    8.368
                   ]
                 },
                 "up": {
@@ -428,13 +580,165 @@
                     15
                   ]
                 }
-              }
+              },
+              "children": [
+                {
+                  "name": "LegFR_Lower",
+                  "from": [
+                    0.19,
+                    -1.23,
+                    0.18
+                  ],
+                  "to": [
+                    1.71,
+                    0.912,
+                    1.62
+                  ],
+                  "rotationOrigin": [
+                    0.95,
+                    0.38,
+                    0.9
+                  ],
+                  "faces": {
+                    "north": {
+                      "texture": "#skin",
+                      "uv": [
+                        17.0,
+                        5.008,
+                        31.0,
+                        12.9
+                      ]
+                    },
+                    "east": {
+                      "texture": "#skin",
+                      "uv": [
+                        17.0,
+                        5.008,
+                        31.0,
+                        12.9
+                      ]
+                    },
+                    "south": {
+                      "texture": "#skin",
+                      "uv": [
+                        17.0,
+                        5.008,
+                        31.0,
+                        12.9
+                      ]
+                    },
+                    "west": {
+                      "texture": "#skin",
+                      "uv": [
+                        17.0,
+                        5.008,
+                        31.0,
+                        12.9
+                      ]
+                    },
+                    "up": {
+                      "texture": "#skin",
+                      "uv": [
+                        17,
+                        1,
+                        31,
+                        15
+                      ]
+                    },
+                    "down": {
+                      "texture": "#skin",
+                      "uv": [
+                        17,
+                        1,
+                        31,
+                        15
+                      ]
+                    }
+                  },
+                  "children": [
+                    {
+                      "name": "LegFR_Foot",
+                      "from": [
+                        -0.855,
+                        -0.57,
+                        -0.18
+                      ],
+                      "to": [
+                        1.71,
+                        0.19,
+                        1.62
+                      ],
+                      "rotationOrigin": [
+                        0.76,
+                        0.19,
+                        0.72
+                      ],
+                      "faces": {
+                        "north": {
+                          "texture": "#skin",
+                          "uv": [
+                            17.0,
+                            12.2,
+                            31.0,
+                            15.0
+                          ]
+                        },
+                        "east": {
+                          "texture": "#skin",
+                          "uv": [
+                            17.0,
+                            12.2,
+                            31.0,
+                            15.0
+                          ]
+                        },
+                        "south": {
+                          "texture": "#skin",
+                          "uv": [
+                            17.0,
+                            12.2,
+                            31.0,
+                            15.0
+                          ]
+                        },
+                        "west": {
+                          "texture": "#skin",
+                          "uv": [
+                            17.0,
+                            12.2,
+                            31.0,
+                            15.0
+                          ]
+                        },
+                        "up": {
+                          "texture": "#skin",
+                          "uv": [
+                            17,
+                            1,
+                            31,
+                            15
+                          ]
+                        },
+                        "down": {
+                          "texture": "#skin",
+                          "uv": [
+                            17,
+                            1,
+                            31,
+                            15
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
             },
             {
               "name": "LegBL",
               "from": [
                 6.2,
-                -2.8,
+                -1.0,
                 3.8
               ],
               "to": [
@@ -451,37 +755,37 @@
                 "north": {
                   "texture": "#skin",
                   "uv": [
-                    17,
-                    1,
-                    31,
-                    15
+                    17.0,
+                    1.0,
+                    31.0,
+                    8.368
                   ]
                 },
                 "east": {
                   "texture": "#skin",
                   "uv": [
-                    17,
-                    1,
-                    31,
-                    15
+                    17.0,
+                    1.0,
+                    31.0,
+                    8.368
                   ]
                 },
                 "south": {
                   "texture": "#skin",
                   "uv": [
-                    17,
-                    1,
-                    31,
-                    15
+                    17.0,
+                    1.0,
+                    31.0,
+                    8.368
                   ]
                 },
                 "west": {
                   "texture": "#skin",
                   "uv": [
-                    17,
-                    1,
-                    31,
-                    15
+                    17.0,
+                    1.0,
+                    31.0,
+                    8.368
                   ]
                 },
                 "up": {
@@ -502,13 +806,165 @@
                     15
                   ]
                 }
-              }
+              },
+              "children": [
+                {
+                  "name": "LegBL_Lower",
+                  "from": [
+                    0.19,
+                    -1.23,
+                    0.18
+                  ],
+                  "to": [
+                    1.71,
+                    0.912,
+                    1.62
+                  ],
+                  "rotationOrigin": [
+                    0.95,
+                    0.38,
+                    0.9
+                  ],
+                  "faces": {
+                    "north": {
+                      "texture": "#skin",
+                      "uv": [
+                        17.0,
+                        5.008,
+                        31.0,
+                        12.9
+                      ]
+                    },
+                    "east": {
+                      "texture": "#skin",
+                      "uv": [
+                        17.0,
+                        5.008,
+                        31.0,
+                        12.9
+                      ]
+                    },
+                    "south": {
+                      "texture": "#skin",
+                      "uv": [
+                        17.0,
+                        5.008,
+                        31.0,
+                        12.9
+                      ]
+                    },
+                    "west": {
+                      "texture": "#skin",
+                      "uv": [
+                        17.0,
+                        5.008,
+                        31.0,
+                        12.9
+                      ]
+                    },
+                    "up": {
+                      "texture": "#skin",
+                      "uv": [
+                        17,
+                        1,
+                        31,
+                        15
+                      ]
+                    },
+                    "down": {
+                      "texture": "#skin",
+                      "uv": [
+                        17,
+                        1,
+                        31,
+                        15
+                      ]
+                    }
+                  },
+                  "children": [
+                    {
+                      "name": "LegBL_Foot",
+                      "from": [
+                        -0.855,
+                        -0.57,
+                        -0.18
+                      ],
+                      "to": [
+                        1.71,
+                        0.19,
+                        1.62
+                      ],
+                      "rotationOrigin": [
+                        0.76,
+                        0.19,
+                        0.72
+                      ],
+                      "faces": {
+                        "north": {
+                          "texture": "#skin",
+                          "uv": [
+                            17.0,
+                            12.2,
+                            31.0,
+                            15.0
+                          ]
+                        },
+                        "east": {
+                          "texture": "#skin",
+                          "uv": [
+                            17.0,
+                            12.2,
+                            31.0,
+                            15.0
+                          ]
+                        },
+                        "south": {
+                          "texture": "#skin",
+                          "uv": [
+                            17.0,
+                            12.2,
+                            31.0,
+                            15.0
+                          ]
+                        },
+                        "west": {
+                          "texture": "#skin",
+                          "uv": [
+                            17.0,
+                            12.2,
+                            31.0,
+                            15.0
+                          ]
+                        },
+                        "up": {
+                          "texture": "#skin",
+                          "uv": [
+                            17,
+                            1,
+                            31,
+                            15
+                          ]
+                        },
+                        "down": {
+                          "texture": "#skin",
+                          "uv": [
+                            17,
+                            1,
+                            31,
+                            15
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
             },
             {
               "name": "LegBR",
               "from": [
                 6.2,
-                -2.8,
+                -1.0,
                 -0.8
               ],
               "to": [
@@ -525,37 +981,37 @@
                 "north": {
                   "texture": "#skin",
                   "uv": [
-                    17,
-                    1,
-                    31,
-                    15
+                    17.0,
+                    1.0,
+                    31.0,
+                    8.368
                   ]
                 },
                 "east": {
                   "texture": "#skin",
                   "uv": [
-                    17,
-                    1,
-                    31,
-                    15
+                    17.0,
+                    1.0,
+                    31.0,
+                    8.368
                   ]
                 },
                 "south": {
                   "texture": "#skin",
                   "uv": [
-                    17,
-                    1,
-                    31,
-                    15
+                    17.0,
+                    1.0,
+                    31.0,
+                    8.368
                   ]
                 },
                 "west": {
                   "texture": "#skin",
                   "uv": [
-                    17,
-                    1,
-                    31,
-                    15
+                    17.0,
+                    1.0,
+                    31.0,
+                    8.368
                   ]
                 },
                 "up": {
@@ -576,7 +1032,159 @@
                     15
                   ]
                 }
-              }
+              },
+              "children": [
+                {
+                  "name": "LegBR_Lower",
+                  "from": [
+                    0.19,
+                    -1.23,
+                    0.18
+                  ],
+                  "to": [
+                    1.71,
+                    0.912,
+                    1.62
+                  ],
+                  "rotationOrigin": [
+                    0.95,
+                    0.38,
+                    0.9
+                  ],
+                  "faces": {
+                    "north": {
+                      "texture": "#skin",
+                      "uv": [
+                        17.0,
+                        5.008,
+                        31.0,
+                        12.9
+                      ]
+                    },
+                    "east": {
+                      "texture": "#skin",
+                      "uv": [
+                        17.0,
+                        5.008,
+                        31.0,
+                        12.9
+                      ]
+                    },
+                    "south": {
+                      "texture": "#skin",
+                      "uv": [
+                        17.0,
+                        5.008,
+                        31.0,
+                        12.9
+                      ]
+                    },
+                    "west": {
+                      "texture": "#skin",
+                      "uv": [
+                        17.0,
+                        5.008,
+                        31.0,
+                        12.9
+                      ]
+                    },
+                    "up": {
+                      "texture": "#skin",
+                      "uv": [
+                        17,
+                        1,
+                        31,
+                        15
+                      ]
+                    },
+                    "down": {
+                      "texture": "#skin",
+                      "uv": [
+                        17,
+                        1,
+                        31,
+                        15
+                      ]
+                    }
+                  },
+                  "children": [
+                    {
+                      "name": "LegBR_Foot",
+                      "from": [
+                        -0.855,
+                        -0.57,
+                        -0.18
+                      ],
+                      "to": [
+                        1.71,
+                        0.19,
+                        1.62
+                      ],
+                      "rotationOrigin": [
+                        0.76,
+                        0.19,
+                        0.72
+                      ],
+                      "faces": {
+                        "north": {
+                          "texture": "#skin",
+                          "uv": [
+                            17.0,
+                            12.2,
+                            31.0,
+                            15.0
+                          ]
+                        },
+                        "east": {
+                          "texture": "#skin",
+                          "uv": [
+                            17.0,
+                            12.2,
+                            31.0,
+                            15.0
+                          ]
+                        },
+                        "south": {
+                          "texture": "#skin",
+                          "uv": [
+                            17.0,
+                            12.2,
+                            31.0,
+                            15.0
+                          ]
+                        },
+                        "west": {
+                          "texture": "#skin",
+                          "uv": [
+                            17.0,
+                            12.2,
+                            31.0,
+                            15.0
+                          ]
+                        },
+                        "up": {
+                          "texture": "#skin",
+                          "uv": [
+                            17,
+                            1,
+                            31,
+                            15
+                          ]
+                        },
+                        "down": {
+                          "texture": "#skin",
+                          "uv": [
+                            17,
+                            1,
+                            31,
+                            15
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
             },
             {
               "name": "Head",
@@ -1219,20 +1827,20 @@
           "frame": 0,
           "elements": {
             "Body": {
-              "offsetX": 0.0,
-              "offsetY": 0.0,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": 0.0
+              "offsetX": 0,
+              "offsetY": -0.14,
+              "offsetZ": 0,
+              "rotationX": 0,
+              "rotationY": 0,
+              "rotationZ": 0
             },
             "Head": {
-              "offsetX": 0.0,
-              "offsetY": 0.0,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": 0.0
+              "offsetX": 0,
+              "offsetY": 0,
+              "offsetZ": 0,
+              "rotationX": 0,
+              "rotationY": 0,
+              "rotationZ": 0
             }
           }
         },
@@ -1240,19 +1848,19 @@
           "frame": 18,
           "elements": {
             "Body": {
-              "offsetX": 0.0,
-              "offsetY": -0.15,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": 0.0
+              "offsetX": 0,
+              "offsetY": -0.29,
+              "offsetZ": 0,
+              "rotationX": 0,
+              "rotationY": 0,
+              "rotationZ": 0
             },
             "Head": {
-              "offsetX": 0.0,
-              "offsetY": 0.0,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
+              "offsetX": 0,
+              "offsetY": 0,
+              "offsetZ": 0,
+              "rotationX": 0,
+              "rotationY": 0,
               "rotationZ": 4.0
             }
           }
@@ -1270,44 +1878,12 @@
           "frame": 0,
           "elements": {
             "Body": {
-              "offsetX": 0.0,
-              "offsetY": 0.18,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": 0.0
-            },
-            "LegFL": {
-              "offsetX": 0.0,
-              "offsetY": 0.0,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": -26.0
-            },
-            "LegBR": {
-              "offsetX": 0.0,
-              "offsetY": 0.0,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": -26.0
-            },
-            "LegFR": {
-              "offsetX": 0.0,
-              "offsetY": 0.0,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": 24.0
-            },
-            "LegBL": {
-              "offsetX": 0.0,
-              "offsetY": 0.0,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": 24.0
+              "offsetX": 0,
+              "offsetY": -0.36,
+              "offsetZ": 0,
+              "rotationX": 0,
+              "rotationY": 0,
+              "rotationZ": 0
             }
           }
         },
@@ -1315,44 +1891,12 @@
           "frame": 5,
           "elements": {
             "Body": {
-              "offsetX": 0.0,
-              "offsetY": -0.1,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": 0.0
-            },
-            "LegFL": {
-              "offsetX": 0.0,
-              "offsetY": 0.0,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": 0.0
-            },
-            "LegBR": {
-              "offsetX": 0.0,
-              "offsetY": 0.0,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": 0.0
-            },
-            "LegFR": {
-              "offsetX": 0.0,
-              "offsetY": 0.0,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": 0.0
-            },
-            "LegBL": {
-              "offsetX": 0.0,
-              "offsetY": 0.0,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": 0.0
+              "offsetX": 0,
+              "offsetY": -0.58,
+              "offsetZ": 0,
+              "rotationX": 0,
+              "rotationY": 0,
+              "rotationZ": 0
             }
           }
         },
@@ -1360,44 +1904,12 @@
           "frame": 10,
           "elements": {
             "Body": {
-              "offsetX": 0.0,
-              "offsetY": 0.18,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": 0.0
-            },
-            "LegFL": {
-              "offsetX": 0.0,
-              "offsetY": 0.0,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": 24.0
-            },
-            "LegBR": {
-              "offsetX": 0.0,
-              "offsetY": 0.0,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": 24.0
-            },
-            "LegFR": {
-              "offsetX": 0.0,
-              "offsetY": 0.0,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": -26.0
-            },
-            "LegBL": {
-              "offsetX": 0.0,
-              "offsetY": 0.0,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": -26.0
+              "offsetX": 0,
+              "offsetY": -0.36,
+              "offsetZ": 0,
+              "rotationX": 0,
+              "rotationY": 0,
+              "rotationZ": 0
             }
           }
         },
@@ -1405,44 +1917,12 @@
           "frame": 15,
           "elements": {
             "Body": {
-              "offsetX": 0.0,
-              "offsetY": -0.1,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": 0.0
-            },
-            "LegFL": {
-              "offsetX": 0.0,
-              "offsetY": 0.0,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": 0.0
-            },
-            "LegBR": {
-              "offsetX": 0.0,
-              "offsetY": 0.0,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": 0.0
-            },
-            "LegFR": {
-              "offsetX": 0.0,
-              "offsetY": 0.0,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": 0.0
-            },
-            "LegBL": {
-              "offsetX": 0.0,
-              "offsetY": 0.0,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": 0.0
+              "offsetX": 0,
+              "offsetY": -0.58,
+              "offsetZ": 0,
+              "rotationX": 0,
+              "rotationY": 0,
+              "rotationZ": 0
             }
           }
         }
@@ -1459,44 +1939,12 @@
           "frame": 0,
           "elements": {
             "Body": {
-              "offsetX": 0.0,
-              "offsetY": 0.45,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
+              "offsetX": 0,
+              "offsetY": -0.4,
+              "offsetZ": 0,
+              "rotationX": 0,
+              "rotationY": 0,
               "rotationZ": -5.0
-            },
-            "LegFL": {
-              "offsetX": 0.0,
-              "offsetY": 0.0,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": -38.0
-            },
-            "LegFR": {
-              "offsetX": 0.0,
-              "offsetY": 0.0,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": -32.0
-            },
-            "LegBL": {
-              "offsetX": 0.0,
-              "offsetY": 0.0,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": 36.0
-            },
-            "LegBR": {
-              "offsetX": 0.0,
-              "offsetY": 0.0,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": 30.0
             }
           }
         },
@@ -1504,44 +1952,12 @@
           "frame": 7,
           "elements": {
             "Body": {
-              "offsetX": 0.0,
-              "offsetY": -0.2,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
+              "offsetX": 0,
+              "offsetY": -0.76,
+              "offsetZ": 0,
+              "rotationX": 0,
+              "rotationY": 0,
               "rotationZ": 5.0
-            },
-            "LegFL": {
-              "offsetX": 0.0,
-              "offsetY": 0.0,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": 36.0
-            },
-            "LegFR": {
-              "offsetX": 0.0,
-              "offsetY": 0.0,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": 30.0
-            },
-            "LegBL": {
-              "offsetX": 0.0,
-              "offsetY": 0.0,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": -38.0
-            },
-            "LegBR": {
-              "offsetX": 0.0,
-              "offsetY": 0.0,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": -32.0
             }
           }
         }
@@ -1558,52 +1974,30 @@
           "frame": 0,
           "elements": {
             "Body": {
-              "offsetX": 0.0,
-              "offsetY": -1.4,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": 8.0
-            },
-            "LegFL": {
-              "offsetX": 0.0,
-              "offsetY": 0.0,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": -12.0
-            },
-            "LegFR": {
-              "offsetX": 0.0,
-              "offsetY": 0.0,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": -12.0
-            },
-            "LegBL": {
-              "offsetX": 0.0,
-              "offsetY": 0.0,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": -45.0
-            },
-            "LegBR": {
-              "offsetX": 0.0,
-              "offsetY": 0.0,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": -45.0
+              "offsetX": 0.09,
+              "offsetY": -2.05,
+              "offsetZ": 0,
+              "rotationX": 0,
+              "rotationY": 0,
+              "rotationZ": -8.0
             },
             "Head": {
-              "offsetX": 0.0,
-              "offsetY": 0.0,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": -6.0
+              "offsetX": 0,
+              "offsetY": 0,
+              "offsetZ": 0,
+              "rotationX": 0,
+              "rotationY": 0,
+              "rotationZ": 8.0
+            },
+            "Tail1": {
+              "rotationX": 0,
+              "rotationY": 0,
+              "rotationZ": 6.0
+            },
+            "Tail2": {
+              "rotationX": 0,
+              "rotationY": 0,
+              "rotationZ": -2.0
             }
           }
         },
@@ -1611,52 +2005,30 @@
           "frame": 18,
           "elements": {
             "Body": {
-              "offsetX": 0.0,
-              "offsetY": -1.55,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": 8.0
-            },
-            "LegFL": {
-              "offsetX": 0.0,
-              "offsetY": 0.0,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": -12.0
-            },
-            "LegFR": {
-              "offsetX": 0.0,
-              "offsetY": 0.0,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": -12.0
-            },
-            "LegBL": {
-              "offsetX": 0.0,
-              "offsetY": 0.0,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": -45.0
-            },
-            "LegBR": {
-              "offsetX": 0.0,
-              "offsetY": 0.0,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": -45.0
+              "offsetX": 0.09,
+              "offsetY": -2.2,
+              "offsetZ": 0,
+              "rotationX": 0,
+              "rotationY": 0,
+              "rotationZ": -8.0
             },
             "Head": {
-              "offsetX": 0.0,
-              "offsetY": 0.0,
-              "offsetZ": 0.0,
-              "rotationX": 0.0,
-              "rotationY": 0.0,
-              "rotationZ": -3.0
+              "offsetX": 0,
+              "offsetY": 0,
+              "offsetZ": 0,
+              "rotationX": 0,
+              "rotationY": 0,
+              "rotationZ": 8.0
+            },
+            "Tail1": {
+              "rotationX": 0,
+              "rotationY": 0,
+              "rotationZ": 6.0
+            },
+            "Tail2": {
+              "rotationX": 0,
+              "rotationY": 0,
+              "rotationZ": -2.0
             }
           }
         }
@@ -1735,8 +2107,8 @@
           "elements": {
             "Body": {
               "offsetX": 0.0,
-              "offsetY": 0.55,
-              "offsetZ": -0.12
+              "offsetY": 0.79,
+              "offsetZ": -0.17
             }
           }
         },
@@ -1745,8 +2117,8 @@
           "elements": {
             "Body": {
               "offsetX": 0.0,
-              "offsetY": 0.16,
-              "offsetZ": -0.13
+              "offsetY": 0.44,
+              "offsetZ": -0.37
             }
           }
         },
@@ -1776,9 +2148,29 @@
               "rotationY": 0.0,
               "rotationZ": 0.0
             },
+            "LegFL_Lower": {
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": -30.0
+            },
+            "LegFL_Foot": {
+              "rotationX": -3.0,
+              "rotationY": 10.0,
+              "rotationZ": -30.0
+            },
             "LegFR": {
               "rotationX": -45.0,
               "rotationY": 4.0,
+              "rotationZ": 0.0
+            },
+            "LegFR_Lower": {
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "LegFR_Foot": {
+              "rotationX": -7.0,
+              "rotationY": 2.0,
               "rotationZ": 0.0
             },
             "LegBL": {
@@ -1786,9 +2178,29 @@
               "rotationY": 0.0,
               "rotationZ": 0.0
             },
+            "LegBL_Lower": {
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 80.0
+            },
+            "LegBL_Foot": {
+              "rotationX": -7.0,
+              "rotationY": 10.0,
+              "rotationZ": 0.0
+            },
             "LegBR": {
               "rotationX": -45.0,
-              "rotationY": -4.0,
+              "rotationY": 16.0,
+              "rotationZ": 0.0
+            },
+            "LegBR_Lower": {
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "LegBR_Foot": {
+              "rotationX": -3.0,
+              "rotationY": 2.0,
               "rotationZ": 0.0
             },
             "Head": {

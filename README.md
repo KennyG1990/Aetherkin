@@ -131,11 +131,11 @@ A reusable rig, without Harmony, that adds motion on top of each creature's clip
 3. **Pace from the body:** steps per second follow from leg length and speed, as measured on real animals. Short legs run quickly and long legs swing slowly.
 4. **Movement from physics:** creatures brace when they stop, push off when they start, lean into turns, look ahead, flare to brake in the air and beat their wings harder when the air asks for more.
 5. **Trailing parts:** tails, whiskers, antennae, ears and lanterns follow on springs.
-6. **Slopes:** the body tilts with the ground.
+6. **Slopes and stairs:** the body follows the line through the steps, so it climbs evenly, and each foot looks for a step it can reach.
 
 **Feet that stand (`src/AetherGait.cs`):** a foot stays where it was put down until its turn comes, then lifts, swings and lands where the body will be. Hip, knee and ankle are worked out from that in every frame. How long a foot stands, and when a walk becomes a trot and a gallop, follows from speed, gravity and the length of the leg. A sitting creature rests on its belly or rump, and tails bend up before they go into the ground.
 
-Stairs are not done yet: a creature still tips from step to step.
+On a stair a foot can still dip into the edge of a step for a moment.
 
 `tools/motion` plays the clips of every species on the game's own animator, without starting the game. It starts, stops, hits, grows and kills each creature, on even and uneven frames, and fails when a bone jumps or when a wing, leg, neck or tail comes off the body. It also measures how far feet slide and how dead bodies lie on the ground:
 

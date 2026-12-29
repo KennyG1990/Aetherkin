@@ -1,4 +1,5 @@
 using System;
+using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Server;
 
@@ -26,6 +27,8 @@ namespace Aetherkin
 
         public override void Start(ICoreAPI api)
         {
+            if (api is ICoreClientAPI capi) capi.RegisterEntityRendererClass("AetherShape", typeof(AetherShapeRenderer));
+
             // Stage II Adults & Sky Mounts + Colossal Sovereign Wyrm
             api.RegisterEntity("Aetherkin.EntityChronofox", typeof(EntityChronofox));
             api.RegisterEntity("Aetherkin.EntityGlimmerkit", typeof(EntityGlimmerkit));

@@ -498,7 +498,7 @@ def build_mossback() -> dict[str, Any]:
         ], on_end="Stop"),
         make_anim("die", 16, [
             (0, {"Body": kf()}),
-            (14, {"Body": kf(oy=-3.8, rx=165.0)}),
+            (14, {"Body": kf(oy=-3.8, rx=8.0)}),
         ], on_end="Hold"),
     ]
 

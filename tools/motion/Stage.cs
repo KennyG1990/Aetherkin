@@ -21,16 +21,18 @@ namespace Aetherkin.Motion
         public AetherProceduralRig Rig { get; private set; }
         public readonly List<ElementPose> Bones = new();
         readonly Shape shape;
+        readonly string form;
         public Dictionary<int, AnimationJoint> Joints => shape.JointsById;
         readonly Dictionary<string, AnimationMetaData> metas = new();
         readonly Dictionary<string, AnimationMetaData> active;
         public double Speed, Yaw, TurnRate, Climb;
 
-        public Stage(string root, string species, bool withRig)
+        public Stage(string root, string species, bool withRig, int elder = 0)
         {
-            Species = species;
+            Species = species; form = species + elder;
             string assets = Path.Combine(root, "assets", "aetherkin");
             var shape = JObject.Parse(File.ReadAllText(Path.Combine(assets, "shapes", "entity", species + ".json"))).ToObject<Shape>();
+            if (elder > 0) AetherElderMorphology.Apply(shape, species, elder, 2.5f);
             var def = JObject.Parse(File.ReadAllText(Path.Combine(assets, "entities", species + ".json")));
             foreach (JObject a in def["client"]["animations"])
             {
@@ -71,7 +73,7 @@ namespace Aetherkin.Motion
             foreach (var r in Animator?.Animations ?? Array.Empty<RunningAnimation>())
                 if (r.Active && active.TryGetValue(r.Animation.Code, out var m)) m.StartFrameOnce = r.CurrentFrame;
             var shared = new ClientAnimator(() => 1.0, shape.Animations, shape.Elements, shape.JointsById);
-            if (cachedPoses.TryGetValue(Species, out var poses)) shared.RootPoses = poses; else cachedPoses[Species] = shared.RootPoses;
+            if (cachedPoses.TryGetValue(form, out var poses)) shared.RootPoses = poses; else cachedPoses[form] = shared.RootPoses;
             Creature.AnimManager.Animator = shared;
             // Entity.OnTesselation forgets the worked-out frames of a cloned shape; an elder's shape is one
             if (Animator != null) foreach (var a in shape.Animations) a.PrevNextKeyFrameByFrame = null;

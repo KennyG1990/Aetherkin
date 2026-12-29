@@ -485,7 +485,7 @@ def build_driftray() -> dict[str, Any]:
             (12, {"Body": kf(oy=0.6, rz=-2.0), "WingL_Inner": kf(rx=24.0),  "WingR_Inner": kf(rx=-24.0)}),
         ]),
         make_anim("hurt", 10, [(0, {"Body": kf()}), (4, {"Body": kf(oy=0.6, rz=-12.0)}), (9, {"Body": kf()})], on_end="Stop"),
-        make_anim("die", 14, [(0, {"Body": kf()}), (12, {"Body": kf(oy=-4.8, rx=165.0)})], on_end="Hold"),
+        make_anim("die", 14, [(0, {"Body": kf()}), (12, {"Body": kf(oy=-4.8, rx=14.0)})], on_end="Hold"),
     ]
 
     doc = make_shape_doc("aetherkin", "driftray", [body], animations)

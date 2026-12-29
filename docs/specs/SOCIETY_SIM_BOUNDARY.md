@@ -38,6 +38,13 @@ This boundary prevents duplicating macro-simulation logic inside **Aetherkin** t
   - Event `aetherkin:society-directive` or `ObjectCache["aetherkin.society.directives"]`: `{ entityId, directive, x, y, z, durationHours }`.
   - Supported directives executed physically by Aetherkin: `coil_peak`, `visit_village_hearth`, `forage`, `patrol_perimeter`, `avoid_village`, `migrate_toward`, `roost`.
 
+### How the two find each other
+
+- **Presence:** Kin & Craft writes `ObjectCache["villagers.off"]` before any mod starts, even when nothing is switched off. If the note exists, Kin & Craft is there, whatever its mod ID. A Kin & Craft from before 2026-12-26 leaves no note and counts as absent.
+- **Version of this interface:** `ObjectCache["aetherkin.society.contract"]`, an `int`, written by Kin & Craft at the same moment. Without it the version is 1. Below `AetherSocietyBridge.NeededContract` Aetherkin asks for a newer Kin & Craft in the log and stays on its own. Kin & Craft does not write the number yet, and Aetherkin needs no more than 1.
+- **Silence:** when creatures without a directive get none for about 6 minutes while somebody plays, the log says so, once for each silence, and the creatures live on their own.
+- **Residents** are known by their entity class, which ends in `.Resident`.
+
 ## 3. Standalone Guarantee
 
-When `villagersample` / Society Sim is **not** installed, Aetherkin uses minimal stateless local heuristics (short-range local wandering, wild grazing, and local 64-block mountain-peak coiling for Elders) with zero background macro simulation threads.
+When Kin & Craft with its Society Sim is **not** installed, Aetherkin uses minimal stateless local heuristics (short-range local wandering, wild grazing, and local 64-block mountain-peak coiling for Elders) with zero background macro simulation threads.

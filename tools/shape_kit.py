@@ -9,6 +9,8 @@ from typing import Any
 
 from PIL import Image
 
+from lay_down import lay
+
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets" / "aetherkin"
 
@@ -220,7 +222,7 @@ def make_shape_doc(
         "faces": {},
         "children": root_children,
     }
-    return {
+    return lay({
         "editor": {"collapsedPaths": "", "allAngles": True, "entityTextureMode": False},
         "textureWidth": 128,
         "textureHeight": 128,
@@ -228,7 +230,7 @@ def make_shape_doc(
         "textures": {tex_key: f"{modid}:entity/{name}"},
         "elements": [origin],
         "animations": animations,
-    }
+    })
 
 
 def make_anim(
@@ -241,7 +243,6 @@ def make_anim(
     return {
         "name": code,
         "code": code,
-        "version": 1,
         "quantityframes": qty,
         "onActivityStopped": on_stop,
         "onAnimationEnd": on_end,

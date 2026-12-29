@@ -3,7 +3,7 @@ id: aetherkin-atlas-physics-flight
 title: Atlas Core Physics-Respecting Creature Flight & Wingless Dragon Propulsion
 category: spec
 version: 1.0
-status: Implemented & Verified (VS 1.22.8 + Atlas Core Parity)
+status: Implemented. The air matches Atlas Core. Wing areas and gas volumes do not match the models yet (section 0)
 ---
 
 # Atlas Core Physics-Respecting Flight & Wingless Dragon Propulsion
@@ -11,6 +11,25 @@ status: Implemented & Verified (VS 1.22.8 + Atlas Core Parity)
 > *"If something does not fly, we do not cheat. We build a bigger balloon."* — **Atlas Core**
 >
 > *No Aetherkin should stay airborne simply because a flag says `Controls.IsFlying = true`. Every flying creature must earn its lift from real atmospheric forces — aerodynamic wings for winged fauna, and Archimedes-assisted serpentine aero-swimming for wingless Eastern Lung dragons — inside the exact same atmosphere, gravity, wind, and ceiling laws as **Atlas Core** (`atlasphysics`).*
+
+---
+
+## 0. Known gap: the parts do not match the calculation
+
+Measured from the shipped models on 2026-12-29 at scale 1 (1 block = 1 m):
+
+| Creature | Mass | Wing area used | Wing area of the model |
+|---|---|---|---|
+| Boreal Dragon | 310 kg | 68 m² | at most 5.5 m² (5.0 m span) |
+| Galewing Manta | 170 kg | 62 m² | 2.0 m² |
+| Prism Wyvern | 180 kg | 44 m² | 3.2 m² |
+| Lumenmoth | 72 kg | 42 m² | 3.2 m² |
+
+With its own wings the Boreal Dragon would stall at about 20 blocks per second. It cruises at 11. The sky serpents need
+about 180 to 200 m³ of hydrogen for the share of their weight the calculation gives them. Their bodies hold 0.6 to 1.3 m³.
+
+The rule stays: change the parts, never the physics. Open: larger wings, lighter creatures, or both. Until then, read
+"verified" below as "the formulas run", not "these bodies would fly".
 
 ---
 
@@ -31,6 +50,7 @@ Whether `atlasphysics` is installed or Aetherkin runs standalone, Aetherkin's fl
 | **Air Density** | $\rho(T, h) = \dfrac{101325 \cdot e^{-25 h / 8400}}{287.05 \cdot (T + 273.15)}$ | `1 block` up = `25 m` lapse (`Air.Metres = 25.0`). A mountain peak `100` blocks above sea level has ~26% thinner air — reducing wing lift, flap thrust, AND bladder buoyancy! |
 | **Thermal Inversion Ceiling** | $T_{\text{out}} = T_{\text{climate}} + 110 \cdot \text{clamp}\!\left(\frac{y - (H_{\text{world}} - 56)}{32}, 0, 1\right)$ | Mirrors `Air.Outside`: warm air blankets the top of the world so **no creature or airship can climb past the sky ceiling**. |
 | **Atmospheric Wind** | $\vec{v}_{\text{wind}} = \text{GetWindSpeedAt}(\vec{p}) \times 15.0\text{ blocks/s}$ | All aerodynamic lift & drag use **true airspeed** $\vec{v}_{\text{air}} = \vec{v}_{\text{entity}} - \vec{v}_{\text{wind}}$. Headwinds give lift on takeoff; tailwinds boost ground speed; gales buffet low-wing-loading moths! |
+| **Holding Course** | $|\vec{v}_{\text{air}}| \le 1.4 \times \text{cruise}$ | A wild flyer flies as fast through the air as it takes to get where it wants over the ground. A stronger wind carries it off. Ridden flight is up to the rider. |
 | **Payload Mass** | $m_{\text{total}} = m_{\text{creature}}(\text{scale}) + m_{\text{rider}} + m_{\text{gear}}$ | Heavy armor (e.g., Quartzback/Steel plate) or big elders require real extra lift and stamina to climb. |
 
 ---

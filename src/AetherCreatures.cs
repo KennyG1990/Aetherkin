@@ -12,8 +12,24 @@ namespace Aetherkin
     /// <summary>Base entity that binds AetherProceduralRig on tesselation and survives vs-live hot-reloads.</summary>
     public abstract class EntityAetherBase : EntityAgent
     {
-        bool loggedRigAttach;
+        AetherProceduralRig rig;
         float elementalCooldown;
+        long aimingSince;
+
+        /// <summary>A flyer about to breathe leaves its circle and flies at its target.</summary>
+        public bool AboutToBreathe => elementalCooldown < 1.8f;
+
+        /// <summary>For flyers. One that cannot bring its head round within four seconds breathes from where it is.</summary>
+        public bool HasAimed(Entity target)
+        {
+            long now = World.ElapsedMilliseconds;
+            double off = GameMath.AngleRadDistance(Pos.Yaw, (float)Math.Atan2(target.Pos.X - Pos.X, target.Pos.Z - Pos.Z));
+            if (now - aimingSince > 6000) aimingSince = now;
+            if (Math.Abs(off) > Math.PI / 6 && now - aimingSince < 4000) return false;
+            aimingSince = 0;
+            return true;
+        }
+
         float vocalTimer = 8f;
         float massSyncAccum = 1f;
 
@@ -40,7 +56,9 @@ namespace Aetherkin
 
         public override void OnTesselation(ref Shape entityShape, string shapePathForLogging)
         {
+            AetherClips.Smooth(entityShape); // before the engine resolves the clips
             base.OnTesselation(ref entityShape, shapePathForLogging);
+            if (Api?.Side == EnumAppSide.Client) AetherClips.OwnPoses(this, entityShape);
             EnsureProceduralRig(forceRebind: true);
         }
 
@@ -78,13 +96,8 @@ namespace Aetherkin
             if (Api?.Side != EnumAppSide.Client || AnimManager?.Animator == null) return;
             if (!forceRebind && AnimManager.HeadController is AetherProceduralRig) return;
 
-            var rig = new AetherProceduralRig(AnimManager, this, CreateRigProfile());
-            AnimManager.HeadController = rig;
-            if (!loggedRigAttach)
-            {
-                loggedRigAttach = true;
-                Api.Logger.Notification("[aetherkin] ProceduralRig attached to {0} (id={1})", Code, EntityId);
-            }
+            // A creature that grew keeps moving as it was
+            AnimManager.HeadController = rig = new AetherProceduralRig(AnimManager, this, CreateRigProfile(), rig);
         }
     }
 
@@ -1021,6 +1034,9 @@ namespace Aetherkin
         float lastSyncedSpeed = -1f;
         bool lastSyncedAirbraking;
         float tetherRoarCooldown;
+        double flightFloor = double.NaN;
+        float floorAge = 1f;
+        double floorX, floorZ;
 
         public EntityBehaviorAetherFlight(Entity entity) : base(entity) { }
 
@@ -1271,6 +1287,9 @@ namespace Aetherkin
             // (entity.Attributes["tick"] actively advancing), observe client-synced kinematics without fighting UDP Pos/Yaw!
             if (entity.Api.Side == EnumAppSide.Server && activeSeat?.Passenger != null)
             {
+                flightFloor = double.NaN; floorAge = 1f; // the rider decides; when it flies alone again it looks anew
+                // The engine stops every clip of a creature that is mounted, and its gait starts none until it moves
+                if (entity.AnimManager?.IsAnimationActive("fly", "hover") == false) entity.AnimManager.StartAnimation("hover");
                 double nowSec = (entity.World?.ElapsedMilliseconds ?? 0L) / 1000.0;
                 int udpTick = entity.Attributes?.GetInt("tick", 0) ?? 0;
                 if (lastRemoteUdpTick != int.MinValue && udpTick != lastRemoteUdpTick)
@@ -1452,9 +1471,17 @@ namespace Aetherkin
             else
             {
                 // Wild / autonomous steering produces desired heading & altitude target — physics still executes the forces!
-                int bx = (int)Math.Floor(entity.Pos.X);
-                int bz = (int)Math.Floor(entity.Pos.Z);
-                int groundY = entity.World.BlockAccessor.GetTerrainMapheightAt(new BlockPos(bx, 0, bz));
+                if ((floorAge += stepDt) >= 0.25f)
+                {
+                    // Up at once for what is ahead, down slowly, so gaps between tree tops do not pull it down
+                    if (Math.Abs(entity.Pos.X - floorX) + Math.Abs(entity.Pos.Z - floorZ) > 24) flightFloor = double.NaN; // teleported
+                    floorX = entity.Pos.X; floorZ = entity.Pos.Z;
+                    double floor = AetherGround.FlightFloor(entity, vx0, vz0);
+                    if (double.IsNaN(floor)) floor = double.IsNaN(flightFloor) ? entity.Pos.Y - hoverClearance : flightFloor;
+                    flightFloor = double.IsNaN(flightFloor) ? floor : Math.Max(floor, flightFloor - 1.5 * floorAge);
+                    floorAge = 0f;
+                }
+                double groundY = flightFloor - 1.0;
                 float effClearance = hoverClearance + Math.Min(10f, (scale - 1f) * 2.2f);
 
                 double desiredYaw = entity.Pos.Yaw + turnDir * 0.14 * stepDt;
@@ -1483,7 +1510,9 @@ namespace Aetherkin
                     if (isApexFlyer)
                     {
                         double combatOrbit = Math.Max(6.5, 4.5 + scale * 1.4);
-                        desiredYaw = ComputeOrbitYaw(entity.Pos.X, entity.Pos.Z, provokedTarget.Pos.X, provokedTarget.Pos.Z, combatOrbit, turnDir);
+                        desiredYaw = entity is EntityAetherBase { AboutToBreathe: true }
+                            ? Math.Atan2(provokedTarget.Pos.X - entity.Pos.X, provokedTarget.Pos.Z - entity.Pos.Z)
+                            : ComputeOrbitYaw(entity.Pos.X, entity.Pos.Z, provokedTarget.Pos.X, provokedTarget.Pos.Z, combatOrbit, turnDir);
                         desiredY = Math.Max(groundY + 3.0, provokedTarget.Pos.Y + 3.4 + Math.Sin(bobPhase) * 0.8);
                         wildEffort = 0.95;
                     }
@@ -1660,8 +1689,10 @@ namespace Aetherkin
                 }
                 else
                 {
-                    double goalVx = (fwdX * desiredFwd + leftX * desiredStrafe) * targetSpeed + cachedWind.X * 0.25;
-                    double goalVz = (fwdZ * desiredFwd + leftZ * desiredStrafe) * targetSpeed + cachedWind.Z * 0.25;
+                    double carried = activeSeat?.Passenger != null ? 0.25 : 0.0;
+                    double goalVx = (fwdX * desiredFwd + leftX * desiredStrafe) * targetSpeed + cachedWind.X * carried;
+                    double goalVz = (fwdZ * desiredFwd + leftZ * desiredStrafe) * targetSpeed + cachedWind.Z * carried;
+                    if (activeSeat?.Passenger == null) HoldCourse(ref goalVx, ref goalVz);
                     double reqAx = GameMath.Clamp((goalVx - vx) * horizAccelGain, -10.5 / massInertiaFactor, 10.5 / massInertiaFactor);
                     double reqAz = GameMath.Clamp((goalVz - vz) * horizAccelGain, -10.5 / massInertiaFactor, 10.5 / massInertiaFactor);
                     double reqHorizN = totalMassKg * Math.Sqrt(reqAx * reqAx + reqAz * reqAz);
@@ -1755,8 +1786,10 @@ namespace Aetherkin
                 }
                 else
                 {
-                    double goalVx = (fwdX * desiredFwd + leftX * desiredStrafe) * targetSpeed + cachedWind.X * 0.30;
-                    double goalVz = (fwdZ * desiredFwd + leftZ * desiredStrafe) * targetSpeed + cachedWind.Z * 0.30;
+                    double carried = activeSeat?.Passenger != null ? 0.30 : 0.0;
+                    double goalVx = (fwdX * desiredFwd + leftX * desiredStrafe) * targetSpeed + cachedWind.X * carried;
+                    double goalVz = (fwdZ * desiredFwd + leftZ * desiredStrafe) * targetSpeed + cachedWind.Z * carried;
+                    if (activeSeat?.Passenger == null) HoldCourse(ref goalVx, ref goalVz);
                     double reqAx = GameMath.Clamp((goalVx - vx) * horizAccelGain, -12.0 / massInertiaFactor, 12.0 / massInertiaFactor);
                     double reqAz = GameMath.Clamp((goalVz - vz) * horizAccelGain, -12.0 / massInertiaFactor, 12.0 / massInertiaFactor);
                     double reqHorizN = totalMassKg * Math.Sqrt(reqAx * reqAx + reqAz * reqAz);
@@ -1911,7 +1944,18 @@ namespace Aetherkin
             else
             {
                 SyncTelemetry((float)effortOut, flightStateOut, rho, buoyancyTrimOut, hasExternalTether ? tetherStrain : 0f);
+                if (activeSeat?.Passenger == null) PlayWildClip(curHoriz);
             }
+        }
+
+        /// <summary>A flyer nobody rides also flies with its flying clip, not only with the hovering one.</summary>
+        void PlayWildClip(double speed)
+        {
+            var anims = entity.AnimManager;
+            if (anims == null) return;
+            bool flying = anims.IsAnimationActive("fly");
+            if (!flying && speed > 2.4) { anims.StopAnimation("hover"); anims.StartAnimation("fly"); }
+            else if (flying && speed < 1.4) { anims.StopAnimation("fly"); anims.StartAnimation("hover"); }
         }
 
         public override void GetInfoText(StringBuilder infotext)
@@ -1932,6 +1976,19 @@ namespace Aetherkin
             {
                 infotext.AppendLine($"Flight: Aerodynamic Wings ({state}) · Air {rho:0.00} kg/m³ · {mass:0} kg{tetherNote}");
             }
+        }
+
+        /// <summary>
+        /// A wild flyer flies as fast through the air as it takes to get where it wants over the ground. In a wind that is
+        /// stronger than its fastest flight it is carried off.
+        /// </summary>
+        void HoldCourse(ref double goalVx, ref double goalVz)
+        {
+            double airX = goalVx - cachedWind.X, airZ = goalVz - cachedWind.Z;
+            double airspeed = Math.Sqrt(airX * airX + airZ * airZ), fastest = aero.CruiseAirspeed * 1.4;
+            if (airspeed <= fastest) return;
+            goalVx = cachedWind.X + airX * fastest / airspeed;
+            goalVz = cachedWind.Z + airZ * fastest / airspeed;
         }
 
         static double ComputeOrbitYaw(double ex, double ez, double cx, double cz, double radius, float dir)

@@ -88,63 +88,56 @@ namespace Aetherkin
                 case "kilndrake":
                     if (dist <= 7.2)
                     {
-                        PerformBreathAttack(self, target, EnumDamageType.Fire, 6.5f, 0.08,
-                            ColorUtil.ToRgba(245, 255, 118, 28), 30, "aetherkin:sounds/creature/kilndrake-fire", 0.35f);
-                        cooldown = 4.2f;
+                        if (PerformBreathAttack(self, target, EnumDamageType.Fire, 6.5f, 0.08,
+                            ColorUtil.ToRgba(245, 255, 118, 28), 30, "aetherkin:sounds/creature/kilndrake-fire", 0.35f)) cooldown = 4.2f;
                     }
                     break;
 
                 case "tidehound":
                     if (dist <= 8.5)
                     {
-                        PerformBreathAttack(self, target, EnumDamageType.BluntAttack, 4.5f, 0.42,
-                            ColorUtil.ToRgba(235, 76, 212, 246), 26, "game:sounds/environment/largesplash1", 0.25f);
-                        cooldown = 3.8f;
+                        if (PerformBreathAttack(self, target, EnumDamageType.BluntAttack, 4.5f, 0.42,
+                            ColorUtil.ToRgba(235, 76, 212, 246), 26, "game:sounds/environment/largesplash1", 0.25f)) cooldown = 3.8f;
                     }
                     break;
 
                 case "sovereignwyrm":
                     if (dist <= 13.5)
                     {
-                        PerformBreathAttack(self, target, EnumDamageType.Electricity, 9.5f, 0.22,
-                            ColorUtil.ToRgba(245, 134, 246, 255), 34, "aetherkin:sounds/creature/sovereignwyrm-storm", 0.45f);
-                        cooldown = 4.6f;
+                        if (PerformBreathAttack(self, target, EnumDamageType.Electricity, 9.5f, 0.22,
+                            ColorUtil.ToRgba(245, 134, 246, 255), 34, "aetherkin:sounds/creature/sovereignwyrm-storm", 0.45f)) cooldown = 4.6f;
                     }
                     break;
 
                 case "aurelung":
                     if (dist <= 11.5)
                     {
-                        PerformBreathAttack(self, target, EnumDamageType.Electricity, 6.5f, 0.18,
-                            ColorUtil.ToRgba(235, 148, 250, 236), 28, "aetherkin:sounds/creature/sovereignwyrm-storm", 0.35f);
-                        cooldown = 4.5f;
+                        if (PerformBreathAttack(self, target, EnumDamageType.Electricity, 6.5f, 0.18,
+                            ColorUtil.ToRgba(235, 148, 250, 236), 28, "aetherkin:sounds/creature/sovereignwyrm-storm", 0.35f)) cooldown = 4.5f;
                     }
                     break;
 
                 case "prismwyvern":
                     if (dist <= 11.0)
                     {
-                        PerformBreathAttack(self, target, EnumDamageType.PiercingAttack, 6.0f, 0.14,
-                            ColorUtil.ToRgba(240, 214, 128, 255), 26, "game:sounds/effect/toolbreak", 0.30f);
-                        cooldown = 4.2f;
+                        if (PerformBreathAttack(self, target, EnumDamageType.PiercingAttack, 6.0f, 0.14,
+                            ColorUtil.ToRgba(240, 214, 128, 255), 26, "game:sounds/effect/toolbreak", 0.30f)) cooldown = 4.2f;
                     }
                     break;
 
                 case "glacierstrigid":
                     if (dist <= 11.0)
                     {
-                        PerformBreathAttack(self, target, EnumDamageType.Frost, 6.5f, 0.24,
-                            ColorUtil.ToRgba(240, 186, 244, 255), 28, "game:sounds/weather/wind-leafy", 0.32f);
-                        cooldown = 4.4f;
+                        if (PerformBreathAttack(self, target, EnumDamageType.Frost, 6.5f, 0.24,
+                            ColorUtil.ToRgba(240, 186, 244, 255), 28, "game:sounds/weather/wind-leafy", 0.32f)) cooldown = 4.4f;
                     }
                     break;
 
                 case "quartzback":
                     if (dist <= 6.2)
                     {
-                        PerformBreathAttack(self, target, EnumDamageType.Crushing, 7.5f, 0.35,
-                            ColorUtil.ToRgba(240, 206, 152, 255), 24, "game:sounds/effect/toolbreak", 0.30f);
-                        cooldown = 4.8f;
+                        if (PerformBreathAttack(self, target, EnumDamageType.Crushing, 7.5f, 0.35,
+                            ColorUtil.ToRgba(240, 206, 152, 255), 24, "game:sounds/effect/toolbreak", 0.30f)) cooldown = 4.8f;
                     }
                     break;
 
@@ -152,9 +145,8 @@ namespace Aetherkin
                     // Cryogenic frost-breath burst (strictly wild creature biology, zero player magic!)
                     if (dist <= 12.5)
                     {
-                        PerformBreathAttack(self, target, EnumDamageType.Frost, 8.5f, 0.26,
-                            ColorUtil.ToRgba(245, 198, 248, 255), 34, "game:sounds/weather/wind-leafy", 0.38f);
-                        cooldown = 4.4f;
+                        if (PerformBreathAttack(self, target, EnumDamageType.Frost, 8.5f, 0.26,
+                            ColorUtil.ToRgba(245, 198, 248, 255), 34, "game:sounds/weather/wind-leafy", 0.38f)) cooldown = 4.4f;
                     }
                     break;
 
@@ -162,9 +154,8 @@ namespace Aetherkin
                     // Scorching sand-squall gust (strictly wild creature biology, zero player magic!)
                     if (dist <= 12.0)
                     {
-                        PerformBreathAttack(self, target, EnumDamageType.Fire, 7.5f, 0.38,
-                            ColorUtil.ToRgba(240, 246, 184, 88), 32, "game:sounds/weather/wind-leafy", 0.38f);
-                        cooldown = 4.2f;
+                        if (PerformBreathAttack(self, target, EnumDamageType.Fire, 7.5f, 0.38,
+                            ColorUtil.ToRgba(240, 246, 184, 88), 32, "game:sounds/weather/wind-leafy", 0.38f)) cooldown = 4.2f;
                     }
                     break;
 
@@ -172,9 +163,8 @@ namespace Aetherkin
                     // Pressurized brine-jet spray (strictly wild marine creature biology, zero player magic!)
                     if (dist <= 12.5)
                     {
-                        PerformBreathAttack(self, target, EnumDamageType.PiercingAttack, 8.0f, 0.38,
-                            ColorUtil.ToRgba(240, 128, 244, 248), 34, "game:sounds/environment/largesplash1", 0.36f);
-                        cooldown = 4.3f;
+                        if (PerformBreathAttack(self, target, EnumDamageType.PiercingAttack, 8.0f, 0.38,
+                            ColorUtil.ToRgba(240, 128, 244, 248), 34, "game:sounds/environment/largesplash1", 0.36f)) cooldown = 4.3f;
                     }
                     break;
 
@@ -182,9 +172,8 @@ namespace Aetherkin
                     // Caustic marsh-bile splash (strictly wild amphibious basilisk biology, zero player magic!)
                     if (dist <= 9.5)
                     {
-                        PerformBreathAttack(self, target, EnumDamageType.Poison, 6.5f, 0.22,
-                            ColorUtil.ToRgba(238, 198, 246, 92), 28, "game:sounds/environment/largesplash1", 0.32f);
-                        cooldown = 4.5f;
+                        if (PerformBreathAttack(self, target, EnumDamageType.Poison, 6.5f, 0.22,
+                            ColorUtil.ToRgba(238, 198, 246, 92), 28, "game:sounds/environment/largesplash1", 0.32f)) cooldown = 4.5f;
                     }
                     break;
 
@@ -192,9 +181,8 @@ namespace Aetherkin
                     // Molten pyroclastic cinder-cone breath (strictly wild volcanic wyvern biology, zero player magic!)
                     if (dist <= 12.0)
                     {
-                        PerformBreathAttack(self, target, EnumDamageType.Fire, 8.5f, 0.30,
-                            ColorUtil.ToRgba(245, 255, 112, 28), 34, "aetherkin:sounds/creature/kilndrake-fire", 0.40f);
-                        cooldown = 4.4f;
+                        if (PerformBreathAttack(self, target, EnumDamageType.Fire, 8.5f, 0.30,
+                            ColorUtil.ToRgba(245, 255, 112, 28), 34, "aetherkin:sounds/creature/kilndrake-fire", 0.40f)) cooldown = 4.4f;
                     }
                     break;
 
@@ -202,15 +190,15 @@ namespace Aetherkin
                     // Pressurized resin-thorn defensive volley (strictly wild woodland drake biology, zero player magic!)
                     if (dist <= 11.5)
                     {
-                        PerformBreathAttack(self, target, EnumDamageType.PiercingAttack, 7.0f, 0.28,
-                            ColorUtil.ToRgba(238, 232, 206, 86), 28, "game:sounds/weather/wind-leafy", 0.30f);
-                        cooldown = 4.2f;
+                        if (PerformBreathAttack(self, target, EnumDamageType.PiercingAttack, 7.0f, 0.28,
+                            ColorUtil.ToRgba(238, 232, 206, 86), 28, "game:sounds/weather/wind-leafy", 0.30f)) cooldown = 4.2f;
                     }
                     break;
             }
         }
 
-        static void PerformBreathAttack(
+        /// <summary>False while the creature still has to turn: it breathes where it looks, and it turns with its own weight.</summary>
+        static bool PerformBreathAttack(
             EntityAetherBase self,
             EntityAgent target,
             EnumDamageType dmgType,
@@ -221,6 +209,9 @@ namespace Aetherkin
             string soundCode,
             float particleSize)
         {
+            var body = self.GetBehavior<EntityBehaviorAetherLocomotion>();
+            if (body != null ? !body.Faces(target.Pos.X - self.Pos.X, target.Pos.Z - self.Pos.Z) : !self.HasAimed(target)) return false;
+
             Vec3d from = self.Pos.XYZ.Add(0, Math.Max(0.55, self.Properties.EyeHeight), 0);
             Vec3d to = target.Pos.XYZ.Add(0, 0.9, 0);
             double dx = to.X - from.X;
@@ -231,7 +222,6 @@ namespace Aetherkin
             double uy = dy / len;
             double uz = dz / len;
 
-            self.Pos.Yaw = (float)Math.Atan2(dx, dz);
 
             // Stream elemental breath/jet particles from creature's jaws toward target
             var p = new SimpleParticleProperties(
@@ -263,6 +253,7 @@ namespace Aetherkin
                 target.Pos.Motion.Y += 0.16;
                 target.Pos.Motion.Z += uz * knockback;
             }
+            return true;
         }
     }
 }

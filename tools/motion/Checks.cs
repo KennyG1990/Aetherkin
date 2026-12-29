@@ -1,0 +1,319 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Vintagestory.API.Common;
+using Vintagestory.API.MathTools;
+
+namespace Aetherkin.Motion
+{
+    public static class Checks
+    {
+        const float Dt = 1f / 60f;
+
+        static readonly List<string> failures = new();
+
+        /// <summary>What one species has to say, kept together while several are worked on at once.</summary>
+        [ThreadStatic] static StringWriter own;
+        static TextWriter Out => own ?? Console.Out;
+
+        static void Fail(string what) { lock (failures) if (!failures.Contains(what)) failures.Add(what); }
+
+        /// <summary>Four species at a time: quick, and the computer stays usable.</summary>
+        static void Each(string[] species, Action<string> check)
+        {
+            var said = new string[species.Length];
+            System.Threading.Tasks.Parallel.For(0, species.Length, new() { MaxDegreeOfParallelism = 4 }, i =>
+            {
+                own = new StringWriter();
+                try { check(species[i]); said[i] = own.ToString(); } finally { own = null; }
+            });
+            foreach (var text in said) Console.Write(text);
+        }
+
+        static string Mark(bool good, string what)
+        {
+            if (!good) Fail(what);
+            return good ? "" : "  <-- FAIL";
+        }
+
+        public static int All(string root)
+        {
+            var species = Directory.GetFiles(Path.Combine(root, "assets", "aetherkin", "entities"), "*.json")
+                .Select(Path.GetFileNameWithoutExtension).OrderBy(s => s).ToArray();
+            Console.WriteLine("1. Steady gait. The rig keeps the whole swing of the clip and adds no kick of its own (degrees per second in one frame).");
+            Console.WriteLine($"{"species",-18}{"gait",-6}{"clip kick",10}{"with rig",10}{"swing kept",12}{"residual",10}");
+            Each(species, s => Steady(root, s));
+            Console.WriteLine("\n2. The tail wave of a flyer stays the same however long the creature has been loaded (degrees per second in one frame).");
+            Console.WriteLine($"{"species",-18}{"10 s",8}{"10 min",8}{"1 h",8}");
+            Each(species, s => Ages(root, s));
+            Console.WriteLine("\n3. No change of clip shows. Largest unexpected step of a bone in one frame, in degrees.");
+            Console.WriteLine($"{"species",-18}{"steady",8}  {"start/stop",-24}{"hit",-24}{"grows",-24}{"dies",-24}{"sits",-24}{"from/to rest",-24}{"uneven frames",-24}");
+            Each(species, s => Changes(root, s));
+            Console.WriteLine("\n4. Other cases");
+            Each(species, s => Two(root, s));
+            Say("Two of a kind do not move each other, any species", !failures.Any(f => f.Contains("next to another")));
+            Each(species, s => Attack(root, s));
+            Slopes(root);
+            Cost(root, "chronofox"); Cost(root, "sovereignwyrm"); Rebuilding(root, "sovereignwyrm");
+            Console.WriteLine(failures.Count == 0 ? $"\nPASS: {species.Length} species" : $"\nFAIL: {failures.Count}\n  " + string.Join("\n  ", failures.Order()));
+            return failures.Count == 0 ? 0 : 1;
+        }
+
+        /// <summary>Largest change of angular speed between two frames, in degrees per second, over all bones and axes.</summary>
+        sealed class Kick
+        {
+            readonly List<ElementPose> bones; readonly System.Func<ElementPose, Vec3f> read;
+            Vec3f[] a, b; public double Worst; public string Bone = ""; 
+            public Kick(List<ElementPose> bones, System.Func<ElementPose, Vec3f> read) { this.bones = bones; this.read = read; }
+            public void Sample()
+            {
+                var c = bones.Select(read).ToArray();
+                if (a != null)
+                    for (int i = 0; i < c.Length; i++)
+                        for (int k = 0; k < 3; k++)
+                        {
+                            double d = Math.Abs(c[i][k] - 2 * b[i][k] + a[i][k]) / Dt;
+                            if (d > Worst) { Worst = d; Bone = bones[i].ForElement.Name; }
+                        }
+                a = b; b = c;
+            }
+        }
+
+        static void Steady(string root, string s)
+        {
+            var st = new Stage(root, s, true);
+            foreach (var (clip, speed) in st.Profile.IsFlyer ? new[] { ("fly", 9.0) } : new[] { ("walk", 2.2), ("run", 6.0) })
+            {
+                st = new Stage(root, s, true) { Speed = speed };
+                if (!st.Has(clip)) continue;
+                if (st.Profile.IsFlyer) st.Flight(0.5f, "flapping");
+                st.Play(clip);
+                for (int i = 0; i < 300; i++) st.Frame(Dt);
+                var legs = st.Bones.Where(b => b.ForElement.Name.StartsWith("Leg", StringComparison.OrdinalIgnoreCase) || b.ForElement.Name.StartsWith("Wing")).ToList();
+                var lo = legs.ToDictionary(b => b, _ => (1e9f, 1e9f)); var hi = legs.ToDictionary(b => b, _ => (-1e9f, -1e9f));
+                var raw = new Kick(st.Bones, Stage.Clip); var shown = new Kick(st.Bones, Stage.Shown);
+                double inertia = 0;
+                for (int i = 0; i < 240; i++)
+                {
+                    st.Frame(Dt); raw.Sample(); shown.Sample(); inertia = Math.Max(inertia, st.Rig.MaxActiveInertialDeg);
+                    foreach (var b in legs)
+                    {
+                        // swing axis: Z for legs, X for wings
+                        bool wing = b.ForElement.Name.StartsWith("Wing");
+                        float c = wing ? b.degX : b.degZ, v = c + (wing ? b.degOffX : b.degOffZ);
+                        lo[b] = (Math.Min(lo[b].Item1, c), Math.Min(lo[b].Item2, v)); hi[b] = (Math.Max(hi[b].Item1, c), Math.Max(hi[b].Item2, v));
+                    }
+                }
+                var big = legs.Where(b => hi[b].Item1 - lo[b].Item1 > 10).ToList();
+                double kept = big.Count == 0 ? double.NaN : big.Average(b => (hi[b].Item2 - lo[b].Item2) / (hi[b].Item1 - lo[b].Item1));
+                bool good = shown.Worst <= raw.Worst * 1.25 + 30 && !(kept < 0.95) && inertia < 0.5;
+                Out.WriteLine($"{s,-18}{clip,-6}{raw.Worst,10:0}{shown.Worst,10:0}{kept,12:P0}{inertia,10:0.0}  {shown.Bone}{Mark(good, $"{s} {clip}: gait")}");
+            }
+        }
+
+        /// <summary>The same small change of effort on a creature that has been loaded for a while.</summary>
+        static void Ages(string root, string s)
+        {
+            var probe = new Stage(root, s, true);
+            if (!probe.Profile.IsFlyer) return;
+            var res = new List<double>();
+            foreach (int seconds in new[] { 10, 600, 3600 })
+            {
+                var st = new Stage(root, s, true) { Speed = 6 };
+                st.Flight(0.50f, "flapping"); st.Play("fly");
+                for (int i = 0; i < seconds * 20; i++) st.Rig.OnFrame(0.05f);
+                for (int i = 0; i < 120; i++) st.Frame(Dt);
+                var off = new Kick(st.Bones, b => new Vec3f(b.degOffX, b.degOffY, b.degOffZ));
+                for (int i = 0; i < 360; i++)
+                {
+                    if (i % 30 == 0) st.Flight(0.50f + 0.06f * ((i / 30) % 2), "flapping");
+                    st.Frame(Dt); off.Sample();
+                }
+                res.Add(off.Worst);
+            }
+            Out.WriteLine($"{s,-18}{res[0],8:0}{res[1],8:0}{res[2],8:0}{Mark(res.Max() < res[0] * 1.15 + 3, $"{s}: wave grows with age")}");
+        }
+    
+        /// <summary>Largest unexpected step in one frame: the change of a bone's angle minus the change one frame before.</summary>
+        static (double, string) Jump(Stage st, int frames, float dt, Action<int> act)
+        {
+            Vec3f[] a = null, b = null; double worst = 0; string at = "";
+            for (int f = 0; f < frames; f++)
+            {
+                act?.Invoke(f); st.Frame(dt);
+                var c = st.Bones.Select(Stage.Shown).ToArray();
+                if (a != null)
+                    for (int i = 0; i < c.Length; i++)
+                        for (int k = 0; k < 3; k++)
+                        {
+                            double d = Math.Abs(c[i][k] - 2 * b[i][k] + a[i][k]);
+                            if (d > worst) { worst = d; at = st.Bones[i].ForElement.Name + " f" + f; }
+                        }
+                a = b; b = c;
+            }
+            return (worst, at);
+        }
+
+        /// <summary>
+        /// The change of a bone's speed from one frame to the next, as degrees in a frame of a sixtieth of a second. On frames of 4
+        /// to 40 milliseconds, as a busy computer draws them, smooth motion scores at most 2.4 times what it does on even ones:
+        /// the longest frame is that much longer.
+        /// </summary>
+        static (double, string) Paced(Stage st, float seconds, Random uneven, Action<float, float> act)
+        {
+            Vec3f[] a = null, b = null; double worst = 0; string at = ""; float before = 1;
+            for (float t = 0; t < seconds;)
+            {
+                float now = uneven == null ? Dt : uneven.Next(8) == 0 ? 0.040f : 0.004f + (float)uneven.NextDouble() * 0.016f;
+                act(t, now); st.Frame(now);
+                var c = st.Bones.Select(Stage.Shown).ToArray();
+                if (a != null) for (int i = 0; i < c.Length; i++) for (int k = 0; k < 3; k++)
+                {
+                    double d = Math.Abs((c[i][k] - b[i][k]) / now - (b[i][k] - a[i][k]) / before) * Dt;
+                    if (d > worst) { worst = d; at = $"{st.Bones[i].ForElement.Name} {t:0.00}s"; }
+                }
+                a = b; b = c; before = now; t += now;
+            }
+            return (worst, at);
+        }
+
+        static void Say(string what, bool good)
+        {
+            if (!good) Fail(what);
+            Out.WriteLine($"{(good ? "ok  " : "FAIL")}  {what}");
+        }
+
+        /// <summary>One creature glides or walks, alone and then beside one of its kind that does something else.</summary>
+        static void Two(string root, string s)
+        {
+            List<Vec3f[]> Run(bool company)
+            {
+                var a = new Stage(root, s, true) { Speed = 5 }; var b = company ? new Stage(root, s, true) { Speed = 2 } : null; bool fly = a.Profile.IsFlyer;
+                a.Flight(0.3f, "gliding"); a.Play(fly ? "fly" : "run");
+                var seen = new List<Vec3f[]>();
+                for (int i = 0; i < 240; i++)
+                {
+                    a.Frame(Dt); seen.Add(a.Bones.Select(Stage.Shown).ToArray());
+                    if (b == null || i < 60) continue;
+                    b.Flight(1f, "flapping"); b.Play(fly ? "hover" : "walk"); b.Frame(Dt * 1.3f);
+                }
+                return seen;
+            }
+            var alone = Run(false); var beside = Run(true); double worst = 0;
+            for (int f = 0; f < alone.Count; f++) for (int i = 0; i < alone[f].Length; i++) for (int k = 0; k < 3; k++) worst = Math.Max(worst, Math.Abs(alone[f][i][k] - beside[f][i][k]));
+            if (worst > 0.1) Fail($"{s} moves differently next to another one, by {worst:0.0} degrees");
+        }
+
+        /// <summary>A bite nobody sees is as wrong as one that snaps.</summary>
+        static void Attack(string root, string s)
+        {
+            var st = new Stage(root, s, true); if (!st.Has("attack")) return;
+            st.Play("idle"); for (int i = 0; i < 120; i++) st.Frame(Dt);
+            double strike = 0; var clip = st.Animator.GetAnimationState("attack"); st.Play("idle", "attack");
+            var jump = Jump(st, 90, Dt, f => { if (clip.Running && clip.CurrentFrame is > 9 and < 11) strike = Math.Max(strike, clip.BlendedWeight); });
+            Say($"{s}: the attack counts for {strike:P0} at its strike, largest step {jump.Item1:0.0} degrees", strike > 0.8 && jump.Item1 < 8);
+        }
+
+        static void Slopes(string root)
+        {
+            var st = new Stage(root, "chronofox", true);
+            var read = typeof(AetherProceduralRig).GetMethod("SampleTerrainSlopeDeg", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            double Pitch(System.Func<int, float> topAt)
+            {
+                st.Creature.World = World.Client(Ground.With(topAt)); st.Creature.Pos.SetPos(0.5, 10, 0.5); st.Creature.Pos.Yaw = 0;
+                return (float)read.Invoke(st.Rig, null);
+            }
+            Say("Level ground is level", Math.Abs(Pitch(z => 10)) < 0.1);
+            Say("A step up tips the nose up and a step down tips it down", Pitch(z => z >= 1 ? 11 : 10) < -5 && Pitch(z => z >= 1 ? 9 : 10) > 5);
+            Say("A wall, a fence and an edge are not slopes", new[] { 12f, 13f, 11.5f, 6f }.All(top => Math.Abs(Pitch(z => z >= 1 ? top : 10)) < 0.1));
+        }
+
+        /// <summary>A creature that reaches an elder size gets its own shape, whose clips the engine works out again when they first play.</summary>
+        static void Rebuilding(string root, string s)
+        {
+            var st = new Stage(root, s, true); double worst = 0;
+            foreach (var a in st.Animator.Animations.Select(r => r.Animation))
+            {
+                a.PrevNextKeyFrameByFrame = null; var t = System.Diagnostics.Stopwatch.StartNew();
+                a.GenerateAllFrames(st.Animator.RootElements, st.Joints); worst = Math.Max(worst, t.Elapsed.TotalMilliseconds);
+            }
+            Say($"The slowest clip of a new {s} shape takes {worst:0.0} ms to work out, once", worst < 25);
+        }
+
+        static void Cost(string root, string s)
+        {
+            var st = new Stage(root, s, true); st.Play(st.Profile.IsFlyer ? "fly" : "run"); st.Speed = 5;
+            for (int i = 0; i < 2000; i++) st.Frame(Dt);
+            long bytes = GC.GetAllocatedBytesForCurrentThread(); var t = System.Diagnostics.Stopwatch.StartNew();
+            for (int i = 0; i < 5000; i++) st.Rig.OnFrame(Dt);
+            Out.WriteLine($"      The rig of one {s}: {t.Elapsed.TotalMicroseconds / 5000:0.0} microseconds and {(GC.GetAllocatedBytesForCurrentThread() - bytes) / 5000} bytes a frame");
+        }
+
+        /// <summary>One bone through a start and a stop, frame by frame: to see where a jump comes from.</summary>
+        public static void Trace(string root, string s, string bone, int from, int to)
+        {
+            var st = new Stage(root, s, true); bool fly = st.Profile.IsFlyer;
+            if (fly) st.Flight(0.5f, "gliding");
+            string rest = fly ? "hover" : "idle", slow = fly ? "hover" : "walk", fast = fly ? "fly" : "run";
+            st.Play(rest); for (int i = 0; i < 240; i++) st.Frame(Dt);
+            var p = st.Bones.First(b => b.ForElement.Name == bone);
+            for (int f = 0; f < to; f++)
+            {
+                double want = f < 60 ? 2 : f < 240 ? (fly ? 9 : 6) : 0;
+                st.Speed += Math.Clamp(want - st.Speed, -8 * Dt, 6 * Dt);
+                st.Play(st.Speed > 3 ? fast : st.Speed > .3 ? slow : rest);
+                st.Frame(Dt);
+                if (f >= from) Out.WriteLine($"f{f} v{st.Speed:0.00} {st.Rig.CurrentState,-12} clip {p.degX,7:0.0} {p.degZ,7:0.0}  rig {p.degOffX,6:0.0} {p.degOffZ,6:0.0}  breaks {st.Rig.BlendBreaks} | " +
+                    string.Join("  ", st.Animator.Animations.Where(a => a.Running).Select(a => $"{a.Animation.Code} {a.CurrentFrame:0.0}/{a.Animation.QuantityFrames} e{a.EasingFactor:0.00} x{a.meta.AnimationSpeed:0.00}")));
+            }
+        }
+
+        static void Changes(string root, string s)
+        {
+            Stage New() { var n = new Stage(root, s, true); if (n.Profile.IsFlyer) n.Flight(0.5f, "gliding"); return n; }
+            var st = New(); bool fly = st.Profile.IsFlyer;
+            string rest = fly ? "hover" : "idle", slow = fly ? "hover" : "walk", fast = fly ? "fly" : "run";
+            void Settle(Stage x, string clip, double v) { x.Play(clip); x.Speed = v; for (int i = 0; i < 240; i++) x.Frame(Dt); }
+
+            Settle(st, rest, 0);
+            var go = Jump(st, 420, Dt, f =>
+            {
+                double want = f < 60 ? 2 : f < 240 ? (fly ? 9 : 6) : 0;
+                st.Speed += Math.Clamp(want - st.Speed, -8 * Dt, 6 * Dt);
+                st.Play(st.Speed > 3 ? fast : st.Speed > .3 ? slow : rest);
+            });
+            st = New(); Settle(st, fast, fly ? 9 : 6);
+            var steady = Jump(st, 90, Dt, null);
+            (double, string) Busy(Random frames)
+            {
+                var x = New(); Settle(x, rest, 0);
+                return Paced(x, 5, frames, (t, dt) =>
+                {
+                    double want = t < 1 ? 2 : t < 3.5 ? (fly ? 9 : 6) : 0;
+                    x.Speed += Math.Clamp(want - x.Speed, -8 * dt, 6 * dt);
+                    x.Play(t % 1 < 0.08 ? slow : x.Speed > 3 ? fast : x.Speed > .3 ? slow : rest);
+                });
+            }
+            var evenly = Busy(null); var busy = Busy(new Random(2));
+            st = New(); Settle(st, rest, 0);
+            var bare = Jump(st, 240, Dt, f => { if (f is < 60 or > 180) st.Play(); else st.Play(slow); });
+            st = New(); Settle(st, rest, 0);
+            var hit = Jump(st, 120, Dt, f => { if (f == 20) st.Play(rest, "hurt"); });
+            st = New(); Settle(st, fast, fly ? 9 : 6); st.TurnRate = .8; for (int i = 0; i < 120; i++) st.Frame(Dt);
+            var grows = Jump(st, 90, Dt, f => { if (f == 30) st.Rebuild(); });
+            st = New(); Settle(st, fast, fly ? 9 : 6);
+            var dies = Jump(st, 120, Dt, f => { if (f == 20) { st.Creature.WatchedAttributes.SetInt("entityDead", 1); st.Speed = 0; st.Play("die"); } });
+            st = New(); Settle(st, rest, 0);
+            var sits = !st.Has("sit") ? (0, "-") : Jump(st, 300, Dt, f => st.Play(f is > 20 and < 160 ? "sit" : rest));
+
+            string Cell((double Worst, string At) r, string what, double limit = 0)
+            {
+                bool good = r.Worst <= Math.Max(5, Math.Max(steady.Item1 * 1.25, limit));
+                if (!good) Fail($"{s}: jumps when it {what}, {r.Worst:0.0} degrees at {r.At}");
+                return $"{r.Worst,5:0.0}{(good ? " " : "!")}{r.At,-18}";
+            }
+            Out.WriteLine($"{s,-18}{steady.Item1,8:0.0}  {Cell(go, "starts or stops")}{Cell(hit, "is hit")}{Cell(grows, "grows")}{Cell(dies, "dies")}{Cell(sits, "sits")}{Cell(bare, "plays one clip from and to rest")}{Cell(busy, "changes gait on uneven frames", 2.4 * evenly.Item1)}");
+        }
+    }
+}

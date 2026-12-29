@@ -4446,7 +4446,7 @@
       "version": 1,
       "quantityframes": 16,
       "onActivityStopped": "EaseOut",
-      "onAnimationEnd": "Stop",
+      "onAnimationEnd": "EaseOut",
       "keyframes": [
         {
           "frame": 0,

@@ -842,7 +842,7 @@ def build_bogstalker() -> dict[str, Any]:
             (5,  {"Body": kf(oy=0.8, rz=12.0), "Neck": kf(rz=-16.0), "Head": kf(rz=-14.0), "Tail1": kf(ry=-34.0)}),
             (10, {"Body": kf(oy=-0.3, rz=-10.0), "Neck": kf(rz=18.0), "Head": kf(rz=16.0), "Tail1": kf(ry=40.0)}),
             (15, {"Body": kf(), "Neck": kf(), "Head": kf(), "Tail1": kf()}),
-        ], on_end="Stop"),
+        ], on_end="EaseOut"),
         make_anim("hurt", 12, [
             (0,  {"Body": kf()}),
             (5,  {"Body": kf(oy=0.9, rz=-12.0), "Head": kf(rz=-14.0)}),

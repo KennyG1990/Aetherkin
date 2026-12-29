@@ -69,7 +69,8 @@
           "movespeed": 0.0,
           "animation": "hover",
           "animationSpeed": 1.0,
-          "weight": 1
+          "weight": 1,
+          "blendMode": "Average"
         },
         {
           "code": "walk",
@@ -78,7 +79,8 @@
           "fallbackGaitCode": "idle",
           "animation": "hover",
           "animationSpeed": 1.1,
-          "weight": 8
+          "weight": 8,
+          "blendMode": "Average"
         },
         {
           "code": "fly",
@@ -96,7 +98,8 @@
           "environment": "Sea",
           "animation": "hover",
           "animationSpeed": 1.0,
-          "weight": 1
+          "weight": 1,
+          "blendMode": "Average"
         },
         {
           "code": "swimforth",
@@ -105,7 +108,8 @@
           "fallbackGaitCode": "swimidle",
           "animation": "fly",
           "animationSpeed": 1.1,
-          "weight": 8
+          "weight": 8,
+          "blendMode": "Average"
         }
       ]
     },
@@ -229,7 +233,7 @@
         "animation": "hurt",
         "animationSpeed": 1.6,
         "weight": 10,
-        "blendMode": "AddAverage"
+        "blendMode": "Add"
       },
       {
         "code": "die",
@@ -276,6 +280,11 @@
         "code": "health",
         "currenthealth": 180,
         "maxhealth": 180
+      },
+      {
+        "code": "deaddecay",
+        "hoursToDecay": 96,
+        "decayedBlock": "game:carcass-large"
       },
       {
         "code": "floatupwhenstuck"

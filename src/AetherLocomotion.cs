@@ -212,6 +212,27 @@ namespace Aetherkin
             autoTargetExpireSec = (entity.World.ElapsedMilliseconds / 1000.0) + Math.Max(0.4, holdSeconds);
         }
 
+        double faceYaw;
+        double faceSeconds;
+
+        /// <summary>Whether the creature looks that way (within 60 degrees). If not, it starts to turn there.</summary>
+        public bool Faces(double dx, double dz)
+        {
+            double want = Math.Atan2(dx, dz);
+            if (Math.Abs(WrapAngle(want - entity.Pos.Yaw)) < Math.PI / 3) return true;
+            faceYaw = want;
+            faceSeconds = 0.25;
+            return false;
+        }
+
+        void TurnToFace(AetherGroundProfile prof, double dt)
+        {
+            if (faceSeconds <= 0) return;
+            faceSeconds -= dt;
+            double rate = GameMath.Clamp(WrapAngle(faceYaw - entity.Pos.Yaw) * 5.0, -prof.MaxYawRateRad, prof.MaxYawRateRad);
+            entity.Pos.Yaw = (float)WrapAngle(entity.Pos.Yaw + rate * dt);
+        }
+
         public void ClearAutonomousTarget()
         {
             autoTarget = null;
@@ -668,6 +689,7 @@ namespace Aetherkin
                         entity.AnimManager.StopAnimation("walk");
                     }
                 }
+                TurnToFace(prof, dt);
                 // Observe native VS AI velocity smoothly (zero interference with EntityBehaviorTaskAI!)
                 ObserveNativeKinematics(prof, traction, dt);
                 return;
@@ -695,6 +717,7 @@ namespace Aetherkin
             {
                 wasAutoSteering = false;
                 ClearAutonomousTarget();
+                TurnToFace(prof, dt);
                 ObserveNativeKinematics(prof, traction, dt);
                 return;
             }

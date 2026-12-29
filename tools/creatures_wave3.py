@@ -848,7 +848,7 @@ def build_quartzback() -> dict[str, Any]:
             (5,  {"Body": kf(oy=1.0, rz=14.0),  "LegFL": kf(rz=42.0),  "LegFR": kf(rz=36.0),  "Tail1": kf(ry=-36.0), "Tail2": kf(ry=-32.0)}),
             (10, {"Body": kf(oy=-0.4, rz=-12.0),"LegFL": kf(rz=-36.0), "LegFR": kf(rz=-32.0), "Tail1": kf(ry=44.0),  "Tail2": kf(ry=38.0)}),
             (15, {"Body": kf(oy=0.0, rz=0.0),   "LegFL": kf(rz=0.0),   "LegFR": kf(rz=0.0),   "Tail1": kf(ry=0.0),   "Tail2": kf(ry=0.0)}),
-        ], on_end="Stop"),
+        ], on_end="EaseOut"),
         make_anim("hurt", 12, [
             (0,  {"Body": kf()}),
             (5,  {"Body": kf(oy=0.9, rz=-12.0), "Head": kf(rz=-14.0)}),

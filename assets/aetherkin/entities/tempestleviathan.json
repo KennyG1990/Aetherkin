@@ -54,7 +54,8 @@
           "movespeed": 0.0,
           "animation": "hover",
           "animationSpeed": 1.0,
-          "weight": 1
+          "weight": 1,
+          "blendMode": "Average"
         },
         {
           "code": "walk",
@@ -63,7 +64,8 @@
           "fallbackGaitCode": "idle",
           "animation": "hover",
           "animationSpeed": 1.15,
-          "weight": 8
+          "weight": 8,
+          "blendMode": "Average"
         },
         {
           "code": "fly",
@@ -81,7 +83,8 @@
           "environment": "Sea",
           "animation": "hover",
           "animationSpeed": 1.0,
-          "weight": 1
+          "weight": 1,
+          "blendMode": "Average"
         },
         {
           "code": "swimforth",
@@ -90,7 +93,8 @@
           "fallbackGaitCode": "swimidle",
           "animation": "fly",
           "animationSpeed": 1.2,
-          "weight": 8
+          "weight": 8,
+          "blendMode": "Average"
         }
       ]
     },
@@ -239,7 +243,7 @@
         "animation": "hurt",
         "animationSpeed": 1.7,
         "weight": 10,
-        "blendMode": "AddAverage"
+        "blendMode": "Add"
       },
       {
         "code": "die",
@@ -286,6 +290,11 @@
         "code": "health",
         "currenthealth": 86,
         "maxhealth": 86
+      },
+      {
+        "code": "deaddecay",
+        "hoursToDecay": 96,
+        "decayedBlock": "game:carcass-large"
       },
       {
         "code": "floatupwhenstuck"
@@ -366,7 +375,7 @@
   },
   "sounds": {
     "hurt": "game:creature/bear/hurt",
-    "death": "game:creature/bear/die"
+    "death": "game:creature/bear/flee"
   },
   "idleSoundChance": 0.0
 }

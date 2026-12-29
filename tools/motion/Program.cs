@@ -1,0 +1,37 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+
+namespace Aetherkin.Motion
+{
+    /// <summary>Usage: Motion [repository root] [species bone first-frame last-frame]. Exit code 1 when a check fails.</summary>
+    public static class Program
+    {
+        public static int Main(string[] args)
+        {
+            string game = Environment.GetEnvironmentVariable("VINTAGE_STORY")
+                ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Vintagestory");
+            AppDomain.CurrentDomain.AssemblyResolve += (_, e) =>
+            {
+                string file = new AssemblyName(e.Name).Name + ".dll";
+                foreach (var dir in new[] { game, Path.Combine(game, "Lib"), Path.Combine(game, "Mods") })
+                {
+                    string p = Path.Combine(dir, file);
+                    if (File.Exists(p)) return Assembly.LoadFrom(p);
+                }
+                return null;
+            };
+            return Run(args.FirstOrDefault() ?? Directory.GetCurrentDirectory(), args.Skip(1).ToArray());
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static int Run(string root, string[] trace)
+        {
+            if (trace.Length < 4) return Checks.All(root);
+            Checks.Trace(root, trace[0], trace[1], int.Parse(trace[2]), int.Parse(trace[3]));
+            return 0;
+        }
+    }
+}

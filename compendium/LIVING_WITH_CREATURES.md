@@ -16,25 +16,31 @@ What holds for all creatures. What is different for each one is on its own page.
 - Every creature also takes what you pick from glowing plants: Aetherbloom Petals, Tideglass Kelp Fronds, Canopy Glowmoss Tufts, Cinderwort Ember-Buds and Cloudspire Reed Stalks. That fills it more and counts for more.
 - Trust goes from 0 to 100. A meal adds 22, a glowing plant 32.
 - Creatures grow with age, and a little with every meal.
-- On land they also find food for themselves.
+- They also find food for themselves. A land animal walks to a plant that it eats, and a flyer feeds on the wing.
+- **Flyers** come down to you when you hold out something that they eat, from up to 24 blocks away.
+- **Shy ones** run from you while they are wild. Hold something that they eat and sneak, and they let you come close.
 
 ## Making it yours
 
 - When a creature trusts you enough, right-click it with a **Resonance Prism**. You keep the prism.
 - For the young and for smaller creatures a Copper Resonance Prism will do. Large grown ones need a Brass Resonance Prism.
 - Only you can ride it, give it orders and take its gifts.
-- Use a prism on a creature that is yours, and it tells you what it is doing.
+- A prism on a creature that is yours tells you what it is doing. Take the copper one for the young: some of them grow up with the brass one, and use it up.
 
 ## Growing up
 
 - Each young one has an item that lets it grow up: a Temporal Brass Collar, a Tideglass Sky-Harness or a Brass Resonance Prism. Its page says which.
 - It has to be yours. Right-click it with the item, and it is grown up at once. The item is used up.
 
+## Day and night
+
+Land animals lie down to rest at the hours when they aren't awake. Their pages say when that is. Flyers stay in the air at all hours.
+
 ## Follow and stay
 
 - **To follow or to stay:** sneak and right-click it with an empty hand. It changes between the two.
 - **If you can ride it** and it has a gift for you, you get the gift first. Do it again for follow and stay.
-- One that stays keeps within about ten blocks of the place on land, and within a few dozen in the air.
+- One that stays keeps within about ten blocks of the place on land, and within a few dozen in the air. A strong wind carries light flyers off.
 
 ## Gifts
 
@@ -42,9 +48,9 @@ About once a day a creature that is yours has something for you: a scale, a tuft
 
 ## Riding
 
-- On land: `W A S D` steers, `Sprint` runs, `Shift` gets you off.
-- In the air: `W A S D` steers, `Space` climbs, `Ctrl` sinks, `Shift` gets you off.
-- A flyer has to keep moving to stay up without effort. A rider in heavy armour weighs more.
+- **On land:** `W A S D` steers, `Sprint` runs, `Shift` gets you off.
+- **In the air** it flies where you look. `W` flies, and with `Sprint` it flies faster. `S` slows down, `A` and `D` slide to the side. `Space` climbs. To go down, look down while you hold `W`, or let go of `W` and hold `Ctrl`. `Shift` gets you off.
+- Flyers with wings have to keep moving to stay up without effort. A rider in heavy armour weighs more.
 
 ## Young
 

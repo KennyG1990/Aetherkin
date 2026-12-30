@@ -18,8 +18,8 @@ affinity: Pyroclastic / Zephyr
 | **Health** | 78 to 88, up to 130 when it is old |
 | **Eats** | Desert Game, Sun-Ripened Fruit & Clear Quartz, and what you pick from glowing plants |
 | **Climate** | 16 to 48 °C, rainfall 0 to 38 % |
-| **Awake** | by day |
-| **Around it** | a sandstorm, hot, for about 28 blocks |
+| **Awake** | day and night |
+| **Around it** | flying sand and heat, for 27 to 33 blocks |
 <!-- /facts -->
 
 ## What it looks like
@@ -32,13 +32,13 @@ Hot air is thin and carries badly. The drake makes up for it with long wings, an
 
 ## How it lives
 
-It soars over dry plains by day, and the sand hisses along below. [Dune Skinks](dune-skink.md) look up when they hear it.
+It soars over dry plains, and the sand hisses along below. [Dune Skinks](dune-skink.md) look up when they hear it.
 
 ## Living with it
 
 <!-- living -->
 - **Taming:** Feed it by hand until its trust is at 80. Then right-click it with a Brass Resonance Prism. From then on it is yours. You can also raise a Dune Skink.
-- **Riding:** Only its owner can ride it. Right-click with an empty hand to get on. `W A S D` steers, `Space` climbs, `Ctrl` sinks, `Shift` gets you off.
+- **Riding:** Only its owner can ride it. Right-click with an empty hand to get on. It flies where you look. `W` flies, `Space` climbs, `Shift` gets you off.
 - **Daily gift:** Sneak and right-click it with an empty hand, about once a day, when it isn't hungry: 2 × Sirocco Sun-Scale.
 - **Young:** Two bonded ones that are well fed lay an Aetherkin Clutch Egg (Pyroclastic), and a Dune Skink hatches from it.
 - **In a fight:** It leaves you alone until you hurt it. It breathes hot sand, up to 12 blocks far.

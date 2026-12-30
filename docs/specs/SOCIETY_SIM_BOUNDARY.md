@@ -60,7 +60,7 @@ Aetherkin stays fully playable when Kin & Craft is not installed.
 
 Without Kin & Craft, or when it has been silent for about 6 minutes, creatures live by simple rules in Aetherkin. These keep no memory and start no threads.
 
-- **Today:** short walks nearby, eating wild plants, rest by the hour, and elders that coil on a peak within 64 blocks.
+- **Since 0.7.1:** a creature under half its satiety looks for food, land animals lie down in their hours of rest (the same hours as in Kin & Craft), and elders coil on a peak within 64 blocks. Otherwise they wander. The body carries this out in the same way as an order from the simulation (`Decide` in `src/AetherEcology.cs`). Flyers don't rest until they can land (AK-SPEC-32).
 - **Planned, not built (AK-SPEC-34):** simple versions of company, play, hunting, quarrels and leaving with the season. They read the same description of each species as the simulation does, so a species has the same nature either way. The descriptions are in `compendium/nature/`.
 
 The simple rules rest while the simulation sends orders. Nothing is lost in either direction when it comes or goes.

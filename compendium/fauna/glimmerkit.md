@@ -16,7 +16,7 @@ affinity: Temporal / Quartz
 |---|---|
 | **Size** | 0.7 to 1 blocks long, 4.4 to 10 kg. Grows to 1 block and 12 kg |
 | **Health** | 10 |
-| **Eats** | Wild Berries & Honey, and what you pick from glowing plants |
+| **Eats** | Wild Berries & Honeycomb, and what you pick from glowing plants |
 | **Climate** | -25 to 36 °C, rainfall 0 to 100 % |
 | **Awake** | at dawn and dusk |
 <!-- /facts -->

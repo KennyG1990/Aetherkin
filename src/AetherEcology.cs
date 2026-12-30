@@ -161,6 +161,7 @@ namespace Aetherkin
         public void ApplySocietyDirective(string directive, double tx, double ty, double tz, double durationHours)
         {
             if (entity.Api.Side != EnumAppSide.Server) return;
+            OnItsOwn = false;
             double until = (entity.World.Calendar?.TotalHours ?? 0.0) + Math.Max(0.25, durationHours);
             entity.WatchedAttributes.SetString(AttrDirective, directive ?? "");
             entity.WatchedAttributes.SetDouble(AttrDirectiveX, tx);
@@ -168,6 +169,23 @@ namespace Aetherkin
             entity.WatchedAttributes.SetDouble(AttrDirectiveZ, tz);
             entity.WatchedAttributes.SetDouble(AttrDirectiveUntil, until);
             SyncActivityIfChanged(FormatDirectiveLabel(directive));
+        }
+
+        /// <summary>Whether what it carries out now was its own idea and not that of a simulation.</summary>
+        public bool OnItsOwn { get; private set; }
+
+        /// <summary>
+        /// Where no simulation decides, it does so itself: it eats when it is hungry, and on land it lies down in its hours of rest.
+        /// Flyers cannot land yet, so they only feed.
+        /// </summary>
+        void Decide(bool restHours, bool onLand)
+        {
+            restHours &= onLand;
+            string what = simSatiety < (restHours ? 0.25f : 0.5f) ? "forage" : restHours ? "roost" : null;
+            if (what == null || AetherkinSystem.SimulationDecides(entity.Api)) return;
+            double ground = onLand ? entity.Pos.Y : entity.World.BlockAccessor.GetTerrainMapheightAt(entity.Pos.AsBlockPos) + 1;
+            ApplySocietyDirective(what, entity.Pos.X, ground, entity.Pos.Z, 1.0);
+            OnItsOwn = true;
         }
 
         public bool TryGetActiveDirective(out string directive, out Vec3d target)
@@ -252,7 +270,7 @@ namespace Aetherkin
 
             // 1. Update realistic physiological metabolism (throttled WatchedAttributes sync: only mark dirty on >= 2% delta!)
             simSatiety = GameMath.Clamp(simSatiety - elapsed * 0.00045f, 0f, 1f);
-            float hour = entity.World.Calendar?.HourOfDay ?? 12f;
+            float hour = ((entity.World.Calendar?.HourOfDay ?? 12f) + (entity.EntityId % 15 - 7) / 10f + 24f) % 24f; // not all at the same minute
             bool restHours = circadian switch
             {
                 "diurnal" => hour < 5.5f || hour > 21.0f,
@@ -288,6 +306,7 @@ namespace Aetherkin
             if (owner != null || ridden) Post();
             if (wasRidden && !ridden) entity.WatchedAttributes.SetString(AttrDirective, ""); // that order was for the place where it was mounted
             wasRidden = ridden;
+            if (owner == null && !ridden && !TryGetActiveDirective(out _, out _)) Decide(restHours, onLand);
             bool ordered = TryGetActiveDirective(out string dir, out Vec3d dirTarget) && owner == null && !ridden;
             if (!ordered) Errand.Nothing(atOnce: owner != null || ridden);
             if (owner != null || ridden) returns = false; else if (!ordered && onLand && Errand.Clip == null) KeepNear(elapsed);
@@ -535,6 +554,7 @@ namespace Aetherkin
                 {
                     if (kw == "meat" && nut.FoodCategory == EnumFoodCategory.Protein) return true;
                     if (kw == "fruit" && nut.FoodCategory == EnumFoodCategory.Fruit) return true;
+                    if (kw == "berry" && code.Contains("currant", StringComparison.Ordinal)) return true;
                     if (kw == "vegetable" && nut.FoodCategory == EnumFoodCategory.Vegetable) return true;
                     if (kw == "grain" && nut.FoodCategory == EnumFoodCategory.Grain) return true;
                 }

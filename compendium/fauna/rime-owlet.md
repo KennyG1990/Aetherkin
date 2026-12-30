@@ -16,9 +16,9 @@ affinity: Zephyr / Glacial-Quartz
 |---|---|
 | **Size** | 0.7 to 1 blocks long, 8.2 to 18 kg. Grows to 1.1 blocks and 21 kg |
 | **Health** | 16 |
-| **Eats** | Raw Poultry, Game Meat & Tundra Berries, and what you pick from glowing plants |
+| **Eats** | Raw Poultry, Game Meat & Berries, and what you pick from glowing plants |
 | **Climate** | -38 to 8 °C, rainfall 15 to 100 % |
-| **Awake** | at dawn and dusk |
+| **Awake** | day and night |
 <!-- /facts -->
 
 ## What it looks like
@@ -31,7 +31,7 @@ Owlets have two layers of down and don't mind cold that splits trees. Trappers i
 
 ## How it lives
 
-It floats slowly over snowdrifts at dusk and turns its whole face towards you as it passes. It is curious and careful in equal parts.
+It floats slowly over snowdrifts and turns its whole face towards you as it passes. It is curious and careful in equal parts.
 
 ## Living with it
 
@@ -39,7 +39,7 @@ It floats slowly over snowdrifts at dusk and turns its whole face towards you as
 - **Taming:** Feed it by hand until its trust is at 40. Then right-click it with a Copper Resonance Prism or a Brass Resonance Prism. From then on it is yours.
 - **Growing up:** Right-click your bonded Rime Owlet with a Tideglass Sky-Harness. It turns into a Glacier Strigid at once, and the item is used up. It stays yours.
 - **Daily gift:** Right-click it with an empty hand, about once a day, when it isn't hungry: 2 × Glacial Down-Plume.
-- **In a fight:** It never fights back.
+- **In a fight:** It flies away when you hurt it.
 <!-- /living -->
 
 What holds for all of them is in [Living with creatures](../LIVING_WITH_CREATURES.md).

@@ -19,7 +19,7 @@ affinity: Tidal / Zephyr
 | **Eats** | Raw Fish, Kelp & Coastal Meat, and what you pick from glowing plants |
 | **Climate** | 2 to 30 °C, rainfall 35 to 100 % |
 | **Awake** | day and night |
-| **Around it** | sea spray, for about 10 blocks |
+| **Around it** | a little spray, for 9 to 11 blocks |
 <!-- /facts -->
 
 ## What it looks like
@@ -37,7 +37,7 @@ It scurries over wet stones, day and night, in a little mist of its own, and cal
 ## Living with it
 
 <!-- living -->
-- **Taming:** Feed it by hand until its trust is at 40. Then right-click it with a Copper Resonance Prism or a Brass Resonance Prism. From then on it is yours.
+- **Taming:** It runs from you while it is wild. Take something that it eats in your hand and sneak up to it: then it lets you come. Feed it by hand until its trust is at 40. Then right-click it with a Copper Resonance Prism or a Brass Resonance Prism. From then on it is yours.
 - **Growing up:** Right-click your bonded Tide Newt with a Tideglass Sky-Harness. It turns into a Tempest Leviathan at once, and the item is used up. It stays yours.
 - **Daily gift:** Right-click it with an empty hand, about once a day, when it isn't hungry: 2 × Tempest Sea-Scale.
 - **In a fight:** While wild it runs from players, wolves, bears and hyenas that come within 8 blocks.

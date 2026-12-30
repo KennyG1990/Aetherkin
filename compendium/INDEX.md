@@ -32,8 +32,8 @@
 
 ## Plants
 
-- [Aetherbloom](flora/aetherbloom.md): open meadows over quartz, blue at night
+- [Aetherbloom](flora/aetherbloom.md): open meadows and light woods, glows blue
 - [Canopy Glowmoss](flora/canopy-glowmoss.md): the floor of damp, old woods
-- [Cinderwort](flora/cinderwort.md): dry, warm, stony ground
+- [Cinderwort](flora/cinderwort.md): dry, warm, open ground
 - [Cloudspire Reed](flora/cloudspire-reed.md): high, cold mountains
 - [Tideglass Kelp](flora/tideglass-kelp.md): under the sea, close to the coast

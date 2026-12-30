@@ -19,7 +19,7 @@ affinity: Tidal / Zephyr
 | **Eats** | Raw Fish, Sea Salt & Raw Meat, and what you pick from glowing plants |
 | **Climate** | 2 to 32 °C, rainfall 42 to 100 % |
 | **Awake** | day and night |
-| **Around it** | a storm with rain and sea fog, for about 32 blocks |
+| **Around it** | gusts and spray, for 31 to 38 blocks |
 <!-- /facts -->
 
 ## What it looks like
@@ -40,7 +40,7 @@ It glides over stormy coasts, day and night, sometimes just above the waves. The
 
 <!-- living -->
 - **Taming:** Feed it by hand until its trust is at 80. Then right-click it with a Brass Resonance Prism. From then on it is yours. You can also raise a Tide Newt.
-- **Riding:** Only its owner can ride it. Right-click with an empty hand to get on. `W A S D` steers, `Space` climbs, `Ctrl` sinks, `Shift` gets you off.
+- **Riding:** Only its owner can ride it. Right-click with an empty hand to get on. It flies where you look. `W` flies, `Space` climbs, `Shift` gets you off.
 - **Daily gift:** Sneak and right-click it with an empty hand, about once a day, when it isn't hungry: 2 × Tempest Sea-Scale.
 - **Young:** Two bonded ones that are well fed lay an Aetherkin Clutch Egg (Tidal), and a Tide Newt hatches from it.
 - **In a fight:** It leaves you alone until you hurt it. It spits a jet of brine, up to 12.5 blocks far.

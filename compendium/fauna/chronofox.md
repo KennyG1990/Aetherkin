@@ -16,7 +16,7 @@ affinity: Temporal / Quartz
 |---|---|
 | **Size** | 1.3 to 1.8 blocks long, 18 to 42 kg. Grows to 2 blocks and 57 kg |
 | **Health** | 18 |
-| **Eats** | Wild Berries, Honey & Poultry, and what you pick from glowing plants |
+| **Eats** | Wild Berries, Honeycomb & Poultry, and what you pick from glowing plants |
 | **Climate** | -25 to 34 °C, rainfall 5 to 100 % |
 | **Awake** | at dawn and dusk |
 <!-- /facts -->
@@ -31,7 +31,7 @@ Ordinary foxes have one tail, and it doesn't glow.
 
 Where quartz lies close under a meadow, time runs a little more evenly than elsewhere. Foxes that denned there for generations, and licked the nectar of [Aetherbloom](../flora/aetherbloom.md) at dusk, grew a second tail. Through the two of them they let off what is left over of the time, as light.
 
-Prospectors like to see one. A den of Chronofoxes means quartz nearby, and a quiet stretch of country.
+Prospectors like to see one. They say that a den of Chronofoxes means quartz, but then prospectors say that about most things.
 
 ## How it lives
 

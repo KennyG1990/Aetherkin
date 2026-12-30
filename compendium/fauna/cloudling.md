@@ -16,9 +16,9 @@ affinity: Zephyr / Storm
 |---|---|
 | **Size** | 1.2 to 1.7 blocks long, 9.5 to 21 kg. Grows to 1.8 blocks and 26 kg |
 | **Health** | 18 |
-| **Eats** | Honey & Mountain Berries, and what you pick from glowing plants |
+| **Eats** | Honeycomb & Berries, and what you pick from glowing plants |
 | **Climate** | -25 to 34 °C, rainfall 5 to 100 % |
-| **Awake** | by day |
+| **Awake** | day and night |
 <!-- /facts -->
 
 ## What it looks like
@@ -39,7 +39,7 @@ It bobs along just above the trees and looks at everything. It calls in high, fl
 - **Taming:** Feed it by hand until its trust is at 40. Then right-click it with a Copper Resonance Prism or a Brass Resonance Prism. From then on it is yours.
 - **Growing up:** Right-click your bonded Cloudling with a Tideglass Sky-Harness. It turns into an Aurelung at once, and the item is used up. It stays yours.
 - **Daily gift:** Right-click it with an empty hand, about once a day, when it isn't hungry: 2 × Lung Jade Scale.
-- **In a fight:** It never fights back.
+- **In a fight:** It flies away when you hurt it.
 <!-- /living -->
 
 What holds for all of them is in [Living with creatures](../LIVING_WITH_CREATURES.md).

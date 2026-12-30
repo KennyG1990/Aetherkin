@@ -36,7 +36,7 @@ It snuffles over stony ground at night, clicks softly when its scales move, and 
 ## Living with it
 
 <!-- living -->
-- **Taming:** Feed it by hand until its trust is at 40. Then right-click it with a Copper Resonance Prism or a Brass Resonance Prism. From then on it is yours.
+- **Taming:** It runs from you while it is wild. Take something that it eats in your hand and sneak up to it: then it lets you come. Feed it by hand until its trust is at 40. Then right-click it with a Copper Resonance Prism or a Brass Resonance Prism. From then on it is yours.
 - **Growing up:** Right-click your bonded Geode Kit with a Temporal Brass Collar. It turns into a Quartzback Pangolin at once, and the item is used up. It stays yours.
 - **Daily gift:** Right-click it with an empty hand, about once a day, when it isn't hungry: 2 × Quartzback Shingle-Plate.
 - **In a fight:** While wild it runs from players, wolves, bears, hyenas and foxes that come within 8 blocks.

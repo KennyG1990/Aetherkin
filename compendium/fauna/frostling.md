@@ -16,10 +16,10 @@ affinity: Zephyr / Glacial
 |---|---|
 | **Size** | 0.8 to 1.1 blocks long, 10 to 24 kg. Grows to 1.1 blocks and 30 kg |
 | **Health** | 18 |
-| **Eats** | Cold-Water Fish, Raw Meat & Alpine Berries, and what you pick from glowing plants |
+| **Eats** | Cold-Water Fish, Raw Meat & Berries, and what you pick from glowing plants |
 | **Climate** | -28 to 2 °C, rainfall 12 to 100 % |
 | **Awake** | day and night |
-| **Around it** | light snow, cold, for about 11 blocks |
+| **Around it** | a few flakes of snow, for 10 to 12 blocks |
 <!-- /facts -->
 
 ## What it looks like
@@ -37,7 +37,7 @@ It trots over the snow, curls up in it, and trots on. Its wing buds flutter when
 ## Living with it
 
 <!-- living -->
-- **Taming:** Feed it by hand until its trust is at 40. Then right-click it with a Copper Resonance Prism or a Brass Resonance Prism. From then on it is yours.
+- **Taming:** It runs from you while it is wild. Take something that it eats in your hand and sneak up to it: then it lets you come. Feed it by hand until its trust is at 40. Then right-click it with a Copper Resonance Prism or a Brass Resonance Prism. From then on it is yours.
 - **Growing up:** Right-click your bonded Frostling with a Tideglass Sky-Harness. It turns into a Boreal Dragon at once, and the item is used up. It stays yours.
 - **Daily gift:** Right-click it with an empty hand, about once a day, when it isn't hungry: 2 × Boreal Frost-Scale.
 - **In a fight:** While wild it runs from players, wolves, bears and hyenas that come within 8 blocks.

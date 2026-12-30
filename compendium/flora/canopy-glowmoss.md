@@ -14,7 +14,7 @@ affinity: Lumen / Sylvan
 |---|---|
 | **Grows in** | woods |
 | **Climate** | 4 to 26 °C, rainfall 42 to 100 % |
-| **When you break it** | 1 or 2 × Canopy Glowmoss Tuft, and often the plant itself, to put somewhere else |
+| **When you break it** | 1 or 2 × Canopy Glowmoss Tuft, and often the plant itself. You can plant it elsewhere, in soil |
 <!-- /facts -->
 
 ## What it looks like
@@ -30,7 +30,7 @@ Leaves and resin have been rotting under these trees for centuries. The moss dri
 ## What you can do with it
 
 - **Food:** every creature takes the tufts, and trusts you more for them than for other food.
-- **Resonant Nesting Bed:** the best thing for the middle of it.
+- **Resonant Nesting Bed:** any tuft will do.
 - **Light:** warm, and it doesn't burn down.
 
 > *"If you lose the trail beneath old redwoods at night, extinguish your smoky torch and let your eyes adjust. The Glowmoss will light the logs — and if the moss patch starts walking slowly past your boots, you've found a Mossback."* — Sylvan Naturalist's Notebook

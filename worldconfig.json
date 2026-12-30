@@ -1,0 +1,6 @@
+{
+  "playstyles": [],
+  "worldConfigAttributes": [
+    { "category": "survivalchallenges", "code": "aetherkinPlantsSpread", "dataType": "bool", "default": "true" }
+  ]
+}

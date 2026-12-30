@@ -185,11 +185,11 @@ def plant(code: str) -> str:
     if kelp: size += ", and never higher than a block below the surface"
     far = int(k["Pollen"]); blown = int(k.get("Blown", 0)); reach = f"from up to {far} blocks" + (f", and up to {far + blown} with the wind" if blown else "") + (", when it rains" if k.get("NeedsRain") else "")
     rows += [("Grows on", "sand, gravel and soil" if kelp else "soil, farmland, gravel and sand"), ("Needs", ", ".join(needs)),
-             ("Its year", f"grows from {season(k['Wakes'])}, blooms from {season(k['BloomsFrom'])} to {season(k['BloomsTo'])}, and has {seed} until {season(k['Rests'])}. " + ("Then it wilts, and comes back from its root" if kelp else "Then it wilts, and comes back from its root. Under a roof it keeps its leaves" if wilts else "It stays green in winter")),
+             ("Its year", f"grows from {season(k['Wakes'])}, blooms from {season(k['BloomsFrom'])} to {season(k['BloomsTo'])}, and has {seed} until {season(k['Rests'])}. " + ("Then it wilts, and comes back from its root" if kelp else "Then it wilts, and comes back from its root. Under a roof or a tree it keeps its leaves" if wilts else "It stays green in winter")),
              ("Size", size), ("Male and female", f"about half and half. You see which it is when it blooms. A female one has {seed} once pollen gets to it, {reach}"),
-             ("Spreads", f"up to {int(k['Throws'])} block{'s' if k['Throws'] > 1 else ''} far" + (", farther with the wind" if k.get("Drifts") else "") + ", in patches of land that suit it. Farmland, paths and floors stay free"),
-             ("When you cut it", f"{item('botanical-' + ('tideglasskelp' if kelp else code))}, most of it in bloom, and {seed} when it is ripe. The root stays and grows again"),
-             ("When you dig it out", "with a shovel you get the whole plant, to set it elsewhere"), ("When you sow it", f"{seed} need no farmland. Where many stand, one in three does not come back after winter" + ("" if kelp else ". On farmland every one does"))]
+             ("Spreads", f"up to {int(k['Throws'])} block{'s' if k['Throws'] > 1 else ''} far" + (", farther with the wind" if k.get("Drifts") else "") + ", in patches of land that suit it. Farmland, paths and floors stay free. The world setting \"Aetherkin plants spread\" turns it off"),
+             ("When you cut it", f"{item('botanical-' + ('tideglasskelp' if kelp else code))}, most of it in bloom, and {seed} when it is ripe. The root stays and grows again. Cut that away too, and the plant is gone"),
+             ("When you dig it out", "with a shovel at the ground you get the whole plant, to set it elsewhere"), ("When you sow it", f"{seed} need no farmland. Where many stand, one in three does not come back after winter" + ("" if kelp else ". On farmland every one does"))]
     return "| Field | Value |\n|---|---|\n" + "\n".join(f"| **{a}** | {b} |" for a, b in rows)
 
 

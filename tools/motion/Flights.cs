@@ -39,6 +39,8 @@ namespace Aetherkin.Motion
 
         /// <summary>From now on it has needs and hours of the day, from this hour on. An hour takes two minutes, as in the game.</summary>
         public void Lives(double hour) => sky.Hour = hour;
+        /// <summary>Where campfires burn.</summary>
+        public System.Func<int, int, bool> Hearth { set => sky.Hearth = value; }
 
         /// <summary>How fast the species has to fly for its wings to carry it. Nothing for those that float.</summary>
         public double CarriedAbove { get; }
@@ -247,20 +249,20 @@ namespace Aetherkin.Motion
 
         sealed class Sky
         {
-            public readonly System.Func<double, double, double> Top; public readonly System.Func<double, double, bool> Water; public readonly Vec3d Wind; public readonly IWorldAccessor World; public readonly ICoreAPI Api; public double? Hour;
+            public readonly System.Func<double, double, double> Top; public readonly System.Func<double, double, bool> Water; public readonly Vec3d Wind; public readonly IWorldAccessor World; public readonly ICoreAPI Api; public double? Hour; public System.Func<int, int, bool> Hearth;
 
             public Sky(System.Func<double, double, double> top, Vec3d wind, int seed, EntityPlayer host, Entity other, System.Func<double, double, bool> water)
             {
                 if (water != null) Water = (x, z) => water(Math.Floor(x), Math.Floor(z));
                 Top = (x, z) => Math.Floor(top(Math.Floor(x), Math.Floor(z))); Wind = wind; var rand = new Random(seed);
-                Block air = new() { Code = new AssetLocation("game", "air") }, soil = new() { Code = new AssetLocation("game", "soil"), BlockId = 1, BlockMaterial = EnumBlockMaterial.Soil }, lake = new() { Code = new AssetLocation("game", "water"), BlockId = 2, BlockMaterial = EnumBlockMaterial.Water, MatterState = EnumMatterState.Liquid, LiquidLevel = 7 };
+                Block hearth = new Vintagestory.GameContent.BlockFirepit { Code = new AssetLocation("game", "firepit-lit"), BlockId = 3, BlockMaterial = EnumBlockMaterial.Wood }, air = new() { Code = new AssetLocation("game", "air") }, soil = new() { Code = new AssetLocation("game", "soil"), BlockId = 1, BlockMaterial = EnumBlockMaterial.Soil }, lake = new() { Code = new AssetLocation("game", "water"), BlockId = 2, BlockMaterial = EnumBlockMaterial.Water, MatterState = EnumMatterState.Liquid, LiquidLevel = 7 };
                 bool Wet(BlockPos p) => Water != null && Water(p.X, p.Z) && p.Y < Top(p.X, p.Z) && p.Y >= Top(p.X, p.Z) - 4;
                 var blocks = Answers.To<IBlockAccessor>((m, a) => m switch
                 {
                     "GetRainMapHeightAt" or "GetTerrainMapheightAt" => (int)(a.Length == 2 ? Top((int)a[0], (int)a[1]) : Top(((BlockPos)a[0]).X, ((BlockPos)a[0]).Z)) - 1,
                     "get_MapSizeY" => 256,
                     "GetWindSpeedAt" => new Vec3d(wind.X / 15, 0, wind.Z / 15),
-                    "GetBlock" when a[0] is BlockPos p => a.Length > 1 && a[1] is BlockLayersAccess.Fluid ? (Wet(p) ? lake : air) : Wet(p) ? (a.Length > 1 ? air : lake) : p.Y >= Top(p.X, p.Z) ? air : soil,
+                    "GetBlock" when a[0] is BlockPos p => a.Length > 1 && a[1] is BlockLayersAccess.Fluid ? (Wet(p) ? lake : air) : Wet(p) ? (a.Length > 1 ? air : lake) : p.Y >= Top(p.X, p.Z) ? air : Hearth?.Invoke(p.X, p.Z) == true ? hearth : soil,
                     "GetBlock" => soil,
                     _ => null
                 });

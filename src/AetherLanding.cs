@@ -250,15 +250,15 @@ namespace Aetherkin
                 if (ahead * ahead + aside * aside > Reach * Reach) ahead = Math.Max(1, first - i / 3 * 6); // no farther, so nearer
                 if (ahead * ahead + aside * aside > Reach * Reach) continue;
                 double px = x + ax * ahead + az * aside, pz = z + az * ahead - ax * aside;
-                // Farther off it would turn back to where it belongs before it is down
-                if (near != null && (px - near.X) * (px - near.X) + (pz - near.Z) * (pz - near.Z) > Close * Close) continue;
+                // Farther off it would turn back to where it belongs before it is down. One that is out there already may go down where it is
+                if (near != null && (px - near.X) * (px - near.X) + (pz - near.Z) * (pz - near.Z) > Math.Max(Close * Close, (x - near.X) * (x - near.X) + (z - near.Z) * (z - near.Z))) continue;
                 double level = AetherGround.Surface(blocks, px, pz);
                 if (double.IsNaN(level) || y - level > 60 || !Bears(blocks, px, level, pz)) continue;
                 bool open = true;
                 for (int k = 0; k < 4 && open; k++)
                 {
-                    double at = AetherGround.Surface(blocks, px + (k < 2 ? wide : -wide), pz + (k % 2 == 0 ? wide : -wide));
-                    open = Math.Abs(at - level) < 1.1; // NaN is not open
+                    double cx = px + (k < 2 ? wide : -wide), cz = pz + (k % 2 == 0 ? wide : -wide), at = AetherGround.Surface(blocks, cx, cz);
+                    open = Math.Abs(at - level) < 1.1 && Bears(blocks, cx, at, cz); // NaN is not open. A fire burns all that its body touches
                 }
                 if (open) return new Vec3d(px, level, pz);
             }

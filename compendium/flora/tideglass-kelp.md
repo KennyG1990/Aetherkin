@@ -19,9 +19,9 @@ affinity: Zephyr / Tidal
 | **Its year** | grows from late winter, blooms from the middle of spring to the middle of summer, and has spores until late autumn. Then it wilts, and comes back from its root |
 | **Size** | 5 to 10 blocks from its second year on, and never higher than a block below the surface |
 | **Male and female** | about half and half. You see which it is when it blooms. A female one has spores once pollen gets to it, from up to 8 blocks |
-| **Spreads** | up to 5 blocks far, in patches of land that suit it. Farmland, paths and floors stay free |
-| **When you cut it** | Tideglass Kelp Frond, most of it in bloom, and spores when it is ripe. The root stays and grows again |
-| **When you dig it out** | with a shovel you get the whole plant, to set it elsewhere |
+| **Spreads** | up to 5 blocks far, in patches of land that suit it. Farmland, paths and floors stay free. The world setting "Aetherkin plants spread" turns it off |
+| **When you cut it** | Tideglass Kelp Frond, most of it in bloom, and spores when it is ripe. The root stays and grows again. Cut that away too, and the plant is gone |
+| **When you dig it out** | with a shovel at the ground you get the whole plant, to set it elsewhere |
 | **When you sow it** | spores need no farmland. Where many stand, one in three does not come back after winter |
 <!-- /facts -->
 

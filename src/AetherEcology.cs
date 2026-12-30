@@ -646,8 +646,8 @@ namespace Aetherkin
             AetherVocalizer.EmitCall(entity, AetherVocalMood.Happy, allowFamilyResponse: true, minCooldownSec: 2.0);
 
             string tip = entity.GetBehavior<EntityBehaviorRideable>() != null
-                ? "Right-click to mount (Space ascend · Ctrl descend · Shift dismount) · Sneak+Right-click for daily shed / Follow."
-                : "Sneak + right-click to toggle Follow/Stay · Right-click for daily ethical shed.";
+                ? "Right-click it with an empty hand to get on. " + (entity.Properties.Habitat == EnumHabitat.Air ? "It flies where you look, and Space climbs." : "W A S D steers, and Sprint runs.") + " Shift gets you off. Sneak and right-click for its daily gift, or to tell it to follow or stay."
+                : "Right-click it with an empty hand for its daily gift. Sneak and right-click to tell it to follow or stay.";
             player.SendMessage(0, $"[Aetherkin] Resonance Bond formed with {entity.GetName()}! {tip}", EnumChatType.Notification);
         }
 

@@ -35,7 +35,7 @@ Prospectors like to see one. They say that a den of Chronofoxes means quartz, bu
 
 ## How it lives
 
-It is out at dusk and dawn, alone or in twos, often with a [Glimmerkit](glimmerkit.md). It trots, stops, sits and looks at you. When it brakes hard, both tails swing past it. It leans into its turns and slopes like any good runner.
+It is out at dusk and dawn, often in twos, and goes back to the others when it has strayed. [Glimmerkits](glimmerkit.md) keep close to it, and pounce on its tails. It trots, stops, sits and looks at you. When it brakes hard, both tails swing past it. It leans into its turns and slopes like any good runner.
 
 ## Living with it
 

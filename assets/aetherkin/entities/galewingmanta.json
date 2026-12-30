@@ -95,8 +95,8 @@
           "bodyYawLimit": 1.8,
           "controllable": true,
           "riderOffset": {
-            "x": 0.0,
-            "y": -0.35,
+            "x": -0.29,
+            "y": 0.03,
             "z": 0.0
           },
           "eyeOffsetX": -0.2
@@ -116,46 +116,41 @@
       "controls": {
         "idle": {
           "riderAnim": {
-            "animation": "rideelk-idle",
+            "animation": "sitflooridle",
             "animationSpeed": 1,
-            "weight": 1,
-            "withFpVariant": true,
+            "weight": 10,
             "blendMode": "Average"
           }
         },
         "walk": {
           "riderAnim": {
-            "animation": "rideelk-walk",
+            "animation": "sitflooridle",
             "animationSpeed": 1,
-            "weight": 1,
-            "withFpVariant": true,
+            "weight": 10,
             "blendMode": "Average"
           }
         },
         "fly": {
           "riderAnim": {
-            "animation": "rideelk-run",
-            "animationSpeed": 1.1,
-            "weight": 1,
-            "withFpVariant": true,
+            "animation": "sitflooridle",
+            "animationSpeed": 1,
+            "weight": 10,
             "blendMode": "Average"
           }
         },
         "swimidle": {
           "riderAnim": {
-            "animation": "rideelk-idle",
+            "animation": "sitflooridle",
             "animationSpeed": 1,
-            "weight": 1,
-            "withFpVariant": true,
+            "weight": 10,
             "blendMode": "Average"
           }
         },
         "swimforth": {
           "riderAnim": {
-            "animation": "rideelk-walk",
+            "animation": "sitflooridle",
             "animationSpeed": 1,
-            "weight": 1,
-            "withFpVariant": true,
+            "weight": 10,
             "blendMode": "Average"
           }
         }

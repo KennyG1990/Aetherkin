@@ -110,7 +110,9 @@ namespace Aetherkin.Motion
             Console.WriteLine("\n6. Uneven ground, five steps up and down. How far the body tips to and fro and how steep it is (degrees), its largest jolt (blocks per second), the most a thigh turns in a frame (degrees), and how often a foot is in the ground and on it.");
             Console.WriteLine($"{"species",-18}{"stairs: tips",12}{"slope",4}{"jolt",8}{"thigh",8}{"in",8}{"on",8}   {"hill: jolt, thigh, in, on",-29}  {"half blocks: jolt, thigh, in, on",-29}");
             Each(species, s => Uneven(root, s));
-            Console.WriteLine("\n7. Along an edge, one side higher by some centimetres. How often a foot is on the ground and how deep in it on average (centimetres), standing and walking.");
+            Console.WriteLine("\n    The same at a run. First how far a thigh turns in a frame on level ground, last how often each does so by 10 degrees more on ten steps.");
+            Each(species, s => Uneven(root, s, "run"));
+            Console.WriteLine("\n7. Along an edge, one side higher by some centimetres. How often a foot is on the ground and how deep in it on average (centimetres), standing, walking, running on level ground and running along the edge.");
             Each(species, s => Edge(root, s));
             Console.WriteLine("\n8. Half a turn on the spot. How fast (degrees per second), how a standing foot slides (blocks per second), and seconds with fewer than two feet on the ground.");
             Each(species, s => Turns(root, s));
@@ -490,39 +492,43 @@ namespace Aetherkin.Motion
         /// Up, along the top and down again, lifted and dropped as the game does it: a stair with a step on every block, a hill
         /// with one on every third, and half blocks.
         /// </summary>
-        static void Uneven(string root, string s)
+        static void Uneven(string root, string s, string gait = "walk")
         {
-            string line = $"{s,-18}";
-            if (new Stage(root, s, true) is var any && (any.Profile.IsFlyer || !any.Has("walk"))) return;
+            string line = $"{s,-18}"; double even = 0;
+            if (new Stage(root, s, true) is var any && (any.Profile.IsFlyer || !any.Has(gait))) return;
+            if (gait == "run")
+            {
+                // Short legs turn far in a frame on level ground too
+                var plain = new Walker(root, s, _ => 4) { Speed = Math.Max(0.6, Body.Pace(root, s, gait)) }; plain.St.Play(gait);
+                var on = plain.St.Bones.Where(b => Regex.IsMatch(b.ForElement.Name, "^Leg.._?(Upper)?$")).ToList(); var had = new double[on.Count];
+                for (int f = 0; f < 240; f++)
+                {
+                    plain.Frame(Dt);
+                    for (int i = 0; i < on.Count; i++) { double now = on[i].degZ + on[i].degOffZ; if (f > 60) even = Math.Max(even, Math.Abs(Math.IEEERemainder(now - had[i], 360))); had[i] = now; }
+                }
+                line += $"{even,8:0}";
+            }
             foreach (var (kind, run, rise) in new[] { ("stairs", 1, 1f), ("hill", 3, 1f), ("slabs", 3, 0.5f) })
             {
-                var st = new Stage(root, s, true) { Speed = Math.Max(0.6, Body.Pace(root, s, "walk")) };
                 const int Steps = 5; int flat = 4 + Steps * run, end = flat + 4 + Steps * run;
                 float Top(int z) => 4 + rise * (Math.Clamp((int)Math.Floor((z - 4) / (double)run) + 1, 0, Steps) - Math.Clamp((int)Math.Floor((z - flat - 4) / (double)run) + 1, 0, Steps));
-                st.Creature.World = World.Client(Ground.With(Top));
-                st.Creature.Pos.SetPos(0.5, 4, 0.5);
-                st.Play("walk");
-                const double Wide = 0.35;
-                for (int f = 0; f < 30; f++) { st.Play("idle"); st.Speed = 0; st.Frame(Dt); }
+                var w = new Walker(root, s, Top); var st = w.St;
+                st.Play("idle"); for (int f = 0; f < 30; f++) w.Frame(Dt);
                 var rest = Feet(st).Select(Sole).ToArray(); // some stand on claws
-                st.Speed = Math.Max(0.6, Body.Pace(root, s, "walk")); st.Play("walk");
-                double fall = 0, last = double.NaN, lastSpeed = 0, jolt = 0, least = 90, most = -90, whirl = 0; string whirled = ""; int watched = 0, near = 0, inside = 0;
+                w.Speed = Math.Max(0.6, Body.Pace(root, s, gait)); st.Play(gait);
+                double last = double.NaN, lastSpeed = 0, jolt = 0, least = 90, most = -90, whirl = 0; string whirled = ""; int watched = 0, near = 0, inside = 0, whips = 0; bool runs = gait == "run";
                 var feet = Feet(st);
                 var thighs = st.Bones.Where(b => Regex.IsMatch(b.ForElement.Name, "^Leg.._?(Upper)?$")).ToList(); var was = new double[thighs.Count];
                 var body = st.Bones.First(b => b.ForElement.Name == "Body");
                 for (int f = 0; f < 60 * 90 && st.Creature.Pos.Z < end + 1; f++)
                 {
                     var pos = st.Creature.Pos;
-                    double top = Math.Max(Top((int)Math.Floor(pos.Z - Wide)), Top((int)Math.Floor(pos.Z + Wide)));
-                    if (pos.Y < top) { pos.Y = Math.Min(top, pos.Y + 4.2 * Dt); fall = 0; }
-                    else if (pos.Y > top) { fall += 9.81 * Dt; pos.Y = Math.Max(top, pos.Y - fall * Dt); }
-                    st.Creature.OnGround = pos.Y <= top + 1e-6;
-                    if (st.Creature.OnGround) fall = 0;
-                    double z = pos.Z; st.Frame(Dt); pos.Motion.Y = -fall / 60;
+                    double z = pos.Z; w.Frame(Dt);
                     for (int i = 0; i < thighs.Count; i++)
                     {
                         double now = thighs[i].degZ + thighs[i].degOffZ, turned = Math.Abs(Math.IEEERemainder(now - was[i], 360));
                         if (f > 5 && turned > whirl) { whirl = turned; whirled = $"{thighs[i].ForElement.Name} at {pos.Z:0.0}"; }
+                        if (f > 5 && turned > Math.Max(60, even + 10)) whips++;
                         was[i] = now;
                     }
                     if (z < 1) continue;
@@ -539,13 +545,25 @@ namespace Aetherkin.Motion
                             var c = Mat4f.MulWithVec4(foot.AnimModelMatrix, new[] { (i & 1) * (float)(e.To[0] - e.From[0]) / 16, 0, (i >> 1) * (float)(e.To[2] - e.From[2]) / 16, 1f });
                             if (c[1] < low) low = c[1]; ahead += (0.5 - c[0]) / 4;
                         }
-                        double over = shown + low - rest[n] - Top((int)Math.Floor(pos.Z + ahead));
+                        double at = pos.Z + ahead, level = shown + low - rest[n], over = level - Top((int)Math.Floor(at));
+                        // In the front of a step it is as deep as it is behind that front
+                        if (over < 0)
+                            foreach (int way in new[] { -1, 1 })
+                                if (level > Top((int)Math.Floor(at) + way) - 0.03) over = Math.Max(over, way < 0 ? Math.Floor(at) - at : at - Math.Floor(at) - 1);
                         if (over < 0.1) near++;
                         if (over < -0.06) inside++;
                     }
                 }
                 double seen = Math.Max(1, watched * feet.Count);
                 line += $"{(kind == "stairs" ? $"{most - least,8:0.0}{(least + most) / 2,8:0.0}" : "")}{jolt,8:0.00}{whirl,8:0}{(feet.Count == 0 ? "" : $"{inside / seen:P0}"),8}{(feet.Count == 0 ? "" : $"{near / seen:P0}"),8}";
+                if (runs)
+                {
+                    double each = whips / (double)Math.Max(1, thighs.Count);
+                    line += $"{each,8:0.0}";
+                    if (each > 1.5) Fail($"{s}: at a run each leg whips round {each:0.0} times on ten steps, {kind}");
+                    if (feet.Count > 0 && inside / seen > 0.2) Fail($"{s}: at a run a foot is in the ground {inside / seen:P0} of the time, {kind}");
+                    continue;
+                }
                 if (kind == "stairs" && most - least > 12) Fail($"{s}: the body tips by {most - least:0} degrees from step to step");
                 if (jolt > 0.6) Fail($"{s}: the body jolts by {jolt:0.0} blocks a second, {kind}");
                 if (whirl > 40) Fail($"{s}: a leg turns by {whirl:0} degrees in one frame, {kind}, {whirled}");
@@ -624,10 +642,13 @@ namespace Aetherkin.Motion
             var hip = st.Bones.First(b => Regex.IsMatch(b.ForElement.Name, "^Leg.._?(Upper)?$")).AnimModelMatrix[13];
             float step = (float)Math.Round(0.2 * hip, 3); float Top(int x, int z) => x < 0 ? 4 : 4 - step;
             string line = $"{s,-18}{step * 100,8:0.0}";
-            foreach (bool walks in new[] { false, true })
+            double even = 0; // at a run, the share of the time a foot is down on level ground
+            foreach (string way in new[] { "stands", "walks", "runs level", "runs" })
             {
-                st = new Stage(root, s, true) { Speed = walks ? Math.Max(0.6, Body.Pace(root, s, "walk")) : 0 }; feet = Feet(st);
-                st.Creature.World = World.Client(Ground.With(Top)); st.Creature.Pos.SetPos(0, 4, 0.5); st.Play(walks ? "walk" : "idle");
+                string gait = way == "stands" ? "idle" : way == "walks" ? "walk" : "run"; if (!st.Has(gait)) break;
+                float Under(int x, int z) => way == "runs level" ? 4 : Top(x, z);
+                st = new Stage(root, s, true) { Speed = gait == "idle" ? 0 : Math.Max(0.6, Body.Pace(root, s, gait)) }; feet = Feet(st);
+                st.Creature.World = World.Client(Ground.With(Under)); st.Creature.Pos.SetPos(0, 4, 0.5); st.Play(gait);
                 double inside = 0; int near = 0, all = 0;
                 for (int f = 0; f < 240; f++)
                 {
@@ -636,14 +657,16 @@ namespace Aetherkin.Motion
                     for (int n = 0; n < feet.Count; n++)
                     {
                         var e = feet[n].ForElement; var c = Mat4f.MulWithVec4(feet[n].AnimModelMatrix, new[] { (float)(e.To[0] - e.From[0]) / 32, 0, (float)(e.To[2] - e.From[2]) / 32, 1f });
-                        double over = 4 + st.Rig.Lift + Sole(feet[n]) - rest[n] - Top((int)Math.Floor(c[2] - 0.5), 0);
+                        double over = 4 + st.Rig.Lift + Sole(feet[n]) - rest[n] - Under((int)Math.Floor(c[2] - 0.5), 0);
                         all++; if (Math.Abs(over) < 0.25 * step) near++;
                         if (over < 0) inside -= over;
                     }
                 }
-                line += $"{(double)near / all,10:P0}{inside / all * 100,8:0.0}";
-                if ((double)near / all < (walks ? 0.45 : 0.95)) Fail($"{s}: its feet are on the ground only {(double)near / all:P0} of the time when it {(walks ? "walks" : "stands")} along an edge");
-                if (inside / all > 0.1 * step) Fail($"{s}: its feet are {inside / all * 100:0.0} centimetres in the ground on average when it {(walks ? "walks" : "stands")} along an edge");
+                double down = (double)near / all, least = way == "stands" ? 0.95 : way == "walks" ? 0.45 : 0.8 * even;
+                line += $"{down,10:P0}{inside / all * 100,8:0.0}";
+                if (way == "runs level") { even = down; continue; }
+                if (down < least) Fail($"{s}: its feet are on the ground only {down:P0} of the time when it {way} along an edge");
+                if (inside / all > (gait == "run" ? 0.15 : 0.1) * step) Fail($"{s}: its feet are {inside / all * 100:0.0} centimetres in the ground on average when it {way} along an edge");
             }
             Out.WriteLine(line);
         }

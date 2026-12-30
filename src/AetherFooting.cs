@@ -75,6 +75,7 @@ namespace Aetherkin
             double y = entity.Pos.Y, rising = entity.Pos.Motion.Y * 60, moved = y - y0;
             double away = Math.Abs(entity.Pos.X - x0) + Math.Abs(entity.Pos.Z - z0);
             x0 = entity.Pos.X; z0 = entity.Pos.Z;
+            double down = Math.Min(0, goalGrade * speed); // what the slope takes it down in a second
             if (entity.OnGround) { airTime = 0; jumped = false; stood = y; }
             else
             {
@@ -82,13 +83,16 @@ namespace Aetherkin
                 // The game lifts a creature over a step at 4.2 blocks a second, and a jump starts at 8.2. A smaller hop goes higher
                 // than any ground there is
                 if (rising > 5 || rising > 2 && found && y > highest + 0.12) jumped = true;
-                if (y < stood - 1.15) jumped = true; // that was more than a step down: it falls until it lands
+                if (y < stood - 1.15 + down * airTime) jumped = true; // that was more than a step down the slope: it falls until it lands
             }
 
             cooldown -= dt;
             if (cooldown <= 0 || !started || lies && moved != 0) { cooldown = lies ? settled ? 1 : 0.1 : 0.05; Sample(); }
 
-            Carried = !entity.Swimming && !jumped && (entity.OnGround || airTime < 0.12 || airTime < 0.6 && found && y - goal is > -1.1 and < 1.1);
+            // Coming down faster than from a step it still falls, whatever the server says: the news of its landing is here before
+            // the picture is
+            bool falls = moved < (down - 8) * dt && started;
+            Carried = !entity.Swimming && !jumped && !falls && (entity.OnGround || airTime < 0.12 || airTime < 0.6 && found && y - goal is > -1.1 and < 1.1);
             bool line = Carried && !level && found; // on the deck of a ship it stands at its position
             double wanted = line ? Math.Clamp(goal, y - (lies ? 2 : 0.8), y + (lies ? 2 : 0.8)) : y, wantedGrade = Carried ? goalGrade : 0;
             // The game never moves a creature this fast: it was put somewhere else, and stands there as it stood before
@@ -130,6 +134,15 @@ namespace Aetherkin
 
             double under = AetherGround.Foothold(blocks, x, y + 1.05, z, 3, entity.Pos.Dimension, at);
             found = Math.Abs(under - y) <= 1.1;
+            // A wide creature still stands on one step when its middle is over the second one down
+            double box = (entity.CollisionBox?.XSize ?? 0) / 2;
+            for (int way = -1; !found && way <= 1 && box > 0; way += 2)
+            {
+                double edge = AetherGround.Foothold(blocks, x + fx * way * box, y + 1.05, z + fz * way * box, 3, entity.Pos.Dimension, at);
+                if (!(Math.Abs(edge - y) <= 1.1)) continue;
+                double next = AetherGround.Foothold(blocks, x, edge + 1.05, z, 3, entity.Pos.Dimension, at);
+                if (Math.Abs(next - edge) <= 1.05) { under = next; found = true; }
+            }
             if (!found) under = y;
             // From the position of the creature to the middle of what lies there
             for (double left = Math.Abs(centre); left > 0; left -= apart)

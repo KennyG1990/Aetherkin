@@ -325,6 +325,8 @@ namespace Aetherkin
                 if (changed) leg.Slip = leg.Shown - leg.Now;
                 leg.Slip *= Math.Exp(-dt / 0.07);
                 var shown = leg.Now + leg.Slip;
+                // A foot off the ground never comes up beside its hip: the leg would whip round there
+                if (leg.Swings || mode != Mode.Ground) shown.Y = Math.Min(shown.Y, OverSole(leg, scale) - (Folded + 0.04) * long_);
                 leg.Shown = shown;
                 Pose(leg, shown, scale, yaw, coming, shareOf, dt, run);
                 hips += (leg.HipAt.Y - leg.Neutral.Y * scale) / legs.Count;
@@ -511,7 +513,7 @@ namespace Aetherkin
                     {
                         var to = here + new V(velX, 0, velZ) * (walks ? left + stands : 0) + Stand(leg, scale, yaw + turn * (left + stands), under);
                         bool first = leg.Share <= leg.Pace * dt;
-                        bool found = Foothold(leg, ref to, here + new V(leg.HipAt.X, 0, leg.HipAt.Z));
+                        bool found = Foothold(leg, ref to, here + new V(leg.HipAt.X, 0, leg.HipAt.Z) + new V(velX, 0, velZ) * (walks ? left : 0)); // under the hip when it lands
                         if (found || first || !leg.Finds) leg.To = to;
                         leg.Finds = found || !first && leg.Finds;
                         if (first) leg.Aim = to;
@@ -520,6 +522,8 @@ namespace Aetherkin
                     }
                     leg.Aim += (leg.To - leg.Aim) * (s >= 1 ? 1 : 1 - Math.Exp(-dt * Math.Max(14, 4 / Math.Max(left, 0.01))));
 
+                    // It goes up before a step first, but not so long that the body leaves it behind
+                    if (s < leg.Waits && (leg.HipAt.X + x - leg.From.X) * Math.Sin(yaw) + (leg.HipAt.Z + z - leg.From.Z) * Math.Cos(yaw) > 0.3 * long_) leg.Waits = s;
                     // It leaves with the speed of the body and has none over the ground when it arrives
                     double start = walks ? 1 - duty : 0, e = Along(Math.Max(0, (s - leg.Waits) / (1 - leg.Waits)), start);
                     double up = leg.Aim.Y - leg.From.Y, climb = up > 0 ? Smooth(s * 2) : Smooth((s - leg.Sinks) / (1 - leg.Sinks));
@@ -561,7 +565,7 @@ namespace Aetherkin
             double edge = When(rises);
             if (edge < 0.5) leg.Waits = (1 - run) * Math.Min(0.45, (0.5 - edge) / (1 - edge));
             leg.Sinks = Math.Clamp(When(sinks), 0.4, 0.7);
-            leg.Over = Math.Clamp(top - Math.Max(leg.From.Y, leg.To.Y), 0, 1);
+            leg.Over = Math.Clamp(top - Math.Max(leg.From.Y, leg.To.Y), 0, 0.5 * (Reach(leg.Thigh) + Reach(leg.Shin)) * scale); // over more than that no leg comes
         }
 
         void Lift(Leg leg, double yaw) { leg.Swings = true; leg.Ready = false; leg.Share = 0; leg.Stretched = 0; leg.FromYaw = leg.Yaw; leg.From = leg.To; }

@@ -12,19 +12,29 @@ using V3 = Vintagestory.API.MathTools.Vec3d;
 
 namespace Aetherkin.Motion
 {
-    /// <summary>One creature in a place: it is moved over the ground as the game moves it, lifted up steps and dropped off ledges.</summary>
+    /// <summary>
+    /// One creature in a place. It is moved over the ground as the game moves it (EntityBehaviorControlledPhysics): a step holds it
+    /// until it is lifted high enough, 4.2 blocks a second and not on the ground meanwhile. Over an edge it falls.
+    /// </summary>
     public sealed class Walker
     {
-        const double Wide = 0.35, Rises = 4.2, Falls = 22;
+        const double Rises = 4.2, Falls = 22, Highest = 1.13;
 
         public readonly Stage St;
         public readonly System.Func<int, float> Top;
+        readonly double half;
         double falls;
+
+        /// <summary>Forward, in blocks per second, where nothing is in the way.</summary>
+        public double Speed;
 
         public Walker(string root, string species, System.Func<int, float> top)
         {
             St = new Stage(root, species, true); Top = top;
+            var def = Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(root, "assets", "aetherkin", "entities", species + ".json")));
+            half = ((double?)(def["hitboxSize"] ?? def["collisionBoxSize"])?["x"] ?? 0.7) / 2;
             St.Creature.World = World.Client(Ground.With(top)); St.Creature.Pos.SetPos(0.5, top(0), 0.5);
+            St.Creature.CollisionBox = new Cuboidf(-(float)half, 0, -(float)half, (float)half, 1, (float)half);
         }
 
         public EntityPos Pos => St.Creature.Pos;
@@ -32,15 +42,21 @@ namespace Aetherkin.Motion
         /// <summary>How high the middle of the drawn creature stands.</summary>
         public double Shown => Pos.Y + St.Rig.Lift;
 
+        /// <summary>The highest ground under its box.</summary>
+        double Under(double z) { double most = double.MinValue; for (int i = (int)Math.Floor(z - half); i <= (int)Math.Floor(z + half); i++) most = Math.Max(most, Top(i)); return most; }
+
         public void Frame(double dt)
         {
-            double top = Math.Max(Top((int)Math.Floor(Pos.Z - Wide)), Top((int)Math.Floor(Pos.Z + Wide))), up = 0;
-            if (Pos.Y < top && falls == 0) { up = Rises; Pos.Y = Math.Min(top, Pos.Y + Rises * dt); }
-            else if (Pos.Y > top) { falls += Falls * dt; Pos.Y = Math.Max(top, Pos.Y - falls * dt); if (Pos.Y <= top) falls = 0; }
-            else falls = 0;
-            St.Creature.OnGround = Pos.Y == top && up == 0;
-            Pos.Motion.Y = (up - falls) / 60; double y = Pos.Motion.Y;
-            St.Climb = 0; St.Frame((float)dt); Pos.Motion.Y = y;
+            double next = Under(Pos.Z + Speed * dt), up = 0; bool goes = true;
+            if (next > Pos.Y + 1e-6)
+            {
+                goes = false; falls = 0;
+                if (next <= Pos.Y + Highest) { up = Rises; Pos.Y = Math.Min(next, Pos.Y + Rises * dt); }
+            }
+            else if (Pos.Y > next + 1e-6) { falls += Falls * dt; Pos.Y = Math.Max(next, Pos.Y - falls * dt); if (Pos.Y <= next) falls = 0; }
+            St.Creature.OnGround = up == 0 && Pos.Y <= next + 1e-6;
+            St.Speed = goes ? Speed : 0; St.Climb = 0; St.Frame((float)dt);
+            Pos.Motion.Y = (up - falls) / 60;
         }
 
         /// <summary>
@@ -78,7 +94,7 @@ namespace Aetherkin.Motion
             foreach (string gait in new[] { "walk", "run" })
             {
                 var w = new Walker(root, s, z => z < 6 ? 8 : 4); if (!w.St.Has(gait)) return;
-                w.St.Speed = Math.Max(0.6, Body.Pace(root, s, gait)); w.St.Play(gait);
+                w.Speed = Math.Max(0.6, Body.Pace(root, s, gait)); w.St.Play(gait);
                 double last = double.NaN, snaps = 0, most = 0;
                 for (int f = 0; f < 60 * 30 && w.Pos.Z < 10; f++)
                 {
@@ -104,9 +120,9 @@ namespace Aetherkin.Motion
                 double worst = 9, best = 9; string part = "";
                 foreach (double where in new[] { 6.2, 6.7, 7.4 })
                 {
-                    var w = new Walker(root, s, top); w.St.Play(w.St.Has("walk") ? "walk" : "hover"); w.St.Speed = flies ? 0 : 1;
+                    var w = new Walker(root, s, top); w.St.Play(w.St.Has("walk") ? "walk" : "hover"); w.Speed = flies ? 0 : 1;
                     if (flies) w.Pos.SetPos(0.5, top((int)where), where); else for (int f = 0; f < 60 * 20 && w.Pos.Z < where; f++) w.Frame(Dt);
-                    w.St.Speed = 0; w.St.Creature.WatchedAttributes.SetInt("entityDead", 1); typeof(Entity).GetProperty("Alive").SetValue(w.St.Creature, false); w.St.Play("die");
+                    w.Speed = 0; w.St.Creature.WatchedAttributes.SetInt("entityDead", 1); typeof(Entity).GetProperty("Alive").SetValue(w.St.Creature, false); w.St.Play("die");
                     for (int f = 0; f < 240; f++) w.Frame(Dt);
                     var low = w.Points().Where(c => !c.Part.StartsWith("Whisker")).OrderBy(c => c.Over).First(); // hair may hang into a step
                     if (low.Over < worst) { worst = low.Over; part = low.Part; }
@@ -131,7 +147,7 @@ namespace Aetherkin.Motion
             var renderer = (AetherShapeRenderer)RuntimeHelpers.GetUninitializedObject(typeof(AetherShapeRenderer));
             for (var t = typeof(AetherShapeRenderer); t != null; t = t.BaseType) t.GetField("entity", Any | BindingFlags.DeclaredOnly)?.SetValue(renderer, c);
             c.Properties.Client.Renderer = renderer;
-            w.St.Speed = 1; w.St.Play("walk"); double off = 0, most = 0;
+            w.Speed = 1; w.St.Play("walk"); double off = 0, most = 0;
             for (int f = 0; f < 60 * 9; f++)
             {
                 w.Frame(Dt); float lift = (float)typeof(AetherShapeRenderer).GetField("lift", Any).GetValue(renderer);
@@ -165,7 +181,7 @@ namespace Aetherkin.Motion
             {
                 double[] Way(int fps)
                 {
-                    var w = new Walker(root, s, z => 8 + Math.Clamp(z - 4, 0, 8)); w.St.Speed = 1; w.St.Play("walk"); var at = new double[60];
+                    var w = new Walker(root, s, z => 8 + Math.Clamp(z - 4, 0, 8)); w.Speed = 1; w.St.Play("walk"); var at = new double[60];
                     for (int f = 0; f < 14 * fps; f++) { w.Frame(1.0 / fps); int i = (int)Math.Round((w.Pos.Z - 0.5) * 4); if (i < 60 && Math.Abs(w.Pos.Z - 0.5 - i / 4.0) < 0.03) at[i] = w.Shown; }
                     return at;
                 }

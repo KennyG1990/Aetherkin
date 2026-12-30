@@ -7,11 +7,15 @@ Enforces strict VS 1.22.8 VtmlParser + TranslationService safety:
   - Protects backtick code spans with placeholders before bold/italic transforms so wildcards like `game:tallgrass-*` never mis-nest tags!
   - Validates every compiled VTML string with a strict tag-nesting stack AND C# string.Format brace checker!
 
+First brings the facts on the pages in line with the game (`creature_facts.py`).
+
 Usage:
-  python tools/compile_handbook.py
+  python tools/compile_handbook.py           writes the pages and the handbook
+  python tools/compile_handbook.py --check   changes nothing and fails when a page, its facts or the handbook differ
 """
 import json
 import re
+import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -19,7 +23,11 @@ COMPENDIUM = REPO / "compendium"
 HB_DIR = REPO / "assets" / "aetherkin" / "config" / "handbook"
 LANG_PATH = REPO / "assets" / "aetherkin" / "lang" / "en.json"
 
+# The handbook says what works now, in the player's words. Ideas belong on the board, and code names in docs/
+NOT_FOR_PLAYERS = re.compile(r"\b(planned|designed|prototype|roadmap|stage (?:I|II|III)|mod id|cuboids?|movespeed|indeterminate)\b|\baetherkin:\w|\w\.(?:cs|json)\b|\$|\"glow\"|EntityBehavior|AetherProcedural", re.I)
+
 ALLOWED_TAGS = {"br", "i", "strong", "font", "a", "hk", "hotkey", "icon", "itemstack", "clear", "code", "left", "right", "center", "justify"}
+SLUGS = {}  # file name -> page, filled by main()
 VOID_TAGS = {"br", "clear", "icon", "itemstack"}
 
 
@@ -34,8 +42,17 @@ def escape_vtml(s: str) -> str:
 
 
 def inline_md_to_vtml(line: str) -> str:
-    # Strip markdown links [label](url) -> label
-    line = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", line)
+    # Links to another page of the handbook become links in the game, all others only their words
+    links = []
+
+    def _stash_link(m):
+        slug = SLUGS.get(m[2].split("#")[0].split("/")[-1])
+        if not slug:
+            return m[1]
+        links.append(f'<a href="handbook://aetherkin:{slug}">{escape_vtml(m[1])}</a>')
+        return f"\x00LINK{len(links) - 1}\x00"
+
+    line = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", _stash_link, line)
 
     # Protect inline code spans FIRST so wildcards (*) inside `...` can NEVER trigger bold/italic!
     code_spans = []
@@ -56,6 +73,8 @@ def inline_md_to_vtml(line: str) -> str:
     # Restore protected code spans
     for idx, html in enumerate(code_spans):
         line = line.replace(f"\x00CODE{idx}\x00", html)
+    for idx, html in enumerate(links):
+        line = line.replace(f"\x00LINK{idx}\x00", html)
     return line
 
 
@@ -108,6 +127,7 @@ def md_to_vtml(raw: str) -> tuple[str, str]:
         if len(parts) == 3:
             body = parts[2].lstrip()
 
+    body = re.sub(r"<!--.*?-->\n?", "", body, flags=re.S)
     title = "Aetherkin Field Entry"
     out_lines = []
     in_table = False
@@ -115,7 +135,7 @@ def md_to_vtml(raw: str) -> tuple[str, str]:
     for ln in body.splitlines():
         s = ln.strip()
         if not s:
-            if out_lines and out_lines[-1] != "":
+            if out_lines and out_lines[-1] != "" and not out_lines[-1].startswith('<font color="#f5d27a">'):
                 out_lines.append("")
             in_table = False
             continue
@@ -126,7 +146,9 @@ def md_to_vtml(raw: str) -> tuple[str, str]:
             continue
         if s.startswith("## "):
             hdr = inline_md_to_vtml(s[3:].strip())
-            out_lines.append(f'<br><font color="#f5d27a"><strong>{hdr}</strong></font>')
+            if out_lines and out_lines[-1] != "":
+                out_lines.append("")
+            out_lines.append(f'<font color="#f5d27a"><strong>{hdr}</strong></font>')
             continue
         if s.startswith("### "):
             hdr = inline_md_to_vtml(s[4:].strip())
@@ -134,16 +156,15 @@ def md_to_vtml(raw: str) -> tuple[str, str]:
             continue
         if s.startswith("> "):
             q = inline_md_to_vtml(s[2:].strip())
-            out_lines.append(f'<i>{q}</i>')
+            out_lines.append(q if q.startswith("<i>") else f'<i>{q}</i>')
             continue
         if s.startswith("|"):
             cells = [c.strip() for c in s.strip("|").split("|")]
             if all(re.fullmatch(r":?-+:?", c) for c in cells if c):
                 continue
             if not in_table:
-                in_table = True
-                if len(cells) >= 2 and cells[0].lower() in ("field", "family", "species"):
-                    continue
+                in_table = True  # the first row only names the columns
+                continue
             if len(cells) >= 2:
                 k = inline_md_to_vtml(cells[0])
                 v = inline_md_to_vtml(" — ".join(c for c in cells[1:] if c))
@@ -178,6 +199,7 @@ def collect_pages():
         ("00-index", "Aetherkin Bestiary — Master Registry", COMPENDIUM / "INDEX.md"),
         ("01-world-lore", "Aetherkin — World Lore & Resonance", COMPENDIUM / "WORLD_LORE.md"),
         ("02-society", "Aetherkin — Kin & Craft Integration", COMPENDIUM / "SOCIETY_INTEGRATION.md"),
+        ("03-living", "Aetherkin — Living with creatures", COMPENDIUM / "LIVING_WITH_CREATURES.md"),
     ]
     for slug, fallback_title, path in core:
         if path.is_file():
@@ -196,21 +218,23 @@ def collect_pages():
 
 
 def main():
-    HB_DIR.mkdir(parents=True, exist_ok=True)
-    for old in HB_DIR.glob("ak-*.json"):
-        old.unlink()
+    import creature_facts
 
-    lang = json.loads(LANG_PATH.read_text(encoding="utf-8-sig"))
-    for k in [k for k in lang.keys() if k.startswith("hb-")]:
-        del lang[k]
+    check = "--check" in sys.argv[1:]
+    if creature_facts.main():
+        return 1
+    old = LANG_PATH.read_text(encoding="utf-8-sig")
+    lang = {k: v for k, v in json.loads(old).items() if not k.startswith("hb-")}
+    files, wrong = {}, []
 
     pages = collect_pages()
+    SLUGS.update({path.name: slug for slug, _, path in pages})
     for slug, fallback_title, md_path in pages:
-        raw = md_path.read_text(encoding="utf-8-sig")
-        parsed_title, vtml = md_to_vtml(raw)
-        clean_title = f"Aetherkin: {parsed_title}" if not parsed_title.lower().startswith("aetherkin") else parsed_title
+        parsed_title, vtml = md_to_vtml(md_path.read_text(encoding="utf-8-sig"))
+        clean_title = f"Aetherkin: {parsed_title}" if "aetherkin" not in parsed_title.lower() else parsed_title
         if len(clean_title) > 96:
             clean_title = clean_title[:93] + "..."
+        wrong += [f"{md_path.name}: '{m[0]}'" for m in NOT_FOR_PLAYERS.finditer(re.sub(r'href="[^"]*"', "", vtml))]
 
         key_base = f"hb-{slug}"
         validate_vtml_and_braces(f"{key_base}-title", clean_title)
@@ -225,11 +249,26 @@ def main():
             "text": f"aetherkin:{key_base}-text",
             "categoryCode": "guide",
         }
-        (HB_DIR / f"ak-{slug}.json").write_text(json.dumps(page_doc, indent=2) + "\n", encoding="utf-8")
+        files[HB_DIR / f"ak-{slug}.json"] = json.dumps(page_doc, indent=2) + "\n"
 
-    LANG_PATH.write_text(json.dumps(lang, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"HANDBOOK_COMPILED_OK: {len(pages)} native VS Handbook guides (0 VTML/brace errors) -> {HB_DIR}")
+    if wrong:
+        print("NOT_FOR_PLAYERS:", *wrong, sep="\n  ")
+        return 1
+    files[LANG_PATH] = json.dumps(lang, indent=2, ensure_ascii=False) + "\n"
+    stale = [p for p in HB_DIR.glob("ak-*.json") if p not in files]
+    differ = [p.name for p, text in files.items() if not p.is_file() or p.read_text(encoding="utf-8-sig") != text] + [p.name for p in stale]
+    if check and differ:
+        print("HANDBOOK_DIFFERS:", ", ".join(differ), "(run python tools/compile_handbook.py)")
+        return 1
+    if not check:
+        HB_DIR.mkdir(parents=True, exist_ok=True)
+        for p in stale:
+            p.unlink()
+        for p, text in files.items():
+            p.write_text(text, encoding="utf-8", newline="\n")
+    print(f"HANDBOOK_COMPILED_OK: {len(pages)} native VS Handbook guides (0 VTML/brace errors)")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

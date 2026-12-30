@@ -61,7 +61,15 @@ namespace Aetherkin.Motion
             Each(species, s => DeadOnSlope(root, s));
             DrawnThere(root); SlowStairs(root); Digs(root);
             foreach (string s in species)
-                if ((string)Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(Path.Combine(root, "assets", "aetherkin", "entities", s + ".json")))["client"]["renderer"] is var name && name != "AetherShape") Fail($"{s}: the game draws it with {name}, which knows nothing of steps and slopes");
+            {
+                string Read(params string[] at) => File.ReadAllText(Path.Combine(new[] { root, "assets", "aetherkin" }.Concat(at).ToArray()));
+                var type = Newtonsoft.Json.Linq.JObject.Parse(Read("entities", s + ".json")); string shape = Read("shapes", "entity", s + ".json");
+                if ((string)type["client"]["renderer"] is var name && name != "AetherShape") Fail($"{s}: the game draws it with {name}, which knows nothing of steps and slopes");
+                // What it wears says what it does. The Sovereign Wyrm is ridden bareback.
+                bool saddle = shape.Contains("\"name\": \"Saddle"), rides = type["server"]["behaviors"].Any(b => (string)b["code"] == "rideable"), rider = shape.Contains("\"code\": \"Rider\"");
+                if (saddle != rides && s != "sovereignwyrm") Fail($"{s}: {(saddle ? "it wears a saddle and nobody can ride it" : "it can be ridden and wears no saddle")}");
+                if (rides != rider) Fail($"{s}: {(rides ? "it can be ridden and has no place for a rider" : "it has a place for a rider and cannot be ridden")}");
+            }
         }
 
         /// <summary>Only attacks and hits.</summary>

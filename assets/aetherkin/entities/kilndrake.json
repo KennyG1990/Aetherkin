@@ -54,10 +54,16 @@
         "onlyWhenDead": true
       },
       {
+        "code": "gait"
+      },
+      {
         "code": "aethergrowth"
       },
       {
         "code": "aetherecology"
+      },
+      {
+        "code": "rideable"
       },
       {
         "code": "aetherlocomotion"
@@ -160,6 +166,9 @@
         "code": "breathe"
       },
       {
+        "code": "gait"
+      },
+      {
         "code": "emotionstates",
         "states": [
           {
@@ -250,6 +259,9 @@
         "code": "aetherecology"
       },
       {
+        "code": "rideable"
+      },
+      {
         "code": "aetherlocomotion"
       }
     ],
@@ -311,6 +323,154 @@
   },
   "idleSoundChance": 0.008,
   "behaviorConfigs": {
+    "gait": {
+      "idleGaits": {
+        "Land": "idle",
+        "Sea": "swimidle"
+      },
+      "gaits": [
+        {
+          "code": "walkback",
+          "movespeed": 0.009,
+          "backwards": true,
+          "animation": "walk",
+          "animationSpeed": 1.0,
+          "weight": 8,
+          "blendMode": "Average"
+        },
+        {
+          "code": "idle",
+          "movespeed": 0.0,
+          "animation": "idle",
+          "animationSpeed": 1.0,
+          "weight": 1,
+          "blendMode": "Average"
+        },
+        {
+          "code": "walk",
+          "movespeed": 0.021,
+          "yawMultiplier": 1.15,
+          "fallbackGaitCode": "idle",
+          "animation": "walk",
+          "animationSpeed": 1.3,
+          "weight": 8,
+          "blendMode": "Average"
+        },
+        {
+          "code": "sprint",
+          "movespeed": 0.048,
+          "yawMultiplier": 0.9,
+          "fallbackGaitCode": "walk",
+          "animation": "run",
+          "animationSpeed": 1.45,
+          "weight": 10,
+          "blendMode": "Average"
+        },
+        {
+          "code": "swimidle",
+          "movespeed": 0.0,
+          "environment": "Sea",
+          "animation": "idle",
+          "animationSpeed": 1.0,
+          "weight": 1,
+          "blendMode": "Average"
+        },
+        {
+          "code": "swimforth",
+          "movespeed": 0.013,
+          "environment": "Sea",
+          "fallbackGaitCode": "swimidle",
+          "animation": "walk",
+          "animationSpeed": 1.25,
+          "weight": 8,
+          "blendMode": "Average"
+        }
+      ]
+    },
+    "rideable": {
+      "interactMountAnySeat": true,
+      "seats": [
+        {
+          "apName": "Rider",
+          "bodyYawLimit": 1.8,
+          "controllable": true,
+          "riderOffset": {
+            "x": 0.0,
+            "y": -0.4,
+            "z": 0.0
+          },
+          "eyeOffsetX": -0.2
+        }
+      ],
+      "rideableGaitOrder": {
+        "Land": [
+          "walkback",
+          "idle",
+          "walk",
+          "sprint"
+        ],
+        "Sea": [
+          "swimidle",
+          "swimforth"
+        ]
+      },
+      "controls": {
+        "walkback": {
+          "riderAnim": {
+            "animation": "rideelk-walk",
+            "animationSpeed": 1,
+            "weight": 1,
+            "withFpVariant": true,
+            "blendMode": "Average"
+          }
+        },
+        "idle": {
+          "riderAnim": {
+            "animation": "rideelk-idle",
+            "animationSpeed": 1,
+            "weight": 1,
+            "withFpVariant": true,
+            "blendMode": "Average"
+          }
+        },
+        "walk": {
+          "riderAnim": {
+            "animation": "rideelk-walk",
+            "animationSpeed": 1,
+            "weight": 1,
+            "withFpVariant": true,
+            "blendMode": "Average"
+          }
+        },
+        "sprint": {
+          "riderAnim": {
+            "animation": "rideelk-run",
+            "animationSpeed": 1.1,
+            "weight": 1,
+            "withFpVariant": true,
+            "blendMode": "Average"
+          }
+        },
+        "swimidle": {
+          "riderAnim": {
+            "animation": "rideelk-idle",
+            "animationSpeed": 1,
+            "weight": 1,
+            "withFpVariant": true,
+            "blendMode": "Average"
+          }
+        },
+        "swimforth": {
+          "riderAnim": {
+            "animation": "rideelk-walk",
+            "animationSpeed": 1,
+            "weight": 1,
+            "withFpVariant": true,
+            "blendMode": "Average"
+          }
+        }
+      }
+    },
     "aethergrowth": {
       "minSpawnScale": 0.94,
       "maxSpawnScale": 1.35,

@@ -39,7 +39,7 @@ status: Live Prototype
 
 ## 1. Overview & Field Identification
 
-The **Quartzback Pangolin** is the heaviest armored terrestrial mount in Aetherkin — a low-slung subterranean juggernaut plated in overlapping dark slate shingles and glowing geode spines.
+The **Quartzback Pangolin** is a heavily armored terrestrial mount — a low-slung subterranean juggernaut plated in overlapping dark slate shingles and glowing geode spines.
 
 - **Silhouette & Coloration:** Massive domed charcoal-slate carapace patterned with overlapping shingle scales, jagged **glowing amethyst and glacial-cyan quartz geode clusters** erupting across its neck, shoulders, flanks, and tail (`"glow": 210–230`), continuous scale-armored pillar legs armed with **three-pronged curved dark-iron excavator fore-claws**, a rustic iron-buckled brown leather saddle, tapering slate pangolin snout with glowing cyan-violet eyes (`"glow": 235`), and a heavy **3-segment crystal-spined mace-tail**.
 - **Vocalizations & Ambient Tells:** Deep grinding stone-like rumbles when provoked; sheds subtle amethyst and pale-cyan mineral dust motes around its crystalline carapace ridge.

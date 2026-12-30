@@ -18,7 +18,7 @@ namespace Aetherkin.Motion
         /// <summary>The game's own code for riding and for gaits, with the settings of every creature that can be ridden.</summary>
         static void Rides(string root, string[] species)
         {
-            Console.WriteLine("\n17. Riding. The rider presses the space bar on the ground, in the air and in water. And a creature arrives from the server without its gait, or with one that it does not have.");
+            Console.WriteLine("\n17. Riding. The rider presses the space bar on the ground, in the air and in water. And a creature arrives from the server without its gait, or with one that it does not have. And it goes into water and out of it in every gait, also backwards.");
             int ridden = 0;
             foreach (string s in species)
             {
@@ -37,6 +37,7 @@ namespace Aetherkin.Motion
                     string code = null, went = Tried(() => code = Arrives(def, s, gaits, sent));
                     Say($"{s}: it walks, and the server sends {(sent == null ? "no gait" : "the gait " + sent)}: {went ?? code}", code == then);
                 }
+                string wet = Tried(() => Bathes(def, s, gaits)); Say($"{s}: into water and out of it in every gait" + (wet == null ? "" : ", " + wet), wet == null);
             }
             Say($"{ridden} creatures can be ridden", ridden == 14);
         }
@@ -79,6 +80,20 @@ namespace Aetherkin.Motion
             var other = new TreeAttribute(); other.SetFloat("aetherScale", 1); if (sent != null) other.SetString("currentgait", sent);
             using var reader = new BinaryReader(new MemoryStream(other.ToBytes())); e.WatchedAttributes.FromBytes(reader);
             return gait.CurrentGait.Code;
+        }
+
+        static void Bathes(JObject def, string s, string gaits)
+        {
+            foreach (string code in def["behaviorConfigs"][gaits]["gaits"].Where(g => (string)g["environment"] == null).Select(g => (string)g["code"]))
+            {
+                var e = Mount(def, s, EnumAppSide.Client, () => 10000, gaits); var gait = e.GetBehavior<EntityBehaviorGait>(); gait.CurrentGait = gait.Gaits[code];
+                foreach (bool wet in new[] { true, false })
+                {
+                    e.Swimming = wet;
+                    try { gait.UpdateGaitForEnvironment(); } catch (Exception x) { throw new InvalidOperationException($"{code} {(wet ? "into water" : "out of it")}: {x.GetType().Name}"); }
+                    if (gait.CurrentGait.Environment != (wet ? EnumHabitat.Sea : EnumHabitat.Land)) throw new InvalidOperationException($"{code}: it is still in {gait.CurrentGait.Code}");
+                }
+            }
         }
 
         sealed class Moves : AnimationManager

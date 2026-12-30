@@ -18,7 +18,7 @@ affinity: Lumen / Sylvan
 | **Health** | 90 to 101, up to 150 when it is old |
 | **Eats** | Wild Berries, Pine Resin & Mushrooms, and what you pick from glowing plants |
 | **Climate** | 4 to 26 °C, rainfall 40 to 100 %, in woodland |
-| **Awake** | day and night |
+| **Awake** | by day |
 <!-- /facts -->
 
 ## What it looks like

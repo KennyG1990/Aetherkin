@@ -6,7 +6,7 @@ using System.Runtime.CompilerServices;
 
 namespace Aetherkin.Motion
 {
-    /// <summary>Usage: Motion [repository root] [flight | gale | fight | places | water | species bone first-frame last-frame]. Exit code 1 when a check fails.</summary>
+    /// <summary>Usage: Motion [repository root] [flight | gale | fight | places | water | rest | orders | air | species bone first-frame last-frame]. Exit code 1 when a check fails.</summary>
     public static class Program
     {
         public static int Main(string[] args)
@@ -30,7 +30,10 @@ namespace Aetherkin.Motion
         static int Run(string root, string[] trace)
         {
             if (trace.Length == 1 && trace[0] == "flight") return Checks.Flying(root);
+            if (trace.Length == 1 && trace[0] == "rest") return Checks.Rests(root);
+            if (trace.Length == 1 && trace[0] == "orders") return Checks.Reporting(root);
             if (trace.Length == 1 && trace[0] == "gale") return Checks.Gales(root);
+            if (trace.Length == 1 && trace[0] == "air") return Air.Run();
             if (trace.Length == 1 && trace[0] == "water") return Checks.Swimming(root);
             if (trace.Length == 1 && trace[0] == "places") return Checks.Placing(root);
             if (trace.Length == 1 && trace[0] == "fight") return Checks.Fighting(root);

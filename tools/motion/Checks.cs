@@ -50,6 +50,38 @@ namespace Aetherkin.Motion
         /// <summary>Only the flight of wild flyers.</summary>
         public static int Flying(string root) { var species = Species(root); Wild(root, species); return End(species); }
 
+        /// <summary>Only what makes a flyer get up that lies on the ground, and where a companion rests. Some seconds.</summary>
+        public static int Rests(string root) { var species = Species(root); Rests(root, species); return End(species); }
+
+        /// <summary>Only what a creature reports about the orders of Kin &amp; Craft. Takes a second.</summary>
+        public static int Reporting(string root) { Orders(root); return End(new[] { "prismwyvern" }); }
+
+        /// <summary>One flyer gets orders with a number. What does it say about each?</summary>
+        static void Orders(string root)
+        {
+            Console.WriteLine("\n16. Orders of Kin & Craft with a number, and what the creature says about them.");
+            Flights With(EntityPlayer host = null) { var f = new Flights(root, "prismwyvern", (_, _) => 80, new Vec3d(2, 0, 1), 3, host); f.Lives(12); return f; }
+            static EntityBehaviorAetherEcology Mind(Flights f) => f.Creature.GetBehavior<EntityBehaviorAetherEcology>();
+            static string After(Flights f, double seconds) { for (int i = 0; i < seconds * 30; i++) f.Step(); var o = Mind(f).Order; return o.Number + " " + o.State; }
+            void Is(string what, string says, string wanted) => Say($"{what}: {says}" + (says == wanted ? "" : $", should be {wanted}"), says == wanted);
+
+            var a = With(); a.Creature.WatchedAttributes.SetFloat("aetherSatiety", 0.6f); Mind(a).ApplySocietyDirective("forage", 5, 80, 0, 1, 7);
+            Is("Taken up", After(a, 0), "7 going"); Is("Sent to food near by", After(a, 5), "7 there"); Is("Full", After(a, 40), "7 done"); Is("Its time is up, and it was full before", After(a, 90), "7 done");
+            Mind(a).Undertakes("patrol_perimeter", 5, 80, 0, 0.25); Is("Then it takes up something by itself", After(a, 10), "7 done"); Is("And has finished that too", After(a, 25), "7 done");
+            Mind(a).ApplySocietyDirective("patrol_perimeter", 5, 80, 0, 0.25, 8); Is("Circling", After(a, 10), "8 there"); Is("The time of the round is up", After(a, 25), "8 done");
+            Mind(a).ApplySocietyDirective("coil_peak", 5, 80, 0, 0.5, 13); Is("Round a mountain top", After(a, 20), "13 there");
+            Mind(a).ApplySocietyDirective("avoid_village", a.Creature.Pos.X + 5, 80, a.Creature.Pos.Z, 0.5, 14); Is("Still close to the village", After(a, 2.1), "14 going"); Is("Away from it", After(a, 25), "14 there");
+            Mind(a).ApplySocietyDirective("forage", 2000, 80, 0, 0.25, 9); Is("Too far to arrive", After(a, 40), "9 broken");
+            Mind(a).ApplySocietyDirective("forage", 2000, 80, 0, 1, 15); After(a, 5); Mind(a).Undertakes("patrol_perimeter", 5, 80, 0, 0.25); Is("Something of its own while an order is open", After(a, 10), "15 broken");
+            Mind(a).ApplySocietyDirective("roost", a.Creature.Pos.X, 80, a.Creature.Pos.Z, 2, 10); Is("Lies down to rest", After(a, 90), "10 there"); Is("Rested until the order was over", After(a, 170), "10 done");
+            Mind(a).ApplySocietyDirective("forage", 5, 80, 0, 1); Is("An order without a number", After(a, 5), "0 ");
+
+            var owner = new Flights.Holder(10, 80, 0, null); var b = With(owner); b.Creature.WatchedAttributes.SetString("aetherOwnerUid", "somebody");
+            Mind(b).ApplySocietyDirective("forage", 5, 80, 0, 1, 11); Is("Its owner is there", After(b, 5), "11 refused");
+            b.Creature.WatchedAttributes.SetBool("aetherFollow", false); b.Creature.WatchedAttributes.SetFloat("aetherSatiety", 0.6f);
+            Mind(b).ApplySocietyDirective("forage", 5, 80, 0, 1, 12); After(b, 5); b.Creature.WatchedAttributes.SetBool("aetherFollow", true); Is("Its owner calls while it eats", After(b, 5), "12 broken");
+        }
+
         /// <summary>Only falls, dead bodies on slopes, the renderer and riders.</summary>
         public static int Placing(string root) { var species = Species(root); Placed(root, species); return End(species); }
 
@@ -105,6 +137,9 @@ namespace Aetherkin.Motion
             Console.WriteLine("\n10. Somebody 20 blocks off holds out its food: seconds until it can be reached, how much of the time it stays within reach, farthest and fastest meanwhile. Then somebody with a stick: how often it is within reach.");
             Each(species, s => Comes(root, s));
             Each(species, s => Over(root, s));
+            Console.WriteLine("\n    Its hours of rest without Kin & Craft, over hills: seconds until it lies down, how much of the next minutes it lies there, how fast it comes down, and seconds until it is up again when they are over.");
+            Each(species, s => Sleeps(root, s));
+            Rests(root, species);
             Console.WriteLine("\n    Killed 40 blocks over the ground in full flight: how far it still rises, seconds until it lands, and how fast it is then.");
             Each(species, s => Drops(root, s));
             Gales(root, species);
@@ -121,6 +156,94 @@ namespace Aetherkin.Motion
             for (int i = 0; i < 30 * 30 && lands < 0; i++) { double y = c.Pos.Y; f.Step(); top = Math.Max(top, c.Pos.Y); if (c.OnGround) lands = i / 30.0; else fast = (y - c.Pos.Y) * 30; }
             Out.WriteLine($"{s,-18}{top - 120,8:0.0}{lands,8:0.0}{fast,8:0.0}");
             if (lands is < 2 or > 10 || top > 122) Fail($"{s}: killed in the air it rises by {top - 120:0.0} blocks and lands after {lands:0.0} seconds");
+        }
+
+        /// <summary>Nobody tells it to rest. In its hours of rest it finds a place by itself, stays there, and gets up afterwards. Over the sea it flies on.</summary>
+        static void Sleeps(string root, string s)
+        {
+            if (!new Stage(root, s, false).Profile.IsFlyer) return;
+            string awake = Flights.Awake(root, s);
+            (double rests, double wakes) = awake switch { "diurnal" => (23.0, 36.0), "nocturnal" => (9.0, 23.0), "crepuscular" => (11.3, 18.0), _ => (23.0, 36.0) };
+            static double Hills(double x, double z) => 80 + 9 * Math.Sin(x / 23) * Math.Cos(z / 19) + (Math.Sin(x / 61 + z / 47) > 0.85 ? 14 : 0);
+            var f = new Flights(root, s, Hills, new Vec3d(2, 0, 1), s.Length); for (int i = 0; i < 600; i++) f.Step();
+            f.Lives(rests); double lies = -1, sank = 0, falls = 0, up = -1; int there = 0, after = 0;
+            for (int i = 0; i < 360 * 30; i++)
+            {
+                double y = f.Creature.Pos.Y; f.Step();
+                if (lies < 0 && f.Clip == "perch") { lies = i / 30.0; falls = sank; }
+                sank = (y - f.Creature.Pos.Y) * 30; if (lies >= 0) { after++; if (f.Clip == "perch") there++; }
+            }
+            if (awake == "all") { Out.WriteLine($"{s,-18}   never"); if (lies >= 0) Fail($"{s}: lies down, though it is awake day and night"); return; }
+            f.Lives(wakes); for (int i = 0; i < 60 * 30 && up < 0; i++) { f.Step(); if (f.Clip != "perch") up = i / 30.0; }
+            double stays = (double)there / Math.Max(1, after);
+            Out.WriteLine($"{s,-18}{lies,8:0.0}{stays,8:P0}{falls,8:0.0}{up,8:0.0}");
+            if (lies < 0 || lies > 120) Fail($"{s}: does not lie down in its hours of rest ({lies:0} s)"); else if (stays < 0.98) Fail($"{s}: gets up again and again in its hours of rest, lies {stays:P0} of the time");
+            if (falls > 4) Fail($"{s}: comes down to rest with {falls:0.0} blocks a second");
+            if (up < 0) Fail($"{s}: does not get up when its hours of rest are over");
+        }
+
+        static void Rests(string root, string[] species)
+        {
+            Console.WriteLine("\n    It lies there and rests. Seconds until it is up after a burn, a knock, hunger, when the ground under it is gone and when water rises, each without anybody who did it, and until it lies again. Then a burn in a storm of 20, and how far that carries it. A healing may not wake it.");
+            Each(species, s => Wakes(root, s));
+            Console.WriteLine("\n    A companion that was told to stay, alone in its hours of rest, three starts: seconds until it lies, how often it broke off on the way down, and the farthest it lies from its place.");
+            Each(species, s => RestsAtHome(root, s));
+        }
+
+        /// <summary>A flyer that lies on the ground gets up when something hurts it, also when nobody is there who did it, and when it cannot lie there any more.</summary>
+        static void Wakes(string root, string s)
+        {
+            if (!new Stage(root, s, false).Profile.IsFlyer) return;
+            string line = $"{s,-18}";
+            foreach (string what in new[] { "a burn", "a knock", "hunger", "no ground", "water", "a healing", "a burn in a storm" })
+            {
+                double deep = 0; bool wet = false, storm = what.EndsWith("storm");
+                var f = new Flights(root, s, (_, _) => 80 - deep, storm ? new Vec3d(16, 0, 12) : new Vec3d(2, 0, 1), s.Length, null, null, (_, _) => wet); var p = f.Creature.Pos; p.SetPos(0.5, 88, 0.5);
+                if (!storm) f.Creature.GetBehavior<EntityBehaviorAetherEcology>().ApplySocietyDirective("roost", 0.5, 80, 0.5, 500);
+                int i = 0; for (; i < 120 * 30 && f.Clip != "perch"; i++) f.Step(); for (int k = 0; k < 60; k++) f.Step();
+                if (f.Clip != "perch") { Fail($"{s}: does not lie down before the trial with {what}"); continue; }
+                double x = p.X, z = p.Z;
+                if (what == "no ground") deep = 20; /* in the second that it waits it falls 6 */ else if (what == "water") { deep = -1; wet = true; }
+                else
+                {
+                    float much = 0.5f; var source = new DamageSource { Source = what == "a knock" ? EnumDamageSource.Fall : what == "hunger" ? EnumDamageSource.Internal : EnumDamageSource.Block,
+                        Type = what == "a knock" ? EnumDamageType.Gravity : what == "hunger" ? EnumDamageType.Hunger : what == "a healing" ? EnumDamageType.Heal : EnumDamageType.Fire };
+                    foreach (var b in f.Creature.Properties.Server.Behaviors) b.OnEntityReceiveDamage(source, ref much);
+                }
+                double up = -1, lies = -1, far = 0; int steady = 0;
+                for (int k = 1; k <= 120 * 30 && lies < 0; k++)
+                {
+                    f.Step(); far = Math.Max(far, Math.Sqrt(Math.Pow(p.X - x, 2) + Math.Pow(p.Z - z, 2)));
+                    if (f.Clip != "perch") { if (up < 0) up = k / 30.0; steady = 0; } else if (up >= 0 && ++steady > 30) lies = k / 30.0 - 1;
+                    if (up < 0 && k > 10 * 30) break;
+                }
+                if (what == "a healing") { if (up >= 0) Fail($"{s}: gets up when it is healed"); continue; }
+                line += $"{what,18}:{up,5:0.0}{lies,6:0.0}" + (storm ? $"{far,5:0} blocks" : "");
+                if (up is < 0 or > 2.5) Fail($"{s}: lies on after {what} ({up:0.0} s)");
+                else if (what == "water") { if (lies >= 0) Fail($"{s}: lies down in the water"); }
+                else if (lies < 0) Fail($"{s}: does not lie down again after {what}");
+                else if (storm && far > 256) Fail($"{s}: gets up in a storm because of a burn and is carried {far:0} blocks");
+            }
+            Out.WriteLine(line);
+        }
+
+        /// <summary>Its owner is away. It lies down close to its place without turning back again and again on the way down.</summary>
+        static void RestsAtHome(string root, string s)
+        {
+            if (!new Stage(root, s, false).Profile.IsFlyer || Flights.Awake(root, s) is not { } awake || awake == "all") return;
+            string line = $"{s,-18}";
+            for (int from = 0; from < 3; from++)
+            {
+                var f = new Flights(root, s, (_, _) => 80, new Vec3d(2, 0, 1), s.Length + from); var p = f.Creature.Pos;
+                f.Creature.WatchedAttributes.SetString("aetherOwnerUid", "another"); f.Creature.WatchedAttributes.SetBool("aetherFollow", false); f.Lives(awake == "nocturnal" ? 2.0 : awake == "crepuscular" ? 8.0 : 12.0); f.Step();
+                double x = p.X, z = p.Z, lies = -1; int broke = 0; for (int i = 0; i < 30 * (20 + 7 * from); i++) f.Step();
+                f.Lives(awake == "nocturnal" ? 9.0 : awake == "crepuscular" ? 11.3 : 23.0); bool comes = false;
+                for (int i = 0; i < 180 * 30 && lies < 0; i++) { f.Step(); if (f.Clip == "perch") lies = i / 30.0; else { if (comes && !f.Lands) broke++; comes = f.Lands; } }
+                double far = Math.Sqrt(Math.Pow(p.X - x, 2) + Math.Pow(p.Z - z, 2)); line += $"{lies,8:0.0}{broke,4}{far,6:0.0}";
+                if (lies < 0) Fail($"{s}: told to stay, it does not lie down in its hours of rest, start {from}"); else if (broke > 2) Fail($"{s}: told to stay, it breaks off {broke} times on its way down to rest, start {from}");
+                else if (far > 24) Fail($"{s}: told to stay, it rests {far:0} blocks from its place, start {from}");
+            }
+            Out.WriteLine(line);
         }
 
         /// <summary>It starts right above the player with its food. It may not come down on their head. A bonded one does not come to strangers.</summary>
@@ -189,7 +312,7 @@ namespace Aetherkin.Motion
             Console.WriteLine("\n12. The same walk and turn at 60, 30, 15, 10 and 7 frames a second: the pace of the clip and how far the body leans (degrees).");
             Each(species, s => Slowly(root, s));
             Placed(root, species);
-            Water(root, species);
+            Water(root, species); Orders(root);
             Console.WriteLine("\n15. Other cases");
             Each(species, s => Drawn(root, s));
             Say("Every part the rig moves is drawn moving, any species", !failures.Any(f => f.Contains("moves on paper")));

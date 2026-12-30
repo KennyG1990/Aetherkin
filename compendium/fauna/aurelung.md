@@ -18,7 +18,7 @@ affinity: Zephyr / Storm
 | **Health** | 77 to 89, up to 142 when it is old |
 | **Eats** | Honeycomb, Berries & Clear Quartz, and what you pick from glowing plants |
 | **Climate** | -25 to 34 °C, rainfall 5 to 100 % |
-| **Awake** | day and night |
+| **Awake** | by day |
 | **Around it** | wind and flying drops, for 21 to 27 blocks |
 <!-- /facts -->
 

@@ -18,7 +18,7 @@ affinity: Zephyr / Storm
 | **Health** | 18 |
 | **Eats** | Honeycomb & Berries, and what you pick from glowing plants |
 | **Climate** | -25 to 34 °C, rainfall 5 to 100 % |
-| **Awake** | day and night |
+| **Awake** | by day |
 <!-- /facts -->
 
 ## What it looks like

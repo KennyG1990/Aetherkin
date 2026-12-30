@@ -58,6 +58,8 @@ namespace Aetherkin
         public string OwnerUid => entity.WatchedAttributes.GetString(AttrOwnerUid, "");
         public string OwnerName => entity.WatchedAttributes.GetString(AttrOwnerName, "");
         public bool IsBonded => !string.IsNullOrEmpty(OwnerUid);
+        /// <summary>Its owner, as long as they are in the game. The engine also knows players who have left, until it is started again.</summary>
+        public EntityPlayer Owner => IsBonded && entity.World.PlayerByUid(OwnerUid)?.Entity is { } them && them.State != EnumEntityState.Despawned ? them : null;
         public bool IsFollowing => entity.WatchedAttributes.GetBool(AttrFollow, true);
         public bool IsJuvenile => isJuvenile;
         public string AscendCatalyst => ascendCatalyst;
@@ -118,6 +120,7 @@ namespace Aetherkin
         {
             entity.WatchedAttributes.SetBool(AttrFollow, yes);
             entity.WatchedAttributes.SetString(AttrDirective, ""); // what it was about to do elsewhere is over
+            Order.Breaks();
             Post();
         }
 
@@ -160,10 +163,26 @@ namespace Aetherkin
         }
 
         /// <summary>Accepts a logical behavioral directive from Society Sim / Kin &amp; Craft.</summary>
-        public void ApplySocietyDirective(string directive, double tx, double ty, double tz, double durationHours)
+        /// <param name="number">The number of the order, when the simulation wants to hear how it went.</param>
+        public void ApplySocietyDirective(string directive, double tx, double ty, double tz, double durationHours, long number = 0)
         {
             if (entity.Api.Side != EnumAppSide.Server) return;
             OnItsOwn = false;
+            Order.Takes(number);
+            Sets(directive, tx, ty, tz, durationHours);
+        }
+
+        /// <summary>Something it takes up by itself, because no simulation told it anything. What it last reported about an order stays as it is.</summary>
+        public void Undertakes(string what, double tx, double ty, double tz, double durationHours)
+        {
+            if (entity.Api.Side != EnumAppSide.Server) return;
+            OnItsOwn = true;
+            Order.TimeIsUp();
+            Sets(what, tx, ty, tz, durationHours);
+        }
+
+        void Sets(string directive, double tx, double ty, double tz, double durationHours)
+        {
             double until = (entity.World.Calendar?.TotalHours ?? 0.0) + Math.Max(0.25, durationHours);
             entity.WatchedAttributes.SetString(AttrDirective, directive ?? "");
             entity.WatchedAttributes.SetDouble(AttrDirectiveX, tx);
@@ -176,22 +195,32 @@ namespace Aetherkin
         /// <summary>Whether what it carries out now was its own idea and not that of a simulation.</summary>
         public bool OnItsOwn { get; private set; }
 
+        /// <summary>How the last order of the simulation went.</summary>
+        public AetherOrder Order { get; } = new();
+
+        /// <summary>
+        /// Nobody told it where to rest, so it looks round on its way instead of waiting on the spot. Whether it decided itself is
+        /// not saved: right after loading, a creature without the simulation counts as well.
+        /// </summary>
+        public bool RestsWhereItLikes => OnItsOwn || !AetherkinSystem.SimulationDecides(entity.Api);
+
+        /// <summary>These are its hours of rest.</summary>
+        public bool InItsRest { get; private set; }
+
         /// <summary>What it does with its own family, or nothing for those that have none yet.</summary>
         public AetherCompany Company { get; private set; }
 
         /// <summary>
         /// Where no simulation decides, it does so itself: it eats when it is hungry, goes to its family when it has strayed, lies
-        /// down in its hours of rest, and plays when all is well. Flyers cannot land yet, so they only feed.
+        /// down in its hours of rest, and plays when all is well. A flyer flies on until it comes past a place to lie down.
         /// </summary>
         void Decide(bool restHours, bool onLand)
         {
             if (AetherkinSystem.SimulationDecides(entity.Api)) return;
-            restHours &= onLand;
             string what = simSatiety < 0.25f ? "forage" : !IsBonded && Company?.Misses() == true ? "gather" : restHours ? "roost" : simSatiety < 0.5f ? "forage" : Company?.WantsToPlay() == true ? "play" : null;
             if (what == null) return;
             double ground = onLand ? entity.Pos.Y : entity.World.BlockAccessor.GetTerrainMapheightAt(entity.Pos.AsBlockPos) + 1;
-            ApplySocietyDirective(what, entity.Pos.X, ground, entity.Pos.Z, 1.0);
-            OnItsOwn = true;
+            Undertakes(what, entity.Pos.X, ground, entity.Pos.Z, 1.0);
         }
 
         public bool TryGetActiveDirective(out string directive, out Vec3d target)
@@ -254,6 +283,16 @@ namespace Aetherkin
             return peakAnchor;
         }
 
+        /// <summary>Whether a flyer is where it was sent. It circles there, so nearly there is there.</summary>
+        bool Arrived(string dir, Vec3d target)
+        {
+            if (dir == "roost") return entity.GetBehavior<EntityBehaviorAetherFlight>()?.LiesDown == true;
+            // The rings it flies round a place, and ten blocks more
+            double ring = dir == "patrol_perimeter" ? 34 : dir == "coil_peak" ? 10 + Math.Max(18, 12 + 3.4 * entity.WatchedAttributes.GetFloat("aetherScale", 1f)) : 24;
+            double dx = entity.Pos.X - target.X, dz = entity.Pos.Z - target.Z; bool near = dx * dx + dz * dz < ring * ring;
+            return near != (dir == "avoid_village");
+        }
+
         void SyncActivityIfChanged(string next)
         {
             if (string.Equals(next, lastSyncedActivity, StringComparison.Ordinal)) return;
@@ -278,7 +317,7 @@ namespace Aetherkin
             // 1. Update realistic physiological metabolism (throttled WatchedAttributes sync: only mark dirty on >= 2% delta!)
             simSatiety = GameMath.Clamp(simSatiety - elapsed * 0.00045f, 0f, 1f);
             float hour = ((entity.World.Calendar?.HourOfDay ?? 12f) + (entity.EntityId % 15 - 7) / 10f + 24f) % 24f; // not all at the same minute
-            bool restHours = circadian switch
+            bool restHours = InItsRest = circadian switch
             {
                 "diurnal" => hour < 5.5f || hour > 21.0f,
                 "nocturnal" => hour > 7.5f && hour < 18.0f,
@@ -306,16 +345,17 @@ namespace Aetherkin
             }
 
             // 3. What it does now: its owner comes first, then the simulation of Kin & Craft, then its own needs
-            var owner = IsBonded && IsFollowing ? entity.World.PlayerByUid(OwnerUid)?.Entity : null;
+            var owner = IsFollowing ? Owner : null;
             bool onLand = entity.Properties.Habitat != EnumHabitat.Air;
             if (owner != null && (owner.Pos.Dimension != entity.Pos.Dimension || entity.Pos.DistanceTo(owner.Pos) >= (onLand ? 48.0 : 64.0))) owner = null;
             bool ridden = entity.GetBehavior<EntityBehaviorRideable>()?.AnyMounted() == true;
-            if (owner != null || ridden) Post();
+            if (owner != null || ridden) { Post(); Order.Breaks(); }
             if (wasRidden && !ridden) entity.WatchedAttributes.SetString(AttrDirective, ""); // that order was for the place where it was mounted
             wasRidden = ridden;
             if (owner == null && !ridden && !TryGetActiveDirective(out _, out _)) Decide(restHours, onLand);
             bool ordered = TryGetActiveDirective(out string dir, out Vec3d dirTarget) && owner == null && !ridden;
             bool social = ordered && Company != null && dir is "gather" or "play";
+            if (!ordered) Order.TimeIsUp();
             if (!ordered || social) Errand.Nothing(atOnce: social || owner != null || ridden);
             if (!social) Company?.Ends();
             if (owner != null || ridden) returns = false; else if (!ordered && onLand && Errand.Clip == null) KeepNear(elapsed);
@@ -326,6 +366,10 @@ namespace Aetherkin
             else if (!onLand && entity.GetBehavior<EntityBehaviorAetherFlight>()?.SitsOutTheWind == true)
             {
                 SyncActivityIfChanged("Waiting for the wind to drop");
+            }
+            else if (!onLand && entity.GetBehavior<EntityBehaviorAetherFlight>()?.FleesTheWind == true)
+            {
+                SyncActivityIfChanged("Looking for shelter from the wind");
             }
             else if (owner != null && onLand)
             {
@@ -340,15 +384,18 @@ namespace Aetherkin
             else if (social)
             {
                 SyncActivityIfChanged(FormatDirectiveLabel(dir));
-                if (dir == "play" ? Company.PlaysOn() : Company.Joins(elapsed)) entity.WatchedAttributes.SetString(AttrDirective, "");
+                Order.Carries(true);
+                if (dir == "play" ? Company.PlaysOn() : Company.Joins(elapsed)) { Order.Finishes(); entity.WatchedAttributes.SetString(AttrDirective, ""); }
             }
             else if (ordered)
             {
                 if (onLand && Errand.Strolls) KeepNear(elapsed);
                 bool done = onLand && Errand.Tick(dir, dirTarget, entity.WatchedAttributes.GetDouble(AttrDirectiveUntil), elapsed, dietKeywords, Home, Near, ref simSatiety);
-                SyncActivityIfChanged(Errand.Clip == "eat" ? "Eating" : FormatDirectiveLabel(dir));
-                if (done) entity.WatchedAttributes.SetString(AttrDirective, "");
-                if (dir == "roost") simEnergy = Math.Min(1f, simEnergy + elapsed * 0.018f);
+                bool looks = dir == "roost" && !onLand && RestsWhereItLikes && entity.GetBehavior<EntityBehaviorAetherFlight>()?.LiesDown != true;
+                SyncActivityIfChanged(Errand.Clip == "eat" ? "Eating" : looks ? "Looking for a place to rest" : FormatDirectiveLabel(dir));
+                Order.Carries(onLand ? Errand.Arrived : Arrived(dir, dirTarget));
+                if (done) { Order.Finishes(); entity.WatchedAttributes.SetString(AttrDirective, ""); }
+                if (dir == "roost" && !looks) simEnergy = Math.Min(1f, simEnergy + elapsed * 0.018f);
                 if (dir == "visit_village_hearth" && Errand.Clip == "sit") simEnergy = Math.Min(1f, simEnergy + elapsed * 0.008f);
                 if (dir == "forage" && !onLand && simSatiety < 1f && Math.Abs(entity.Pos.X - dirTarget.X) < 24.0 && Math.Abs(entity.Pos.Z - dirTarget.Z) < 24.0)
                 {
@@ -357,6 +404,7 @@ namespace Aetherkin
                     simSatiety += gain;
                     entity.GetBehavior<EntityBehaviorAetherGrowth>()?.NotifyFed(gain);
                 }
+                if (dir == "forage" && !onLand && simSatiety >= 0.995f) Order.Finishes();
 
                 if (Math.Abs(simSatiety - lastSyncedSat) >= 0.02f)
                 {
@@ -377,7 +425,7 @@ namespace Aetherkin
             {
                 SyncActivityIfChanged($"Foraging ({dietDisplay})");
             }
-            else if (restHours)
+            else if (restHours && onLand) // a flyer that rests lies on the ground, and says so above
             {
                 SyncActivityIfChanged("Resting");
             }

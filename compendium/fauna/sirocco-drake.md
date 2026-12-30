@@ -18,7 +18,7 @@ affinity: Pyroclastic / Zephyr
 | **Health** | 78 to 88, up to 130 when it is old |
 | **Eats** | Desert Game, Sun-Ripened Fruit & Clear Quartz, and what you pick from glowing plants |
 | **Climate** | 16 to 48 °C, rainfall 0 to 38 % |
-| **Awake** | day and night |
+| **Awake** | by day |
 | **Around it** | flying sand and heat, for 27 to 33 blocks |
 <!-- /facts -->
 

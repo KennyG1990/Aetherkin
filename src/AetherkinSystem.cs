@@ -9,6 +9,7 @@ namespace Aetherkin
     {
         ICoreServerAPI serverApi;
         AetherSocietyBridge societyBridge;
+        AetherWeatherSources sources; // one on each side
         AetherFangForgeBridge fangForgeBridge;
 
         // Run after Kin & Craft's LinkedMods.Decide() so api.ObjectCache["villagers.off"] is populated.
@@ -116,12 +117,22 @@ namespace Aetherkin
                 api.Logger.Notification("[aetherkin] Atlas Core detected (atlasphysics.api) — zero-DLL airship deck & physics bridge active.");
             }
             AetherWeatherManager.Start(api);
+            sources = new AetherWeatherSources(api);
             societyBridge = new AetherSocietyBridge(api);
             societyBridge.Start();
         }
 
+        public override void StartClientSide(ICoreClientAPI api)
+        {
+            base.StartClientSide(api);
+            sources = new AetherWeatherSources(api);
+            AetherCoat.Forget();
+        }
+
         public override void Dispose()
         {
+            sources?.Dispose();
+            sources = null;
             if (serverApi != null)
             {
                 AetherWeatherManager.Clear(serverApi);

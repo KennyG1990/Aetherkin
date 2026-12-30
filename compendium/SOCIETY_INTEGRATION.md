@@ -19,7 +19,7 @@ Villagers can be prism wrights. They make Copper and Brass Resonance Prisms, Tem
 The same simulation that runs the villagers then decides what wild creatures do next:
 
 - **Eating:** a hungry animal on land walks to something it eats, lowers its head and eats until it's full. Flyers feed on the wing.
-- **Resting:** animals on land lie down and stay down until they have rested. Flyers sink low and hang in the air.
+- **Resting:** creatures lie down and stay down until they have rested. Where a flyer finds no open, level ground, it hangs in the air low over the spot.
 - **Visiting:** friendly ones on land walk to the village hearth and sit down beside it.
 - **Keeping away:** others keep clear of the village, or circle around it well above the roofs.
 - **Coiling:** the largest serpents take the highest mountain outside the village.
@@ -32,4 +32,4 @@ Danger comes first, then you, then the simulation. A creature that is yours stay
 
 ## Without Kin & Craft
 
-Creatures decide for themselves, by simpler rules. When they are hungry they look for food, animals on land lie down at their hours of rest, and the largest serpents look for a peak. The families that live on land keep together, and Chronofoxes, Tidehounds and Kiln Drakes have young that play. The rest of the time they wander. They do the same when Kin & Craft is installed but has had nothing to say to them for five minutes.
+Creatures decide for themselves, by simpler rules. When they are hungry they look for food, they lie down at their hours of rest, and the largest serpents look for a peak. The families that live on land keep together, and Chronofoxes, Tidehounds and Kiln Drakes have young that play. The rest of the time they wander. They do the same when Kin & Craft is installed but has had nothing to say to them for five minutes.

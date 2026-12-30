@@ -1022,6 +1022,7 @@ namespace Aetherkin
 
         /// <summary>It lies on the ground because the wind is too strong for it.</summary>
         public bool SitsOutTheWind => landing?.SitsOut == true;
+        public bool LiesDown => landing?.Lies == true;
 
         public float LiveSpeedBps { get; private set; }
         public float LiveFwdAccel { get; private set; }
@@ -1619,7 +1620,7 @@ namespace Aetherkin
                     wildEffort = 0.82;
                     range.Settle();
                 }
-                else if (ecology != null && ecology.TryGetActiveDirective(out string dir, out Vec3d dirTarget) && dirTarget != null && ecology.FromHome < (dir == "roost" ? 20.0 : 40.0))
+                else if (ecology != null && ecology.TryGetActiveDirective(out string dir, out Vec3d dirTarget) && dirTarget != null && ecology.FromHome < (dir == "roost" ? 20.0 : 40.0) && !(dir == "roost" && ecology.RestsWhereItLikes))
                 {
                     if (dir == "avoid_village")
                     {

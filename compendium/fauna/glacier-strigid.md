@@ -18,7 +18,7 @@ affinity: Zephyr / Glacial-Quartz
 | **Health** | 68 to 76, up to 94 when it is old |
 | **Eats** | Wild Poultry, Venison & Berries, and what you pick from glowing plants |
 | **Climate** | -38 to 8 °C, rainfall 15 to 100 % |
-| **Awake** | day and night |
+| **Awake** | at dawn and dusk |
 | **Around it** | driving snow, and it is cold, for 17 to 21 blocks |
 <!-- /facts -->
 

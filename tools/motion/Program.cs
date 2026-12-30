@@ -6,7 +6,7 @@ using System.Runtime.CompilerServices;
 
 namespace Aetherkin.Motion
 {
-    /// <summary>Usage: Motion [repository root] [species bone first-frame last-frame]. Exit code 1 when a check fails.</summary>
+    /// <summary>Usage: Motion [repository root] [flight | species bone first-frame last-frame]. Exit code 1 when a check fails.</summary>
     public static class Program
     {
         public static int Main(string[] args)
@@ -29,6 +29,7 @@ namespace Aetherkin.Motion
         [MethodImpl(MethodImplOptions.NoInlining)]
         static int Run(string root, string[] trace)
         {
+            if (trace.Length == 1 && trace[0] == "flight") return Checks.Flying(root);
             if (trace.Length < 4) return Checks.All(root);
             Checks.Trace(root, trace[0], trace[1], int.Parse(trace[2]), int.Parse(trace[3]));
             return 0;

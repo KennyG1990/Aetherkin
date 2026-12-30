@@ -26,7 +26,7 @@ namespace Aetherkin
         /// <summary>Its owner, a rider or another wish came between.</summary>
         public void Breaks() { if (Open) State = setOut ? Broken : Refused; }
 
-        /// <summary>The time of the order is over.</summary>
+        /// <summary>The time of the order is over, or it has taken up something else by itself.</summary>
         public void TimeIsUp() { if (Open) State = State == There ? Done : Broken; }
     }
 }

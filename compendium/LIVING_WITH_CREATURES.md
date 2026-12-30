@@ -40,7 +40,7 @@ Land animals lie down to rest at the hours when they aren't awake. Their pages s
 
 - **To follow or to stay:** sneak and right-click it with an empty hand. It changes between the two.
 - **If you can ride it** and it has a gift for you, you get the gift first. Do it again for follow and stay.
-- One that stays keeps within about ten blocks of the place on land, and within a few dozen in the air. A strong wind carries light flyers off.
+- One that stays keeps within about ten blocks of the place on land, and within a few dozen in the air. When the wind grows too strong for a flyer, it lands, folds its wings and waits until it drops, also when it was following you. Over open water it finds no place to land, and the wind carries it off.
 
 ## Gifts
 

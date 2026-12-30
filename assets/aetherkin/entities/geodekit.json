@@ -297,6 +297,8 @@
       "indeterminate": false
     },
     "aetherecology": {
+      "family": "quartzback",
+      "keepsTogether": true,
       "dietKeywords": [
         "clearquartz",
         "quartz",

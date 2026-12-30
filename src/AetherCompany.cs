@@ -8,7 +8,7 @@ using Vintagestory.GameContent;
 namespace Aetherkin
 {
     /// <summary>
-    /// What an animal on land does with its own family: it keeps close to the others, and the young ones play. A young one creeps
+    /// What an animal on land does with its own family: it keeps close to the others, and it plays. It creeps
     /// up on somebody's tail, pounces on it, darts off and starts again. Two that do so to each other chase each other.
     /// It only says where the body goes; how it gets there is up to its weight and its legs.
     /// </summary>
@@ -25,6 +25,7 @@ namespace Aetherkin
         readonly Entity entity;
         readonly string family;
         readonly bool together, plays, young;
+        readonly AetherGroundProfile legs; // each species at its own pace
         Entity with, own; // whom it is busy with, and to whom it belongs
         Game game;
         int rounds;
@@ -32,10 +33,11 @@ namespace Aetherkin
         Vec3d spot;
 
         /// <param name="together">It keeps close to the others of its family.</param>
-        /// <param name="plays">It plays while it is young.</param>
+        /// <param name="plays">It plays. With most families only the young do.</param>
         public AetherCompany(Entity entity, string family, bool together, bool plays, bool young)
         {
             this.entity = entity; this.family = family; this.together = together; this.plays = plays; this.young = young;
+            legs = AetherGroundProfile.ForSpecies(entity.Code.Path, 100, 1);
             nextGame = Now + 20 + 100 * entity.World.Rand.NextDouble();
         }
 
@@ -57,7 +59,7 @@ namespace Aetherkin
         /// <summary>In the mood for a game, with somebody near.</summary>
         public bool WantsToPlay()
         {
-            if (!plays || !young || Now < nextGame) return false;
+            if (!plays || Now < nextGame) return false;
             with = entity.World.Rand.NextDouble() < 0.6 ? Nearest(12, grown: false) ?? Nearest(12, grown: true) : Nearest(12, grown: true) ?? Nearest(12, grown: false);
             return with != null;
         }
@@ -69,7 +71,7 @@ namespace Aetherkin
             if (with is not { Alive: true } && (with = Nearest(Sees, true) ?? Nearest(Sees, false)) == null) return true;
             double far = Far(with), near = young ? 3 : 5;
             if (far < nearest - 0.25) { nearest = far; stuck = 0; } else stuck += seconds;
-            if (far > near + 1 && far < Sees * 1.5 && stuck < 12) { Body?.SetAutonomousTarget(with.Pos.XYZ, far > 12 ? 3.4 : 2.1, 2.6, near); return false; }
+            if (far > near + 1 && far < Sees * 1.5 && stuck < 12) { Body?.SetAutonomousTarget(with.Pos.XYZ, legs.WalkSpeedBps * (far > 12 ? young ? 1.2 : 0.95 : young ? 0.75 : 0.6), 2.6, near); return false; }
             nextWalk = Now + (stuck < 12 ? 6 : 60); // where it cannot get through, it does not try at once again
             Ends();
             return true;
@@ -121,16 +123,16 @@ namespace Aetherkin
             {
                 case Game.Creeps:
                     if (far < 3.2 || left <= 0) Next(Game.Pounces, 1.6);
-                    else body.SetAutonomousTarget(aim, far > 5 ? 3.2 : 1.3, 0.6, 0.4);
+                    else body.SetAutonomousTarget(aim, legs.WalkSpeedBps * (far > 5 ? 1.15 : 0.45), 0.6, 0.4);
                     break;
                 case Game.Pounces:
                     // It touches the other one and does not run through it
                     if (far < 0.8 || apart < 0.7 * back + 0.25 * Length(entity) || left <= 0) { spot = Spot(); Next(Game.Darts, 2.4); }
-                    else body.SetAutonomousTarget(aim, 4.8, 0.6, 0.3);
+                    else body.SetAutonomousTarget(aim, Math.Min(5.5, 0.77 * legs.SprintSpeedBps), 0.6, 0.3);
                     break;
                 case Game.Darts:
                     if (spot == null || Far(spot) < 0.9 || left <= 0) { body.ClearAutonomousTarget(); if (--rounds <= 0) { rounds = -1; game = Game.None; } else Next(Game.Waits, 0.6 + 1.6 * entity.World.Rand.NextDouble()); }
-                    else body.SetAutonomousTarget(spot, 4.4, 0.6, 0.5);
+                    else body.SetAutonomousTarget(spot, Math.Min(5.0, 0.7 * legs.SprintSpeedBps), 0.6, 0.5);
                     break;
                 case Game.Waits:
                     body.Faces(with.Pos.X - entity.Pos.X, with.Pos.Z - entity.Pos.Z);

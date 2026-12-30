@@ -2237,10 +2237,10 @@ namespace Aetherkin
             float aeroEffort = Math.Max(GameMath.Clamp(entity.WatchedAttributes.GetFloat("aetherFlightEffort", 0f), 0f, 1f), tetherStrain);
             string flightState = entity.WatchedAttributes.GetString("aetherFlightState", "");
             bool isStalling = flightState == "stalling";
-            bool isGliding = flightState == "gliding" && tetherStrain < 0.15f;
+            bool isDiving = flightState == "diving", isGliding = (isDiving || flightState == "gliding") && tetherStrain < 0.15f;
             bool isFlapping = flightState == "flapping" || tetherStrain >= 0.15f;
 
-            float speedSweep = GameMath.Clamp(smoothedSpeedBps * 1.45f, 0f, 18f) + (isGliding ? 5f : 0f);
+            float speedSweep = GameMath.Clamp(smoothedSpeedBps * 1.45f, 0f, 18f) + (isDiving ? 32f : isGliding ? 5f : 0f); // to come down it folds the wings back
             float diveFlex = GameMath.Clamp(smoothedVertVel * 55f, -12f, 12f);
             float flareCup = CurrentState == AetherFlowState.AirbrakeFlare ? -12f : 0f;
             // The clip beats the wings. Effort makes its strokes bigger; in a glide the wings are held out nearly still.

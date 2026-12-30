@@ -32,4 +32,4 @@ Danger comes first, then you, then the simulation. A creature that is yours stay
 
 ## Without Kin & Craft
 
-Creatures decide for themselves, by simpler rules. When they are hungry they look for food, animals on land lie down at their hours of rest, and the largest serpents look for a peak. Chronofoxes and Glimmerkits keep together, and the young ones play. The rest of the time they wander. They do the same when Kin & Craft is installed but has had nothing to say to them for five minutes.
+Creatures decide for themselves, by simpler rules. When they are hungry they look for food, animals on land lie down at their hours of rest, and the largest serpents look for a peak. The families that live on land keep together, and Chronofoxes, Tidehounds and Kiln Drakes have young that play. The rest of the time they wander. They do the same when Kin & Craft is installed but has had nothing to say to them for five minutes.

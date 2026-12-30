@@ -1009,6 +1009,7 @@ namespace Aetherkin
         double cachedOutsideC = 15.0;
         double cachedAirDensity = AetherAtmosphere.SeaLevelRefDensity;
         Vec3d cachedWind = new();
+        readonly Vec3d windOfOthers = new(); // the part of it that other creatures make
         double cachedRidgeUpdraft;
 
         // AK-SPEC-23: Rotational inertia & linear acceleration/jerk telemetry for smooth AAA flight feel!
@@ -1018,6 +1019,9 @@ namespace Aetherkin
         double prevLatAccel;
         float clientSmoothedAirspeed;
         bool clientFlyingClip;
+
+        /// <summary>It lies on the ground because the wind is too strong for it.</summary>
+        public bool SitsOutTheWind => landing?.SitsOut == true;
 
         public float LiveSpeedBps { get; private set; }
         public float LiveFwdAccel { get; private set; }
@@ -1043,6 +1047,7 @@ namespace Aetherkin
         float floorAge = 1f;
         double floorX, floorZ;
         AetherRange range;
+        AetherLanding landing;
 
         public EntityBehaviorAetherFlight(Entity entity) : base(entity) { }
 
@@ -1060,6 +1065,7 @@ namespace Aetherkin
             }
             aero = AetherAtmosphere.GetProfile(entity.Code?.Path);
             range = new AetherRange(entity);
+            landing = new AetherLanding(entity);
             bobPhase = (float)((entity.EntityId % 31) * 0.21);
             turnDir = (entity.EntityId % 2 == 0) ? 1f : -1f;
             capi = entity.Api as ICoreClientAPI;
@@ -1250,20 +1256,7 @@ namespace Aetherkin
 
             float stepDt = Math.Min(dt, 0.1f);
             var agent = entity as EntityAgent;
-            var rideable = entity.GetBehavior<EntityBehaviorRideable>();
-            IMountableSeat activeSeat = null;
-
-            if (rideable?.Seats != null)
-            {
-                foreach (var seat in rideable.Seats)
-                {
-                    if (seat?.Passenger != null && seat.CanControl)
-                    {
-                        activeSeat = seat;
-                        break;
-                    }
-                }
-            }
+            var activeSeat = AetherSeat.Steered(entity);
 
             bobPhase += stepDt * 1.65f;
 
@@ -1310,7 +1303,7 @@ namespace Aetherkin
             if (entity.Api.Side == EnumAppSide.Server && activeSeat?.Passenger != null)
             {
                 flightFloor = double.NaN; floorAge = 1f; // the rider decides; when it flies alone again it looks anew
-                range.Settle();
+                range.Settle(); landing.Reset();
                 // The engine stops every clip of a creature that is mounted, and its gait starts none until it moves
                 if (entity.AnimManager?.IsAnimationActive("fly", "hover") == false) entity.AnimManager.StartAnimation("hover");
                 double nowSec = (entity.World?.ElapsedMilliseconds ?? 0L) / 1000.0;
@@ -1376,7 +1369,10 @@ namespace Aetherkin
             if (AetherAtlasBridge.IsOnAtlasRope(entity) && !hasExternalTether)
             {
                 if (entity.Api.Side == EnumAppSide.Server)
+                {
+                    landing.Rises();
                     SyncTelemetry(0.15f, "tethered", cachedAirDensity, 0.0, 0.25f);
+                }
                 return;
             }
 
@@ -1385,11 +1381,11 @@ namespace Aetherkin
             if ((atmoSampleAccum += stepDt) >= 0.25f)
             {
                 atmoSampleAccum = 0f;
-                AetherAtmosphere.SampleAt(entity.World, entity.Pos.XYZ, out cachedOutsideC, out cachedAirDensity, out cachedWind, out cachedRidgeUpdraft, entity.Pos.Dimension, entity.EntityId);
+                AetherAtmosphere.SampleAt(entity.World, landing.WindAt, out cachedOutsideC, out cachedAirDensity, out cachedWind, out cachedRidgeUpdraft, entity.Pos.Dimension, entity.EntityId, windOfOthers);
                 if (AetherAtlasBridge.TryGetAboardShip(entity, out _, out double shipRho, out var shipWind))
                 {
                     if (!double.IsNaN(shipRho)) cachedAirDensity = shipRho;
-                    if (shipWind != null) cachedWind = shipWind;
+                    if (shipWind != null) { cachedWind = shipWind; windOfOthers.Set(0, 0, 0); }
                 }
             }
 
@@ -1410,6 +1406,39 @@ namespace Aetherkin
             bool combatGrounded = groundedUntil > nowHours && groundedUntil <= nowHours + maxPlausible;
             bool bladderRuptured = (bladderVentedUntil > nowHours && bladderVentedUntil <= nowHours + maxPlausible) || combatGrounded;
             bool wingsShredded = entity.WatchedAttributes.GetBool("fangforgeWingsShredded", false);
+
+            // Whoever holds out food. It looks round once in a tick, however often that is asked
+            EntityPlayer feeder = null; bool looked = false;
+            EntityPlayer Feeder() { if (!looked) { looked = true; feeder = range.Host(stepDt, ecology); } return feeder; }
+
+            // On the ground: too much wind for it, or it rests
+            var provokedTarget = activeSeat?.Passenger == null ? AetherElementalAttacks.GetActiveProvokedTarget(entity) : null;
+            bool lands = entity.Api.Side == EnumAppSide.Server && activeSeat?.Passenger == null;
+            if (lands)
+            {
+                // Whoever follows its owner does not lie down for the night, and nobody rests while somebody holds out food
+                var leader = ecology is { IsBonded: true, IsFollowing: true } ? entity.World.PlayerByUid(ecology.OwnerUid)?.Entity : null;
+                if (leader != null && (leader.Pos.Dimension != entity.Pos.Dimension || entity.Pos.DistanceTo(leader.Pos) >= 64.0)) leader = null;
+                bool rests = leader == null && ecology != null && ecology.TryGetActiveDirective(out string told, out _) && told == "roost" && ecology.FromHome < 20.0 && Feeder() == null;
+                // The storm a dragon makes is no reason for the others round it to stay on the ground
+                double blows = Math.Sqrt(Math.Pow(cachedWind.X - windOfOthers.X, 2) + Math.Pow(cachedWind.Z - windOfOthers.Z, 2));
+                if (landing.Decide(stepDt, blows, aero.CruiseAirspeed * 1.4, rests, provokedTarget != null || hasExternalTether, bladderRuptured || wingsShredded, leader))
+                {
+                    // Up with a jump. Then the wings carry it
+                    entity.Pos.Motion.Y = 3.0 / VsTickRate;
+                    flightFloor = double.NaN; floorAge = 1f;
+                }
+                if (landing.Lies)
+                {
+                    landing.Hold(stepDt, cachedWind, totalMassKg, 1.0 - 0.56 * aero.SeaLevelBuoyancy, Math.Max(0.15, cachedAirDensity), Math.Max(0.5, aero.BaseAreaM2 * Math.Pow(scale, 1.95)));
+                    yawVelRad = prevFwdSpeedBps = prevFwdAccel = prevLatAccel = 0.0;
+                    LiveSpeedBps = (float)(Math.Sqrt(entity.Pos.Motion.X * entity.Pos.Motion.X + entity.Pos.Motion.Z * entity.Pos.Motion.Z) * VsTickRate);
+                    LiveFwdAccel = LiveLatAccel = LiveYawVelDeg = LiveSlipDeg = LiveJerk = 0f; LiveAirbraking = false;
+                    SyncTelemetry(0f, "grounded", cachedAirDensity, 0.0);
+                    return;
+                }
+            }
+            double landVx = 0.0, landVz = 0.0, landSinks = double.NaN;
 
             // 3. Determine pilot/AI desired heading, thrust effort, and climb/dive demand
             double desiredFwd = 0.0;
@@ -1521,8 +1550,13 @@ namespace Aetherkin
                 double wildEffort = 0.65; // the share of its cruising speed
                 double circle = 0.0;      // how wide it circles round something
 
-                var provokedTarget = AetherElementalAttacks.GetActiveProvokedTarget(entity);
-                if (hasExternalTether && tetherAnchor != null)
+                double sinks = double.NaN;
+                if (lands && landing.Comes)
+                {
+                    landing.Approach(cachedWind, aero.CruiseAirspeed, out desiredYaw, out landVx, out landVz, out sinks);
+                    landSinks = sinks; wildEffort = 0.0;
+                }
+                else if (hasExternalTether && tetherAnchor != null)
                 {
                     // Harpooned wild flyers physically fight the tether line! Massive dragons surge outward to break free or drag boats!
                     double dx = entity.Pos.X - tetherAnchor.X;
@@ -1559,7 +1593,7 @@ namespace Aetherkin
                         wildEffort = 1.0;
                     }
                 }
-                else if (ecology != null && !(!ecology.IsBonded && ecology.TryGetActiveDirective(out string flees, out _) && flees == "avoid_village") && range.Host(stepDt, ecology) is { } host)
+                else if (ecology != null && !(!ecology.IsBonded && ecology.TryGetActiveDirective(out string flees, out _) && flees == "avoid_village") && Feeder() is { } host)
                 {
                     // Somebody holds out its food: it comes down, slows down and stays in front of them within reach
                     double dx = host.Pos.X - entity.Pos.X, dz = host.Pos.Z - entity.Pos.Z, far = Math.Sqrt(dx * dx + dz * dz);
@@ -1647,8 +1681,9 @@ namespace Aetherkin
                 desiredYawGoal = desiredYaw;
                 hasSteeringGoal = true;
                 desiredFwd = 1.0;
-                desiredVertVel = GameMath.Clamp((desiredY - entity.Pos.Y) * 0.65, -3.5, 4.2);
-                deliberateVent = desiredVertVel < -1.8;
+                if (landing.Seeks) desiredY = Math.Min(desiredY, Math.Max(groundY + 4.0, entity.Pos.Y)); // it looks for a place to land and does not climb away from it
+                desiredVertVel = double.IsNaN(sinks) ? GameMath.Clamp((desiredY - entity.Pos.Y) * 0.65, -3.5, 4.2) : sinks;
+                deliberateVent = desiredVertVel < -1.8 || landing.Comes && desiredVertVel < 0; // it floats, so also for a slow way down to the ground
             }
 
             // 3.5. Rotational Inertia Integrator (tau = I * alpha): heavier & larger dragons sweep gracefully instead of snapping!
@@ -1710,6 +1745,7 @@ namespace Aetherkin
             double weightN = totalMassKg * AetherAtmosphere.Gravity;
             double areaEff = Math.Max(0.5, aero.BaseAreaM2 * Math.Pow(scale, 1.95));
             double horizAccelGain = GameMath.Clamp(2.15 / massInertiaFactor, 0.72, 2.45);
+            double heldOut = landing.Spread(stepDt, vy, landSinks); // the share of its wings that it shows the air
 
             double fxN = 0.0;
             double fyN = -weightN; // Real downward gravity EVERY tick!
@@ -1733,7 +1769,7 @@ namespace Aetherkin
 
                 double ribLiftN = 0.5 * rho * horizAirspeed * horizAirspeed * (areaEff * 0.42) * 0.55 * (bladderRuptured ? 0.55 : 1.0);
                 ribLiftN = Math.Min(ribLiftN, weightN * (bladderRuptured ? 0.25 : 0.45));
-                fyN += ribLiftN;
+                fyN += ribLiftN * heldOut;
 
                 double maxWaveThrustN = dryMassKg * AetherAtmosphere.Gravity * aero.MaxThrustToWeight * densityRatio * (bladderRuptured ? 0.35 : 1.0);
                 double targetSpeed = (activeSeat?.Passenger != null
@@ -1764,7 +1800,7 @@ namespace Aetherkin
                     double carried = activeSeat?.Passenger != null ? 0.25 : 0.0;
                     double goalVx = (fwdX * desiredFwd + leftX * desiredStrafe) * targetSpeed + cachedWind.X * carried;
                     double goalVz = (fwdZ * desiredFwd + leftZ * desiredStrafe) * targetSpeed + cachedWind.Z * carried;
-                    if (activeSeat?.Passenger == null) HoldCourse(ref goalVx, ref goalVz, wildSlowest);
+                    if (activeSeat?.Passenger == null) { goalVx += landVx; goalVz += landVz; HoldCourse(ref goalVx, ref goalVz, wildSlowest); }
                     double reqAx = GameMath.Clamp((goalVx - vx) * horizAccelGain, -10.5 / massInertiaFactor, 10.5 / massInertiaFactor);
                     double reqAz = GameMath.Clamp((goalVz - vz) * horizAccelGain, -10.5 / massInertiaFactor, 10.5 / massInertiaFactor);
                     double reqHorizN = totalMassKg * Math.Sqrt(reqAx * reqAx + reqAz * reqAz);
@@ -1794,7 +1830,7 @@ namespace Aetherkin
 
                 if (bladderRuptured || (deliberateVent && vy < -1.2))
                     flightStateOut = "venting";
-                else if (entity.OnGround && horizAirspeed < 0.8)
+                else if (landing.Grounded && horizAirspeed < 0.8)
                     flightStateOut = "grounded";
                 else
                     flightStateOut = "swimming";
@@ -1832,7 +1868,7 @@ namespace Aetherkin
                     updraftLiftN *= 0.20;
                     maxFlapThrustN = Math.Min(maxFlapThrustN * 0.35, weightN * 0.40);
                 }
-                fyN += wingLiftN + updraftLiftN;
+                fyN += (wingLiftN + updraftLiftN) * heldOut;
 
                 double targetSpeed = (activeSeat?.Passenger != null
                     ? (sprintBoost ? aero.CruiseAirspeed * 1.42 : aero.CruiseAirspeed)
@@ -1860,7 +1896,7 @@ namespace Aetherkin
                     double carried = activeSeat?.Passenger != null ? 0.30 : 0.0;
                     double goalVx = (fwdX * desiredFwd + leftX * desiredStrafe) * targetSpeed + cachedWind.X * carried;
                     double goalVz = (fwdZ * desiredFwd + leftZ * desiredStrafe) * targetSpeed + cachedWind.Z * carried;
-                    if (activeSeat?.Passenger == null) HoldCourse(ref goalVx, ref goalVz, wildSlowest);
+                    if (activeSeat?.Passenger == null) { goalVx += landVx; goalVz += landVz; HoldCourse(ref goalVx, ref goalVz, wildSlowest); }
                     double reqAx = GameMath.Clamp((goalVx - vx) * horizAccelGain, -12.0 / massInertiaFactor, 12.0 / massInertiaFactor);
                     double reqAz = GameMath.Clamp((goalVz - vz) * horizAccelGain, -12.0 / massInertiaFactor, 12.0 / massInertiaFactor);
                     double reqHorizN = totalMassKg * Math.Sqrt(reqAx * reqAx + reqAz * reqAz);
@@ -1887,16 +1923,20 @@ namespace Aetherkin
                     : 1.0;
 
                 // It stalls when neither the air nor its wing beats can hold it. Letting itself down slowly is not a stall
-                bool stalling = !entity.OnGround && (wingsShredded || combatGrounded || (horizAirspeed < stallSpeed * 0.85 && fyN < -weightN * 0.15 && deficitN > maxFlapThrustN));
+                bool stalling = !landing.Grounded && (wingsShredded || combatGrounded || (horizAirspeed < stallSpeed * 0.85 && fyN < -weightN * 0.15 && deficitN > maxFlapThrustN));
                 if (stalling)
                 {
                     flightStateOut = "stalling";
                     fxN += fwdX * weightN * 0.18;
                     fzN += fwdZ * weightN * 0.18;
                 }
-                else if (entity.OnGround && horizAirspeed < 0.8)
+                else if (landing.Grounded && horizAirspeed < 0.8)
                 {
                     flightStateOut = "grounded";
+                }
+                else if (landing.Folds)
+                {
+                    flightStateOut = "diving";
                 }
                 else if (effortOut < 0.28 && horizAirspeed >= stallSpeed * 0.90)
                 {
@@ -1914,7 +1954,7 @@ namespace Aetherkin
                 // Only widen wing area into a 2.4x flare parachute when moving INTO the air (headwind/calm),
                 // never opening a downwind spinnaker sail when flying in a strong storm tailwind!
                 bool airbrakeOpposesMotion = airbraking && (vx * relVx + vz * relVz) > 0.0;
-                double dragArea = (wingsShredded || combatGrounded) ? areaEff * 0.42 : (airbrakeOpposesMotion ? areaEff * 2.4 : areaEff);
+                double dragArea = (wingsShredded || combatGrounded) ? areaEff * 0.42 : (airbrakeOpposesMotion ? areaEff * 2.4 : areaEff * heldOut);
                 double inducedDragCoeff = aero.AspectRatio > 0.5 ? (0.35 / (Math.PI * 0.85 * aero.AspectRatio)) : 0.02;
                 double cd = aero.DragCoeff + inducedDragCoeff;
                 double dragMag = 0.5 * rho * totalAirspeed * (totalAirspeed + 0.5) * dragArea * cd;
@@ -1973,6 +2013,7 @@ namespace Aetherkin
             }
             if (double.IsFinite(vx)) entity.Pos.Motion.X = vx / VsTickRate;
             if (double.IsFinite(vy)) entity.Pos.Motion.Y = vy / VsTickRate;
+            landing.Sinks = entity.Pos.Motion.Y < 0.0;
             if (double.IsFinite(vz)) entity.Pos.Motion.Z = vz / VsTickRate;
 
             // Update live kinematics telemetry for procedural rig (acceleration, centripetal G, jerk, aerodynamic slip)

@@ -20,6 +20,9 @@
   "fallDamageMultiplier": 0.0,
   "drops": [],
   "attributes": {
+    "physics": {
+      "airDragFallingFactor": 0
+    },
     "creatureDiet": {
       "weightedFoodTags": [
         {
@@ -275,6 +278,14 @@
         "animationSpeed": 1.2,
         "blendMode": "Average",
         "easeInSpeed": 3,
+        "easeOutSpeed": 3
+      },
+      {
+        "code": "perch",
+        "animation": "perch",
+        "animationSpeed": 1.0,
+        "blendMode": "Average",
+        "easeInSpeed": 2.5,
         "easeOutSpeed": 3
       },
       {

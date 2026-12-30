@@ -33,7 +33,7 @@ namespace Aetherkin.Motion
         {
             Kind = kind; rand = new Random(dice);
             Block Add(Block b, string domain, string path) { b.Code = new AssetLocation(domain, path); b.BlockId = byId.Count; b.CollisionBoxes = null; byId.Add(b); named[domain + ":" + path] = b; return b; }
-            air = Add(new Block { Replaceable = 9999 }, "game", "air"); soil = Add(new Block { Fertility = 150, Replaceable = 400 }, "game", "soil-medium-normal"); field = Add(new BlockFarmland { Fertility = 150, Replaceable = 400 }, "game", "farmland-dry-medium"); stone = Add(new Block { Replaceable = 100 }, "game", "rock-granite");
+            air = Add(new Block { Replaceable = 9999 }, "game", "air"); soil = kind.Sea ? Add(new Block { Fertility = 10, Replaceable = 600 }, "game", "sandwavy-granite") /* the bed of the sea, as the world makes it */ : Add(new Block { Fertility = 150, Replaceable = 400 }, "game", "soil-medium-normal"); field = Add(new BlockFarmland { Fertility = 150, Replaceable = 400 }, "game", "farmland-dry-medium"); stone = Add(new Block { Replaceable = 100 }, "game", "rock-granite");
             lake = Add(new Block { Replaceable = 9000, LiquidCode = "saltwater", LiquidLevel = 7 }, "game", "saltwater-still-7"); fresh = Add(new Block { Replaceable = 9000, LiquidCode = "water", LiquidLevel = 7 }, "game", "water-still-7");
             soil.CollisionBoxes = field.CollisionBoxes = stone.CollisionBoxes = new[] { new Cuboidf(0, 0, 0, 1, 1, 1) };
             foreach (var stage in Enum.GetValues<PlantStage>()) foreach (bool tall in new[] { false, true }) foreach (bool stem in new[] { false, true })

@@ -264,12 +264,12 @@ namespace Aetherkin
             return count;
         }
 
-        /// <summary>Ground as the world made it. Farmland, paths and floors are none.</summary>
+        /// <summary>Ground as the world made it. Farmland, paths and floors are none. The bed of the sea is a sand of its own, with waves on it.</summary>
         bool IsNatural(Block ground)
         {
             string path = ground.Code?.Path ?? "";
             return path.StartsWith("soil-", StringComparison.Ordinal) || path.StartsWith("forestfloor", StringComparison.Ordinal)
-                || Kind.Dry && (path.StartsWith("sand-", StringComparison.Ordinal) || path.StartsWith("gravel-", StringComparison.Ordinal) || path.StartsWith("muddygravel", StringComparison.Ordinal));
+                || Kind.Dry && (path.StartsWith("sand-", StringComparison.Ordinal) || path.StartsWith("sandwavy-", StringComparison.Ordinal) || path.StartsWith("gravel-", StringComparison.Ordinal) || path.StartsWith("muddygravel", StringComparison.Ordinal));
         }
 
         /// <summary>A piece of a large plant stands on the piece below it.</summary>

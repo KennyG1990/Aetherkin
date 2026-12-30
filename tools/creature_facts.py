@@ -41,7 +41,7 @@ GIFT_OF = {"sovereignwyrm": "lung-jadescale", "quartzback": "qback-plate", "geod
 FOE = {"wolf-*": "wolves", "bear-*": "bears", "hyena-*": "hyenas", "fox-*": "foxes", "drifter-*": "drifters", "player": "players"}
 
 # What the hand-written pages and the sentences below rest on. If one of these is gone from the code, the words need another look
-RULES = {"Ecology": ["isSymbioticFlora ? 0.50f : 0.38f", "isSymbioticFlora ? 32f : 22f", "NotifyFed(isSymbioticFlora ? 1.35f : 1.0f)", "nowDay - lastDay < 0.85", "GiftSatiety = 0.40f", "restHours = circadian switch", "restHours ? \"roost\"", "itemCode != ascendCatalyst", "stab + 0.12", '"aetherkin:fox-phasetuft", 1'],
+RULES = {"Ecology": ["isSymbioticFlora ? 0.50f : 0.38f", "isSymbioticFlora ? 32f : 22f", "NotifyFed(isSymbioticFlora ? 1.35f : 1.0f)", "nowDay - lastDay < 0.85", "GiftSatiety = 0.40f", "restHours = InItsRest = circadian switch", "restHours ? \"roost\"", "itemCode != ascendCatalyst", "stab + 0.12", '"aetherkin:fox-phasetuft", 1'],
          "Breeding": ["BreedCooldownDays = 2.0", "BaseIncubationHours = 12.0", "ecoA.Satiety < 0.78f", "within 14 blocks", "NextDouble() < 0.06", "1.04f, 0.90f, 1.35f", "AttrTrust, 65f"],
          "Errand": ["class AiTaskAetherShy", "player.Controls.Sneak"], "Range": ["Sees = 24"], "Weather": ["Math.Pow(scale, 0.52)", "8.0, 76.0"], "Growth": ["0.85f + 0.35f * scale, 0.85f, 3.0f", "ElderTier * 0.12f"]}
 

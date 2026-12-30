@@ -203,7 +203,7 @@ namespace Aetherkin.Motion
                 int i = 0; for (; i < 120 * 30 && f.Clip != "perch"; i++) f.Step(); for (int k = 0; k < 60; k++) f.Step();
                 if (f.Clip != "perch") { Fail($"{s}: does not lie down before the trial with {what}"); continue; }
                 double x = p.X, z = p.Z;
-                if (what == "no ground") deep = 6; else if (what == "water") { deep = -1; wet = true; }
+                if (what == "no ground") deep = 20; /* in the second that it waits it falls 6 */ else if (what == "water") { deep = -1; wet = true; }
                 else
                 {
                     float much = 0.5f; var source = new DamageSource { Source = what == "a knock" ? EnumDamageSource.Fall : what == "hunger" ? EnumDamageSource.Internal : EnumDamageSource.Block,

@@ -30,6 +30,7 @@ namespace Aetherkin.Motion
         static int Run(string root, string[] trace)
         {
             if (trace.Length == 1 && trace[0] == "flight") return Checks.Flying(root);
+            if (trace.Length == 1 && trace[0] == "orders") return Checks.Reporting(root);
             if (trace.Length == 1 && trace[0] == "water") return Checks.Swimming(root);
             if (trace.Length == 1 && trace[0] == "places") return Checks.Placing(root);
             if (trace.Length == 1 && trace[0] == "fight") return Checks.Fighting(root);

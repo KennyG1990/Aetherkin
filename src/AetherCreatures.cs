@@ -1227,10 +1227,26 @@ namespace Aetherkin
             }
         }
 
+        /// <summary>
+        /// A dead flyer falls. The game knows no gravity for animals of the air, so it kept its last motion for good. Its weight
+        /// pulls it down, and its limp wings slow it: a tenth of their area stands in the stream.
+        /// </summary>
+        void Falls(double dt)
+        {
+            if (entity.Api.Side != EnumAppSide.Server) return;
+            if (entity is EntityAgent agent) agent.Controls.IsFlying = agent.Controls.Gliding = false;
+            double scale = Math.Max(0.5, entity.WatchedAttributes.GetFloat("aetherScale", 1f)), mass = AetherAtmosphere.ComputeBiologicalMassKg(entity);
+            double air = Math.Max(0.15, cachedAirDensity) * 0.5 * 0.1 * aero.BaseAreaM2 * Math.Pow(scale, 1.95) / Math.Max(0.1, mass);
+            var motion = entity.Pos.Motion;
+            motion.Scale((float)(1 / (1 + air * motion.Length() * 60 * dt)));
+            motion.Y -= AetherAtmosphere.Gravity * (entity.FeetInLiquid ? 0.33 : 1) * dt / 60;
+        }
+
         public override void OnGameTick(float dt)
         {
             base.OnGameTick(dt);
-            if (!entity.Alive || dt <= 0f || AetherkinSystem.Rests(entity.Api)) return;
+            if (!entity.Alive) { Falls(Math.Min(dt, 0.1f)); return; }
+            if (dt <= 0f || AetherkinSystem.Rests(entity.Api)) return;
 
             float stepDt = Math.Min(dt, 0.1f);
             var agent = entity as EntityAgent;

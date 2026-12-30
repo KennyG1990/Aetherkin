@@ -97,7 +97,21 @@ namespace Aetherkin.Motion
             Console.WriteLine("\n10. Somebody 20 blocks off holds out its food: seconds until it can be reached, how much of the time it stays within reach, farthest and fastest meanwhile. Then somebody with a stick: how often it is within reach.");
             Each(species, s => Comes(root, s));
             Each(species, s => Over(root, s));
+            Console.WriteLine("\n    Killed 40 blocks over the ground in full flight: how far it still rises, seconds until it lands, and how fast it is then.");
+            Each(species, s => Drops(root, s));
             Say("A flyer right above somebody with food comes down beside them, any species", !failures.Any(f => f.Contains("on the head")));
+        }
+
+        /// <summary>A flyer that is killed in the air falls down. The game itself would let it fly on for good.</summary>
+        static void Drops(string root, string s)
+        {
+            if (!new Stage(root, s, false).Profile.IsFlyer) return;
+            var f = new Flights(root, s, (_, _) => 80, new Vec3d(4, 0, 0)); for (int i = 0; i < 30 * 20; i++) f.Step();
+            var c = f.Creature; c.Pos.Y = 120; c.Pos.Motion.Y = 4 / 60.0; c.WatchedAttributes.SetInt("entityDead", 1); typeof(Vintagestory.API.Common.Entities.Entity).GetProperty("Alive").SetValue(c, false);
+            double top = 120, lands = -1, fast = 0;
+            for (int i = 0; i < 30 * 30 && lands < 0; i++) { double y = c.Pos.Y; f.Step(); top = Math.Max(top, c.Pos.Y); if (c.OnGround) lands = i / 30.0; else fast = (y - c.Pos.Y) * 30; }
+            Out.WriteLine($"{s,-18}{top - 120,8:0.0}{lands,8:0.0}{fast,8:0.0}");
+            if (lands is < 2 or > 10 || top > 122) Fail($"{s}: killed in the air it rises by {top - 120:0.0} blocks and lands after {lands:0.0} seconds");
         }
 
         /// <summary>It starts right above the player with its food. It may not come down on their head. A bonded one does not come to strangers.</summary>

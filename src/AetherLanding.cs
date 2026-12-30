@@ -27,12 +27,25 @@ namespace Aetherkin
         Step step;
         double gust = double.NaN, looks, comes, calm, falls;
         Vec3d place;
-        double spread = 1, tight;
+        double spread = 1, tight, wants;
+        bool firm = true;
 
         public AetherLanding(Entity entity) => this.entity = entity;
 
         public bool Lies => step == Step.Lies;
         public bool Comes => step == Step.Comes;
+
+        /// <summary>It was moving down when it was last looked at.</summary>
+        public bool Sinks { get; set; }
+
+        /// <summary>
+        /// It is on the ground. A slow server moves it twice between two looks. The first time the ground stops it, and the second
+        /// time the game no longer says that it stands, because it does not move down any more.
+        /// </summary>
+        public bool Grounded => entity.OnGround || Sinks && entity.Pos.Motion.Y == 0;
+
+        /// <summary>The wind is too strong for it, and there is no place yet. It stays as low as it is, so that the way down is short.</summary>
+        public bool Seeks { get; private set; }
 
         /// <summary>Where the wind that matters to it is: on the ground it asks how it blows where it would fly.</summary>
         public Vec3d WindAt => Lies ? entity.Pos.XYZ.Add(0, Measures, 0) : entity.Pos.XYZ;
@@ -64,13 +77,14 @@ namespace Aetherkin
             gust = double.IsNaN(gust) ? blows : gust + (blows - gust) * (1 - Math.Exp(-dt / 4));
             bool strong = Math.Max(gust, 0.85 * blows) > (step == Step.Flies ? Storm : Calm) * fastest, down = !kept && (rests || strong);
             SitsOut = Lies && !rests && strong;
+            Seeks = step == Step.Flies && down && strong;
             switch (step)
             {
                 case Step.Flies:
                     if (!down) return false;
                     bool looksRound = (looks -= dt) <= 0;
                     // It stands already: in a yard, on a deck, or where it lay before the world was loaded. No place is better than this one
-                    if (entity.OnGround && !entity.FeetInLiquid || looksRound && Stands()) { step = Step.Lies; calm = falls = 0; return false; }
+                    if (Grounded && !entity.FeetInLiquid || looksRound && Stands()) { step = Step.Lies; calm = falls = 0; return false; }
                     if (!looksRound) return false;
                     looks = 0.5;
                     // It cannot fly to a place, or a ship would leave it behind there
@@ -79,14 +93,19 @@ namespace Aetherkin
                     return false;
                 case Step.Comes:
                     if (!down || hurt) { step = Step.Flies; return false; }
-                    if (entity.OnGround && !entity.FeetInLiquid) { step = Step.Lies; calm = falls = 0; return false; }
+                    if (Grounded && !entity.FeetInLiquid) { step = Step.Lies; calm = falls = 0; return false; }
+                    comes += dt;
+                    // A bank stops it over the water: it has to fly up over that first
+                    bool bank = comes > 2 && !firm && Nears < 0.5;
                     // The wind carried it past, or the place is out of reach: it takes another one, a little lower by now
-                    if ((comes += dt) > 25 || Away > Reach || entity.FeetInLiquid || comes > 2 && Away > 3 && Nears < -0.5) { step = Step.Flies; looks = comes > 2 ? 0 : 0.5; }
+                    if (comes <= 25 && Away <= Reach && !entity.FeetInLiquid && !bank && !(comes > 2 && Away > 3 && Nears < -0.5)) return false;
+                    if (comes > 2 && !entity.FeetInLiquid && !bank && Place() is { } next) { place = next; comes = 0; return false; }
+                    step = Step.Flies; looks = bank ? 2 : 0.5;
                     return false;
                 default:
                     // A lull is not the end of a storm. What frightens it is no matter of waiting
                     calm = down || hurt ? 0 : calm + dt;
-                    falls = entity.OnGround ? 0 : falls + dt;
+                    falls = Grounded ? 0 : falls + dt;
                     if (calm < (kept ? 0.01 : 5) && falls < 1 && !entity.FeetInLiquid) return false;
                     step = Step.Flies; looks = 2;
                     entity.AnimManager?.StopAnimation("perch"); entity.AnimManager?.StartAnimation("hover");
@@ -123,15 +142,21 @@ namespace Aetherkin
             yaw = blows > 4 ? Math.Atan2(-wind.X, -wind.Z) : far > 2 ? Math.Atan2(dx, dz) : entity.Pos.Yaw;
             // It comes in on a slope. The faster it drifts, the deeper it may sink, or the ground drops away under it, and the
             // sooner it begins to set down
-            double drift = Math.Max(0, Nears), over = Over, deep = GameMath.Clamp(2.8 + 0.5 * (drift - 4), 2.8, 8), soft = Math.Min(1.8, 0.5 + 0.15 * drift);
+            double drift = Math.Max(0, Nears), over = Over(), deep = GameMath.Clamp(2.8 + 0.5 * (drift - 4), 2.8, 8), soft = Math.Min(1.8, 0.5 + 0.15 * drift);
             double aim = 1.5 + Math.Min(6, 0.5 * drift), slope = Math.Min(0.6, 0.85 * deep / Math.Max(0.1, drift)), left = above - Math.Max(0, far - aim) * slope;
-            // The next lines only work together, and together with the folding of the wings and the gas of the sky dragons. To go on
-            // sinking alone makes it worse over hills: held up in front of a hillside, it then floats just above the ground
+            // The next lines only work together, and together with the folding of the wings, the gas of the sky dragons and the drag
+            // that the game does not add (airDragFallingFactor in the data of each flyer). One alone makes it worse: to go on sinking
+            // over hills leaves it floating before a hillside, and to follow the slope alone strands more of them on a slow server.
+            // tools/motion counts it, trial "gale"
             // Past the place, or held up by a hillside: down right here
             bool here = far < aim || comes > 1 && Nears <= 0 || comes > 2 && Nears < 0.5;
             double least = drift > 3 ? -soft : above > 1 ? 0 : 1.5; // driven by the wind it goes on sinking
-            sinks = here ? -GameMath.Clamp(over * 0.9, soft, deep) : GameMath.Clamp(-left * 0.7, -deep, least);
+            // On the slope it sinks as the slope does, and a little faster or slower when it is above or below it
+            double goes = far > aim ? slope * drift : 0;
+            sinks = here ? -GameMath.Clamp(over * 0.9, soft, deep) : GameMath.Clamp(-goes - left * 0.7, -deep, least);
             sinks = Math.Max(sinks, -(Math.Max(1.2, soft) + 0.9 * over)); // it rounds out over whatever ground is under it
+            // Over water, lava and the tops of trees it stays two blocks up, until there is firm ground under it
+            if (!firm) sinks = Math.Max(sinks, GameMath.Clamp((2 - over) * 0.9, -deep, 1.5));
         }
 
         /// <summary>
@@ -140,10 +165,12 @@ namespace Aetherkin
         /// </summary>
         public double Spread(double dt, double climbs, double sinks)
         {
-            if (!Comes || double.IsNaN(sinks)) { Folds = false; tight = 0; return spread = 1; }
+            if (!Comes || double.IsNaN(sinks)) { Folds = false; tight = 0; wants = climbs; return spread = 1; }
             // It folds them on and on until it sinks as it wants to. In front of a hillside a small one is lifted by its whole weight
             // with a third of its wings held out
-            double slow = climbs - sinks;
+            // It cannot sink at once as fast as it wants to, and never quite as fast. That is no reason to fold them
+            double more = (sinks - wants) * Math.Min(1, 3 * dt); wants += Math.Max(more, -3 * dt);
+            double slow = climbs - wants * (wants < 0 ? 0.8 : 1);
             tight = GameMath.Clamp(tight + 0.8 * slow * dt, 0, 1 - Folded);
             spread += (GameMath.Clamp(1 - 0.6 * slow - tight, Folded, 1) - spread) * Math.Min(1, 5 * dt);
             Folds = spread < (Folds ? 0.85 : 0.6);
@@ -153,14 +180,14 @@ namespace Aetherkin
         /// <summary>Its wings are folded, on the way down.</summary>
         public bool Folds { get; private set; }
 
-        /// <summary>Blocks to the ground right under it. Under a roof, to the place it goes to.</summary>
-        double Over
+        /// <summary>Blocks to the ground right under it, and whether that is firm. Under a roof or a tree top it is the floor there.</summary>
+        double Over()
         {
-            get
-            {
-                double top = entity.Pos.Dimension == 0 ? AetherGround.Surface(entity.World.BlockAccessor, entity.Pos.X, entity.Pos.Z) : double.NaN;
-                return Math.Max(0, entity.Pos.Y - (double.IsNaN(top) || entity.Pos.Y < top - 1.5 ? place.Y : top));
-            }
+            var blocks = entity.World.BlockAccessor; var at = entity.Pos;
+            double top = at.Dimension == 0 ? AetherGround.Surface(blocks, at.X, at.Z) : double.NaN;
+            if (double.IsNaN(top) || at.Y < top - 1.5) top = AetherGround.Below(blocks, at.X, at.Y + 0.5, at.Z, 12, at.Dimension);
+            firm = double.IsNaN(top) || Bears(blocks, at.X, top, at.Z);
+            return Math.Max(0, at.Y - (double.IsNaN(top) ? place.Y : top));
         }
 
         /// <summary>It lies still as long as its weight holds it. A wind that can move it pushes it along the ground.</summary>
@@ -173,7 +200,7 @@ namespace Aetherkin
             double stays = Math.Exp(-8 * dt), push = drag > holds && blows > 0.1 ? (drag - holds) / massKg * dt / blows : 0;
             motion.X = (vx * (push > 0 ? 1 : stays) + wx * push) / 60;
             motion.Z = (vz * (push > 0 ? 1 : stays) + wz * push) / 60;
-            motion.Y = entity.OnGround ? -0.02 : motion.Y - AetherAtmosphere.Gravity * dt / 60;
+            motion.Y = Grounded ? -0.02 : motion.Y - AetherAtmosphere.Gravity * dt / 60; Sinks = motion.Y < 0;
             if (entity.AnimManager is { } clips && !clips.IsAnimationActive("perch"))
             {
                 clips.StopAnimation("fly"); clips.StopAnimation("hover");

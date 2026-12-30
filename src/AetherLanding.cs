@@ -91,7 +91,7 @@ namespace Aetherkin
             }
         }
 
-        static bool Aboard(Entity who) => who != null && AetherAtlasBridge.TryGetAboardShip(who, out _, out _, out _);
+        internal static bool Aboard(Entity who) => who != null && AetherAtlasBridge.TryGetAboardShip(who, out _, out _, out _);
 
         /// <summary>Firm ground right under it. After loading the game does not know yet that it stands.</summary>
         bool Stands()

@@ -1418,11 +1418,12 @@ namespace Aetherkin
             if (lands)
             {
                 // Whoever follows its owner does not lie down for the night, and nobody rests while somebody holds out food
-                var leader = ecology is { IsBonded: true, IsFollowing: true } ? entity.World.PlayerByUid(ecology.OwnerUid)?.Entity : null;
+                var leader = ecology is { IsFollowing: true } ? ecology.Owner : null;
                 if (leader != null && (leader.Pos.Dimension != entity.Pos.Dimension || entity.Pos.DistanceTo(leader.Pos) >= 64.0)) leader = null;
                 bool rests = leader == null && ecology != null && ecology.TryGetActiveDirective(out string told, out _) && told == "roost" && ecology.FromHome < 20.0 && Feeder() == null;
                 // The storm a dragon makes is no reason for the others round it to stay on the ground
                 double blows = Math.Sqrt(Math.Pow(cachedWind.X - windOfOthers.X, 2) + Math.Pow(cachedWind.Z - windOfOthers.Z, 2));
+                bool lay = landing.Lies;
                 if (landing.Decide(stepDt, blows, aero.CruiseAirspeed * 1.4, rests, provokedTarget != null || hasExternalTether, bladderRuptured || wingsShredded, leader))
                 {
                     // Up with a jump. Then the wings carry it
@@ -1431,6 +1432,7 @@ namespace Aetherkin
                 }
                 if (landing.Lies)
                 {
+                    if (!lay && ecology is { IsBonded: true }) AetherSeat.LiesDown(entity, entity.World.PlayerByUid(ecology.OwnerUid)?.Entity);
                     landing.Hold(stepDt, cachedWind, totalMassKg, 1.0 - 0.56 * aero.SeaLevelBuoyancy, Math.Max(0.15, cachedAirDensity), Math.Max(0.5, aero.BaseAreaM2 * Math.Pow(scale, 1.95)));
                     yawVelRad = prevFwdSpeedBps = prevFwdAccel = prevLatAccel = 0.0;
                     LiveSpeedBps = (float)(Math.Sqrt(entity.Pos.Motion.X * entity.Pos.Motion.X + entity.Pos.Motion.Z * entity.Pos.Motion.Z) * VsTickRate);
@@ -1611,7 +1613,7 @@ namespace Aetherkin
                         wildEffort = 0.25;
                     }
                 }
-                else if (ecology != null && ecology.IsBonded && ecology.IsFollowing && entity.World.PlayerByUid(ecology.OwnerUid)?.Entity is { } owner &&
+                else if (ecology is { IsFollowing: true, Owner: { } owner } &&
                     owner.Pos.Dimension == entity.Pos.Dimension && entity.Pos.DistanceTo(owner.Pos) < 64.0)
                 {
                     circle = 8.5;

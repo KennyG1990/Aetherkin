@@ -157,7 +157,7 @@ namespace Aetherkin.Motion
             readonly ItemSlot slot = new DummySlot();
             public Holder(double x, double y, double z, string food)
             {
-                Pos.SetPos(x, y, z);
+                State = EnumEntityState.Active; Pos.SetPos(x, y, z);
                 if (food != null) slot.Itemstack = new ItemStack(new Item { Code = new AssetLocation("game", food), ItemId = 1 });
             }
             public override ItemSlot RightHandItemSlot => slot;

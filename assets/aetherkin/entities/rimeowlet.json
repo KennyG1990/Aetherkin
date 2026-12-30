@@ -21,6 +21,9 @@
   "fallDamageMultiplier": 0.0,
   "drops": [],
   "attributes": {
+    "physics": {
+      "airDragFallingFactor": 0
+    },
     "creatureDiet": {
       "weightedFoodTags": [
         {

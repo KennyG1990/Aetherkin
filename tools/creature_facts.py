@@ -138,6 +138,8 @@ def living(d: dict, every: dict) -> str:
     how = "Sneak and right-click it with an empty hand" if d["rides"] else "Right-click it with an empty hand"
     out.append(("Daily gift", f"{how}, about once a day, when it isn't hungry: {gift}."))
     if d["young"]: out.append(("Young", f"Two bonded ones that are well fed lay {one(LANG['block-aetheregg-' + d['young'][1]])}, and {one(name(d['young'][0]))} hatches from it."))
+    carries = [FLORA[p] for p in FLORA if d["code"] in lives(p).get("Carriers", [])]
+    if carries: out.append(("Pollen", f"It carries the pollen of {listed(carries)} from plant to plant, over up to {pollen('Visits')} blocks."))
     melee = next((t for t in d["tasks"] if t["code"] == "meleeattack"), None); runs = next((t for t in d["tasks"] if t["code"] == "fleeentity"), None); fight = []
     if melee: fight.append(f"It leaves you alone until you hurt it. Then it comes after you, and a blow costs {melee['damage']} health.")
     elif d["reach"]: fight.append("It leaves you alone until you hurt it.")
@@ -157,7 +159,16 @@ def lives(code: str) -> dict:
     """The numbers of a plant, as the mod itself uses them."""
     text = (ROOT / "src/AetherPlantKinds.cs").read_text(encoding="utf-8")
     entry = re.search(r'new\(\) \{ Code = "' + code + r'",(.*?)\},', text, re.S)[1]
-    return {k: v == "true" if v in ("true", "false") else float(v) for k, v in re.findall(r"(\w+) = ([-\w.]+)", entry)}
+    lists = {k: re.findall(r'"(\w+)"', v) for k, v in re.findall(r"(\w+) = new\[\] \{(.*?)\}", entry)}
+    return lists | {k: v == "true" if v in ("true", "false") else float(v) for k, v in re.findall(r"(\w+) = ([-\w.]+)", re.sub(r"\w+ = new\[\] \{.*?\}", "", entry))}
+
+
+def pollen(what: str) -> int:
+    """How far creatures carry pollen, and how many hours it stays on somebody's hands."""
+    return int(re.search(rf"const (?:int|double) {what} = (\d+)", "".join((ROOT / f"src/{f}.cs").read_text(encoding="utf-8") for f in ("AetherPlantKinds", "AetherPlants")))[1])
+
+
+FLORA = {"aetherbloom": "Aetherbloom", "canopyglowmoss": "Canopy Glowmoss", "cinderwort": "Cinderwort", "cloudspirereed": "Cloudspire Reed", "tideglass": "Tideglass Kelp"}
 
 
 def season(year: float) -> str:
@@ -186,7 +197,8 @@ def plant(code: str) -> str:
     far = int(k["Pollen"]); blown = int(k.get("Blown", 0)); reach = f"from up to {far} blocks" + (f", and up to {far + blown} with the wind" if blown else "") + (", when it rains" if k.get("NeedsRain") else "")
     rows += [("Grows on", "sand, gravel and soil" if kelp else "soil, farmland, gravel and sand"), ("Needs", ", ".join(needs)),
              ("Its year", f"grows from {season(k['Wakes'])}, blooms from {season(k['BloomsFrom'])} to {season(k['BloomsTo'])}, and has {seed} until {season(k['Rests'])}. " + ("Then it wilts, and comes back from its root" if kelp else "Then it wilts, and comes back from its root. Under a roof or a tree it keeps its leaves" if wilts else "It stays green in winter")),
-             ("Size", size), ("Male and female", f"about half and half. You see which it is when it blooms. A female one has {seed} once pollen gets to it, {reach}"),
+             ("Size", size), ("Male and female", f"about half and half. You see which it is when it blooms. A female one has {seed} once pollen gets to it, {reach}" + (f". With {listed([one(name(c)) for c in k['Carriers']], 'or')} within {pollen('Visits')} blocks, it also comes from up to {pollen('Visits')} blocks" if k.get("Carriers") else "")),
+             ("Pollen by hand", f"right-click a male one in bloom with an empty hand, and then a female one. The pollen stays on your hands for {pollen('Lasts')} hours of the game" + (". The moss has to be wet" if k.get("NeedsRain") else "")),
              ("Spreads", f"up to {int(k['Throws'])} block{'s' if k['Throws'] > 1 else ''} far" + (", farther with the wind" if k.get("Drifts") else "") + ", in patches of land that suit it. Farmland, paths and floors stay free. The world setting \"Aetherkin plants spread\" turns it off"),
              ("When you cut it", f"{item('botanical-' + ('tideglasskelp' if kelp else code))}, most of it in bloom, and {seed} when it is ripe. The root stays and grows again. Cut that away too, and the plant is gone"),
              ("When you dig it out", "with a shovel at the ground you get the whole plant, to set it elsewhere"), ("When you sow it", f"{seed} need no farmland. Where many stand, one in three does not come back after winter" + ("" if kelp else ". On farmland every one does"))]

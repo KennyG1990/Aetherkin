@@ -40,6 +40,7 @@ It scampers over warm rock, day and night, trailing sparks. While it is wild it 
 - **Taming:** It runs from you while it is wild. Take something that it eats in your hand and sneak up to it: then it lets you come. Feed it by hand until its trust is at 40. Then right-click it with a Copper Resonance Prism or a Brass Resonance Prism. From then on it is yours.
 - **Growing up:** Right-click your bonded Cinder Whelp with a Tideglass Sky-Harness. It turns into a Pyroclast Wyvern at once, and the item is used up. It stays yours.
 - **Daily gift:** Right-click it with an empty hand, about once a day, when it isn't hungry: 2 × Pyroclast Basalt-Scale.
+- **Pollen:** It carries the pollen of Cinderwort from plant to plant, over up to 24 blocks.
 - **In a fight:** While wild it runs from players, wolves, bears and hyenas that come within 8 blocks.
 <!-- /living -->
 

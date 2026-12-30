@@ -368,6 +368,13 @@ def block(code, sea, tall, species, parts, skip=()):
         "sounds": {"place": "game:block/plant", "break": "game:block/plant", "hit": "game:block/plant"},
         "creativeinventory": {"aetherkin": ["*"]},
     }
+    # A little gold dust over the male ones, where there is air. It shows from afar which they are
+    dust = {f"*-{k}-male": [{
+        "hsvaColor": [{"avg": 32, "var": 3}, {"avg": 150, "var": 20}, {"avg": 240, "var": 15}, {"avg": 170, "var": 40}], "opacityEvolve": {"transform": "quadratic", "factor": -12},
+        "gravityEffect": {"avg": 0.004}, "posOffset": [{"avg": 0, "var": 0.35}, {"avg": -0.35, "var": 0.3}, {"avg": 0, "var": 0.35}], "velocity": [{"avg": 0, "var": 0.06}, {"avg": 0.02, "var": 0.04}, {"avg": 0, "var": 0.06}],
+        "quantity": {"avg": 0.012}, "size": {"avg": 0.12, "var": 0.05}, "particleModel": "Quad", "lifeLength": {"avg": 3, "var": 1}, "vertexFlags": 60, "windAffectednes": 0.6}]
+        for k in species if not sea and "male" in parts and f"{k}-male" not in skip}
+    if dust: body["particlePropertiesByType"] = dust
     if skip: body["skipVariants"] = [f"{code}-{s}" for s in skip]
     # The game mixes the block's own wind mode into every corner, so the corners of the shape carry it alone
     if sea: body.update({"faceCullMode": "liquid", "materialDensity": 1100})

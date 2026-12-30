@@ -40,6 +40,7 @@ It darts between stones and cactus by day and stops with its head up. If you com
 - **Taming:** It runs from you while it is wild. Take something that it eats in your hand and sneak up to it: then it lets you come. Feed it by hand until its trust is at 40. Then right-click it with a Copper Resonance Prism or a Brass Resonance Prism. From then on it is yours.
 - **Growing up:** Right-click your bonded Dune Skink with a Tideglass Sky-Harness. It turns into a Sirocco Drake at once, and the item is used up. It stays yours.
 - **Daily gift:** Right-click it with an empty hand, about once a day, when it isn't hungry: 2 × Sirocco Sun-Scale.
+- **Pollen:** It carries the pollen of Cinderwort from plant to plant, over up to 24 blocks.
 - **In a fight:** While wild it runs from players, hyenas, wolves and bears that come within 9 blocks.
 <!-- /living -->
 

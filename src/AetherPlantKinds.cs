@@ -48,14 +48,18 @@ namespace Aetherkin
         public int Blown { get; init; }
         public bool NeedsRain { get; init; }
 
+        // Creatures that brush its pollen off on other plants, while they are no farther than that from it
+        public string[] Carriers { get; init; } = Array.Empty<string>();
+        public const int Visits = 24, VisitsUp = 48;
+
         public static readonly PlantKind[] All =
         {
             new() { Code = "aetherbloom", Coldest = 5, Warmest = 30, Driest = 0.28, Darkest = 15, Wakes = 0.24, BloomsFrom = 0.42, BloomsTo = 0.66, Rests = 0.90,
-                Lowest = 3, Highest = 4, Large = 0.125, Wide = true, Throws = 6, Drifts = 4, Room = 3, Pollen = 6 },
+                Lowest = 3, Highest = 4, Large = 0.125, Wide = true, Throws = 6, Drifts = 4, Room = 3, Pollen = 6, Carriers = new[] { "lumenmoth", "silkgrub" } },
             new() { Code = "canopyglowmoss", Coldest = 3, Warmest = 29, Driest = 0.38, Brightest = 20, Wakes = 0.20, BloomsFrom = 0.58, BloomsTo = 0.84, Rests = 0.95,
                 Wilts = false, Throws = 1, Near = 3, Room = 8, Own = 0.911, Pollen = 4, NeedsRain = true },
             new() { Code = "cinderwort", Coldest = 10, Warmest = 48, Wettest = 0.55, Darkest = 16, Wakes = 0.28, BloomsFrom = 0.48, BloomsTo = 0.72, Rests = 0.93,
-                Lowest = 1, Highest = 1, Large = 0.33, Throws = 4, Room = 4, Dry = true, Pollen = 4, Blown = 5 },
+                Lowest = 1, Highest = 1, Large = 0.33, Throws = 4, Room = 4, Dry = true, Pollen = 4, Blown = 5, Carriers = new[] { "cindernewt", "cinderwhelp", "duneskink" } },
             new() { Code = "cloudspirereed", Coldest = -6, Warmest = 16, Driest = 0.2, Darkest = 15, Wakes = 0.22, BloomsFrom = 0.36, BloomsTo = 0.60, Rests = 0.88,
                 Lowest = 4, Highest = 5, Large = 1, Throws = 1, Drifts = 7, Near = 3, Room = 6, Own = 0.922, Lowland = 40, Pollen = 4, Blown = 8 },
             new() { Code = "tideglass", Sea = true, Coldest = -2, Warmest = 36, Wakes = 0.20, BloomsFrom = 0.34, BloomsTo = 0.62, Rests = 0.95,

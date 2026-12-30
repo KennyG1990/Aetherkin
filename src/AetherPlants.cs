@@ -170,14 +170,64 @@ namespace Aetherkin
         public bool GetsPollen(IWorldAccessor world, BlockPos pos, bool tended)
         {
             var blocks = world.BlockAccessor;
-            if (Kind.NeedsRain && !(blocks.GetClimateAt(pos, EnumGetClimateMode.NowValues)?.Rainfall > 0.1) && !(tended && Lacks(blocks, pos, true) != "dry")) return false;
-            var wind = Kind.Blown > 0 ? blocks.GetWindSpeedAt(pos) : null; int far = Kind.Pollen + Kind.Blown; bool found = false;
+            if (Kind.NeedsRain && !IsWet(blocks, pos, tended)) return false;
+            var wind = Kind.Blown > 0 ? blocks.GetWindSpeedAt(pos) : null;
+            if (HasMale(blocks, pos, Kind.Pollen + Kind.Blown, (x, z) => Kind.Carries(x, z, wind?.X ?? 0, wind?.Z ?? 0))) return true;
+            // Too far for that. No creature is sent from one to the other: it is enough that one of those that live on them is about
+            return Kind.Carriers.Length > 0 && world.GetNearestEntity(pos.ToVec3d(), PlantKind.Visits, PlantKind.VisitsUp, Carries) != null
+                && HasMale(blocks, pos, PlantKind.Visits, (x, z) => x * x + z * z <= PlantKind.Visits * PlantKind.Visits);
+        }
+
+        bool Carries(Entity e) => e.Alive && e.Code?.Domain == "aetherkin" && Array.IndexOf(Kind.Carriers, e.Code.Path) >= 0;
+
+        static bool RainsOn(IBlockAccessor blocks, BlockPos pos) => blocks.GetClimateAt(pos, EnumGetClimateMode.NowValues)?.Rainfall > 0.1;
+        bool IsWet(IBlockAccessor blocks, BlockPos pos, bool tended) => RainsOn(blocks, pos) || tended && Lacks(blocks, pos, true) != "dry";
+
+        /// <summary>Whether a male one blooms so near that its pollen gets here.</summary>
+        bool HasMale(IBlockAccessor blocks, BlockPos pos, int far, System.Func<int, int, bool> gets)
+        {
+            bool found = false;
             blocks.WalkBlocks(pos.AddCopy(-far, -4, -far), pos.AddCopy(far, 4, far), (block, x, y, z) =>
             {
-                if (!found && block is IAetherPlant { Life: { Stage: PlantStage.Male } life } && life.Kind == Kind) found = Kind.Carries(pos.X - x, pos.Z - z, wind?.X ?? 0, wind?.Z ?? 0);
+                if (!found && block is IAetherPlant { Life: { Stage: PlantStage.Male } life } && life.Kind == Kind) found = gets(pos.X - x, pos.Z - z);
             });
             return found;
         }
+
+        // ---- Pollen by hand ----
+
+        const string OnHands = "aetherkinPollen", Until = "aetherkinPollenUntil";
+        const double Lasts = 6; // hours of the game
+
+        bool OnHandsOf(IWorldAccessor world, IPlayer player) => player?.Entity?.WatchedAttributes is { } who && who.GetString(OnHands) == Kind.Code && world.Calendar.TotalHours < who.GetDouble(Until);
+
+        /// <summary>What an empty hand does at this blossom: `take` its pollen, `give` it some, or nothing.</summary>
+        string ByHand(IWorldAccessor world, BlockPos pos, IPlayer player)
+        {
+            if (Stem || Stage is not (PlantStage.Male or PlantStage.Female) || player?.InventoryManager?.ActiveHotbarSlot?.Empty != true || !Kind.InBloom(world.Calendar.GetSeasonRel(pos))) return null;
+            return Stage == PlantStage.Male ? "take" : OnHandsOf(world, player) ? "give" : null;
+        }
+
+        /// <summary>Somebody touches it with an empty hand. A male one leaves its pollen there, and a female one gets seeds from it.</summary>
+        public bool Touch(IWorldAccessor world, BlockPos pos, IPlayer player)
+        {
+            string does = ByHand(world, pos, player); if (does == null) return false;
+            var blocks = world.BlockAccessor;
+            if (does == "give" && Kind.NeedsRain && !IsWet(blocks, pos, blocks.GetBlock(pos.DownCopy()) is BlockFarmland))
+            {
+                (world.Api as ICoreClientAPI)?.TriggerIngameError(this, "aetherkin-pollen", Lang.Get("aetherkin:pollen-dry")); return false;
+            }
+            world.PlaySoundAt(new AssetLocation("game:sounds/block/plant"), pos, 0.4, player);
+            var at = pos.ToVec3d(); world.SpawnParticles(12, ColorUtil.ToRgba(190, 248, 222, 118), at.AddCopy(0.2, 0.4, 0.2), at.AddCopy(0.8, 1.0, 0.8), new Vec3f(-0.2f, -0.05f, -0.2f), new Vec3f(0.2f, 0.15f, 0.2f), 1.5f, 0.02f, 0.15f, EnumParticleModel.Quad, player);
+            if (world.Side != EnumAppSide.Server) return true;
+            if (does == "give") Set(world, pos, Kind.BlockCode(PlantStage.Seeds, Tall));
+            else { player.Entity.WatchedAttributes.SetString(OnHands, Kind.Code); player.Entity.WatchedAttributes.SetDouble(Until, world.Calendar.TotalHours + Lasts); }
+            return true;
+        }
+
+        /// <summary>The help beside the crosshair.</summary>
+        public WorldInteraction[] Helps(IWorldAccessor world, BlockPos pos, IPlayer player, WorldInteraction[] usual) =>
+            ByHand(world, pos, player) is { } does ? usual.Append(new WorldInteraction { ActionLangCode = "aetherkin:blockhelp-pollen-" + does, MouseButton = EnumMouseButton.Right, RequireFreeHand = true }).ToArray() : usual;
 
         /// <summary>One seed falls. It comes up only on the plant's own ground, on land that nobody made, and not where many stand already.</summary>
         void Throw(IWorldAccessor world, BlockPos pos)
@@ -280,8 +330,11 @@ namespace Aetherkin
 
         static BlockPos seen; static long until; static string said;
 
-        /// <summary>What somebody reads who looks at it: what it waits for, or what it lacks. Worked out once a second.</summary>
-        public string Tells(IWorldAccessor world, BlockPos pos)
+        /// <summary>What somebody reads who looks at it: what it waits for, or what it lacks, and that they have its pollen on their hands.</summary>
+        public string Tells(IWorldAccessor world, BlockPos pos, IPlayer player) => Tells(world, pos) + "\n" + (OnHandsOf(world, player) ? Lang.Get("aetherkin:pollen-hands") + "\n" : "");
+
+        /// <summary>Worked out once a second.</summary>
+        string Tells(IWorldAccessor world, BlockPos pos)
         {
             if (seen != null && seen.Equals(pos) && world.ElapsedMilliseconds < until) return said;
             var blocks = world.BlockAccessor; var root = pos.Copy(); while (Tall && pos.Y - root.Y < Most && Same(At(blocks, root.DownCopy()))) root.Down();
@@ -347,7 +400,9 @@ namespace Aetherkin
             Life.Fell(world, pos, byPlayer); base.OnBlockBroken(world, pos, byPlayer, dropQuantityMultiplier); Life.Leaves(world, pos, byPlayer);
         }
 
-        public override string GetPlacedBlockInfo(IWorldAccessor world, BlockPos pos, IPlayer forPlayer) => Life.Tells(world, pos) + "\n" + base.GetPlacedBlockInfo(world, pos, forPlayer);
+        public override string GetPlacedBlockInfo(IWorldAccessor world, BlockPos pos, IPlayer forPlayer) => Life.Tells(world, pos, forPlayer) + base.GetPlacedBlockInfo(world, pos, forPlayer);
+        public override bool OnBlockInteractStart(IWorldAccessor world, IPlayer byPlayer, BlockSelection blockSel) => Life.Touch(world, blockSel.Position, byPlayer) || base.OnBlockInteractStart(world, byPlayer, blockSel);
+        public override WorldInteraction[] GetPlacedBlockInteractionHelp(IWorldAccessor world, BlockSelection selection, IPlayer forPlayer) => Life.Helps(world, selection.Position, forPlayer, base.GetPlacedBlockInteractionHelp(world, selection, forPlayer));
         public override void OnJsonTesselation(ref MeshData sourceMesh, ref int[] lightRgbsByCorner, BlockPos pos, Block[] chunkExtBlocks, int extIndex3d)
         {
             if (Life.Tall) Life.Bends(api.World.BlockAccessor, pos, sourceMesh); else base.OnJsonTesselation(ref sourceMesh, ref lightRgbsByCorner, pos, chunkExtBlocks, extIndex3d);
@@ -371,7 +426,9 @@ namespace Aetherkin
             Life.Fell(world, pos, byPlayer); base.OnBlockBroken(world, pos, byPlayer, dropQuantityMultiplier); Life.Leaves(world, pos, byPlayer);
         }
 
-        public override string GetPlacedBlockInfo(IWorldAccessor world, BlockPos pos, IPlayer forPlayer) => Life.Tells(world, pos) + "\n" + base.GetPlacedBlockInfo(world, pos, forPlayer);
+        public override string GetPlacedBlockInfo(IWorldAccessor world, BlockPos pos, IPlayer forPlayer) => Life.Tells(world, pos, forPlayer) + base.GetPlacedBlockInfo(world, pos, forPlayer);
+        public override bool OnBlockInteractStart(IWorldAccessor world, IPlayer byPlayer, BlockSelection blockSel) => Life.Touch(world, blockSel.Position, byPlayer) || base.OnBlockInteractStart(world, byPlayer, blockSel);
+        public override WorldInteraction[] GetPlacedBlockInteractionHelp(IWorldAccessor world, BlockSelection selection, IPlayer forPlayer) => Life.Helps(world, selection.Position, forPlayer, base.GetPlacedBlockInteractionHelp(world, selection, forPlayer));
         public override void OnJsonTesselation(ref MeshData sourceMesh, ref int[] lightRgbsByCorner, BlockPos pos, Block[] chunkExtBlocks, int extIndex3d)
         {
             Life.Bends(api.World.BlockAccessor, pos, sourceMesh);

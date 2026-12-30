@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
+using Vintagestory.API.Common.Entities;
 using Vintagestory.API.Datastructures;
 using Vintagestory.API.MathTools;
 using Vintagestory.GameContent;
@@ -25,6 +26,8 @@ namespace Aetherkin.Motion
 
         public double Year, Warmth = 15, Rain = 0.5, Falls = 0.5; public int Sun = 22, Deep = 12, Seed = 7; public Vec3d Wind = new(); public System.Func<int, int, int> Roof; public System.Func<int, int, bool> Field; public bool Salt = true, Spreads = true;
         public string Fault { get; private set; }
+        /// <summary>A creature that is about, or nothing. And the hours that went by.</summary>
+        public Entity Visitor; public double Hours;
 
         public Garden(PlantKind kind, int dice)
         {
@@ -50,10 +53,11 @@ namespace Aetherkin.Motion
                 "WalkBlocks" => Walk((BlockPos)a[0], (BlockPos)a[1], (Action<Block, int, int, int>)a[2]),
                 _ => null
             });
-            var calendar = Flights.Answers.To<IGameCalendar>((m, a) => m switch { "GetSeasonRel" => (float)Year, "get_DaysPerMonth" => 9, "get_CalendarSpeedMul" => 0.5f, "get_HoursPerDay" => 24f, _ => null });
+            var calendar = Flights.Answers.To<IGameCalendar>((m, a) => m switch { "GetSeasonRel" => (float)Year, "get_DaysPerMonth" => 9, "get_CalendarSpeedMul" => 0.5f, "get_HoursPerDay" => 24f, "get_TotalHours" => Hours, _ => null });
             World = Flights.Answers.To<IWorldAccessor>((m, a) => m switch
             {
                 "get_BlockAccessor" => blocks, "get_Calendar" => calendar, "get_Rand" => rand, "get_Api" => null, "get_Seed" => Seed, "get_SeaLevel" => 40 /* the reed only comes up by itself 40 blocks over the sea */, "get_Side" => EnumAppSide.Server, "get_Config" => Config(),
+                "GetNearestEntity" => Visitor is { } v && a[0] is Vec3d near && Math.Abs(v.Pos.X - near.X) <= (float)a[1] && Math.Abs(v.Pos.Z - near.Z) <= (float)a[1] && Math.Abs(v.Pos.Y - near.Y) <= (float)a[2] && ((ActionConsumable<Entity>)a[3])(v) ? v : null,
                 "GetBlock" when a[0] is AssetLocation at => named.GetValueOrDefault(at.ToString()), "GetBlock" when a[0] is int id => byId[id],
                 _ => null
             });
@@ -85,7 +89,7 @@ namespace Aetherkin.Motion
         {
             for (double d = 0; d < days; d += Look)
             {
-                Year = (Year + Look / 108) % 1;
+                Year = (Year + Look / 108) % 1; Hours += Look * 24;
                 foreach (var (at, block) in stands.ToArray())
                 {
                     if (block is not IAetherPlant || !ReferenceEquals(stands.GetValueOrDefault(at), block)) continue;
@@ -105,6 +109,12 @@ namespace Aetherkin.Motion
         public void Cut(int x, int y, int z, IPlayer player)
         {
             var pos = new BlockPos(x, Ground + y, z, 0); var block = stands[(x, Ground + y, z)]; Hand(block); block.OnBlockBroken(World, pos, player);
+        }
+
+        /// <summary>Somebody right-clicks a piece. Returns whether anything happened.</summary>
+        public bool Touch(int x, int z, IPlayer player)
+        {
+            var block = stands[(x, Ground, z)]; Hand(block); return block.OnBlockInteractStart(World, player, new BlockSelection { Position = new BlockPos(x, Ground, z, 0) });
         }
 
         /// <summary>A piece goes without anybody who cut it, as in an explosion.</summary>
@@ -154,6 +164,15 @@ namespace Aetherkin.Motion
                 Expect(beyond == 0, $"{k.Code}: {beyond} of 6 female plants set seed {k.Pollen + k.Blown + 3} blocks from a male one");
                 if (k.Blown > 0) Expect(with >= 5 && against == 0, $"{k.Code}: with the wind {with} of 6 set seed, against it {against}");
                 if (k.NeedsRain) { var g = New(k, 2); g.Falls = 0; g.Year = k.BloomsFrom; var she = g.Spot(false); var he = g.Spot(true, she.X + 1); g.Set(she.X, she.Z, PlantStage.Female); g.Set(he.X, he.Z, PlantStage.Male); bool seeds = false; g.Days(20, () => seeds |= g.Top(she.X, she.Z)?.Stage == PlantStage.Seeds); Expect(!seeds, $"{k.Code}: sets seed without rain"); }
+
+                // A creature that carries pollen is about, or another one, or it is too far away, or the plants are
+                {
+                    int apart = PlantKind.Visits - 1; string who = k.Carriers.FirstOrDefault() ?? "lumenmoth"; int By(int far, string creature, double off, double up = 20) => Enumerable.Range(0, 6).Count(i => SetsSeed(k, i, far, 0, creature, off, up));
+                    int near = By(apart, who, 10), nobody = By(apart, null, 0), other = By(apart, "mossback", 5), away = By(apart, who, PlantKind.Visits + 4), high = By(apart, who, 5, PlantKind.VisitsUp + 4), farther = By(PlantKind.Visits + 2, who, 5);
+                    if (k.Carriers.Length > 0) Console.WriteLine($"  {"",-16} with a {who} about and the male one {apart} blocks away {near} of 6; without it {nobody}, with a mossback {other}, with it too far off {away}, too high {high}, plants too far apart {farther}");
+                    Expect(k.Carriers.Length > 0 ? near >= 5 : near == 0, $"{k.Code}: with a {who} about {near} of 6 set seed {apart} blocks from a male one"); Expect(nobody + other + away + high + farther == 0, $"{k.Code}: pollen comes from too far away without a creature that carries it ({nobody}, {other}, {away}, {high}, {farther})");
+                }
+                ByHand(k);
 
                 // A whole year: outside, and under a roof
                 foreach (bool roof in new[] { false, true })
@@ -280,11 +299,30 @@ namespace Aetherkin.Motion
             ready.SetValue(null, false);
         }
 
+        /// <summary>Somebody carries pollen from a male plant to a female one with an empty hand.</summary>
+        static void ByHand(PlantKind k)
+        {
+            var hand = new DummySlot(); var body = new Flights.Holder(0, Garden.Ground, 0, null); var bag = Flights.Answers.To<IPlayerInventoryManager>((m, _) => m == "get_ActiveHotbarSlot" ? hand : null);
+            var me = Flights.Answers.To<IPlayer>((m, _) => m switch { "get_Entity" => body, "get_InventoryManager" => bag, _ => null }); double middle = (k.BloomsFrom + k.BloomsTo) / 2;
+            var g = New(k, 2); g.Year = middle; g.Set(0, 0, PlantStage.Male); void She(bool tall = false) => g.Set(40, 0, PlantStage.Female, tall); PlantStage Now() => g.At(40, 0, 0).Stage; She();
+            Expect(!g.Touch(40, 0, me) && Now() == PlantStage.Female, $"{k.Code}: clean hands give pollen");
+            hand.Itemstack = new ItemStack(new Item { Code = new AssetLocation("game", "stick"), ItemId = 1 }); Expect(!g.Touch(0, 0, me), $"{k.Code}: a full hand takes pollen"); hand.Itemstack = null;
+            Expect(g.Touch(0, 0, me) && g.At(0, 0, 0).Stage == PlantStage.Male, $"{k.Code}: an empty hand takes no pollen");
+            var other = PlantKind.All.First(o => o != k); var h = New(other, 2); h.Year = (other.BloomsFrom + other.BloomsTo) / 2; h.Set(0, 0, PlantStage.Female); Expect(!h.Touch(0, 0, me), $"{k.Code}: its pollen serves a {other.Code}");
+            if (k.NeedsRain) { g.Falls = 0; Expect(!g.Touch(40, 0, me) && Now() == PlantStage.Female, $"{k.Code}: takes pollen when it is dry"); g.Falls = 0.5; }
+            Expect(g.Touch(40, 0, me) && Now() == PlantStage.Seeds, $"{k.Code}: gets no seeds by hand");
+            if (k.Large > 0) { She(true); Expect(g.Touch(40, 0, me) && g.At(40, 0, 0) is { Stage: PlantStage.Seeds, Tall: true }, $"{k.Code}: a large one gets no seeds by hand"); }
+            She(); g.Year = k.BloomsTo + 0.001; Expect(!g.Touch(40, 0, me), $"{k.Code}: takes pollen after its time"); g.Year = middle;
+            g.Hours += 5.9; Expect(g.Touch(40, 0, me), $"{k.Code}: the pollen is gone before six hours"); She(); g.Hours += 0.2; Expect(!g.Touch(40, 0, me) && Now() == PlantStage.Female, $"{k.Code}: the pollen is still good after six hours");
+        }
+
         /// <summary>One female plant and one male one exactly so many blocks from it, or none at 0. With a wind of 1 it stands where the wind comes from.</summary>
-        static bool SetsSeed(PlantKind k, int dice, int far, double wind)
+        static bool SetsSeed(PlantKind k, int dice, int far, double wind, string creature = null, double off = 0, double up = 0)
         {
             var g = New(k, dice); g.Spreads = false; g.Wind = new Vec3d(wind, 0, 0); g.Year = k.BloomsFrom - 0.01; int x = 0; while (k.IsMale(g.Seed, x, dice) || far > 0 && !k.IsMale(g.Seed, x - far, dice)) x++;
-            g.Set(x, dice, PlantStage.Grown); if (far > 0) g.Set(x - far, dice, PlantStage.Grown); bool seeds = false; g.Days((k.Rests - k.BloomsFrom) * 108, () => seeds |= g.Top(x, dice)?.Stage == PlantStage.Seeds); return seeds;
+            g.Set(x, dice, PlantStage.Grown); if (far > 0) g.Set(x - far, dice, PlantStage.Grown);
+            if (creature != null) { g.Visitor = new EntityAgent { Code = new AssetLocation("aetherkin", creature), State = EnumEntityState.Active }; g.Visitor.Pos.SetPos(x + off, Garden.Ground + up, dice); }
+            bool seeds = false; g.Days((k.Rests - k.BloomsFrom) * 108, () => seeds |= g.Top(x, dice)?.Stage == PlantStage.Seeds); return seeds;
         }
     }
 }

@@ -176,7 +176,7 @@ namespace Aetherkin.Motion
                     "GetRainMapHeightAt" or "GetTerrainMapheightAt" => (int)(a.Length == 2 ? Top((int)a[0], (int)a[1]) : Top(((BlockPos)a[0]).X, ((BlockPos)a[0]).Z)) - 1,
                     "get_MapSizeY" => 256,
                     "GetWindSpeedAt" => new Vec3d(wind.X / 15, 0, wind.Z / 15),
-                    "GetBlock" => a.Length > 1 && a[1] is BlockLayersAccess.Fluid ? air : soil,
+                    "GetBlock" => a.Length > 1 && a[1] is BlockLayersAccess.Fluid || a[0] is BlockPos p && p.Y >= Top(p.X, p.Z) ? air : soil,
                     _ => null
                 });
                 var players = host == null ? new IPlayer[0] : new[] { Player(host) };

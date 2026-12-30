@@ -14,7 +14,7 @@ affinity: Zephyr / Storm
 |---|---|
 | **Grows in** | high ground, with little wood |
 | **Climate** | -20 to 11 °C, rainfall 25 to 95 % |
-| **When you break it** | 1 or 2 × Cloudspire Reed Stalk, and often the plant itself, to put somewhere else |
+| **When you break it** | 1 or 2 × Cloudspire Reed Stalk, and often the plant itself. You can plant it elsewhere, in soil |
 <!-- /facts -->
 
 ## What it looks like

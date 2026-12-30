@@ -173,7 +173,7 @@
         "aiCreatureType": "LandCreature",
         "aitasks": [
           {
-            "code": "fleeentity",
+            "code": "aethershy",
             "entityCodes": [
               "player",
               "hyena-*",
@@ -304,7 +304,7 @@
         "cactus",
         "honey"
       ],
-      "dietDisplay": "Desert Game, Cactus Fruit & Honey",
+      "dietDisplay": "Desert Game, Cactus Fruit & Honeycomb",
       "ascendsTo": "aetherkin:siroccodrake",
       "ascendCatalyst": "aetherkin:skyharness",
       "perkKind": "sun_shed",

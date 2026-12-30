@@ -16,9 +16,9 @@ affinity: Lumen / Sylvan
 |---|---|
 | **Size** | 2.4 to 3.3 blocks long, 58 to 135 kg. Grows to 4.3 blocks and 258 kg |
 | **Health** | 32 |
-| **Eats** | Wildflowers, Honey & Berries, and what you pick from glowing plants |
+| **Eats** | Wildflowers, Honeycomb & Berries, and what you pick from glowing plants |
 | **Climate** | -10 to 34 °C, rainfall 15 to 100 % |
-| **Awake** | at night |
+| **Awake** | day and night |
 <!-- /facts -->
 
 ## What it looks like
@@ -31,16 +31,16 @@ In old, damp woods, where [Canopy Glowmoss](../flora/canopy-glowmoss.md) covers 
 
 ## How it lives
 
-It flutters low over woods and flower meadows at night. The front wings lead, the hind wings follow, and the antennae stream back in flight and curl forward when it hovers. [Silkgrubs](silkgrub.md) live nearby. Nothing seems to frighten or annoy it.
+It flutters low over woods and flower meadows. At night you see its light first. The front wings lead, the hind wings follow, and the antennae stream back in flight and curl forward when it hovers. [Silkgrubs](silkgrub.md) live nearby. It lets you come close, and flies off if you hurt it.
 
 ## Living with it
 
 <!-- living -->
 - **Taming:** Feed it by hand until its trust is at 60. Then right-click it with a Copper Resonance Prism or a Brass Resonance Prism. From then on it is yours. You can also raise a Silkgrub.
-- **Riding:** Only its owner can ride it. Right-click with an empty hand to get on. `W A S D` steers, `Space` climbs, `Ctrl` sinks, `Shift` gets you off.
+- **Riding:** Only its owner can ride it. Right-click with an empty hand to get on. It flies where you look. `W` flies, `Space` climbs, `Shift` gets you off.
 - **Daily gift:** Sneak and right-click it with an empty hand, about once a day, when it isn't hungry: 2 × Luminous Moth-Silk.
 - **Young:** Two bonded ones that are well fed lay an Aetherkin Clutch Egg (Sylvan), and a Silkgrub hatches from it.
-- **In a fight:** It never fights back.
+- **In a fight:** It flies away when you hurt it.
 <!-- /living -->
 
 What holds for all of them is in [Living with creatures](../LIVING_WITH_CREATURES.md).

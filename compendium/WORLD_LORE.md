@@ -14,7 +14,7 @@ Time broke once, and the world still shows it: rifts, storms, and machines that 
 
 Plants learned to live on it first. They laid it down in their petals and leaves, and began to glow. Then animals ate the plants, nested in the quartz and rode the wind above it, for longer than anybody has counted. These are the Aetherkin.
 
-None of them is where it is by accident. If you find Aetherbloom over quartz, you are in the country of Chronofoxes. If the coast smells of thunder and kelp, look up.
+None of them is where it is by accident. The old books send you to a meadow of Aetherbloom for a Chronofox, and to a stormy coast for a leviathan.
 
 ## The five currents
 
@@ -48,16 +48,16 @@ A sky-serpent that has become too long for the valleys takes the highest peak ne
 
 ## Voices
 
-Every family has its own voice, from the deep hum of the great serpents to the papery chirp of a moth. You can hear how they are: angry, sad, content, courting, calling, or just talking. When one calls, its kin within 28 blocks answer. The young sound high, and the old ones sound deep.
+Every family has its own voice, from the deep hum of the great serpents to the papery chirp of a moth. You can hear how they are: angry, sad, content, courting, calling, or just talking. When one calls, another of its kin within 28 blocks often answers. The young sound high, and the old ones sound deep.
 
 ## The weather they bring
 
-Some creatures change the air around them. The cold ones can chill you to the bone. Armour helps, most of all armour made from the scales of a creature that knows the cold.
+Some creatures change the air around them. You see it fly, and other flyers feel the wind. Next to the great ones you also feel the cold or the heat. Armour helps, most of all armour made from the scales of a creature that knows it.
 
-- **Snow and cold:** [Boreal Dragon](fauna/boreal-dragon.md), [Frostling](fauna/frostling.md), [Glacier Strigid](fauna/glacier-strigid.md)
-- **Sand and heat:** [Sirocco Drake](fauna/sirocco-drake.md), [Dune Skink](fauna/dune-skink.md)
-- **Heat and ash:** [Pyroclast Wyvern](fauna/pyroclast-wyvern.md), [Cinder Whelp](fauna/cinder-whelp.md), and in a gentler way [Kiln Drake](fauna/kiln-drake.md)
-- **Storm and rain:** [Sovereign Wyrm](fauna/sovereign-wyrm.md), [Aurelung](fauna/aurelung.md), [Tempest Leviathan](fauna/tempest-leviathan.md), [Tide Newt](fauna/tide-newt.md)
-- **Fog:** [Bogstalker](fauna/bogstalker.md), [Mireling](fauna/mireling.md)
+- **Snow and cold:** [Boreal Dragon](fauna/boreal-dragon.md) and [Glacier Strigid](fauna/glacier-strigid.md). A [Frostling](fauna/frostling.md) only has a few flakes.
+- **Sand and heat:** [Sirocco Drake](fauna/sirocco-drake.md). A [Dune Skink](fauna/dune-skink.md) only has the sand.
+- **Embers and heat:** [Pyroclast Wyvern](fauna/pyroclast-wyvern.md) and, in a gentler way, [Kiln Drake](fauna/kiln-drake.md). A [Cinder Whelp](fauna/cinder-whelp.md) only has the embers.
+- **Gusts and drops:** [Sovereign Wyrm](fauna/sovereign-wyrm.md), [Aurelung](fauna/aurelung.md), [Tempest Leviathan](fauna/tempest-leviathan.md), [Tide Newt](fauna/tide-newt.md)
+- **Haze:** [Bogstalker](fauna/bogstalker.md), [Mireling](fauna/mireling.md)
 
 The larger the creature, the wider its weather.

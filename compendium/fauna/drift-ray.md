@@ -18,7 +18,7 @@ affinity: Zephyr / Barometric
 | **Health** | 14 |
 | **Eats** | Berries & Coastal Fish, and what you pick from glowing plants |
 | **Climate** | -20 to 38 °C, rainfall 0 to 100 % |
-| **Awake** | at dawn and dusk |
+| **Awake** | day and night |
 <!-- /facts -->
 
 ## What it looks like
@@ -39,7 +39,7 @@ It floats low over grass and water and lets motes of light fall under its wings.
 - **Taming:** Feed it by hand until its trust is at 40. Then right-click it with a Copper Resonance Prism or a Brass Resonance Prism. From then on it is yours.
 - **Growing up:** Right-click your bonded Drift Ray with a Tideglass Sky-Harness. It turns into a Galewing Manta at once, and the item is used up. It stays yours.
 - **Daily gift:** Right-click it with an empty hand, about once a day, when it isn't hungry: 2 × Starlight Fin-Spur.
-- **In a fight:** It never fights back.
+- **In a fight:** It flies away when you hurt it.
 <!-- /living -->
 
 What holds for all of them is in [Living with creatures](../LIVING_WITH_CREATURES.md).

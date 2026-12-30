@@ -19,7 +19,7 @@ affinity: Lumen / Sylvan
 | **Eats** | Bog Mushrooms, Raw Fish & Marsh Roots, and what you pick from glowing plants |
 | **Climate** | 4 to 28 °C, rainfall 50 to 100 % |
 | **Awake** | at night |
-| **Around it** | fog, for about 10 blocks |
+| **Around it** | a little haze, for 9 to 11 blocks |
 <!-- /facts -->
 
 ## What it looks like
@@ -37,7 +37,7 @@ It hops over wet ground at night in a little cloud of mist, and croaks. The grow
 ## Living with it
 
 <!-- living -->
-- **Taming:** Feed it by hand until its trust is at 40. Then right-click it with a Copper Resonance Prism or a Brass Resonance Prism. From then on it is yours.
+- **Taming:** It runs from you while it is wild. Take something that it eats in your hand and sneak up to it: then it lets you come. Feed it by hand until its trust is at 40. Then right-click it with a Copper Resonance Prism or a Brass Resonance Prism. From then on it is yours.
 - **Growing up:** Right-click your bonded Mireling with a Temporal Brass Collar. It turns into a Bogstalker at once, and the item is used up. It stays yours.
 - **Daily gift:** Right-click it with an empty hand, about once a day, when it isn't hungry: 2 × Marsh-Lantern Sac.
 - **In a fight:** While wild it runs from players, wolves, bears and hyenas that come within 8 blocks.

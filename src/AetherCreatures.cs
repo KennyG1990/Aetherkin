@@ -1438,7 +1438,7 @@ namespace Aetherkin
                     return;
                 }
             }
-            double landVx = 0.0, landVz = 0.0;
+            double landVx = 0.0, landVz = 0.0, landSinks = double.NaN;
 
             // 3. Determine pilot/AI desired heading, thrust effort, and climb/dive demand
             double desiredFwd = 0.0;
@@ -1554,7 +1554,7 @@ namespace Aetherkin
                 if (lands && landing.Comes)
                 {
                     landing.Approach(cachedWind, aero.CruiseAirspeed, out desiredYaw, out landVx, out landVz, out sinks);
-                    wildEffort = 0.0;
+                    landSinks = sinks; wildEffort = 0.0;
                 }
                 else if (hasExternalTether && tetherAnchor != null)
                 {
@@ -1682,7 +1682,7 @@ namespace Aetherkin
                 hasSteeringGoal = true;
                 desiredFwd = 1.0;
                 desiredVertVel = double.IsNaN(sinks) ? GameMath.Clamp((desiredY - entity.Pos.Y) * 0.65, -3.5, 4.2) : sinks;
-                deliberateVent = desiredVertVel < -1.8;
+                deliberateVent = desiredVertVel < -1.8 || landing.Comes && desiredVertVel < 0; // it floats, so also for a slow way down to the ground
             }
 
             // 3.5. Rotational Inertia Integrator (tau = I * alpha): heavier & larger dragons sweep gracefully instead of snapping!
@@ -1744,6 +1744,7 @@ namespace Aetherkin
             double weightN = totalMassKg * AetherAtmosphere.Gravity;
             double areaEff = Math.Max(0.5, aero.BaseAreaM2 * Math.Pow(scale, 1.95));
             double horizAccelGain = GameMath.Clamp(2.15 / massInertiaFactor, 0.72, 2.45);
+            double heldOut = landing.Spread(stepDt, vy, landSinks); // the share of its wings that it shows the air
 
             double fxN = 0.0;
             double fyN = -weightN; // Real downward gravity EVERY tick!
@@ -1767,7 +1768,7 @@ namespace Aetherkin
 
                 double ribLiftN = 0.5 * rho * horizAirspeed * horizAirspeed * (areaEff * 0.42) * 0.55 * (bladderRuptured ? 0.55 : 1.0);
                 ribLiftN = Math.Min(ribLiftN, weightN * (bladderRuptured ? 0.25 : 0.45));
-                fyN += ribLiftN;
+                fyN += ribLiftN * heldOut;
 
                 double maxWaveThrustN = dryMassKg * AetherAtmosphere.Gravity * aero.MaxThrustToWeight * densityRatio * (bladderRuptured ? 0.35 : 1.0);
                 double targetSpeed = (activeSeat?.Passenger != null
@@ -1866,7 +1867,7 @@ namespace Aetherkin
                     updraftLiftN *= 0.20;
                     maxFlapThrustN = Math.Min(maxFlapThrustN * 0.35, weightN * 0.40);
                 }
-                fyN += wingLiftN + updraftLiftN;
+                fyN += (wingLiftN + updraftLiftN) * heldOut;
 
                 double targetSpeed = (activeSeat?.Passenger != null
                     ? (sprintBoost ? aero.CruiseAirspeed * 1.42 : aero.CruiseAirspeed)
@@ -1932,6 +1933,10 @@ namespace Aetherkin
                 {
                     flightStateOut = "grounded";
                 }
+                else if (landing.Folds)
+                {
+                    flightStateOut = "diving";
+                }
                 else if (effortOut < 0.28 && horizAirspeed >= stallSpeed * 0.90)
                 {
                     flightStateOut = "gliding";
@@ -1948,7 +1953,7 @@ namespace Aetherkin
                 // Only widen wing area into a 2.4x flare parachute when moving INTO the air (headwind/calm),
                 // never opening a downwind spinnaker sail when flying in a strong storm tailwind!
                 bool airbrakeOpposesMotion = airbraking && (vx * relVx + vz * relVz) > 0.0;
-                double dragArea = (wingsShredded || combatGrounded) ? areaEff * 0.42 : (airbrakeOpposesMotion ? areaEff * 2.4 : areaEff);
+                double dragArea = (wingsShredded || combatGrounded) ? areaEff * 0.42 : (airbrakeOpposesMotion ? areaEff * 2.4 : areaEff * heldOut);
                 double inducedDragCoeff = aero.AspectRatio > 0.5 ? (0.35 / (Math.PI * 0.85 * aero.AspectRatio)) : 0.02;
                 double cd = aero.DragCoeff + inducedDragCoeff;
                 double dragMag = 0.5 * rho * totalAirspeed * (totalAirspeed + 0.5) * dragArea * cd;

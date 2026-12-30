@@ -107,6 +107,7 @@ namespace Aetherkin.Motion
             Each(species, s => Over(root, s));
             Console.WriteLine("\n    Killed 40 blocks over the ground in full flight: how far it still rises, seconds until it lands, and how fast it is then.");
             Each(species, s => Drops(root, s));
+            Gales(root, species);
             Say("A flyer right above somebody with food comes down beside them, any species", !failures.Any(f => f.Contains("on the head")));
         }
 

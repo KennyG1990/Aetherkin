@@ -2,7 +2,7 @@
 id: mossback
 title: "Mossback and Pebble Shell"
 category: nature
-in_game: no
+in_game: [company]
 adult: [mossback]
 young: [pebbleshell]
 company: group

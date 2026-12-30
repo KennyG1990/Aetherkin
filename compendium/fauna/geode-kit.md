@@ -31,7 +31,7 @@ Kits hatch with soft scales in deep burrows. They swallow grit and splinters of 
 
 ## How it lives
 
-It snuffles over stony ground at night, clicks softly when its scales move, and runs before you are close.
+It snuffles over stony ground at night, clicks softly when its scales move, keeps close to a grown [Quartzback](quartzback.md), and runs before you are near.
 
 ## Living with it
 

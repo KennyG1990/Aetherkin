@@ -330,6 +330,9 @@
       "indeterminate": false
     },
     "aetherecology": {
+      "family": "tidehound",
+      "keepsTogether": true,
+      "plays": true,
       "dietKeywords": [
         "fish",
         "meat",

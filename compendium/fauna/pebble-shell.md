@@ -31,7 +31,7 @@ Clutches lie buried in warm leaf mould under old trees. Within days of digging i
 
 ## How it lives
 
-It waddles over mossy clearings by day, pulls in its legs for a long nap, and turns its head slowly towards you when you come close.
+It waddles over mossy clearings by day, never far from a [Mossback](mossback.md), pulls in its legs for a long nap, and turns its head slowly towards you when you come close.
 
 ## Living with it
 

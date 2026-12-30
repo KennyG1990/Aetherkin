@@ -33,7 +33,7 @@ Settlers are glad when one walks into their clearing. It doesn't stay on poor gr
 
 ## How it lives
 
-It walks slowly by day, sits down for a long time, and looks up at you with heavy eyes. Sitting among ferns it is a stump, until the toadstools light up at dusk. [Pebble Shells](pebble-shell.md) walk behind it.
+It walks slowly by day, sits down for a long time, and looks up at you with heavy eyes. Sitting among ferns it is a stump, until the toadstools light up at dusk. Mossbacks keep together, and [Pebble Shells](pebble-shell.md) walk behind them.
 
 ## Living with it
 

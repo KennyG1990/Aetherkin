@@ -278,6 +278,9 @@
       "indeterminate": false
     },
     "aetherecology": {
+      "family": "kiln-drake",
+      "keepsTogether": true,
+      "plays": true,
       "dietKeywords": [
         "charcoal",
         "coal",

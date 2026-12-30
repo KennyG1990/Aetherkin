@@ -32,7 +32,7 @@ Mirelings hatch in hollow humps of peat. The light under the chin comes from the
 
 ## How it lives
 
-It hops over wet ground at night in a little cloud of mist, and croaks. The grown ones grunt back. While it is wild it doesn't wait for you.
+It hops over wet ground at night in a little cloud of mist, and croaks. It stays close to a [Bogstalker](bogstalker.md), or to other Mirelings. While it is wild it doesn't wait for you.
 
 ## Living with it
 

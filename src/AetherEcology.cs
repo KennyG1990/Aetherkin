@@ -489,7 +489,7 @@ namespace Aetherkin
                 {
                     if (byEntity.Controls.Sneak)
                     {
-                        if (!TryGrantEthicalPerk(player, byEntity))
+                        if (Satiety < GiftSatiety || !TryGrantEthicalPerk(player, byEntity)) // a hungry one has no gift, but it still listens
                         {
                             bool nextFollow = !IsFollowing;
                             Follow(nextFollow);
@@ -590,6 +590,11 @@ namespace Aetherkin
                 SpawnBurst(ColorUtil.ToRgba(220, 96, 244, 255), 12);
                 return;
             }
+            if (IsBonded) // it stays with whom it chose, however much it trusts others
+            {
+                player.SendMessage(0, $"[Aetherkin] {entity.GetName()} is bonded to {OwnerName}.", EnumChatType.Notification);
+                return;
+            }
             if (Trust < bondTrustNeeded)
             {
                 player.SendMessage(0, $"[Aetherkin] {entity.GetName()} isn't ready to bond yet (Trust {(int)Trust}/{bondTrustNeeded}). Offer: {dietDisplay}.", EnumChatType.Notification);
@@ -641,13 +646,15 @@ namespace Aetherkin
             return true;
         }
 
+        const float GiftSatiety = 0.40f; // below this it keeps its gift to itself
+
         bool TryGrantEthicalPerk(IServerPlayer player, EntityAgent byEntity)
         {
             if (perkKind == "none") return false;
             double nowDay = entity.World.Calendar?.TotalDays ?? 0.0;
             double lastDay = entity.WatchedAttributes.GetDouble(AttrLastHarvestDay, -99.0);
             if (nowDay - lastDay < 0.85) return false;
-            if (Satiety < 0.40f)
+            if (Satiety < GiftSatiety)
             {
                 player.SendMessage(0, $"[Aetherkin] {entity.GetName()} is too hungry ({dietDisplay}) to share a gift right now.", EnumChatType.Notification);
                 return true;

@@ -1056,6 +1056,12 @@ namespace Aetherkin
 
         public override string PropertyName() => "aetherflight";
 
+        /// <summary>Nobody has to have done it: a fire hurts as well.</summary>
+        public override void OnEntityReceiveDamage(DamageSource damageSource, ref float damage)
+        {
+            if (damage > 0f && damageSource?.Type != EnumDamageType.Heal && entity.Api?.Side == EnumAppSide.Server) landing?.Startled();
+        }
+
         public override void Initialize(EntityProperties properties, JsonObject attributes)
         {
             base.Initialize(properties, attributes);
@@ -1426,7 +1432,7 @@ namespace Aetherkin
                 // The storm a dragon makes is no reason for the others round it to stay on the ground
                 double blows = Math.Sqrt(Math.Pow(cachedWind.X - windOfOthers.X, 2) + Math.Pow(cachedWind.Z - windOfOthers.Z, 2));
                 bool lay = landing.Lies;
-                if (landing.Decide(stepDt, blows, aero.CruiseAirspeed * 1.4, rests, provokedTarget != null || hasExternalTether, bladderRuptured || wingsShredded, leader))
+                if (landing.Decide(stepDt, blows, aero.CruiseAirspeed * 1.4, rests, provokedTarget != null || hasExternalTether, bladderRuptured || wingsShredded, leader, rests ? ecology.Home : null))
                 {
                     // Up with a jump. Then the wings carry it
                     entity.Pos.Motion.Y = 3.0 / VsTickRate;

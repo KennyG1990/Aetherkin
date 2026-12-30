@@ -204,6 +204,9 @@ namespace Aetherkin
         /// </summary>
         public bool RestsWhereItLikes => OnItsOwn || !AetherkinSystem.SimulationDecides(entity.Api);
 
+        /// <summary>These are its hours of rest.</summary>
+        public bool InItsRest { get; private set; }
+
         /// <summary>What it does with its own family, or nothing for those that have none yet.</summary>
         public AetherCompany Company { get; private set; }
 
@@ -314,7 +317,7 @@ namespace Aetherkin
             // 1. Update realistic physiological metabolism (throttled WatchedAttributes sync: only mark dirty on >= 2% delta!)
             simSatiety = GameMath.Clamp(simSatiety - elapsed * 0.00045f, 0f, 1f);
             float hour = ((entity.World.Calendar?.HourOfDay ?? 12f) + (entity.EntityId % 15 - 7) / 10f + 24f) % 24f; // not all at the same minute
-            bool restHours = circadian switch
+            bool restHours = InItsRest = circadian switch
             {
                 "diurnal" => hour < 5.5f || hour > 21.0f,
                 "nocturnal" => hour > 7.5f && hour < 18.0f,
@@ -422,7 +425,7 @@ namespace Aetherkin
             {
                 SyncActivityIfChanged($"Foraging ({dietDisplay})");
             }
-            else if (restHours)
+            else if (restHours && onLand) // a flyer that rests lies on the ground, and says so above
             {
                 SyncActivityIfChanged("Resting");
             }

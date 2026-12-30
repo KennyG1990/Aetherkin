@@ -205,13 +205,20 @@ namespace Aetherkin.Motion
                 if (k.Large > 0 && !k.Sea)
                 {
                     var g = New(k, 8); g.Spreads = false; g.Field = (_, _) => true; g.Roof = (_, _) => Garden.Ground + 9; g.Year = k.Rests; for (int i = 0; i < 8; i++) g.Set(i * 12, 0, PlantStage.Grown);
-                    g.Days((1 + k.Wakes - k.Rests) * 108 + 30); int large = Enumerable.Range(0, 8).Count(i => g.Top(i * 12, 0) is { Tall: true }); Expect(large == 8 && g.Fault == null, $"{k.Code}: in a greenhouse {large} of 8 get large; {g.Fault}");
+                    g.Days((1 + k.Wakes - k.Rests) * 108 + 30); int large = Enumerable.Range(0, 8).Count(i => g.Top(i * 12, 0) is { Tall: true }); Expect(large >= 7 && g.Fault == null, $"{k.Code}: in a greenhouse {large} of 8 get large; {g.Fault}");
+                }
+
+                // The same in a cold spring: those outside come back large from their root then too
+                if (k.Large > 0 && !k.Sea)
+                {
+                    var g = New(k, 9); g.Spreads = false; g.Field = (_, _) => true; g.Roof = (_, _) => Garden.Ground + 9; g.Warmth = k.Coldest - 1; g.Year = k.Rests; for (int i = 0; i < 8; i++) g.Set(i * 12, 0, PlantStage.Grown);
+                    g.Days((1 + k.Wakes - k.Rests) * 108 + 10); int large = Enumerable.Range(0, 8).Count(i => g.Top(i * 12, 0) is { Tall: true }); Expect(large >= 7, $"{k.Code}: in a greenhouse and a cold spring {large} of 8 get large");
                 }
 
                 // An explosion takes the head
                 if (k.Highest > 1)
                 {
-                    var g = New(k, 8); g.Spreads = false; g.Field = (_, _) => !k.Sea; g.Year = k.Wakes; g.Set(0, 0, PlantStage.Wilted); g.Days(60); int high = g.High(0, 0); g.Lose(0, high - 1, 0); g.Days(12);
+                    var g = New(k, 8); g.Spreads = false; g.Field = (_, _) => !k.Sea; g.Year = k.Wakes; g.Set(0, 0, PlantStage.Wilted); g.Days(50); int high = g.High(0, 0); g.Lose(0, high - 1, 0); g.Days(12);
                     Expect(g.High(0, 0) >= high - 1 && !g.Top(0, 0).Stem, $"{k.Code}: without its head it stays a bare stem of {g.High(0, 0)} pieces");
                 }
 

@@ -112,10 +112,11 @@ namespace Aetherkin
                 Set(world, crown, Kind.BlockCode(Kind.InBloom(year) ? PlantStage.Seeds : PlantStage.Grown, Tall)); return;
             }
 
+            var above = crown.UpCopy();
+            // Like those that come back from their root, it asks for nothing now. Its time is short, and a cold week would cost it the year
+            if (Rises(blocks, pos, seed, year) && HasRoom(blocks, above, pos)) { Set(world, pos, Kind.BlockCode(PlantStage.Grown, true)); return; }
             if (Lacks(blocks, pos, tended) != null) return;
             if (top.Stage is PlantStage.Sprout or PlantStage.Young) { Set(world, pos, Kind.BlockCode(top.Stage == PlantStage.Sprout ? PlantStage.Young : PlantStage.Grown)); return; }
-            var above = crown.UpCopy();
-            if (Rises(blocks, pos, seed, year) && HasRoom(blocks, above, pos)) { Set(world, pos, Kind.BlockCode(PlantStage.Grown, true)); return; }
             // Its head is gone without a cut, after an explosion for example
             if (top.Stem) { Set(world, crown, Kind.BlockCode(PlantStage.Grown, true)); return; }
             if (Tall && high < Kind.FullSize(seed, pos.X, pos.Z) && HasRoom(blocks, above, above))

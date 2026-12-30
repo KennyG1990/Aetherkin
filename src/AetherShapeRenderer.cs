@@ -46,6 +46,26 @@ namespace Aetherkin
             Shift(ModelMat);
         }
 
+        /// <summary>
+        /// A rare variant is drawn in its own colours. The game sets everything up for the body and draws an empty one,
+        /// then the body is drawn with the colour changed. All others go the way of the game.
+        /// </summary>
+        public override void DoRender3DOpaqueBatched(float dt, bool isShadowPass)
+        {
+            if (--looks < 0) { looks = 60; coat = AetherCoat.Of(capi, entity); }
+            var body = meshRefOpaque;
+            if (isShadowPass || coat == null || body == null || isSpectator || entity.AnimManager?.Animator == null) { base.DoRender3DOpaqueBatched(dt, isShadowPass); return; }
+            meshRefOpaque = nothing;
+            try { base.DoRender3DOpaqueBatched(dt, false); }
+            finally { meshRefOpaque = body; }
+            painted.Set(color.R * coat.X, color.G * coat.Y, color.B * coat.Z, color.A); // red while it is hurt, as before
+            capi.Render.CurrentActiveShader.Uniform("renderColor", painted);
+            capi.Render.RenderMultiTextureMesh(body, "entityTex", 0);
+        }
+        static readonly MultiTextureMeshRef nothing = new(System.Array.Empty<MeshRef>(), System.Array.Empty<int>());
+        readonly Vec4f painted = new();
+        Vec3f coat; int looks;
+
         /// <summary>Moves the matrix the creature is drawn with.</summary>
         public void Shift(float[] ModelMat)
         {

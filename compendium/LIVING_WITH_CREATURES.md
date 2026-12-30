@@ -74,7 +74,7 @@ About once a day a creature that is yours has something for you: a scale, a tuft
 
 ## Rare ones
 
-About one in seventeen wild creatures is a rare variant: Melanistic Obsidian, Gilded Sovereign, Frostfire Iridescent, Verdant Canopy or Celestial Quartz. Look at a creature, and the text beside it says which one it is. Its body has the same colours as the others. Rare parents often pass it on.
+About one in seventeen wild creatures is a rare variant: Melanistic Obsidian, Gilded Sovereign, Frostfire Iridescent, Verdant Canopy or Celestial Quartz. Look at a creature, and the text beside it says which one it is. You can tell it by its colours, also from a distance: nearly black, golden, ice blue, green or pale. Its pattern stays that of its kind. Rare parents often pass it on.
 
 ## When it goes wrong
 

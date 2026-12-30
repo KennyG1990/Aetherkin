@@ -46,6 +46,27 @@ namespace Aetherkin.Motion
             ways.Clear(); seen.Clear(); Each(species, s => Gales(root, s));
             Console.WriteLine($"Known and no failure, {seen.Count} of {known.Length} (AK-BUG-48): {string.Join("; ", seen.Order())}");
             foreach (var way in ways.Take(4)) Console.WriteLine(way);
+            Each(species, s => Loaded(root, s));
+        }
+
+        /// <summary>
+        /// The world is loaded while it lies on the ground. In a storm it stays there, although the game says for a moment that there is
+        /// no wind, and also when a player comes near only later. In calm air it gets up.
+        /// </summary>
+        static void Loaded(string root, string s)
+        {
+            if (!new Stage(root, s, false).Profile.IsFlyer) return;
+            foreach (var (how, wind, late, sleeps) in new[] { ("the wind comes a moment later", 20.0, 0.2, 0.0), ("a player comes after 8 seconds", 20.0, 0.0, 8.0), ("both", 20.0, 0.2, 8.0), ("in calm air", 0.0, 0.0, 0.0) })
+            {
+                var f = new Flights(root, s, (_, _) => 80, new Vec3d(), s.Length, null, null, null, Flights.Sizes(root, s).Usual); var p = f.Creature.Pos; p.SetPos(0.5, 80, 0.5); double far = 0; int up = 0;
+                for (int i = 0; i < 20 * 30; i++)
+                {
+                    double t = i / 30.0, blows = t < late ? 0 : wind; f.Sleeps = t < sleeps; f.Blows(blows * 0.8, blows * 0.6); f.Step();
+                    far = Math.Max(far, Math.Sqrt(Math.Pow(p.X - 0.5, 2) + Math.Pow(p.Z - 0.5, 2))); if (f.Clip != "perch") up++;
+                }
+                if (wind == 0) { if (f.Clip == "perch" || f.Above < 1) Fail($"{s}: stays on the ground after loading, {how}"); }
+                else if (up > 1 || far > 1) Fail($"{s}: after loading in a storm it gets up for {up / 30.0:0.0} seconds and is carried {far:0} blocks, {how}");
+            }
         }
 
         static void Gales(string root, string s)

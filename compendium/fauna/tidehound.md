@@ -33,7 +33,7 @@ Most animals get out of the water as fast as they can. A Tidehound looks for mor
 
 ## How it lives
 
-It runs along shores by day, often in pairs and with a pup, straight through streams and rain. It turns sharply and steers with its tail. Its ear frills flick one at a time while it listens, and lie flat when it runs.
+It runs along shores by day, in pairs and with a pup, straight through streams and rain. When one of them has strayed, it goes back to the others. Fed and rested they play, the grown ones too: they creep up on each other, pounce and dart off. It turns sharply and steers with its tail. Its ear frills flick one at a time while it listens, and lie flat when it runs.
 
 ## Living with it
 

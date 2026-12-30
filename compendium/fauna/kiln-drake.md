@@ -34,7 +34,7 @@ Blacksmiths think more of a Kiln Drake than of most people.
 
 ## How it lives
 
-It walks over dry hills with heavy, even steps, lies down often, and turns its horned head after everything that moves nearby. Its wings rise and fall as it breathes. It hates water and climbs out of it at once. A [Cinder Newt](cinder-newt.md) is often close behind.
+It walks over dry hills with heavy, even steps, lies down often, and turns its horned head after everything that moves nearby. Its wings rise and fall as it breathes. It hates water and climbs out of it at once. Two of them keep together, and [Cinder Newts](cinder-newt.md) are never far.
 
 ## Living with it
 

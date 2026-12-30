@@ -45,6 +45,7 @@ namespace Aetherkin.Motion
                 "SetBlock" or "ExchangeBlock" => Put((int)a[0], (BlockPos)a[1]),
                 "GetRainMapHeightAt" => Highest((BlockPos)a[0]),
                 "GetLightLevel" => Sun, "GetWindSpeedAt" => Wind,
+                "IsValidPos" => true,
                 "GetClimateAt" => new ClimateCondition { Temperature = (float)Warmth, WorldgenRainfall = (float)Rain, Rainfall = (float)Falls },
                 "WalkBlocks" => Walk((BlockPos)a[0], (BlockPos)a[1], (Action<Block, int, int, int>)a[2]),
                 _ => null
@@ -52,11 +53,14 @@ namespace Aetherkin.Motion
             var calendar = Flights.Answers.To<IGameCalendar>((m, a) => m switch { "GetSeasonRel" => (float)Year, "get_DaysPerMonth" => 9, "get_CalendarSpeedMul" => 0.5f, "get_HoursPerDay" => 24f, _ => null });
             World = Flights.Answers.To<IWorldAccessor>((m, a) => m switch
             {
-                "get_BlockAccessor" => blocks, "get_Calendar" => calendar, "get_Rand" => rand, "get_Seed" => Seed, "get_SeaLevel" => 40 /* the reed only comes up by itself 40 blocks over the sea */, "get_Side" => EnumAppSide.Server, "get_Config" => Config(),
+                "get_BlockAccessor" => blocks, "get_Calendar" => calendar, "get_Rand" => rand, "get_Api" => null, "get_Seed" => Seed, "get_SeaLevel" => 40 /* the reed only comes up by itself 40 blocks over the sea */, "get_Side" => EnumAppSide.Server, "get_Config" => Config(),
                 "GetBlock" when a[0] is AssetLocation at => named.GetValueOrDefault(at.ToString()), "GetBlock" when a[0] is int id => byId[id],
                 _ => null
             });
         }
+
+        /// <summary>A block asks the game for its dust when it breaks.</summary>
+        void Hand(Block b) => typeof(CollectibleObject).GetField("api", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).SetValue(b, Flights.Answers.To<ICoreAPI>((m, _) => m switch { "get_World" => World, "get_Side" => EnumAppSide.Server, _ => null }));
 
         ITreeAttribute Config() { var c = new TreeAttribute(); c.SetBool("aetherkinPlantsSpread", Spreads); return c; }
         Block Solid(int x, int y, int z) => y < Ground ? Field?.Invoke(x, z) == true ? field : soil : Roof?.Invoke(x, z) == y ? stone : stands.GetValueOrDefault((x, y, z), air);
@@ -85,7 +89,10 @@ namespace Aetherkin.Motion
                 foreach (var (at, block) in stands.ToArray())
                 {
                     if (block is not IAetherPlant || !ReferenceEquals(stands.GetValueOrDefault(at), block)) continue;
-                    var pos = new BlockPos(at.Item1, at.Item2, at.Item3, 0); if (block.ShouldReceiveServerGameTicks(World, pos, rand, out object extra)) block.OnServerGameTick(World, pos, extra);
+                    var pos = new BlockPos(at.Item1, at.Item2, at.Item3, 0);
+                    // Where water is in a block, the game looks at the water only. The kelp has its looks from the mod
+                    if (Fluid(pos).Id != 0) AetherTide.Look(World, pos, rand);
+                    else if (block.ShouldReceiveServerGameTicks(World, pos, rand, out object extra)) block.OnServerGameTick(World, pos, extra);
                 }
                 foreach (var ((x, y, z), block) in stands)
                     if (y > Ground && (stands.GetValueOrDefault((x, y - 1, z)) as IAetherPlant)?.Life.Stem != true) Fault ??= $"a piece at height {y - Ground} stands on nothing";
@@ -94,11 +101,14 @@ namespace Aetherkin.Motion
             }
         }
 
-        /// <summary>Somebody cuts a piece, as the block does it when it is broken.</summary>
+        /// <summary>Somebody cuts a piece, by hand or with a knife.</summary>
         public void Cut(int x, int y, int z, IPlayer player)
         {
-            var pos = new BlockPos(x, Ground + y, z, 0); var life = At(x, y, z); life.Fell(World, pos, player); Put(0, pos); life.Leaves(World, pos, player);
+            var pos = new BlockPos(x, Ground + y, z, 0); var block = stands[(x, Ground + y, z)]; Hand(block); block.OnBlockBroken(World, pos, player);
         }
+
+        /// <summary>A piece goes without anybody who cut it, as in an explosion.</summary>
+        public void Lose(int x, int y, int z) => stands.Remove((x, Ground + y, z));
 
         /// <summary>The nearest place to the middle whose plant is male or female.</summary>
         public (int X, int Z) Spot(bool male, int from = 0)
@@ -138,9 +148,10 @@ namespace Aetherkin.Motion
 
                 // Male and female
                 int Of(int far, double wind = 0) => Enumerable.Range(0, 6).Count(i => SetsSeed(k, i, far, wind));
-                int alone = Of(0), close = Of(3), with = k.Blown == 0 ? 0 : Of(k.Pollen + 3, 1), against = k.Blown == 0 ? 0 : Of(k.Pollen + 3, -1);
+                int alone = Of(0), close = Of(3), with = k.Blown == 0 ? 0 : Of(k.Pollen + 3, 1), against = k.Blown == 0 ? 0 : Of(k.Pollen + 3, -1), beyond = Of(k.Pollen + k.Blown + 3, k.Blown > 0 ? 1 : 0);
                 Console.WriteLine($"  {"",-16} with seeds, of 6 female ones: alone {alone}, a male one 3 blocks away {close}" + (k.Blown > 0 ? $", {k.Pollen + 3} blocks away with the wind {with} and against it {against}" : ""));
                 Expect(alone == 0, $"{k.Code}: {alone} of 6 female plants set seed alone"); Expect(close >= 5, $"{k.Code}: only {close} of 6 female plants beside a male one set seed");
+                Expect(beyond == 0, $"{k.Code}: {beyond} of 6 female plants set seed {k.Pollen + k.Blown + 3} blocks from a male one");
                 if (k.Blown > 0) Expect(with >= 5 && against == 0, $"{k.Code}: with the wind {with} of 6 set seed, against it {against}");
                 if (k.NeedsRain) { var g = New(k, 2); g.Falls = 0; g.Year = k.BloomsFrom; var she = g.Spot(false); var he = g.Spot(true, she.X + 1); g.Set(she.X, she.Z, PlantStage.Female); g.Set(he.X, he.Z, PlantStage.Male); bool seeds = false; g.Days(20, () => seeds |= g.Top(she.X, she.Z)?.Stage == PlantStage.Seeds); Expect(!seeds, $"{k.Code}: sets seed without rain"); }
 
@@ -160,15 +171,45 @@ namespace Aetherkin.Motion
                     string sizes = "";
                     foreach (var (what, set) in new (string, Action<Garden>)[] { ("in the open", _ => { }), ("under a roof 3 blocks up", g => g.Roof = (_, _) => Garden.Ground + 3), ("beside a wall", g => g.Roof = (x, _) => x % 12 == 1 ? Garden.Ground : -1), ("in water 4 blocks deep", g => g.Deep = 4) })
                     {
-                        if (what.Contains("water") != k.Sea && what != "in the open") continue;
+                        if (what.Contains("water") != k.Sea && what != "in the open" || what.StartsWith("beside") && !k.Wide || what.StartsWith("under") && k.Highest < 3) continue; // where it says nothing
                         var g = New(k, 8); g.Spreads = false; g.Field = (_, _) => !k.Sea; set(g); g.Year = k.Wakes; for (int i = 0; i < 8; i++) g.Set(i * 12, 0, PlantStage.Wilted);
                         g.Days(70); var high = Enumerable.Range(0, 8).Select(i => g.High(i * 12, 0)).ToArray(); sizes += $"; {what} {high.Min()} to {high.Max()}"; Expect(g.Fault == null, $"{k.Code}, {what}: {g.Fault}");
                         if (what == "in the open") Expect(high.Min() >= k.Lowest && high.Max() <= k.Highest && Enumerable.Range(0, 8).All(i => g.Top(i * 12, 0).Tall), $"{k.Code}: large ones are {high.Min()} to {high.Max()} blocks high");
                         else if (what.StartsWith("under")) Expect(high.Max() <= 3, $"{k.Code}: grows through a roof");
-                        else if (what.StartsWith("beside")) Expect(!k.Wide || Enumerable.Range(0, 8).All(i => !g.Top(i * 12, 0).Tall), $"{k.Code}: a wide blossom grows into the wall");
+                        else if (what.StartsWith("beside")) Expect(Enumerable.Range(0, 8).All(i => !g.Top(i * 12, 0).Tall), $"{k.Code}: a wide blossom grows into the wall");
                         else Expect(high.Max() <= 3, $"{k.Code}: reaches the surface");
                     }
                     Console.WriteLine($"  {"",-16} blocks high from the second year{sizes}");
+                }
+
+                // In a greenhouse on farmland they keep their leaves, so they have no root to come back from. They get large in spring all the same
+                if (k.Large > 0 && !k.Sea)
+                {
+                    var g = New(k, 8); g.Spreads = false; g.Field = (_, _) => true; g.Roof = (_, _) => Garden.Ground + 9; g.Year = k.Rests; for (int i = 0; i < 8; i++) g.Set(i * 12, 0, PlantStage.Grown);
+                    g.Days((1 + k.Wakes - k.Rests) * 108 + 30); int large = Enumerable.Range(0, 8).Count(i => g.Top(i * 12, 0) is { Tall: true }); Expect(large == 8 && g.Fault == null, $"{k.Code}: in a greenhouse {large} of 8 get large; {g.Fault}");
+                }
+
+                // An explosion takes the head
+                if (k.Highest > 1)
+                {
+                    var g = New(k, 8); g.Spreads = false; g.Field = (_, _) => !k.Sea; g.Year = k.Wakes; g.Set(0, 0, PlantStage.Wilted); g.Days(60); int high = g.High(0, 0); g.Lose(0, high - 1, 0); g.Days(12);
+                    Expect(g.High(0, 0) >= high - 1 && !g.Top(0, 0).Stem, $"{k.Code}: without its head it stays a bare stem of {g.High(0, 0)} pieces");
+                }
+
+                // Every corner of a large one on farmland moves like the height it has, and the lowest ones stand still
+                if (k.Large > 0 && !k.Sea)
+                {
+                    var g = New(k, 8); g.Spreads = false; g.Field = (_, _) => true; g.Year = k.Wakes; g.Set(0, 0, PlantStage.Wilted); g.Days(40); var ys = new[] { 0f, 0.3f, 0.75f, 1f }; int high = g.High(0, 0);
+                    for (int y = 0; y < high; y++)
+                    {
+                        var pos = new BlockPos(0, Garden.Ground + y, 0, 0); var mesh = new MeshData(4, 6) { Flags = new[] { 5 << 25, 5 << 25, 5 << 25, 5 << 25 }, VerticesCount = 4, xyz = ys.SelectMany(v => new[] { 0.1f, v, 0.9f }).ToArray() };
+                        g.At(0, y, 0).Bends(g.World.BlockAccessor, pos, mesh); double deep = g.At(0, y, 0).Sinks(g.World.BlockAccessor, pos); Expect(Math.Abs(deep + 0.0625) < 1e-6, $"{k.Code}: piece {y} stands {deep:0.000} lower on farmland");
+                        for (int c = 0; c < 4; c++)
+                        {
+                            int mode = mesh.Flags[c] >> 25 & 15, data = mesh.Flags[c] >> 29 & 7; double real = y + ys[c] + deep, moves = data + (real + 1) % 1;
+                            Expect(y + ys[c] == 0 ? mode == 0 && data == 0 : mode == (int)EnumWindBitMode.TallBend && Math.Abs(moves - real) < 1e-5, $"{k.Code}: a corner {real:0.00} blocks high moves like one at {moves:0.00} (number {mode})");
+                        }
+                    }
                 }
 
                 // Cut at the bottom, cut in the middle, and the ground taken away
@@ -177,7 +218,7 @@ namespace Aetherkin.Motion
                     g.Cut(0, 0, 0, me); Expect(g.High(0, 0) == 0, $"{k.Code}: the root cannot be pulled out");
                     if (k.Highest > 1)
                     {
-                        g.Field = (_, _) => !k.Sea; g.Year = k.Wakes; g.Set(0, 0, PlantStage.Wilted); g.Days(60); int high = g.High(0, 0); g.Cut(0, 2, 0, me); Expect(g.High(0, 0) == 2 && !g.Top(0, 0).Stem, $"{k.Code}: cut at the third block, {g.High(0, 0)} pieces are left");
+                        g.Field = (_, _) => !k.Sea; g.Year = k.Wakes; g.Set(0, 0, PlantStage.Wilted); g.Days(50); int high = g.High(0, 0); g.Cut(0, 2, 0, me); Expect(g.High(0, 0) == 2 && !g.Top(0, 0).Stem, $"{k.Code}: cut at the third block, {g.High(0, 0)} pieces are left");
                         g.Days(12); Expect(g.High(0, 0) > 2, $"{k.Code}: does not grow again after it was cut higher up"); g.Cut(0, 0, 0, me); Expect(g.High(0, 0) == 1, $"{k.Code}: cut at the bottom, {g.High(0, 0)} pieces are left");
                         g.Set(0, 0, PlantStage.Wilted); g.Year = k.Wakes; g.Days(60); g.Cut(0, 0, 0, null); Expect(g.High(0, 0) == 0, $"{k.Code}: without ground {g.High(0, 0)} pieces are left hanging");
                     }

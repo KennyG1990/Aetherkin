@@ -188,6 +188,7 @@ namespace Aetherkin.Motion
             Each(species, s => Wakes(root, s));
             Console.WriteLine("\n    A companion that was told to stay, alone in its hours of rest, three starts: seconds until it lies, how often it broke off on the way down, and the farthest it lies from its place.");
             Each(species, s => RestsAtHome(root, s));
+            Each(species, s => BesideFires(root, s));
         }
 
         /// <summary>A flyer that lies on the ground gets up when something hurts it, also when nobody is there who did it, and when it cannot lie there any more.</summary>
@@ -244,6 +245,32 @@ namespace Aetherkin.Motion
                 else if (far > 24) Fail($"{s}: told to stay, it rests {far:0} blocks from its place, start {from}");
             }
             Out.WriteLine(line);
+        }
+
+        /// <summary>
+        /// Campfires all over the land, eight blocks apart. The game burns whatever touches one, so a wide flyer may not lie down with a wing in it.
+        /// And one that turned its back on its place, a little farther off than it may rest, goes down soon all the same.
+        /// </summary>
+        static void BesideFires(string root, string s)
+        {
+            if (!new Stage(root, s, false).Profile.IsFlyer) return; int burns = 0, lies = 0;
+            for (int from = 0; from < 6; from++)
+            {
+                bool Fire(double x, double z) => ((int)Math.Floor(x) % 8 + 8) % 8 == 3 && ((int)Math.Floor(z) % 8 + 8) % 8 == 3;
+                var f = new Flights(root, s, (x, z) => Fire(x, z) ? 81 : 80, new Vec3d(2, 0, 1), s.Length + from) { Hearth = (x, z) => Fire(x, z) }; var p = f.Creature.Pos; p.SetPos(0.5 + from, 88, 0.5 + from * 2);
+                f.Creature.GetBehavior<EntityBehaviorAetherEcology>().ApplySocietyDirective("roost", 0.5, 80, 0.5, 500);
+                for (int i = 0; i < 90 * 30 && f.Clip != "perch"; i++) f.Step();
+                if (f.Clip != "perch") continue; lies++; double wide = f.Creature.SelectionBox.XSize / 2; bool on = false;
+                for (double x = p.X - wide; x <= p.X + wide + 0.01; x += wide / 8) for (double z = p.Z - wide; z <= p.Z + wide + 0.01; z += wide / 8) on |= Fire(x, z);
+                if (on) burns++;
+            }
+            if (burns > 0) Fail($"{s}: lies down in a campfire, {burns} of {lies} times");
+            if (Flights.Awake(root, s) is not { } awake || awake == "all") return;
+            var far = new Flights(root, s, (_, _) => 80, new Vec3d(2, 0, 1), s.Length + 3); var at = far.Creature.Pos; far.Creature.WatchedAttributes.SetString("aetherOwnerUid", "another"); far.Creature.WatchedAttributes.SetBool("aetherFollow", false);
+            far.Lives(awake == "nocturnal" ? 2.0 : awake == "crepuscular" ? 8.0 : 12.0); far.Step(); double hx = at.X, hy = at.Y, hz = at.Z; for (int i = 0; i < 30 * 10; i++) far.Step();
+            far.Lives(awake == "nocturnal" ? 9.0 : awake == "crepuscular" ? 11.3 : 23.0); at.SetPos(hx + 19, 88, hz); at.Yaw = (float)Math.PI / 2; at.Motion.Set(0, 0, 0);
+            far.Creature.GetBehavior<EntityBehaviorAetherEcology>().ApplySocietyDirective("roost", hx, hy, hz, 500); double down = -1; for (int i = 0; i < 90 * 30 && down < 0; i++) { far.Step(); if (far.Clip == "perch") down = i / 30.0; }
+            Out.WriteLine($"{s,-18}{burns,4} of {lies} in a fire, {down,6:0.0} s until it lies down 19 blocks off"); if (down < 0) Fail($"{s}: with its back to its place it does not lie down");
         }
 
         /// <summary>It starts right above the player with its food. It may not come down on their head. A bonded one does not come to strangers.</summary>

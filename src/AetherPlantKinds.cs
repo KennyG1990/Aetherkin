@@ -71,6 +71,8 @@ namespace Aetherkin
             : $"{(Sea ? "aetherseaplant" : "aetherplant")}-{Code}-{stage.ToString().ToLowerInvariant()}";
 
         public bool Sleeps(double year) => year >= Rests || year < Wakes;
+        /// <summary>The first week of its spring.</summary>
+        public bool Awakens(double year) => year >= Wakes && year < Wakes + 0.07;
         public bool InBloom(double year) => year >= BloomsFrom && year < BloomsTo;
 
         /// <summary>How many months the next step takes on average from here, or infinity when there is none now.</summary>

@@ -16,12 +16,12 @@ affinity: Temporal / Quartz
 | **Climate** | 4 to 24 °C, rainfall 32 to 88 % |
 | **Grows on** | soil, farmland, gravel and sand |
 | **Needs** | 5 to 30 °C while it grows, rainfall over 28 %, or wet farmland, daylight |
-| **Its year** | grows from early spring, blooms from late spring to late summer, and has seeds until late autumn. Then it wilts, and comes back from its root. Under a roof it keeps its leaves |
+| **Its year** | grows from early spring, blooms from late spring to late summer, and has seeds until late autumn. Then it wilts, and comes back from its root. Under a roof or a tree it keeps its leaves |
 | **Size** | 3 to 4 blocks from its second year on: every one on farmland, and about one in 8 in the wild |
 | **Male and female** | about half and half. You see which it is when it blooms. A female one has seeds once pollen gets to it, from up to 6 blocks |
-| **Spreads** | up to 6 blocks far, farther with the wind, in patches of land that suit it. Farmland, paths and floors stay free |
-| **When you cut it** | Aetherbloom Petal, most of it in bloom, and seeds when it is ripe. The root stays and grows again |
-| **When you dig it out** | with a shovel you get the whole plant, to set it elsewhere |
+| **Spreads** | up to 6 blocks far, farther with the wind, in patches of land that suit it. Farmland, paths and floors stay free. The world setting "Aetherkin plants spread" turns it off |
+| **When you cut it** | Aetherbloom Petal, most of it in bloom, and seeds when it is ripe. The root stays and grows again. Cut that away too, and the plant is gone |
+| **When you dig it out** | with a shovel at the ground you get the whole plant, to set it elsewhere |
 | **When you sow it** | seeds need no farmland. Where many stand, one in three does not come back after winter. On farmland every one does |
 <!-- /facts -->
 

@@ -9,6 +9,7 @@ namespace Aetherkin
     {
         ICoreServerAPI serverApi;
         ICoreClientAPI clientApi;
+        AetherTide tide;
         AetherSocietyBridge societyBridge;
         AetherWeatherSources sources; // one on each side
         AetherFangForgeBridge fangForgeBridge;
@@ -125,6 +126,7 @@ namespace Aetherkin
             sources = new AetherWeatherSources(api);
             societyBridge = new AetherSocietyBridge(api);
             societyBridge.Start();
+            tide = new AetherTide(api);
         }
 
         public override void StartClientSide(ICoreClientAPI api)
@@ -148,6 +150,8 @@ namespace Aetherkin
             }
             if (clientApi != null) AetherFlow.Stop(clientApi);
             clientApi = null;
+            tide?.Dispose();
+            tide = null;
             societyBridge?.Dispose();
             societyBridge = null;
             base.Dispose();

@@ -63,9 +63,14 @@ namespace Aetherkin
             var blocks = world.BlockAccessor;
             if (Tall && Same(At(blocks, pos.DownCopy()))) return false;
             var (high, top, _) = Crown(blocks, pos);
-            double months = Kind.Months(top.Stage, world.Calendar.GetSeasonRel(pos), Tall && high < Kind.FullSize(world.Seed, pos.X, pos.Z));
+            double year = world.Calendar.GetSeasonRel(pos);
+            double months = Kind.Months(top.Stage, year, Tall && (top.Stem || high < Kind.FullSize(world.Seed, pos.X, pos.Z)) || Rises(blocks, pos, world.Seed, year));
             return rand.NextDouble() < PlantKind.Chance(months, DaysPerLook(world), world.Calendar.DaysPerMonth);
         }
+
+        /// <summary>A small one that kept its leaves in winter, under a roof or a tree, becomes a large one when spring begins. The others do it when they come back from their root.</summary>
+        bool Rises(IBlockAccessor blocks, BlockPos pos, int seed, double year) =>
+            !Tall && Stage == PlantStage.Grown && Kind.Awakens(year) && Kind.GrowsLarge(seed, pos.X, pos.Z, blocks.GetBlock(pos.DownCopy()) is BlockFarmland);
 
         /// <summary>The days between two looks at the same block. It follows from the settings of the server.</summary>
         static double DaysPerLook(IWorldAccessor world)
@@ -110,6 +115,9 @@ namespace Aetherkin
             if (Lacks(blocks, pos, tended) != null) return;
             if (top.Stage is PlantStage.Sprout or PlantStage.Young) { Set(world, pos, Kind.BlockCode(top.Stage == PlantStage.Sprout ? PlantStage.Young : PlantStage.Grown)); return; }
             var above = crown.UpCopy();
+            if (Rises(blocks, pos, seed, year) && HasRoom(blocks, above, pos)) { Set(world, pos, Kind.BlockCode(PlantStage.Grown, true)); return; }
+            // Its head is gone without a cut, after an explosion for example
+            if (top.Stem) { Set(world, crown, Kind.BlockCode(PlantStage.Grown, true)); return; }
             if (Tall && high < Kind.FullSize(seed, pos.X, pos.Z) && HasRoom(blocks, above, above))
             {
                 // First the piece below, so that the new crown stands on something from the beginning
@@ -141,11 +149,11 @@ namespace Aetherkin
 
         static bool Water(IBlockAccessor blocks, BlockPos pos) => blocks.GetBlock(pos, BlockLayersAccess.Fluid) is { LiquidCode: "saltwater" or "water" };
 
-        /// <summary>Air or water, or something like grass that a plant may take the place of, as when the world is made.</summary>
+        /// <summary>Air or water, or grass and snow, which a plant may take the place of. Loose stones, a fire and what somebody laid down stay.</summary>
         public bool IsFree(IBlockAccessor blocks, BlockPos pos)
         {
             var there = blocks.GetBlock(pos, BlockLayersAccess.Solid);
-            return (there.Id == 0 || there.Replaceable >= 6000 && there is not IAetherPlant) && (Kind.Sea ? Water(blocks, pos) : blocks.GetBlock(pos, BlockLayersAccess.Fluid).Id == 0);
+            return (there.Id == 0 || there.Replaceable >= 6000 && there.BlockMaterial is EnumBlockMaterial.Plant or EnumBlockMaterial.Snow && there is not IAetherPlant) && (Kind.Sea ? Water(blocks, pos) : blocks.GetBlock(pos, BlockLayersAccess.Fluid).Id == 0);
         }
 
         /// <summary>What it lacks at this place now, as the end of a key for the texts, or nothing.</summary>
@@ -153,7 +161,8 @@ namespace Aetherkin
         {
             if (Kind.Sea && blocks.GetBlock(pos, BlockLayersAccess.Fluid).LiquidCode != "saltwater") return "salt";
             var climate = blocks.GetClimateAt(pos, EnumGetClimateMode.NowValues); if (climate == null) return null;
-            double wet = climate.WorldgenRainfall; if (tended && blocks.GetBlockEntity(pos.DownCopy()) is BlockEntityFarmland field) wet = Math.Max(wet, field.MoistureLevel);
+            double wet = climate.WorldgenRainfall; // wet farmland makes up for rain that is missing, but it never is too much
+            if (wet < Kind.Driest && tended && blocks.GetBlockEntity(pos.DownCopy()) is BlockEntityFarmland field) wet = Math.Clamp(field.MoistureLevel, wet, Kind.Wettest);
             return Kind.Lacks(climate.Temperature, wet, blocks.GetLightLevel(pos, EnumLightLevelType.OnlySunLight));
         }
 
@@ -219,12 +228,12 @@ namespace Aetherkin
 
         static bool Digs(IPlayer player) => player?.InventoryManager?.ActiveTool == EnumTool.Shovel;
 
-        /// <summary>What it gives. With a shovel that is the plant with its root, otherwise what grew on it.</summary>
-        public ItemStack[] Gives(IWorldAccessor world, IPlayer player, ItemStack[] usual)
+        /// <summary>What it gives. With a shovel in the ground that is the plant with its root, otherwise what grew on it.</summary>
+        public ItemStack[] Gives(IWorldAccessor world, BlockPos pos, IPlayer player, ItemStack[] usual)
         {
             if (player == null || usual == null) return usual;
             var rest = usual.Where(s => s.Block is not IAetherPlant);
-            if (!Digs(player) || Stem) return rest.ToArray();
+            if (!Digs(player) || StandsOnItself(world.BlockAccessor, pos)) return rest.ToArray();
             var grown = world.GetBlock(new AssetLocation("aetherkin", Kind.BlockCode(PlantStage.Grown))); var seed = world.GetItem(new AssetLocation("aetherkin", "aetherseed-" + Kind.Code));
             var root = Stage is PlantStage.Sprout or PlantStage.Young ? seed == null ? null : new ItemStack(seed) : grown == null ? null : new ItemStack(grown);
             return root == null ? rest.ToArray() : rest.Append(root).ToArray();
@@ -262,6 +271,7 @@ namespace Aetherkin
         {
             var blocks = world.BlockAccessor; if (blocks.GetBlock(pos.DownCopy()).Fertility <= 0) return "ground";
             var sprout = world.GetBlock(new AssetLocation("aetherkin", kind.BlockCode(PlantStage.Sprout))) as IAetherPlant; if (sprout == null) return "ground";
+            if (!blocks.IsValidPos(pos)) return "room";
             if (!sprout.Life.IsFree(blocks, pos)) return kind.Sea && !Water(blocks, pos) ? "water" : "room";
             blocks.SetBlock(((Block)sprout).Id, pos); return null;
         }
@@ -282,29 +292,41 @@ namespace Aetherkin
             else if (Lacks(blocks, root, tended) is { } lack) key = "lacks-" + lack;
             else if (top.Stage == PlantStage.Female && Kind.InBloom(year)) key = GetsPollen(world, crown, tended) ? "pollen" : Kind.NeedsRain ? "rain" : "alone";
             else if (top.Stage is PlantStage.Sprout or PlantStage.Young || Tall && crown.Y - root.Y + 1 < Kind.FullSize(world.Seed, root.X, root.Z) && HasRoom(blocks, crown.UpCopy(), crown.UpCopy())) key = "grows";
-            else key = top.Stage == PlantStage.Male ? "male" : year < Kind.BloomsFrom ? "blooms" : "done";
+            else key = top.Stage == PlantStage.Male ? "male" : year < Kind.BloomsTo ? "blooms" : "done";
             seen = pos.Copy(); until = world.ElapsedMilliseconds + 1000; return said = Lang.Get("aetherkin:plant-" + key);
         }
 
         /// <summary>
         /// The pieces of one stem bend as one: every corner bends as far as its height over the ground says, whichever piece it belongs to.
+        /// The graphics card takes the part below a whole block from the place itself, so it counts here how deep the plant stands.
         /// </summary>
         public void Bends(IBlockAccessor blocks, BlockPos pos, MeshData mesh)
         {
-            int below = 0; for (var at = pos.DownCopy(); below < Most && Same(At(blocks, at)); at.Down()) below++;
+            int below = Below(blocks, pos); double deep = Tall && !Kind.Sea ? Sinks(blocks, pos) : 0;
             for (int i = 0; i < mesh.FlagsCount; i++)
             {
-                double y = mesh.xyz[i * 3 + 1]; int up = below + (int)Math.Floor(y + 0.001);
+                double y = mesh.xyz[i * 3 + 1]; int up = below + (int)Math.Floor(y + deep + 0.001);
                 if (Kind.Sea && AetherFlow.Ready) { AetherFlow.Corner(ref mesh.Flags[i], up); continue; }
                 // The game's own movement for plants in water goes by whole blocks only
                 if (Kind.Sea) AetherFlow.Corner(ref mesh.Flags[i], (int)EnumWindBitMode.WaterPlant, Math.Clamp(y <= 0.01 ? below : Tall ? below + 1 : 2, 0, 7));
-                else VertexFlags.ReplaceWindData(ref mesh.Flags[i], Math.Clamp(up, 0, 7));
+                else if (below + y < 0.01) AetherFlow.Corner(ref mesh.Flags[i], 0, 0); // it stands in the ground
+                else AetherFlow.Corner(ref mesh.Flags[i], (int)EnumWindBitMode.TallBend, Math.Clamp(up, 0, 7));
             }
         }
+
+        /// <summary>The pieces below this one.</summary>
+        int Below(IBlockAccessor blocks, BlockPos pos)
+        {
+            int below = 0; if (Tall) for (var at = pos.DownCopy(); below < Most && Same(At(blocks, at)); at.Down()) below++;
+            return below;
+        }
+
+        /// <summary>Farmland is lower than a block. All pieces of a large plant stand lower on it, not only the first one as the game would have it.</summary>
+        public float Sinks(IBlockAccessor blocks, BlockPos pos) => blocks.GetBlock(pos.DownCopy(1 + Below(blocks, pos))) is BlockFarmland ? -0.0625f : 0;
     }
 
     /// <summary>One of the four plants on land.</summary>
-    public class BlockAetherPlant : BlockPlant, IAetherPlant
+    public class BlockAetherPlant : BlockPlant, IAetherPlant, IDrawYAdjustable
     {
         public PlantLife Life { get; private set; }
         public override void OnLoaded(ICoreAPI api) { base.OnLoaded(api); Life = PlantLife.Read(this); }
@@ -313,11 +335,13 @@ namespace Aetherkin
         public override bool ShouldReceiveServerGameTicks(IWorldAccessor world, BlockPos pos, Random offThreadRandom, out object extra) { extra = null; return Life.Due(world, pos, offThreadRandom); }
         public override void OnServerGameTick(IWorldAccessor world, BlockPos pos, object extra = null) { if (world.BlockAccessor.GetBlock(pos).Id == Id) Life.Live(world, pos); }
 
+        float IDrawYAdjustable.AdjustYPosition(BlockPos pos, Block[] chunkExtBlocks, int extIndex3d) => Life.Tall ? Life.Sinks(api.World.BlockAccessor, pos) : AdjustYPosition(pos, chunkExtBlocks, extIndex3d);
+
         /// <summary>A new part of the world gets them on their own ground only. There a stand fills up again.</summary>
         public override bool TryPlaceBlockForWorldGen(IBlockAccessor blocks, BlockPos pos, BlockFacing face, IRandom rand, BlockPatchAttributes attributes = null) =>
             Life.Kind.OwnGround(api.World.Seed, pos.X, pos.Z) && base.TryPlaceBlockForWorldGen(blocks, pos, face, rand, attributes);
 
-        public override ItemStack[] GetDrops(IWorldAccessor world, BlockPos pos, IPlayer byPlayer, float dropQuantityMultiplier = 1f) => Life.Gives(world, byPlayer, base.GetDrops(world, pos, byPlayer, dropQuantityMultiplier));
+        public override ItemStack[] GetDrops(IWorldAccessor world, BlockPos pos, IPlayer byPlayer, float dropQuantityMultiplier = 1f) => Life.Gives(world, pos, byPlayer, base.GetDrops(world, pos, byPlayer, dropQuantityMultiplier));
         public override void OnBlockBroken(IWorldAccessor world, BlockPos pos, IPlayer byPlayer, float dropQuantityMultiplier = 1f)
         {
             Life.Fell(world, pos, byPlayer); base.OnBlockBroken(world, pos, byPlayer, dropQuantityMultiplier); Life.Leaves(world, pos, byPlayer);
@@ -330,20 +354,18 @@ namespace Aetherkin
         }
     }
 
-    /// <summary>The kelp. The game treats what stands in water as a kind of its own.</summary>
+    /// <summary>The kelp. The game treats what stands in water as a kind of its own, and does not look at it. AetherTide does that.</summary>
     public class BlockAetherKelp : BlockWaterPlant, IAetherPlant
     {
         public PlantLife Life { get; private set; }
         public override void OnLoaded(ICoreAPI api) { base.OnLoaded(api); Life = PlantLife.Read(this); }
 
         public override bool CanPlantStay(IBlockAccessor blocks, BlockPos pos) => Life.StandsOnItself(blocks, pos) || base.CanPlantStay(blocks, pos);
-        public override bool ShouldReceiveServerGameTicks(IWorldAccessor world, BlockPos pos, Random offThreadRandom, out object extra) { extra = null; return Life.Due(world, pos, offThreadRandom); }
-        public override void OnServerGameTick(IWorldAccessor world, BlockPos pos, object extra = null) { if (world.BlockAccessor.GetBlock(pos).Id == Id) Life.Live(world, pos); }
 
         public override bool TryPlaceBlockForWorldGenUnderwater(IBlockAccessor blocks, BlockPos pos, BlockFacing face, IRandom rand, int minWaterDepth, int maxWaterDepth, BlockPatchAttributes attributes = null) =>
             Life.Kind.OwnGround(api.World.Seed, pos.X, pos.Z) && base.TryPlaceBlockForWorldGenUnderwater(blocks, pos, face, rand, minWaterDepth, maxWaterDepth, attributes);
 
-        public override ItemStack[] GetDrops(IWorldAccessor world, BlockPos pos, IPlayer byPlayer, float dropQuantityMultiplier = 1f) => Life.Gives(world, byPlayer, base.GetDrops(world, pos, byPlayer, dropQuantityMultiplier));
+        public override ItemStack[] GetDrops(IWorldAccessor world, BlockPos pos, IPlayer byPlayer, float dropQuantityMultiplier = 1f) => Life.Gives(world, pos, byPlayer, base.GetDrops(world, pos, byPlayer, dropQuantityMultiplier));
         public override void OnBlockBroken(IWorldAccessor world, BlockPos pos, IPlayer byPlayer, float dropQuantityMultiplier = 1f)
         {
             Life.Fell(world, pos, byPlayer); base.OnBlockBroken(world, pos, byPlayer, dropQuantityMultiplier); Life.Leaves(world, pos, byPlayer);

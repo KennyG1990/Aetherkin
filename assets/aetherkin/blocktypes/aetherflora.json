@@ -1,11 +1,6 @@
 {
   "code": "aetherflora",
-  "class": "BlockPlant",
-  "behaviors": [
-    {
-      "name": "Unstable"
-    }
-  ],
+  "class": "BlockAetherPlant",
   "variantgroups": [
     {
       "code": "species",

@@ -14,7 +14,15 @@ affinity: Zephyr / Tidal
 |---|---|
 | **Grows in** | under sea water, 2 to 12 blocks deep |
 | **Climate** | 0 to 34 °C, rainfall 0 to 100 % |
-| **When you break it** | 1 or 2 × Tideglass Kelp Frond, and often the plant itself. You can plant it elsewhere |
+| **Grows on** | sand, gravel and soil |
+| **Needs** | -2 to 36 °C while it grows, salt water |
+| **Its year** | grows from late winter, blooms from the middle of spring to the middle of summer, and has spores until late autumn. Then it wilts, and comes back from its root |
+| **Size** | 5 to 10 blocks from its second year on, and never higher than a block below the surface |
+| **Male and female** | about half and half. You see which it is when it blooms. A female one has spores once pollen gets to it, from up to 8 blocks |
+| **Spreads** | up to 5 blocks far, in patches of land that suit it. Farmland, paths and floors stay free |
+| **When you cut it** | Tideglass Kelp Frond, most of it in bloom, and spores when it is ripe. The root stays and grows again |
+| **When you dig it out** | with a shovel you get the whole plant, to set it elsewhere |
+| **When you sow it** | spores need no farmland. Where many stand, one in three does not come back after winter |
 <!-- /facts -->
 
 ## What it looks like

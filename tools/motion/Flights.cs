@@ -279,7 +279,7 @@ namespace Aetherkin.Motion
         }
 
         /// <summary>The engine's own player with nothing in it but a body. An interface of the game that cannot be stood in for needs it.</summary>
-        static IPlayer Player(EntityPlayer body)
+        internal static IPlayer Player(EntityPlayer body)
         {
             const BindingFlags Any = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
             static object New(Type t) => System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(t);

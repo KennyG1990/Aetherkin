@@ -41,7 +41,7 @@ GIFT_OF = {"sovereignwyrm": "lung-jadescale", "quartzback": "qback-plate", "geod
 FOE = {"wolf-*": "wolves", "bear-*": "bears", "hyena-*": "hyenas", "fox-*": "foxes", "drifter-*": "drifters", "player": "players"}
 
 # What the hand-written pages and the sentences below rest on. If one of these is gone from the code, the words need another look
-RULES = {"Ecology": ["isSymbioticFlora ? 0.50f : 0.38f", "isSymbioticFlora ? 32f : 22f", "NotifyFed(isSymbioticFlora ? 1.35f : 1.0f)", "nowDay - lastDay < 0.85", "GiftSatiety = 0.40f", "restHours = circadian switch", "restHours ? \"roost\"", "itemCode != ascendCatalyst", "stab + 0.12", '"aetherkin:fox-phasetuft", 1'],
+RULES = {"Ecology": ["isSymbioticFlora ? 0.50f : 0.38f", "isSymbioticFlora ? 32f : 22f", "NotifyFed(isSymbioticFlora ? 1.35f : 1.0f)", "nowDay - lastDay < 0.85", "GiftSatiety = 0.40f", "restHours = InItsRest = circadian switch", "restHours ? \"roost\"", "itemCode != ascendCatalyst", "stab + 0.12", '"aetherkin:fox-phasetuft", 1'],
          "Breeding": ["BreedCooldownDays = 2.0", "BaseIncubationHours = 12.0", "ecoA.Satiety < 0.78f", "within 14 blocks", "NextDouble() < 0.06", "1.04f, 0.90f, 1.35f", "AttrTrust, 65f"],
          "Errand": ["class AiTaskAetherShy", "player.Controls.Sneak"], "Range": ["Sees = 24"], "Weather": ["Math.Pow(scale, 0.52)", "8.0, 76.0"], "Growth": ["0.85f + 0.35f * scale, 0.85f, 3.0f", "ElderTier * 0.12f"]}
 
@@ -153,6 +153,20 @@ def living(d: dict, every: dict) -> str:
     return "\n".join(f"- **{a}:** {b}" for a, b in out)
 
 
+def lives(code: str) -> dict:
+    """The numbers of a plant, as the mod itself uses them."""
+    text = (ROOT / "src/AetherPlantKinds.cs").read_text(encoding="utf-8")
+    entry = re.search(r'new\(\) \{ Code = "' + code + r'",(.*?)\},', text, re.S)[1]
+    return {k: v == "true" if v in ("true", "false") else float(v) for k, v in re.findall(r"(\w+) = ([-\w.]+)", entry)}
+
+
+def season(year: float) -> str:
+    """A part of the year in words. It begins in the middle of winter, and the seasons begin where the game begins them."""
+    names = ("winter", "spring", "summer", "autumn", "winter"); starts = (-0.0274, 0.2164, 0.4685, 0.726, 0.9726, 1.2164)
+    i = max(k for k in range(5) if year >= starts[k]); part = (year - starts[i]) / (starts[i + 1] - starts[i])
+    return ("early " if part < 1 / 3 else "the middle of " if part < 2 / 3 else "late ") + names[i]
+
+
 def plant(code: str) -> str:
     """Where a plant grows and what you get from it."""
     grows = next(p for p in json.loads((ROOT / "assets/aetherkin/worldgen/blockpatches/aetherflora.json").read_text(encoding="utf-8")) if p["blockCodes"][0].split("-")[-1] == code)
@@ -160,7 +174,22 @@ def plant(code: str) -> str:
     where = f"under sea water, {grows['minWaterDepth']} to {grows['maxWaterDepth']} blocks deep" if kelp else "high ground, with little wood" if "minY" in grows else "woods" if grows["minForest"] > .3 else "open country, with little wood" if grows["maxForest"] < .5 else "open country and light woods"
     if drops[0]["quantity"]["avg"] - drops[0]["quantity"]["var"] < .9 or drops[0]["quantity"]["avg"] + drops[0]["quantity"]["var"] > 2.5: raise SystemExit(f"creature_facts: {code} gives something else now")
     rows = [("Grows in", where), ("Climate", f"{grows['minTemp']} to {grows['maxTemp']} °C, rainfall {grows['minRain'] * 100:.0f} to {grows['maxRain'] * 100:.0f} %"),
-            ("When you break it", f"1 or 2 × {item('botanical-' + ('tideglasskelp' if kelp else code))}, and often the plant itself. You can plant it elsewhere{'' if kelp else ', in soil'}")]
+            ]
+    k = lives(code); seed = "spores" if k.get("NeedsRain") or kelp else "seeds"; wilts = k.get("Wilts", True); low, high = int(k.get("Lowest", 1)), int(k.get("Highest", 1))
+    needs = [f"{k['Coldest']:.0f} to {k['Warmest']:.0f} °C while it grows"]
+    if "Driest" in k: needs.append(f"rainfall over {k['Driest'] * 100:.0f} %, or wet farmland")
+    if "Wettest" in k: needs.append(f"rainfall under {k['Wettest'] * 100:.0f} %")
+    needs.append("salt water" if kelp else "shade" if "Brightest" in k else "daylight")
+    size = "never higher than a block" if not k.get("Large") else "a bush of a block and a half" if high == 1 else f"{low} to {high} blocks"
+    if k.get("Large"): size += " from its second year on" + ("" if k["Large"] == 1 else f": every one on farmland, and about one in {round(1 / k['Large'])} in the wild")
+    if kelp: size += ", and never higher than a block below the surface"
+    far = int(k["Pollen"]); blown = int(k.get("Blown", 0)); reach = f"from up to {far} blocks" + (f", and up to {far + blown} with the wind" if blown else "") + (", when it rains" if k.get("NeedsRain") else "")
+    rows += [("Grows on", "sand, gravel and soil" if kelp else "soil, farmland, gravel and sand"), ("Needs", ", ".join(needs)),
+             ("Its year", f"grows from {season(k['Wakes'])}, blooms from {season(k['BloomsFrom'])} to {season(k['BloomsTo'])}, and has {seed} until {season(k['Rests'])}. " + ("Then it wilts, and comes back from its root" if kelp else "Then it wilts, and comes back from its root. Under a roof it keeps its leaves" if wilts else "It stays green in winter")),
+             ("Size", size), ("Male and female", f"about half and half. You see which it is when it blooms. A female one has {seed} once pollen gets to it, {reach}"),
+             ("Spreads", f"up to {int(k['Throws'])} block{'s' if k['Throws'] > 1 else ''} far" + (", farther with the wind" if k.get("Drifts") else "") + ", in patches of land that suit it. Farmland, paths and floors stay free"),
+             ("When you cut it", f"{item('botanical-' + ('tideglasskelp' if kelp else code))}, most of it in bloom, and {seed} when it is ripe. The root stays and grows again"),
+             ("When you dig it out", "with a shovel you get the whole plant, to set it elsewhere"), ("When you sow it", f"{seed} need no farmland. Where many stand, one in three does not come back after winter" + ("" if kelp else ". On farmland every one does"))]
     return "| Field | Value |\n|---|---|\n" + "\n".join(f"| **{a}** | {b} |" for a, b in rows)
 
 

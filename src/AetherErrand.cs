@@ -20,6 +20,7 @@ namespace Aetherkin
         readonly Entity entity;
         string order = "";
         double until, nearest, stuck, ate, stays;
+        BlockPos grazes; // the plant that it eats
         double restsUntil, calmAt;
         Vec3d place;
         double within;
@@ -80,7 +81,7 @@ namespace Aetherkin
                     double dx = place.X - entity.Pos.X, dz = place.Z - entity.Pos.Z, far = Math.Sqrt(dx * dx + dz * dz);
                     if (far < nearest - 0.25) { nearest = far; stuck = 0; } else stuck += seconds;
                     // Something is in its way: it takes what it finds here
-                    if (far <= within + 0.4 || stuck > 8) { step = Step.There; loco?.ClearAutonomousTarget(); }
+                    if (far <= within + 0.4 || stuck > 8) { step = Step.There; if (far > within + 1.5) grazes = null; loco?.ClearAutonomousTarget(); }
                     else loco?.SetAutonomousTarget(place, Walks, 2.6, within);
                     break;
                 case Step.There when what == "forage":
@@ -90,6 +91,7 @@ namespace Aetherkin
                     float before = hungry;
                     hungry = (float)Math.Min(1, hungry + seconds * Gives);
                     if (hungry > before) entity.GetBehavior<EntityBehaviorAetherGrowth>()?.NotifyFed(hungry - before);
+                    if (ate >= Meal && grazes != null) { PlantLife.Graze(entity.World, grazes); grazes = null; }
                     if (ate >= Meal && hungry >= 0.995f) { step = Step.Done; stays = 12 + entity.World.Rand.NextDouble() * 30; }
                     break;
                 case Step.Done:
@@ -104,7 +106,7 @@ namespace Aetherkin
 
         void Begin(string what, Vec3d target, double ends, string[] diet, Vec3d home, double near)
         {
-            order = what; until = ends; step = Step.Walks; stuck = ate = 0; nearest = double.MaxValue; restsUntil = 0;
+            order = what; until = ends; step = Step.Walks; stuck = ate = 0; grazes = null; nearest = double.MaxValue; restsUntil = 0;
             place = target; within = 2;
             double away = Math.Sqrt(Math.Pow(entity.Pos.X - target.X, 2) + Math.Pow(entity.Pos.Z - target.Z, 2));
             if (what == "avoid_village") place = away < 0.1 ? target.AddCopy(24, 0, 0) : new Vec3d(entity.Pos.X + (entity.Pos.X - target.X) / away * 24, entity.Pos.Y, entity.Pos.Z + (entity.Pos.Z - target.Z) / away * 24);
@@ -112,7 +114,8 @@ namespace Aetherkin
             if (what != "forage") return;
             // Its mouth reaches the ground a little less than half its length before the middle of its body
             within = Math.Max(0.5, 0.42 * (entity.GetBehavior<EntityBehaviorAetherGrowth>()?.EstimatedLengthBlocks ?? 1.5));
-            place = Food(entity.World.BlockAccessor, target, entity.Pos.Dimension, diet, home, near) ?? target;
+            var food = Food(entity.World.BlockAccessor, target, entity.Pos.Dimension, diet, home, near); place = food ?? target;
+            grazes = food == null ? null : new BlockPos((int)Math.Floor(food.X), (int)Math.Floor(food.Y), (int)Math.Floor(food.Z), entity.Pos.Dimension);
         }
 
         /// <summary>The nearest thing it eats around a place, or nothing. What stands in the water it leaves alone.</summary>
@@ -137,7 +140,7 @@ namespace Aetherkin
             {
                 if (block.Id == 0 || block.Code == null) return;
                 string path = block.Code.Path; double off = Math.Pow(x + 0.5 - around.X, 2) + Math.Pow(z + 0.5 - around.Z, 2);
-                if (off < least && (block.Code.Domain == "aetherkin" && path.StartsWith("aetherflora", StringComparison.Ordinal) || Array.Exists(wants, w => path.StartsWith(w, StringComparison.Ordinal)))) 
+                if (off < least && (block.Code.Domain == "aetherkin" && (path.StartsWith("aetherflora", StringComparison.Ordinal) || block is IAetherPlant { Life: { IsRipe: true, Tall: false } }) || Array.Exists(wants, w => path.StartsWith(w, StringComparison.Ordinal)))) 
                 {
                     if (home != null && Math.Pow(x + 0.5 - home.X, 2) + Math.Pow(z + 0.5 - home.Z, 2) > near * near) return;
                     if (blocks.GetBlock(new BlockPos(x, y, z, dimension), BlockLayersAccess.Fluid).IsLiquid()) return;

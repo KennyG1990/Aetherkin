@@ -33,8 +33,28 @@ namespace Aetherkin
             try { seat.DidUnmount(gone); }
             finally { seat.DoTeleportOnUnmount = sets; }
             seat.Controls?.StopAllMovement(); // the keys that were pressed last
-            mount.GetBehavior("seatable")?.ToBytes(true);
+            mount.GetBehavior<EntityBehaviorSeatable>()?.ToBytes(true);
             mount.WatchedAttributes.MarkPathDirty("seatdata");
+            if (AetherLanding.Aboard(mount)) return; // Atlas Core knows their place on deck
+            // They sit here again only if the creature is loaded when they come back. If not, they would fall from up here
+            double ground = AetherGround.Below(mount.World.BlockAccessor, gone.Pos.X, gone.Pos.Y, gone.Pos.Z, 255, gone.Pos.Dimension);
+            if (!double.IsNaN(ground)) Puts(gone, gone.Pos.X, ground, gone.Pos.Z);
+        }
+
+        /// <summary>
+        /// The creature has lain down. An absent rider comes back beside it from now on, so that it is loaded together with them.
+        /// Only at that moment: the place of somebody absent must not travel along with the creature.
+        /// </summary>
+        public static void LiesDown(Entity mount, EntityPlayer rider)
+        {
+            if (rider is { State: EnumEntityState.Despawned } && rider.MountedOn?.Entity == mount && rider.Pos.Dimension == mount.Pos.Dimension)
+                Puts(rider, mount.Pos.X, mount.Pos.Y, mount.Pos.Z);
+        }
+
+        static void Puts(EntityAgent gone, double x, double y, double z)
+        {
+            gone.Pos.SetPos(x, y + 0.01, z);
+            gone.Pos.Motion.Set(0, 0, 0);
         }
     }
 }

@@ -58,6 +58,8 @@ namespace Aetherkin
         public string OwnerUid => entity.WatchedAttributes.GetString(AttrOwnerUid, "");
         public string OwnerName => entity.WatchedAttributes.GetString(AttrOwnerName, "");
         public bool IsBonded => !string.IsNullOrEmpty(OwnerUid);
+        /// <summary>Its owner, as long as they are in the game. The engine also knows players who have left, until it is started again.</summary>
+        public EntityPlayer Owner => IsBonded && entity.World.PlayerByUid(OwnerUid)?.Entity is { } them && them.State != EnumEntityState.Despawned ? them : null;
         public bool IsFollowing => entity.WatchedAttributes.GetBool(AttrFollow, true);
         public bool IsJuvenile => isJuvenile;
         public string AscendCatalyst => ascendCatalyst;
@@ -311,7 +313,7 @@ namespace Aetherkin
             }
 
             // 3. What it does now: its owner comes first, then the simulation of Kin & Craft, then its own needs
-            var owner = IsBonded && IsFollowing ? entity.World.PlayerByUid(OwnerUid)?.Entity : null;
+            var owner = IsFollowing ? Owner : null;
             bool onLand = entity.Properties.Habitat != EnumHabitat.Air;
             if (owner != null && (owner.Pos.Dimension != entity.Pos.Dimension || entity.Pos.DistanceTo(owner.Pos) >= (onLand ? 48.0 : 64.0))) owner = null;
             bool ridden = entity.GetBehavior<EntityBehaviorRideable>()?.AnyMounted() == true;

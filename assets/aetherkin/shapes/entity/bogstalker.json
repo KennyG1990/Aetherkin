@@ -5439,6 +5439,644 @@
           }
         }
       ]
+    },
+    {
+      "name": "eat",
+      "code": "eat",
+      "quantityframes": 141,
+      "onActivityStopped": "EaseOut",
+      "onAnimationEnd": "Repeat",
+      "keyframes": [
+        {
+          "frame": 0,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "Head": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "Neck": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "Jaw": {
+              "offsetX": 0.0,
+              "offsetY": -0.0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0
+            }
+          }
+        },
+        {
+          "frame": 9,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.14,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 2.0
+            },
+            "Head": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 6.0
+            },
+            "Neck": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 11.0
+            },
+            "Jaw": {
+              "offsetX": 0.0,
+              "offsetY": -0.0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0
+            }
+          }
+        },
+        {
+          "frame": 20,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.31,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 4.3
+            },
+            "Head": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 13.4
+            },
+            "Neck": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 24.5
+            },
+            "Jaw": {
+              "offsetX": 0.0,
+              "offsetY": -0.0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0
+            }
+          }
+        },
+        {
+          "frame": 27,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.3,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 4.1
+            },
+            "Head": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 8.8
+            },
+            "Neck": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 23.3
+            },
+            "Jaw": {
+              "offsetX": 0.08,
+              "offsetY": -0.65,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 14
+            }
+          }
+        },
+        {
+          "frame": 33,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.31,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 4.3
+            },
+            "Head": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 15.0
+            },
+            "Neck": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 24.5
+            },
+            "Jaw": {
+              "offsetX": 0.0,
+              "offsetY": -0.09,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 2
+            }
+          }
+        },
+        {
+          "frame": 40,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.29,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 4.1
+            },
+            "Head": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 8.7
+            },
+            "Neck": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 23.0
+            },
+            "Jaw": {
+              "offsetX": 0.08,
+              "offsetY": -0.65,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 14
+            }
+          }
+        },
+        {
+          "frame": 46,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.31,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 4.3
+            },
+            "Head": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 15.0
+            },
+            "Neck": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 24.5
+            },
+            "Jaw": {
+              "offsetX": 0.0,
+              "offsetY": -0.09,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 2
+            }
+          }
+        },
+        {
+          "frame": 58,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.28,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 3.9
+            },
+            "Head": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 9.7
+            },
+            "Neck": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 22.0
+            },
+            "Jaw": {
+              "offsetX": 0.04,
+              "offsetY": -0.47,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 10
+            }
+          }
+        },
+        {
+          "frame": 65,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.31,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 4.3
+            },
+            "Head": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 14.2
+            },
+            "Neck": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 24.5
+            },
+            "Jaw": {
+              "offsetX": 0.0,
+              "offsetY": -0.09,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 2
+            }
+          }
+        },
+        {
+          "frame": 72,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.3,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 4.1
+            },
+            "Head": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 8.8
+            },
+            "Neck": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 23.3
+            },
+            "Jaw": {
+              "offsetX": 0.08,
+              "offsetY": -0.65,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 14
+            }
+          }
+        },
+        {
+          "frame": 78,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.31,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 4.3
+            },
+            "Head": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 15.0
+            },
+            "Neck": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 24.5
+            },
+            "Jaw": {
+              "offsetX": 0.0,
+              "offsetY": -0.09,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 2
+            }
+          }
+        },
+        {
+          "frame": 88,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.25,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 3.5
+            },
+            "Head": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 10.7
+            },
+            "Neck": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 19.6
+            },
+            "Jaw": {
+              "offsetX": 0.01,
+              "offsetY": -0.28,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 6
+            }
+          }
+        },
+        {
+          "frame": 102,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.04,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.5
+            },
+            "Head": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": -0.8
+            },
+            "Neck": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 2.9
+            },
+            "Jaw": {
+              "offsetX": 0.03,
+              "offsetY": -0.38,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 8
+            }
+          }
+        },
+        {
+          "frame": 110,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.03,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.3
+            },
+            "Head": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": -0.5
+            },
+            "Neck": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 2.0
+            },
+            "Jaw": {
+              "offsetX": 0.0,
+              "offsetY": -0.09,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 2
+            }
+          }
+        },
+        {
+          "frame": 118,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.03,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.4
+            },
+            "Head": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": -0.4
+            },
+            "Neck": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 2.2
+            },
+            "Jaw": {
+              "offsetX": 0.02,
+              "offsetY": -0.33,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 7
+            }
+          }
+        },
+        {
+          "frame": 128,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.02,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.3
+            },
+            "Head": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.8
+            },
+            "Neck": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 1.5
+            },
+            "Jaw": {
+              "offsetX": 0.0,
+              "offsetY": -0.0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0
+            }
+          }
+        },
+        {
+          "frame": 140,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "Head": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "Neck": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "Jaw": {
+              "offsetX": 0.0,
+              "offsetY": -0.0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0
+            }
+          }
+        }
+      ]
     }
   ]
 }

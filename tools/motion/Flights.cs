@@ -177,7 +177,7 @@ namespace Aetherkin.Motion
                 var players = host == null ? new IPlayer[0] : new[] { Player(host) };
                 World = Answers.To<IWorldAccessor>((m, a) => m switch
                 {
-                    "get_Side" => EnumAppSide.Server, "get_BlockAccessor" => blocks, "get_Rand" => rand, "get_SeaLevel" => 60, "get_AllOnlinePlayers" => players, "GetEntityById" => other,
+                    "get_Side" => EnumAppSide.Server, "get_BlockAccessor" => blocks, "get_Rand" => rand, "get_SeaLevel" => 60, "get_AllOnlinePlayers" => players, "PlayerByUid" => (string)a[0] == "somebody" ? players.FirstOrDefault() : null, "GetEntityById" => other,
                     _ => null
                 });
                 var kept = new Dictionary<string, object>();

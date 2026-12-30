@@ -88,6 +88,15 @@
         "easeOutSpeed": 4
       },
       {
+        "code": "eat",
+        "animation": "eat",
+        "animationSpeed": 1.0,
+        "weight": 10,
+        "blendMode": "Add",
+        "easeInSpeed": 4,
+        "easeOutSpeed": 4
+      },
+      {
         "code": "sit",
         "animation": "sit",
         "blendMode": "Average",

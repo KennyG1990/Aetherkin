@@ -47,6 +47,9 @@ namespace Aetherkin
         string lastSyncedActivity;
         Vec3d peakAnchor;
 
+        /// <summary>How it carries out what the simulation tells it, on land.</summary>
+        public AetherErrand Errand { get; private set; }
+
         public string[] DietKeywords => dietKeywords;
         public string DietDisplay => dietDisplay;
         public float Satiety => entity.WatchedAttributes.GetFloat(AttrSatiety, 0.72f);
@@ -81,8 +84,11 @@ namespace Aetherkin
                 mountainCoiler = attributes["mountainCoiler"].AsBool(false);
             }
 
+            Errand = new AetherErrand(entity);
             if (entity.Api.Side == EnumAppSide.Server)
             {
+                if (properties.Habitat != EnumHabitat.Air && entity is EntityAgent agent && entity.GetBehavior<EntityBehaviorTaskAI>() is { } tasks)
+                    tasks.TaskManager.AddTask(new AiTaskAetherStay(agent, new JsonObject(new Newtonsoft.Json.Linq.JObject()), null) { Errand = Errand });
                 if (!entity.WatchedAttributes.HasAttribute(AttrSatiety))
                 {
                     float initSat = 0.65f + (float)entity.World.Rand.NextDouble() * 0.25f;
@@ -100,6 +106,55 @@ namespace Aetherkin
                 lastSyncedActivity = Activity;
                 AetherBreeding.EnsureMorphAssigned(entity);
             }
+        }
+
+        const string AttrPostX = "aetherPostX", AttrPostZ = "aetherPostZ";
+        const double Near = 10;
+        bool wasRidden;
+
+        void Follow(bool yes)
+        {
+            entity.WatchedAttributes.SetBool(AttrFollow, yes);
+            entity.WatchedAttributes.SetString(AttrDirective, ""); // what it was about to do elsewhere is over
+            Post();
+        }
+
+        /// <summary>
+        /// Where a bonded companion belongs while its owner is not with it: where it was told to stay, where its rider left it or
+        /// where it was last at its owner's side. It eats and rests close by. A wild one belongs nowhere.
+        /// </summary>
+        public Vec3d Home
+        {
+            get
+            {
+                if (!IsBonded || entity.Api.Side != EnumAppSide.Server) return null;
+                if (!entity.Attributes.HasAttribute(AttrPostX)) Post();
+                return new Vec3d(entity.Attributes.GetDouble(AttrPostX), 0, entity.Attributes.GetDouble(AttrPostZ));
+            }
+        }
+
+        /// <summary>How far a companion is from the place where it belongs, in blocks. 0 for a wild one.</summary>
+        public double FromHome => Home is { } home ? Math.Sqrt((entity.Pos.X - home.X) * (entity.Pos.X - home.X) + (entity.Pos.Z - home.Z) * (entity.Pos.Z - home.Z)) : 0;
+
+        double nearest, stuck;
+        bool returns;
+
+        /// <summary>A companion on land that has strolled too far off walks back. Where it cannot get back, it stays where it is.</summary>
+        void KeepNear(double elapsed)
+        {
+            double far = FromHome;
+            if (far > 64) Post(); // somebody took it elsewhere
+            if (!returns) { if (far <= Near + 2 || far > 64) return; returns = true; nearest = double.MaxValue; stuck = 0; }
+            if (far < Near / 2) { returns = false; return; }
+            if (far < nearest - 0.25) { nearest = far; stuck = 0; } else stuck += elapsed;
+            if (stuck > 20) { returns = false; Post(); return; }
+            SteerGroundToward(Home, speed: 0.035);
+        }
+
+        void Post()
+        {
+            entity.Attributes.SetDouble(AttrPostX, entity.Pos.X);
+            entity.Attributes.SetDouble(AttrPostZ, entity.Pos.Z);
         }
 
         /// <summary>Accepts a logical behavioral directive from Society Sim / Kin &amp; Craft.</summary>
@@ -132,6 +187,11 @@ namespace Aetherkin
                 entity.WatchedAttributes.GetDouble(AttrDirectiveY, entity.Pos.Y),
                 entity.WatchedAttributes.GetDouble(AttrDirectiveZ, entity.Pos.Z)
             );
+            if (Home is { } home)
+            {
+                double off = Math.Sqrt((target.X - home.X) * (target.X - home.X) + (target.Z - home.Z) * (target.Z - home.Z));
+                if (off > Near) { target.X = home.X + (target.X - home.X) * Near / off; target.Z = home.Z + (target.Z - home.Z) * Near / off; }
+            }
             return true;
         }
 
@@ -220,38 +280,45 @@ namespace Aetherkin
                 entity.WatchedAttributes.SetFloat(AttrEnergy, simEnergy);
             }
 
-            // 3. Determine logical current activity (Society Sim directive -> Bonded Follow -> Mountain Coil -> Need state)
-            if (TryGetActiveDirective(out string dir, out Vec3d dirTarget))
+            // 3. What it does now: its owner comes first, then the simulation of Kin & Craft, then its own needs
+            var owner = IsBonded && IsFollowing ? entity.World.PlayerByUid(OwnerUid)?.Entity : null;
+            bool onLand = entity.Properties.Habitat != EnumHabitat.Air;
+            if (owner != null && (owner.Pos.Dimension != entity.Pos.Dimension || entity.Pos.DistanceTo(owner.Pos) >= (onLand ? 48.0 : 64.0))) owner = null;
+            bool ridden = entity.GetBehavior<EntityBehaviorRideable>()?.AnyMounted() == true;
+            if (owner != null || ridden) Post();
+            if (wasRidden && !ridden) entity.WatchedAttributes.SetString(AttrDirective, ""); // that order was for the place where it was mounted
+            wasRidden = ridden;
+            bool ordered = TryGetActiveDirective(out string dir, out Vec3d dirTarget) && owner == null && !ridden;
+            if (!ordered) Errand.Nothing(atOnce: owner != null || ridden);
+            if (owner != null || ridden) returns = false; else if (!ordered && onLand && Errand.Clip == null) KeepNear(elapsed);
+            if (ridden)
             {
-                SyncActivityIfChanged(FormatDirectiveLabel(dir));
-                if (dir == "roost")
+                SyncActivityIfChanged("Carrying a rider");
+            }
+            else if (owner != null && onLand)
+            {
+                double dist = entity.Pos.DistanceTo(owner.Pos);
+                if (dist > 4.2)
                 {
-                    // Resting peacefully under Society Sim restores energy without forcing ground travel
-                    simEnergy = Math.Min(1f, simEnergy + elapsed * 0.018f);
+                    SteerGroundToward(owner.Pos.XYZ, speed: dist > 12.0 ? 0.062 : 0.042);
+                    SyncActivityIfChanged($"Following {OwnerName}");
                 }
-                else if (dir == "forage")
+                else SyncActivityIfChanged(simSatiety < 0.35f ? "Hungry · Seeking food" : "At ease beside bond");
+            }
+            else if (ordered)
+            {
+                if (onLand && Errand.Strolls) KeepNear(elapsed);
+                bool done = onLand && Errand.Tick(dir, dirTarget, entity.WatchedAttributes.GetDouble(AttrDirectiveUntil), elapsed, dietKeywords, Home, Near, ref simSatiety);
+                SyncActivityIfChanged(Errand.Clip == "eat" ? "Eating" : FormatDirectiveLabel(dir));
+                if (done) entity.WatchedAttributes.SetString(AttrDirective, "");
+                if (dir == "roost") simEnergy = Math.Min(1f, simEnergy + elapsed * 0.018f);
+                if (dir == "visit_village_hearth" && Errand.Clip == "sit") simEnergy = Math.Min(1f, simEnergy + elapsed * 0.008f);
+                if (dir == "forage" && !onLand && simSatiety < 1f && Math.Abs(entity.Pos.X - dirTarget.X) < 24.0 && Math.Abs(entity.Pos.Z - dirTarget.Z) < 24.0)
                 {
-                    SteerGroundToward(dirTarget, speed: 0.036);
-                    bool nearGlade = dirTarget == null || entity.Properties.Habitat == EnumHabitat.Air ||
-                        (entity.Pos.X - dirTarget.X) * (entity.Pos.X - dirTarget.X) + (entity.Pos.Z - dirTarget.Z) * (entity.Pos.Z - dirTarget.Z) <= 8.5 * 8.5;
-                    if (nearGlade)
-                    {
-                        simSatiety = Math.Min(1f, simSatiety + elapsed * 0.022f);
-                        entity.GetBehavior<EntityBehaviorAetherGrowth>()?.NotifyFed(elapsed * 0.02f);
-                    }
-                }
-                else if (dir == "visit_village_hearth")
-                {
-                    SteerGroundToward(dirTarget, speed: 0.034);
-                    if (dirTarget != null &&
-                        (entity.Pos.X - dirTarget.X) * (entity.Pos.X - dirTarget.X) + (entity.Pos.Z - dirTarget.Z) * (entity.Pos.Z - dirTarget.Z) <= 12.0 * 12.0)
-                    {
-                        simEnergy = Math.Min(1f, simEnergy + elapsed * 0.008f);
-                    }
-                }
-                else
-                {
-                    SteerGroundToward(dirTarget, speed: 0.035);
+                    // A flyer picks its food out of the air and off the tops of plants while it circles there
+                    float gain = Math.Min(1f - simSatiety, elapsed * 0.022f);
+                    simSatiety += gain;
+                    entity.GetBehavior<EntityBehaviorAetherGrowth>()?.NotifyFed(gain);
                 }
 
                 if (Math.Abs(simSatiety - lastSyncedSat) >= 0.02f)
@@ -265,22 +332,7 @@ namespace Aetherkin
                     entity.WatchedAttributes.SetFloat(AttrEnergy, simEnergy);
                 }
             }
-            else if (IsBonded && IsFollowing && entity.Properties.Habitat != EnumHabitat.Air)
-            {
-                var owner = entity.World.PlayerByUid(OwnerUid)?.Entity;
-                if (owner != null && owner.Pos.Dimension == entity.Pos.Dimension)
-                {
-                    double dist = entity.Pos.DistanceTo(owner.Pos);
-                    if (dist > 4.2 && dist < 48.0)
-                    {
-                        SteerGroundToward(owner.Pos.XYZ, speed: dist > 12.0 ? 0.062 : 0.042);
-                        SyncActivityIfChanged($"Following {OwnerName}");
-                        return;
-                    }
-                }
-                SyncActivityIfChanged(simSatiety < 0.35f ? "Hungry · Seeking food" : "At ease beside bond");
-            }
-            else if (mountainCoiler)
+            else if (mountainCoiler && !IsBonded)
             {
                 SyncActivityIfChanged("Coiling around mountain summit");
             }
@@ -440,7 +492,7 @@ namespace Aetherkin
                         if (!TryGrantEthicalPerk(player, byEntity))
                         {
                             bool nextFollow = !IsFollowing;
-                            entity.WatchedAttributes.SetBool(AttrFollow, nextFollow);
+                            Follow(nextFollow);
                             player.SendMessage(0, $"[Aetherkin] {entity.GetName()} is now {(nextFollow ? "following you" : "staying here")}.", EnumChatType.Notification);
                         }
                         handled = EnumHandling.PreventDefault;
@@ -452,7 +504,7 @@ namespace Aetherkin
                 if (byEntity.Controls.Sneak)
                 {
                     bool nextFollow = !IsFollowing;
-                    entity.WatchedAttributes.SetBool(AttrFollow, nextFollow);
+                    Follow(nextFollow);
                     player.SendMessage(0, $"[Aetherkin] {entity.GetName()} is now {(nextFollow ? "following you" : "staying here")}.", EnumChatType.Notification);
                     handled = EnumHandling.PreventDefault;
                     return;
@@ -730,13 +782,13 @@ namespace Aetherkin
 
         static string FormatDirectiveLabel(string dir) => dir switch
         {
-            "coil_peak" => "Mountain-Coiling (Society Sim)",
-            "visit_village_hearth" => "Visiting village hearth (Society Sim)",
-            "forage" => "Foraging preferred flora (Society Sim)",
-            "patrol_perimeter" => "Patrolling settlement ridge (Society Sim)",
-            "avoid_village" => "Soaring clear of settlement (Society Sim)",
-            "roost" => "Roosting peacefully (Society Sim)",
-            "roam" => "Roaming territory (Society Sim)",
+            "coil_peak" => "Circling a mountain top",
+            "visit_village_hearth" => "Visiting the village",
+            "forage" => "Looking for food",
+            "patrol_perimeter" => "Circling its territory",
+            "avoid_village" => "Keeping clear of the village",
+            "roost" => "Resting",
+            "roam" => "Roaming territory",
             _ => string.IsNullOrEmpty(dir) ? "Exploring" : dir
         };
 

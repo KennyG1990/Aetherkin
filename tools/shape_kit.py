@@ -9,6 +9,7 @@ from typing import Any
 
 from PIL import Image
 
+from graze import graze
 from knees import knees
 from lay_down import lay
 from strikes import strikes
@@ -224,7 +225,7 @@ def make_shape_doc(
         "faces": {},
         "children": root_children,
     }
-    return strikes(lay(knees({
+    return graze(strikes(lay(knees({
         "editor": {"collapsedPaths": "", "allAngles": True, "entityTextureMode": False},
         "textureWidth": 128,
         "textureHeight": 128,
@@ -232,7 +233,7 @@ def make_shape_doc(
         "textures": {tex_key: f"{modid}:entity/{name}"},
         "elements": [origin],
         "animations": animations,
-    })))
+    }))))
 
 
 def make_anim(

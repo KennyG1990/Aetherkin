@@ -107,6 +107,9 @@ namespace Aetherkin.Motion
         /// <summary>The game was slow and moves it twice for every time that it thinks.</summary>
         public bool Lags;
 
+        /// <summary>No player is near: it thinks, and the game does not move it.</summary>
+        public bool Sleeps;
+
         public void Step()
         {
             double dt = Lags ? 2 * Dt : Dt;
@@ -115,7 +118,7 @@ namespace Aetherkin.Motion
                 if (sky.Hour is { } hour) { sky.Hour = hour + dt / 120; ecology.OnGameTick((float)dt); }
                 flight.OnGameTick((float)dt);
             }
-            Move();
+            if (!Sleeps) Move();
             var m = Creature.Pos.Motion; Airspeed = Math.Sqrt(Math.Pow(m.X * 60 - sky.Wind.X, 2) + Math.Pow(m.Z * 60 - sky.Wind.Z, 2));
         }
 

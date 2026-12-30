@@ -100,13 +100,14 @@ namespace Aetherkin.Motion
 
         static void Wild(string root, string[] species)
         {
-            Console.WriteLine("\n9. Wild flight over hills, ten minutes each in calm air and in winds of 6 and 12 blocks a second. The speed below which its wings do not carry it, how fast it flies through the air (middle value) and how often it is carried on the way, how often it glides, the farthest from home, the lowest over the ground (blocks), and changes of clip in a minute.");
+            Console.WriteLine("\n9. Wild flight over hills, ten minutes each in calm air and in winds of 6, 12, 20 and 24 blocks a second, the last three growing in the first minute, the last one in gusts. The speed below which its wings do not carry it, how fast it flies through the air (middle value) and how often it is carried on the way, how often it glides, the farthest from home, the lowest over the ground (blocks), changes of clip in a minute, and how much of the time it flies and lies on the ground.");
             Each(species, s => Wild(root, s));
             Console.WriteLine("\n10. Somebody 20 blocks off holds out its food: seconds until it can be reached, how much of the time it stays within reach, farthest and fastest meanwhile. Then somebody with a stick: how often it is within reach.");
             Each(species, s => Comes(root, s));
             Each(species, s => Over(root, s));
             Console.WriteLine("\n    Killed 40 blocks over the ground in full flight: how far it still rises, seconds until it lands, and how fast it is then.");
             Each(species, s => Drops(root, s));
+            Gales(root, species);
             Say("A flyer right above somebody with food comes down beside them, any species", !failures.Any(f => f.Contains("on the head")));
         }
 
@@ -652,13 +653,20 @@ namespace Aetherkin.Motion
             if (!new Stage(root, s, false).Profile.IsFlyer) return;
             static double Hills(double x, double z) => 80 + 9 * Math.Sin(x / 23) * Math.Cos(z / 19) + (Math.Sin(x / 61 + z / 47) > 0.85 ? 14 : 0);
             string line = $"{s,-18}";
-            foreach (double wind in new[] { 0.0, 6, 12 })
+            foreach (double wind in new[] { 0.0, 6, 12, 20, 24 })
             {
-                var f = new Flights(root, s, Hills, new Vec3d(wind * 0.8, 0, wind * 0.6), s.Length);
+                var f = new Flights(root, s, Hills, new Vec3d(wind * 0.8, 0, wind * 0.6), s.Length, null, null, null, Flights.Sizes(root, s).Usual); int lies = 0; double slides = 0, lands = 0, sank = 0;
                 var air = new List<double>(); int carried = 0, way = 0, glides = 0, changes = 0, all = 0; double far = 0, low = 99; int stalls = 0; string clip = f.Clip;
                 for (int i = 0; i < 600 * 30; i++)
                 {
-                    f.Step(); var p = f.Creature.Pos;
+                    if (wind > 6)
+                    {
+                        double blows = wind * Math.Min(1, i / 1800.0) * (wind > 20 ? 1 + 0.07 * Math.Sin(i / 41.0) + 0.03 * Math.Sin(i / 13.0) : 1);
+                        f.Blows(blows * 0.8, blows * 0.6);
+                    }
+                    double height = f.Creature.Pos.Y; f.Step(); var p = f.Creature.Pos;
+                    if (f.Clip == "perch") { if (clip != "perch") lands = Math.Max(lands, sank); else if (lies > 30) slides = Math.Max(slides, f.Speed); if (i >= 300) lies++; }
+                    sank = (height - p.Y) * 30;
                     if (!double.IsFinite(p.X + p.Y + p.Z)) { Fail($"{s}: flies to nowhere, wind {wind}"); break; }
                     if (i < 300) { clip = f.Clip; continue; }
                     all++; far = Math.Max(far, Math.Sqrt(p.X * p.X + p.Z * p.Z)); low = Math.Min(low, f.Above);
@@ -667,15 +675,32 @@ namespace Aetherkin.Motion
                     if (f.State == "stalling") stalls++;
                 }
                 air.Sort();
-                line += $"{(wind == 0 ? $"{f.CarriedAbove,6:0.0}" : "")}{(air.Count > 0 ? air[air.Count / 2] : 0),7:0.0}{(double)carried / Math.Max(1, way),6:P0}{(double)glides / Math.Max(1, way),6:P0}{far,6:0}{low,6:0.0}{changes / 9.8,6:0.0}{(double)way / all,6:P0} |";
+                line += $"{(wind == 0 ? $"{f.CarriedAbove,6:0.0}" : "")}{(air.Count > 0 ? air[air.Count / 2] : 0),7:0.0}{(double)carried / Math.Max(1, way),6:P0}{(double)glides / Math.Max(1, way),6:P0}{far,6:0}{low,6:0.0}{changes / 9.8,6:0.0}{(double)way / all,6:P0}{(double)lies / all,6:P0} |";
                 if (stalls > 0) Fail($"{s}: stalls for {stalls / 30.0:0.0} seconds, wind {wind}");
-                if (wind > 6) continue; // a storm carries the small ones off
+                if (lands > 4) Fail($"{s}: comes down on the ground with {lands:0.0} blocks a second, wind {wind}");
+                if (slides > 0.3) Fail($"{s}: slides over the ground while it lies, {slides:0.0} blocks a second, wind {wind}");
+                if (wind == 0 && lies > 0) Fail($"{s}: lies on the ground in calm air");
+                if (wind > 6)
+                {
+                    // It comes down before the wind takes it away. The wyrm circles round the highest mountain it finds
+                    if (far > (s == "sovereignwyrm" ? 160 : 100)) Fail($"{s}: is carried {far:0} blocks away by a wind of {wind}");
+                    continue;
+                }
+                if (lies > all / 2) continue;
                 if (air.Count == 0 || air[air.Count / 2] < 1.05 * f.CarriedAbove || (double)carried / way < 0.9) Fail($"{s}: flies too slowly for its wings, wind {wind}");
                 if (changes / 9.8 > 8) Fail($"{s}: changes between flying and hovering {changes / 9.8:0} times a minute, wind {wind}");
                 if (wind == 0 && (far > (s == "sovereignwyrm" ? 130 : 75) || low < 1.5)) // the wyrm circles round the highest mountain it finds
                     Fail($"{s}: goes {far:0} blocks away and down to {low:0.0} over the ground");
             }
             Out.WriteLine(line);
+            // It stands in a yard with walls round it when a storm blows, as after its rider got off or after the world was loaded
+            var yard = new Flights(root, s, (x, z) => Math.Abs(x) < 2 && Math.Abs(z) < 2 ? 80 : 84, new Vec3d(16, 0, 12), 1); var at = yard.Creature.Pos; at.SetPos(0.5, 80, 0.5);
+            int up = 0; for (int i = 0; i < 60 * 30; i++) { yard.Step(); if (i > 60 && yard.Clip != "perch") up++; }
+            if (up > 0 || Math.Abs(at.X - 0.5) + Math.Abs(at.Z - 0.5) > 1) Fail($"{s}: does not stay in its yard in a storm, up for {up / 30.0:0.0} seconds, {Math.Abs(at.X - 0.5) + Math.Abs(at.Z - 0.5):0.0} blocks away");
+            // Its wings are torn while it lies there. It does not try to fly, neither in the storm nor after it
+            yard.Creature.WatchedAttributes.SetBool("fangforgeWingsShredded", true); up = 0;
+            for (int i = 0; i < 40 * 30; i++) { if (i == 600) yard.Blows(0, 0); yard.Step(); if (yard.Clip != "perch") up++; }
+            if (up > 0) Fail($"{s}: takes off with torn wings, up for {up / 30.0:0.0} seconds");
         }
 
         /// <summary>Somebody stands 20 blocks off and holds something. It comes for its food, stays within reach, and comes for nothing else.</summary>
@@ -856,7 +881,8 @@ namespace Aetherkin.Motion
             st = New(); Settle(st, fast, top);
             var dies = Jump(st, 120, Dt, f => { if (f == 20) { st.Creature.Alive = false; st.Speed = 0; st.Play("die"); } });
             st = New(); Settle(st, rest, 0);
-            var sits = !st.Has("sit") ? new Leap(0, "-") : Jump(st, 300, Dt, f => st.Play(f is > 20 and < 160 ? "sit" : rest));
+            string low = fly ? "perch" : "sit";
+            var sits = !st.Has(low) ? new Leap(0, "-") : Jump(st, 300, Dt, f => { bool down = f is > 20 and < 160; if (fly) st.Flight(down ? 0 : 0.5f, down ? "grounded" : "gliding"); st.Play(down ? low : rest); });
 
             st = New(); Settle(st, slow, 1);
             var eats = !st.Has("eat") ? new Leap(0, "-") : Jump(st, 480, Dt, f => { st.Speed = f < 20 ? 1 : f < 30 ? 1 - (f - 20) * 0.1f : 0; if (f < 30) st.Play(slow); else if (f < 330) st.Play(rest, "eat"); else st.Play(rest); });

@@ -2,14 +2,14 @@
   "type": "code",
   "modid": "aetherkin",
   "name": "Aetherkin",
-  "description": "Original fantasy creatures, Resonance Prism taming, natural Ascension, procedural animation, and rideable flying mounts for Vintage Story 1.22+.",
+  "description": "Original fantasy creatures, Resonance Prism taming, natural Ascension, procedural animation, and rideable flying mounts for Vintage Story 1.22.8.",
   "authors": [
     "Moshine"
   ],
   "website": "https://github.com/KennyG1990/Aetherkin",
-  "version": "0.7.1",
+  "version": "0.8.0-rc.1",
   "side": "Universal",
   "dependencies": {
-    "game": "1.22.0"
+    "game": "1.22.8"
   }
 }

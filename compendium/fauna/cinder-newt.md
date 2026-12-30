@@ -31,7 +31,7 @@ It hatches in warm gravel. The heat that it can't use yet leaves through the tai
 
 ## How it lives
 
-It scurries over dry hills, sits down to warm itself, and scurries on. Golden sparks show where it is.
+It scurries over dry hills, close to a [Kiln Drake](kiln-drake.md), sits down to warm itself, and scurries on. Newts play tag: one creeps up, pounces and darts off. Golden sparks show where it is.
 
 ## Living with it
 

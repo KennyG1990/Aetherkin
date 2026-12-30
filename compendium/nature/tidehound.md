@@ -2,7 +2,7 @@
 id: tidehound
 title: "Tidehound and Kelp Pup"
 category: nature
-in_game: no
+in_game: [company, play]
 adult: [tidehound]
 young: [kelppup]
 company: pair

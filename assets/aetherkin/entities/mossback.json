@@ -325,6 +325,8 @@
       "indeterminate": true
     },
     "aetherecology": {
+      "family": "mossback",
+      "keepsTogether": true,
       "dietKeywords": [
         "mushroom",
         "vegetable",

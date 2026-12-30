@@ -6,7 +6,7 @@
 
 ![Aetherkin Hero Banner](docs/media/aetherkin-banner.jpg)
 
-**[Bestiary & Flora Wiki](https://github.com/KennyG1990/Aetherkin/wiki)** · **[World Lore](https://github.com/KennyG1990/Aetherkin/wiki/World-Lore)** · **[Kin & Craft Bridge](https://github.com/KennyG1990/Aetherkin/wiki/Society-Integration)** · **[33 Creatures](#live-creatures-33-species--16-families--ancient-mountain-coiler)** · **[Build & Play](#build--play)**
+**[Download 0.8.0-rc.1](https://github.com/KennyG1990/Aetherkin/releases/tag/v0.8.0-rc.1)** · **[Install](#download-and-first-steps)** · **[Bestiary & Flora Wiki](https://github.com/KennyG1990/Aetherkin/wiki)** · **[World Lore](https://github.com/KennyG1990/Aetherkin/wiki/World-Lore)** · **[Kin & Craft Bridge](https://github.com/KennyG1990/Aetherkin/wiki/Society-Integration)** · **[33 Creatures](#live-creatures-33-species--16-families--ancient-mountain-coiler)** · **[Build from source](#build--play)**
 
 </div>
 
@@ -17,6 +17,28 @@ Every creature and plant in **Aetherkin** belongs to a shared ecological web sha
 <p align="center">
   <img src="docs/media/aetherkin-emblem.png" alt="Aetherkin Mod Emblem" width="260" />
 </p>
+
+## Download and first steps
+
+**Newest version: [0.8.0-rc.1](https://github.com/KennyG1990/Aetherkin/releases/tag/v0.8.0-rc.1)**, a candidate for trying out. Its page lists what is new, what is mended and what is still broken.
+
+**What it needs**
+- Vintage Story **1.22.8**, on the server and on the computer of every player. Nothing older has been tested.
+- No other mod. **Kin & Craft** is optional: with it the creatures live in the same society as the villagers.
+
+**Install**
+1. Make a copy of your world if you already have one.
+2. Download [`aetherkin_0.8.0-rc.1.zip`](https://github.com/KennyG1990/Aetherkin/releases/download/v0.8.0-rc.1/aetherkin_0.8.0-rc.1.zip). Do not unpack it.
+3. Start the game, choose **Mod Manager**, then **Open Mods Folder**, and put the file in there. Take out an older Aetherkin.
+4. Start the game again. Aetherkin is in the list of the Mod Manager now. On a server the same file goes into its `Mods` folder as well.
+
+**Your first creature**
+1. Open the handbook with `H` and look up a creature near you. Its page says where it lives, what it eats and when it is awake.
+2. Hold its food and come close, sneaking if it is shy. Right-click to feed it. With each meal it trusts you more.
+3. Make a **Copper Resonance Prism** from 2 copper ingots, clear quartz, beeswax and a hammer. Large grown creatures need the brass one.
+4. When it trusts you enough, right-click it with the prism. It is yours, and you keep the prism.
+
+A world made with 0.7.1 opens as it is.
 
 ## Live Creatures (33 Species · 16 Families + Ancient Mountain-Coiler)
 
@@ -83,7 +105,7 @@ All thirty-three creatures (16 Stage I juveniles, 16 Stage II adults, plus the c
 
 - **Localized Creature Weather-Forcing & Zero-DLL Weather Bus (`src/AetherWeather.cs`):** Elemental & apex Aetherkin physically reshape local microclimates — **Boreal Dragons** drive freezing `-24.0°C` alpine **blizzards**, **Pyroclast Wyverns** radiate searing `+22.0°C` volcanic **heatwaves** (`+1.8 b/s` updraft, `0.62` ash haze), **Sirocco Drakes** spin dry `+17.5°C` badlands **sandstorms** with `+1.3 b/s` thermal updrafts, **Tempest Leviathans** sweep `-4.5°C` coastal **monsoon squalls** (`11.0 b/s` wind, `+1.2 b/s` updraft, `0.88` rain, `0.22` lightning), **Bogstalkers** blanket wetlands in dense `0.86`-fog **peat bog-mists** (`-2.5°C`), **Sovereign Wyrms** amplify **thunderstorms**, and **Kiln Drakes** radiate dry `+19.0°C` **heatwaves**. Weather zones feed directly into `AetherAtmosphere.SampleAt` (densifying cold air for stronger lift & adding real swirling crosswinds), safely affect unshielded player body temperature (mitigated by Boreal/Glacier/Pyroclast/Canopy/Tempest/Bogveil/Sirocco/Ursine hunter armor), and publish zero-DLL snapshots on `ObjectCache["aetherkin.weather.influences"]`, `aetherkin.weather.sample`, and per-entity `aetherWeather*` attributes. See [`docs/specs/WEATHER_INFLUENCE_API.md`](docs/specs/WEATHER_INFLUENCE_API.md).
 - **Atlas Core Physics-Respecting Flight (`src/AetherAtmosphere.cs` + `src/AetherAtlasBridge.cs`):** Every flying creature earns its lift under real gravity ($g = 9.81\text{ m/s}^2$), altitude-thinning air (`25 m/block` lapse), wind & true airspeed (`StiffWind = 15.0 b/s`), real rider & armor payload mass, and **Atlas Core's** top-of-world warm thermal inversion ceiling (`y > MapSizeY - 56`) — with zero player magic and an optional zero-DLL bridge to `atlasphysics` for moving airship decks and real biological hull mass:
-  - **Class I — Aerodynamic Winged Flyers** (*Pyroclast Wyvern, Canopy Stag-Drake, Tempest Leviathan, Boreal Dragon, Sirocco Drake, Prism Wyvern, Glacier Strigid, Galewing Manta, Lumenmoth*): wing area, aspect-ratio glide vs. stall speed, powered flapping stamina, orographic mountain ridge updrafts, storm crosswind buffeting, and **Fang & Forge** wing-shred gravity drops. In the wild they travel at 4 to 7 blocks a second, above the speed at which their wings begin to carry them: they glide, beat their wings to climb, bank from place to place within 56 blocks of where they live, and hover only when they stop. A storm stronger than their fastest flight carries small ones off.
+  - **Class I — Aerodynamic Winged Flyers** (*Pyroclast Wyvern, Canopy Stag-Drake, Tempest Leviathan, Boreal Dragon, Sirocco Drake, Prism Wyvern, Glacier Strigid, Galewing Manta, Lumenmoth*): wing area, aspect-ratio glide vs. stall speed, powered flapping stamina, orographic mountain ridge updrafts, storm crosswind buffeting, and **Fang & Forge** wing-shred gravity drops. In the wild they travel at 4 to 7 blocks a second, above the speed at which their wings begin to carry them: they glide, beat their wings to climb, bank from place to place within 56 blocks of where they live, and hover only when they stop. In a storm stronger than their fastest flight they come down, fold their wings and wait. Over open water they find no place to land and are carried off.
   - **Class II — Wingless Sky Dragons** (*Cloudling → Aurelung → Sovereign Wyrm*): **Archimedes-Assisted Serpentine Aero-Swimming** via hollow quartz-lattice bones, segmented internal **Zephyr Swim-Bladders** (symbiotic $\text{H}_2$ offsetting `82%–92%` of dry weight), *Chrysopelea* flattened lifting-body ribs & **Storm-Crest Fin** S-wave thrust, cold alpine air advantage, venting dives, and bladder-vent grounding.
   - **Known gap:** the wing areas and gas volumes in the calculation are larger than those of the models. The models or the weights have to change to match.
 - **6-Mood Social Vocalizations & Kin Call-and-Response (`src/AetherVocalizer.cs`):** All 16 creature families express distinct species-authentic voices across **6 moods** (`angry`, `sad`, `happy`, `mating` courtship duets, `random` ambient chatter, and kin `contact` calls), with nearby same-family creatures answering back organically within `28` blocks and dynamic pitch scaling from bright juvenile chirps to deep colossal Elder rumbles.
@@ -157,6 +179,8 @@ Browse the encyclopedia on the **[Aetherkin GitHub Wiki](https://github.com/Kenn
 ---
 
 ## Build & Play
+
+Only for work on the mod itself. To play, take the [download](#download-and-first-steps).
 
 ```powershell
 # Build dist/aetherkin_<version>.zip. Copy that file into the Mods folder of the game yourself

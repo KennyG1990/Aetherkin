@@ -54,7 +54,7 @@
         "onlyWhenDead": true
       },
       {
-        "code": "gait"
+        "code": "aethergait"
       },
       {
         "code": "aethergrowth"
@@ -63,7 +63,7 @@
         "code": "aetherecology"
       },
       {
-        "code": "rideable"
+        "code": "aetherride"
       },
       {
         "code": "aetherlocomotion"
@@ -175,7 +175,7 @@
         "code": "breathe"
       },
       {
-        "code": "gait"
+        "code": "aethergait"
       },
       {
         "code": "emotionstates",
@@ -268,7 +268,7 @@
         "code": "aetherecology"
       },
       {
-        "code": "rideable"
+        "code": "aetherride"
       },
       {
         "code": "aetherlocomotion"
@@ -332,7 +332,7 @@
   },
   "idleSoundChance": 0.008,
   "behaviorConfigs": {
-    "gait": {
+    "aethergait": {
       "idleGaits": {
         "Land": "idle",
         "Sea": "swimidle"
@@ -396,7 +396,7 @@
         }
       ]
     },
-    "rideable": {
+    "aetherride": {
       "interactMountAnySeat": true,
       "seats": [
         {

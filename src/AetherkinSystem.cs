@@ -88,6 +88,8 @@ namespace Aetherkin
             api.RegisterEntityBehaviorClass("aetherlocomotion", typeof(EntityBehaviorAetherLocomotion));
             api.RegisterEntityBehaviorClass("aethergrowth", typeof(EntityBehaviorAetherGrowth));
             api.RegisterEntityBehaviorClass("aetherecology", typeof(EntityBehaviorAetherEcology));
+            api.RegisterEntityBehaviorClass("aetherride", typeof(EntityBehaviorAetherRide));
+            api.RegisterEntityBehaviorClass("aethergait", typeof(EntityBehaviorAetherGait));
 
             fangForgeBridge = new AetherFangForgeBridge();
             fangForgeBridge.Register(api);

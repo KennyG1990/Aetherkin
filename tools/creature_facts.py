@@ -92,7 +92,7 @@ def load() -> dict:
     for f in (ROOT / "assets/aetherkin/entities").rglob("*.json"):
         d = json.loads(f.read_text(encoding="utf-8-sig")); c = d["code"]; own = d["server"]["behaviors"]; wild = d["server"]["spawnconditions"]["worldgen"]
         tasks = [t for b in own if b["code"] == "taskai" for t in b["aitasks"]]
-        out[c] = dict(d["behaviorConfigs"]["aetherecology"], **d["behaviorConfigs"]["aethergrowth"], code=c, wild=wild, tasks=tasks, mass=float(mass[c]), flies=flies[c] != "Terrestrial", rides=any(b["code"] == "rideable" for b in own),
+        out[c] = dict(d["behaviorConfigs"]["aetherecology"], **d["behaviorConfigs"]["aethergrowth"], code=c, wild=wild, tasks=tasks, mass=float(mass[c]), flies=flies[c] != "Terrestrial", rides=any(b["code"] == "aetherride" for b in own),
                       health=next(b["maxhealth"] for b in own if b["code"] == "health"), young=young.get(c), reach=reach.get(c), around=around.get(c), tiers=tiers.get(c, []), forms=forms.get(c, []))
     return out
 

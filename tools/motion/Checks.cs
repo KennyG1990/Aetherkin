@@ -64,10 +64,12 @@ namespace Aetherkin.Motion
 
             var a = With(); a.Creature.WatchedAttributes.SetFloat("aetherSatiety", 0.6f); Mind(a).ApplySocietyDirective("forage", 5, 80, 0, 1, 7);
             Is("Taken up", After(a, 0), "7 going"); Is("Sent to food near by", After(a, 5), "7 there"); Is("Full", After(a, 40), "7 done"); Is("Its time is up, and it was full before", After(a, 90), "7 done");
+            Mind(a).Undertakes("patrol_perimeter", 5, 80, 0, 0.25); Is("Then it takes up something by itself", After(a, 10), "7 done"); Is("And has finished that too", After(a, 25), "7 done");
             Mind(a).ApplySocietyDirective("patrol_perimeter", 5, 80, 0, 0.25, 8); Is("Circling", After(a, 10), "8 there"); Is("The time of the round is up", After(a, 25), "8 done");
             Mind(a).ApplySocietyDirective("coil_peak", 5, 80, 0, 0.5, 13); Is("Round a mountain top", After(a, 20), "13 there");
             Mind(a).ApplySocietyDirective("avoid_village", a.Creature.Pos.X + 5, 80, a.Creature.Pos.Z, 0.5, 14); Is("Still close to the village", After(a, 2.1), "14 going"); Is("Away from it", After(a, 25), "14 there");
             Mind(a).ApplySocietyDirective("forage", 2000, 80, 0, 0.25, 9); Is("Too far to arrive", After(a, 40), "9 broken");
+            Mind(a).ApplySocietyDirective("forage", 2000, 80, 0, 1, 15); After(a, 5); Mind(a).Undertakes("patrol_perimeter", 5, 80, 0, 0.25); Is("Something of its own while an order is open", After(a, 10), "15 broken");
             Mind(a).ApplySocietyDirective("roost", a.Creature.Pos.X, 80, a.Creature.Pos.Z, 2, 10); Is("Lies down to rest", After(a, 90), "10 there"); Is("Rested until the order was over", After(a, 170), "10 done");
             Mind(a).ApplySocietyDirective("forage", 5, 80, 0, 1); Is("An order without a number", After(a, 5), "0 ");
 

@@ -710,7 +710,7 @@ namespace Aetherkin.Motion
             string line = $"{s,-18}";
             foreach (double wind in new[] { 0.0, 6, 12, 20, 24 })
             {
-                var f = new Flights(root, s, Hills, new Vec3d(wind * 0.8, 0, wind * 0.6), s.Length); int lies = 0; double slides = 0, lands = 0, sank = 0;
+                var f = new Flights(root, s, Hills, new Vec3d(wind * 0.8, 0, wind * 0.6), s.Length, null, null, null, Flights.Sizes(root, s).Usual); int lies = 0; double slides = 0, lands = 0, sank = 0;
                 var air = new List<double>(); int carried = 0, way = 0, glides = 0, changes = 0, all = 0; double far = 0, low = 99; int stalls = 0; string clip = f.Clip;
                 for (int i = 0; i < 600 * 30; i++)
                 {

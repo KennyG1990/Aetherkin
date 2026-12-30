@@ -1183,9 +1183,15 @@ namespace Aetherkin
         float smoothedJerk;
         float smoothedSlopeDeg;
         readonly AetherFooting footing;
+        AetherFooting lying;
+        float deadFor;
+        SpringFloat tilt;
 
         /// <summary>How much higher than its position the body is drawn, in blocks.</summary>
-        public double Lift => footing?.Lift ?? 0;
+        public double Lift => (lying ?? footing)?.Lift ?? 0;
+
+        /// <summary>How far a dead body is tipped to lie on a slope, in degrees. Uphill is positive.</summary>
+        public double Tilt => tilt.Value;
 
         readonly IMountable mount;
         float earTwitchTimer = 2.5f;
@@ -1314,7 +1320,7 @@ namespace Aetherkin
 
             CurrentState = profile.IsFlyer ? AetherFlowState.Hover : AetherFlowState.Idle;
             PreviousState = CurrentState;
-            if (previous != null) { sinceDrawn = previous.sinceDrawn; dying = previous.dying; ContinueFrom(previous); }
+            if (previous != null) { sinceDrawn = previous.sinceDrawn; dying = previous.dying; tilt = previous.tilt; ContinueFrom(previous); lying = previous.lying; deadFor = previous.deadFor; }
         }
 
         /// <summary>A creature that grows gets a new shape and a new rig. It goes on moving as it was.</summary>
@@ -1499,8 +1505,24 @@ namespace Aetherkin
                 dying = true;
                 SyncAnimatorToPhysics(clampedDt);
                 for (int i = 0; i < allBones.Count; i++) { allBones[i].EndStroke(); allBones[i].Drive(0f, 0f, 0f, clampedDt, inertialFreqHz); }
+                // The body lies on the ground as steep as that is
+                if (lying == null)
+                {
+                    lying = AetherFooting.Lying(entity); deadFor = 0f;
+                    if (footing != null) lying.ContinueFrom(footing);
+                }
+                // While it falls over it changes its length
+                if ((deadFor += dt) < 3f)
+                {
+                    double size = Math.Max(0.05, entity.Properties?.Client?.Size ?? 1f); (double front, double back) = Length();
+                    lying.Reaches(front * size, back * size, deadFor > 2.5f);
+                }
+                lying.Update(clampedDt, dt, 0, false);
+                tilt.Step((float)lying.SlopeDeg, 3f, 1f, clampedDt);
+                (entity.Properties?.Client?.Renderer as AetherShapeRenderer)?.Place(lying.Lift, tilt.Value);
                 return;
             }
+            if (dying) { lying = null; tilt = default; }
             dying = false;
             elapsed += clampedDt;
             stateTimer += clampedDt;
@@ -1610,7 +1632,7 @@ namespace Aetherkin
             {
                 footing.Update(Math.Min(sinceDrawn, 0.3f), sinceDrawn, smoothedSpeedBps, mount?.AnyMounted() == true);
                 smoothedSlopeDeg = -(float)footing.SlopeDeg; // uphill the nose goes up, which is a turn the other way
-                if (entity.Properties?.Client?.Renderer is AetherShapeRenderer drawn) drawn.Lift = (float)footing.Lift;
+                (entity.Properties?.Client?.Renderer as AetherShapeRenderer)?.Place(footing.Lift);
             }
 
             // 6. Drive procedural rig layers (torso, neck, head, wings, legs, passive inertial bones)
@@ -1650,6 +1672,29 @@ namespace Aetherkin
                 gait.Step(frameTime, sinceDrawn, coming, StridesPerSecond(1f), smoothedTurnRate, StrideOfClip(), shareOfClip, footing?.Lift ?? 0, footing?.Grade ?? 0, footing?.Carried ?? entity.OnGround);
             }
             sinceDrawn = 0f;
+        }
+
+        /// <summary>How far the creature reaches before and behind its position, in blocks of the model.</summary>
+        (double Front, double Back) Length()
+        {
+            double front = 0.15, back = 0.15;
+            void Look(System.Collections.Generic.List<ElementPose> poses)
+            {
+                foreach (var pose in poses)
+                {
+                    var e = pose.ForElement;
+                    if (e?.To != null && pose.AnimModelMatrix != null && Math.Abs(e.To[0] - e.From[0]) * Math.Abs(e.To[1] - e.From[1]) > 0.01)
+                        for (int i = 0; i < 8; i++)
+                        {
+                            float x = (i & 1) * (float)(e.To[0] - e.From[0]) / 16, y = (i >> 1 & 1) * (float)(e.To[1] - e.From[1]) / 16, z = (i >> 2) * (float)(e.To[2] - e.From[2]) / 16; var m = pose.AnimModelMatrix;
+                            double ahead = 0.5 - (m[0] * x + m[4] * y + m[8] * z + m[12]);
+                            front = Math.Max(front, ahead); back = Math.Max(back, -ahead);
+                        }
+                    if (pose.ChildElementPoses != null) Look(pose.ChildElementPoses);
+                }
+            }
+            if (animManager?.Animator is AnimatorBase ab && ab.RootPoses != null) Look(ab.RootPoses);
+            return (Math.Min(front, 9), Math.Min(back, 9));
         }
 
         void SyncAnimatorToPhysics(float dt)

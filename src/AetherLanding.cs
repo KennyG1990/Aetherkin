@@ -54,7 +54,7 @@ namespace Aetherkin
         public void Reset()
         {
             if (Lies) entity.AnimManager?.StopAnimation("perch");
-            step = Step.Flies; gust = double.NaN; place = null; SitsOut = false; awake = true;
+            step = Step.Flies; gust = double.NaN; place = null; SitsOut = Flees = false; awake = true;
         }
 
         /// <summary>Something else holds it from now on, such as a rope.</summary>
@@ -79,7 +79,7 @@ namespace Aetherkin
             // there is none, and whoever takes off then is carried away by the storm that comes a moment later
             if (!awake) { awake = true; if (!kept && Stands()) { step = Step.Lies; calm = falls = 0; } }
             bool strong = Math.Max(gust, 0.85 * blows) > (step == Step.Flies ? Storm : Calm) * fastest, down = !kept && (rests || strong);
-            SitsOut = Lies && !rests && strong;
+            SitsOut = Lies && !rests && strong; Flees = !Lies && down && strong;
             Seeks = step == Step.Flies && down && strong;
             switch (step)
             {
@@ -129,6 +129,8 @@ namespace Aetherkin
 
         /// <summary>Whether it is on the ground because of the wind.</summary>
         public bool SitsOut { get; private set; }
+        /// <summary>The wind has become too strong for it and it is not down yet.</summary>
+        public bool Flees { get; private set; }
 
         /// <summary>Blocks per second towards the place.</summary>
         double Nears => ((place.X - entity.Pos.X) * entity.Pos.Motion.X + (place.Z - entity.Pos.Z) * entity.Pos.Motion.Z) * 60 / Math.Max(0.01, Away);

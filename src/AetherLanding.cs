@@ -9,6 +9,8 @@ namespace Aetherkin
     /// How a flyer nobody rides comes down and lies on the ground: when the wind grows too strong for it, and when it is told to
     /// rest. It chooses open, level ground near by, turns into the wind, lets itself down, folds its wings and holds on. On the
     /// ground its weight holds it against the drag of its folded body, so only a wind that can move that weight moves it.
+    /// A wind that is stronger than it flies carries it along. Then it cannot stop over a place: it goes down on the slope that it
+    /// can follow at that pace, folds its wings to sink where the air rises, and never climbs back to a slope it is below already.
     /// </summary>
     public sealed class AetherLanding
     {
@@ -25,6 +27,7 @@ namespace Aetherkin
         Step step;
         double gust = double.NaN, looks, comes, calm, falls;
         Vec3d place;
+        double spread = 1, tight;
 
         public AetherLanding(Entity entity) => this.entity = entity;
 
@@ -118,9 +121,46 @@ namespace Aetherkin
             vz = far < 0.05 ? 0 : dz / far * pace;
             double blows = wind.X * wind.X + wind.Z * wind.Z;
             yaw = blows > 4 ? Math.Atan2(-wind.X, -wind.Z) : far > 2 ? Math.Atan2(dx, dz) : entity.Pos.Yaw;
-            // It comes in on a slope and sets down softly
-            double left = above - Math.Max(0, far - 1.5) * 0.6;
-            sinks = far < 1.5 ? -GameMath.Clamp(above * 0.9, 0.5, 2.5) : GameMath.Clamp(-left * 0.7, -2.8, 1.5);
+            // It comes in on a slope. The faster it drifts, the deeper it may sink, or the ground drops away under it, and the
+            // sooner it begins to set down
+            double drift = Math.Max(0, Nears), over = Over, deep = GameMath.Clamp(2.8 + 0.5 * (drift - 4), 2.8, 8), soft = Math.Min(1.8, 0.5 + 0.15 * drift);
+            double aim = 1.5 + Math.Min(6, 0.5 * drift), slope = Math.Min(0.6, 0.85 * deep / Math.Max(0.1, drift)), left = above - Math.Max(0, far - aim) * slope;
+            // The next lines only work together, and together with the folding of the wings and the gas of the sky dragons. To go on
+            // sinking alone makes it worse over hills: held up in front of a hillside, it then floats just above the ground
+            // Past the place, or held up by a hillside: down right here
+            bool here = far < aim || comes > 1 && Nears <= 0 || comes > 2 && Nears < 0.5;
+            double least = drift > 3 ? -soft : above > 1 ? 0 : 1.5; // driven by the wind it goes on sinking
+            sinks = here ? -GameMath.Clamp(over * 0.9, soft, deep) : GameMath.Clamp(-left * 0.7, -deep, least);
+            sinks = Math.Max(sinks, -(Math.Max(1.2, soft) + 0.9 * over)); // it rounds out over whatever ground is under it
+        }
+
+        /// <summary>
+        /// How much of its wings it holds out, 1 for all of them. It folds them when it sinks more slowly than it wants to, as in
+        /// the air that rises over a slope.
+        /// </summary>
+        public double Spread(double dt, double climbs, double sinks)
+        {
+            if (!Comes || double.IsNaN(sinks)) { Folds = false; tight = 0; return spread = 1; }
+            // It folds them on and on until it sinks as it wants to. In front of a hillside a small one is lifted by its whole weight
+            // with a third of its wings held out
+            double slow = climbs - sinks;
+            tight = GameMath.Clamp(tight + 0.8 * slow * dt, 0, 1 - Folded);
+            spread += (GameMath.Clamp(1 - 0.6 * slow - tight, Folded, 1) - spread) * Math.Min(1, 5 * dt);
+            Folds = spread < (Folds ? 0.85 : 0.6);
+            return spread;
+        }
+
+        /// <summary>Its wings are folded, on the way down.</summary>
+        public bool Folds { get; private set; }
+
+        /// <summary>Blocks to the ground right under it. Under a roof, to the place it goes to.</summary>
+        double Over
+        {
+            get
+            {
+                double top = entity.Pos.Dimension == 0 ? AetherGround.Surface(entity.World.BlockAccessor, entity.Pos.X, entity.Pos.Z) : double.NaN;
+                return Math.Max(0, entity.Pos.Y - (double.IsNaN(top) || entity.Pos.Y < top - 1.5 ? place.Y : top));
+            }
         }
 
         /// <summary>It lies still as long as its weight holds it. A wind that can move it pushes it along the ground.</summary>
@@ -159,7 +199,8 @@ namespace Aetherkin
             for (int i = 0; i < 12; i++)
             {
                 // Straight ahead first, as far as it glides until it is down there
-                double ahead = Math.Min(30, 1 + speed * (0.5 + 0.35 * Math.Max(0, y - top))) + i / 3 * 6, aside = i % 3 == 0 ? 0 : i % 3 == 1 ? 3 + i : -3 - i;
+                double first = Math.Min(speed > 6 ? 36 : 30, 1 + speed * (0.5 + 0.35 * Math.Max(0, y - top))), ahead = first + i / 3 * 6, aside = i % 3 == 0 ? 0 : i % 3 == 1 ? 3 + i : -3 - i;
+                if (ahead * ahead + aside * aside > Reach * Reach) ahead = Math.Max(1, first - i / 3 * 6); // no farther, so nearer
                 if (ahead * ahead + aside * aside > Reach * Reach) continue;
                 double px = x + ax * ahead + az * aside, pz = z + az * ahead - ax * aside, level = AetherGround.Surface(blocks, px, pz);
                 if (double.IsNaN(level) || y - level > 60 || !Bears(blocks, px, level, pz)) continue;

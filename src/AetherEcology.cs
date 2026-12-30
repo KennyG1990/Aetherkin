@@ -176,17 +176,22 @@ namespace Aetherkin
         /// <summary>Whether what it carries out now was its own idea and not that of a simulation.</summary>
         public bool OnItsOwn { get; private set; }
 
+        /// <summary>
+        /// Nobody told it where to rest, so it looks round on its way instead of waiting on the spot. Whether it decided itself is
+        /// not saved: right after loading, a creature without the simulation counts as well.
+        /// </summary>
+        public bool RestsWhereItLikes => OnItsOwn || !AetherkinSystem.SimulationDecides(entity.Api);
+
         /// <summary>What it does with its own family, or nothing for those that have none yet.</summary>
         public AetherCompany Company { get; private set; }
 
         /// <summary>
         /// Where no simulation decides, it does so itself: it eats when it is hungry, goes to its family when it has strayed, lies
-        /// down in its hours of rest, and plays when all is well. Flyers cannot land yet, so they only feed.
+        /// down in its hours of rest, and plays when all is well. A flyer flies on until it comes past a place to lie down.
         /// </summary>
         void Decide(bool restHours, bool onLand)
         {
             if (AetherkinSystem.SimulationDecides(entity.Api)) return;
-            restHours &= onLand;
             string what = simSatiety < 0.25f ? "forage" : !IsBonded && Company?.Misses() == true ? "gather" : restHours ? "roost" : simSatiety < 0.5f ? "forage" : Company?.WantsToPlay() == true ? "play" : null;
             if (what == null) return;
             double ground = onLand ? entity.Pos.Y : entity.World.BlockAccessor.GetTerrainMapheightAt(entity.Pos.AsBlockPos) + 1;
@@ -346,9 +351,10 @@ namespace Aetherkin
             {
                 if (onLand && Errand.Strolls) KeepNear(elapsed);
                 bool done = onLand && Errand.Tick(dir, dirTarget, entity.WatchedAttributes.GetDouble(AttrDirectiveUntil), elapsed, dietKeywords, Home, Near, ref simSatiety);
-                SyncActivityIfChanged(Errand.Clip == "eat" ? "Eating" : FormatDirectiveLabel(dir));
+                bool looks = dir == "roost" && !onLand && RestsWhereItLikes && entity.GetBehavior<EntityBehaviorAetherFlight>()?.LiesDown != true;
+                SyncActivityIfChanged(Errand.Clip == "eat" ? "Eating" : looks ? "Looking for a place to rest" : FormatDirectiveLabel(dir));
                 if (done) entity.WatchedAttributes.SetString(AttrDirective, "");
-                if (dir == "roost") simEnergy = Math.Min(1f, simEnergy + elapsed * 0.018f);
+                if (dir == "roost" && !looks) simEnergy = Math.Min(1f, simEnergy + elapsed * 0.018f);
                 if (dir == "visit_village_hearth" && Errand.Clip == "sit") simEnergy = Math.Min(1f, simEnergy + elapsed * 0.008f);
                 if (dir == "forage" && !onLand && simSatiety < 1f && Math.Abs(entity.Pos.X - dirTarget.X) < 24.0 && Math.Abs(entity.Pos.Z - dirTarget.Z) < 24.0)
                 {

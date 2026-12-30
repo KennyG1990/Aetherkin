@@ -174,7 +174,7 @@
       ],
       "dietDisplay": "Berries, Kelp & Coastal Fish",
       "perkKind": "wind_gift",
-      "circadian": "crepuscular",
+      "circadian": "all",
       "bondTrustNeeded": 80,
       "isJuvenile": false,
       "mountainCoiler": false

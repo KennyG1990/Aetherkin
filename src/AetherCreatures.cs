@@ -1022,6 +1022,8 @@ namespace Aetherkin
 
         /// <summary>It lies on the ground because the wind is too strong for it.</summary>
         public bool SitsOutTheWind => landing?.SitsOut == true;
+        /// <summary>It is on its way down because of the wind, or still looks for a place.</summary>
+        public bool FleesTheWind => landing?.Flees == true;
         public bool LiesDown => landing?.Lies == true;
 
         public float LiveSpeedBps { get; private set; }

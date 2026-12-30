@@ -16,6 +16,12 @@ namespace Aetherkin
         readonly AetherElementalAttacks.Breather breather = new();
         long aimingSince;
 
+        /// <summary>
+        /// Up to here a creature is in the water when it swims. The game takes it from the bottom of the box a player aims at,
+        /// but that box goes up and down with the body on a slope (AetherShapeRenderer), and swimming may not.
+        /// </summary>
+        public override double SwimmingOffsetY => (SelectionBox.Y2 - SelectionBox.Y1) * 0.66;
+
         /// <summary>A flyer about to breathe leaves its circle and flies at its target.</summary>
         public bool AboutToBreathe => breather.Soon;
 
@@ -1546,6 +1552,13 @@ namespace Aetherkin
                     desiredY = Math.Max(flightFloor + 0.15, host.Pos.Y + 0.4 + Math.Max(0.0, left - 3.0) * 0.4) + Math.Sin(bobPhase) * 0.08;
                     double turned = Math.Cos(WrapAngle(desiredYaw - entity.Pos.Yaw)); // it does not rush off while it turns round
                     wildEffort = GameMath.Clamp(left * 0.8 * GameMath.Clamp(turned, 0.2, 1.0) / aero.CruiseAirspeed, 0.0, 0.75);
+                    if (far < 0.3 + (entity.SelectionBox?.XSize ?? 1f) * 0.5 && entity.Pos.Y > host.Pos.Y + 1.0)
+                    {
+                        // Right above them it does not come down on their head: it flies on a little and turns
+                        desiredYaw = entity.Pos.Yaw;
+                        desiredY = Math.Max(desiredY, host.Pos.Y + 2.6);
+                        wildEffort = 0.25;
+                    }
                 }
                 else if (ecology != null && ecology.TryGetActiveDirective(out string dir, out Vec3d dirTarget) && dirTarget != null)
                 {

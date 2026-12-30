@@ -18,7 +18,35 @@ namespace Aetherkin.Motion
         {
             Console.WriteLine("\n14. In water. How far the body is tipped, nose up (degrees), how far the middle of the head is over the water (centimetres), how far a foot swings (share of the leg) and strokes in a second, resting, at 0.6 and at 1.5 blocks a second; then the largest step of a bone going in and coming out (degrees).");
             Each(species, s => Swims(root, s));
-            Floats();
+            Floats(); Bank(root);
+        }
+
+        /// <summary>
+        /// Large creatures walk down a bank into water and stop at many places. The game tells from the height of the box a player
+        /// aims at whether a creature swims (Entity.SwimmingOffsetY). It does so once, and does not change its mind again and again.
+        /// </summary>
+        static void Bank(string root)
+        {
+            const int water = 14; // the first block of air over the water
+            foreach (var (s, grown) in new[] { ("bogstalker", 1.0), ("bogstalker", 1.3), ("quartzback", 1.33), ("mossback", 1.35), ("kilndrake", 1.35), ("chronofox", 1.0) })
+            {
+                float tall = (float)(grown * (double)JObject.Parse(File.ReadAllText(Path.Combine(root, "assets", "aetherkin", "entities", s + ".json")))["hitboxSize"]["y"]); int most = 0, going = 0; double where = 0;
+                for (double stop = 14; stop < 23; stop += 0.25)
+                {
+                    float Top(int z) => 20 - Math.Max(0, z / 2);
+                    var w = new Walker(root, s, z => Top(z)); var c = w.St.Creature; c.SelectionBox = new Cuboidf(-0.5f, 0, -0.5f, 0.5f, tall, 0.5f); Renderer(c);
+                    w.Pos.SetPos(0.5, Top((int)stop - 4), stop - 4); w.St.Play("walk"); w.Speed = 1; int on = 0, off = 0; bool was = false;
+                    for (int f = 0; f < 60 * 8; f++)
+                    {
+                        if (w.Speed > 0 && w.Pos.Z >= stop) { w.Speed = 0; w.St.Play("idle"); }
+                        int at = (int)(w.Pos.Y + c.SwimmingOffsetY); c.Swimming = at < water && at >= Top((int)w.Pos.Z); c.FeetInLiquid = w.Pos.Y < water;
+                        if (c.Swimming != was) { if (w.Speed > 0) on++; else off++; } was = c.Swimming;
+                        w.Frame(Dt);
+                    }
+                    going = Math.Max(going, on); if (off > most) { most = off; where = stop; }
+                }
+                Say($"{s} at {grown} of its size goes down a bank into water: swims and stands in turn {going} times on the way and {most} times where it stops", going <= 3 && most <= 1);
+            }
         }
 
         static void Swims(string root, string s)

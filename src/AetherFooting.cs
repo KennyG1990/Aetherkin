@@ -34,6 +34,9 @@ namespace Aetherkin
         /// <summary>The slope of the body, in degrees. Uphill is positive.</summary>
         public double SlopeDeg => Math.Atan(grade) * 180 / Math.PI;
 
+        /// <summary>It swims.</summary>
+        public bool Afloat;
+
         /// <summary>It stands or walks. A step down is walking as well, though nothing carries the creature for a moment.</summary>
         public bool Carried { get; private set; } = true;
 
@@ -92,7 +95,7 @@ namespace Aetherkin
             // Coming down faster than from a step it still falls, whatever the server says: the news of its landing is here before
             // the picture is
             bool falls = moved < (down - 8) * dt && started;
-            Carried = !entity.Swimming && !jumped && !falls && (entity.OnGround || airTime < 0.12 || airTime < 0.6 && found && y - goal is > -1.1 and < 1.1);
+            Carried = !Afloat && !entity.Swimming && !jumped && !falls && (entity.OnGround || airTime < 0.12 || airTime < 0.6 && found && y - goal is > -1.1 and < 1.1);
             bool line = Carried && !level && found; // on the deck of a ship it stands at its position
             double wanted = line ? Math.Clamp(goal, y - (lies ? 2 : 0.8), y + (lies ? 2 : 0.8)) : y, wantedGrade = Carried ? goalGrade : 0;
             // The game never moves a creature this fast: it was put somewhere else, and stands there as it stood before

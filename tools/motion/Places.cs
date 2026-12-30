@@ -141,19 +141,32 @@ namespace Aetherkin.Motion
         /// </summary>
         static void DrawnThere(string root)
         {
-            const BindingFlags Any = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
             var w = new Walker(root, "bogstalker", z => 8 + Math.Clamp(z - 3, 0, 9)); var c = w.St.Creature;
             c.SelectionBox = new Cuboidf(-0.5f, 0, -0.5f, 0.5f, 1.3f, 0.5f);
-            var renderer = (AetherShapeRenderer)RuntimeHelpers.GetUninitializedObject(typeof(AetherShapeRenderer));
-            for (var t = typeof(AetherShapeRenderer); t != null; t = t.BaseType) t.GetField("entity", Any | BindingFlags.DeclaredOnly)?.SetValue(renderer, c);
-            c.Properties.Client.Renderer = renderer;
+            var renderer = Renderer(c);
             w.Speed = 1; w.St.Play("walk"); double off = 0, most = 0;
             for (int f = 0; f < 60 * 9; f++)
             {
-                w.Frame(Dt); float lift = (float)typeof(AetherShapeRenderer).GetField("lift", Any).GetValue(renderer);
+                w.Frame(Dt); var drawn = Mat4f.Create(); renderer.Shift(drawn); float lift = drawn[13];
                 off = Math.Max(off, Math.Abs(lift - w.St.Rig.Lift) + Math.Abs(c.SelectionBox.Y1 - lift) + Math.Abs(c.SelectionBox.Y2 - 1.3 - lift)); most = Math.Max(most, Math.Abs(lift));
             }
             Say($"The renderer and the box a player aims at follow the body, up to {most:0.00} blocks, within {off:0.000}", off < 0.002 && most > 0.2);
+
+            // Dead on a stair the drawn body has the slope the rig says, walkers and flyers
+            foreach (string s in new[] { "bogstalker", "prismwyvern" })
+            {
+                var d = new Walker(root, s, z => 8 + z); d.Pos.SetPos(0.5, 14, 6.5); var dead = d.St.Creature; dead.SelectionBox = new Cuboidf(-0.5f, 0, -0.5f, 0.5f, 1.3f, 0.5f); var draws = Renderer(dead);
+                Dies(d); for (int f = 0; f < 240; f++) d.Frame(Dt);
+                var drawn = Mat4f.Create(); draws.Shift(drawn); double a = d.St.Rig.Tilt * Math.PI / 180, wrong = 0;
+                foreach (float x in new[] { -1f, 2f })
+                {
+                    var p = Mat4f.MulWithVec4(drawn, new[] { x, 0.3f, 0.5f, 1f }); double ahead = 0.5 - x;
+                    wrong = Math.Max(wrong, Math.Abs(0.5 - p[0] - (ahead * Math.Cos(a) - 0.3 * Math.Sin(a))) + Math.Abs(p[1] - d.St.Rig.Lift - (ahead * Math.Sin(a) + 0.3 * Math.Cos(a))));
+                }
+                typeof(Entity).GetProperty("Alive").SetValue(dead, true); dead.WatchedAttributes.SetInt("entityDead", 0); d.St.Play(d.St.Has("walk") ? "walk" : "hover"); for (int f = 0; f < 240; f++) d.Frame(Dt);
+                var up = Mat4f.Create(); draws.Shift(up);
+                Say($"{s} lies on a stair as it is drawn, tipped by {a * 180 / Math.PI:0} degrees, within {wrong:0.000} blocks, and stands up level", Math.Abs(a) > 0.3 && wrong < 0.002 && Math.Abs(up[1]) < 0.001);
+            }
 
             var st = new Stage(root, "bogstalker", true) { Speed = 3.2 }; st.Play("walk"); var feet = Feet(st); var rides = new Rider(st.Creature);
             var was = new V3[feet.Count]; double slides = 0; int seen = 0; double camera = 0.5;
@@ -171,6 +184,34 @@ namespace Aetherkin.Motion
                 }
             }
             Say($"The feet of a mount its rider sees stand still: they move {slides / Math.Max(1, seen) * 100:0.00} centimetres in a frame", seen > 100 && slides / seen < 0.004);
+        }
+
+        static AetherShapeRenderer Renderer(EntityAgent c)
+        {
+            var renderer = (AetherShapeRenderer)RuntimeHelpers.GetUninitializedObject(typeof(AetherShapeRenderer));
+            for (var t = typeof(AetherShapeRenderer); t != null; t = t.BaseType) t.GetField("entity", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.DeclaredOnly)?.SetValue(renderer, c);
+            c.Properties.Client.Renderer = renderer;
+            return renderer;
+        }
+
+        static void Dies(Walker w)
+        {
+            w.Speed = 0; w.St.Creature.WatchedAttributes.SetInt("entityDead", 1); typeof(Entity).GetProperty("Alive").SetValue(w.St.Creature, false); w.St.Play("die");
+        }
+
+        /// <summary>Somebody digs the ground away under one end of a dead creature: it comes down there.</summary>
+        static void Digs(string root)
+        {
+            double most = 0;
+            foreach (int from in new[] { 5, 6, 7 }) // where the middle of the lying body is depends on the species
+            {
+                bool dug = false; var w = new Walker(root, "bogstalker", z => dug && z >= from ? 7 : 8); w.Pos.SetPos(0.5, 8, 6.5); Dies(w);
+                for (int f = 0; f < 300; f++) w.Frame(Dt);
+                double before = w.St.Rig.Tilt; dug = true;
+                for (int f = 0; f < 150; f++) w.St.Frame(Dt);
+                most = Math.Max(most, Math.Abs(w.St.Rig.Tilt - before));
+            }
+            Say($"The ground is dug away under one end of a dead creature: it tips by {most:0} degrees", most > 5);
         }
 
         /// <summary>On a stair the body takes the same way at 20 frames a second as at 60.</summary>

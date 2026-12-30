@@ -358,7 +358,7 @@ def build_wave3_pack() -> dict[str, str]:
             "variantgroups": [{"code": "branch", "states": ["strigid"]}],
             "behaviors": [{"name": "AnimationAuthoritative"}],
             "shape": {"base": "game:item/tool/spear/metal-steel"},
-            "textures": {"ingot": {"base": "aetherkin:item/weapons/strigid-spear"}},
+            "textures": {"steel": {"base": "aetherkin:item/weapons/strigid-spear"}},
             "heldTpIdleAnimation": "spearidle",
             "heldRightReadyAnimation": "spearidle",
             "heldTpHitAnimation": "spearhit",

@@ -34,8 +34,7 @@ namespace Aetherkin
             var attacker = src?.GetCauseEntity() as EntityAgent;
             if (attacker == null || attacker.EntityId == self.EntityId) return;
 
-            var eco = self.GetBehavior<EntityBehaviorAetherEcology>();
-            if (eco != null && eco.IsBonded && attacker is EntityPlayer ep && ep.PlayerUID == eco.OwnerUid)
+            if (IsOwner(self, attacker))
             {
                 // Bonded companions never retaliate against their own bonded partner!
                 var emo = self.GetBehavior<EntityBehaviorEmotionStates>();
@@ -49,6 +48,9 @@ namespace Aetherkin
             AetherVocalizer.EmitCall(self, AetherVocalMood.Angry, allowFamilyResponse: false, minCooldownSec: 5.0);
         }
 
+        static bool IsOwner(Entity self, Entity who) =>
+            who is EntityPlayer player && self.GetBehavior<EntityBehaviorAetherEcology>() is { IsBonded: true } eco && eco.OwnerUid == player.PlayerUID;
+
         public static EntityAgent GetActiveProvokedTarget(Entity self)
         {
             long id = self.WatchedAttributes.GetLong(AttrProvokedTarget, 0);
@@ -61,7 +63,7 @@ namespace Aetherkin
                 return null;
             }
             var target = self.World?.GetEntityById(id) as EntityAgent;
-            if (target == null || !target.Alive || target.Pos.Dimension != self.Pos.Dimension || self.Pos.DistanceTo(target.Pos) > 30.0)
+            if (target == null || !target.Alive || IsOwner(self, target) || target.Pos.Dimension != self.Pos.Dimension || self.Pos.DistanceTo(target.Pos) > 30.0)
             {
                 self.WatchedAttributes.SetLong(AttrProvokedTarget, 0);
                 return null;
@@ -139,7 +141,8 @@ namespace Aetherkin
                 double dx = target.Pos.X - self.Pos.X, dz = target.Pos.Z - self.Pos.Z, off = Math.IEEERemainder(Math.Atan2(dx, dz) - yaw, 2 * Math.PI);
                 way = yaw + GameMath.Clamp(off, -Aims, Aims);
                 up = Math.Atan2(target.Pos.Y + 0.9 - from.Y, Math.Max(0.5, Math.Sqrt(dx * dx + dz * dz) - ahead));
-                hits = (Math.Abs(off) <= Aims || dx * dx + dz * dz < 4) && self.Pos.DistanceTo(target.Pos) <= breath.Range * 1.15 && target.Pos.Dimension == self.Pos.Dimension;
+                // Right in front of its chest it is hard to miss; behind it nobody is hit
+                hits = Math.Abs(off) <= (dx * dx + dz * dz < 4 ? Math.PI / 2 : Aims) && self.Pos.DistanceTo(target.Pos) <= breath.Range * 1.15 && target.Pos.Dimension == self.Pos.Dimension;
             }
             double ux = Math.Sin(way) * Math.Cos(up), uy = Math.Sin(up), uz = Math.Cos(way) * Math.Cos(up);
 
@@ -155,11 +158,11 @@ namespace Aetherkin
 
             self.World.PlaySoundAt(new AssetLocation(breath.Sound), self, null, true, 22f);
             if (!hits) return;
-            target.ReceiveDamage(new DamageSource
+            bool hurt = target.ReceiveDamage(new DamageSource
             {
                 Source = EnumDamageSource.Entity, Type = breath.Type, SourceEntity = self, CauseEntity = self, KnockbackStrength = (float)breath.Knockback
             }, breath.Damage);
-            if (breath.Knockback <= 0.15) return;
+            if (!hurt || breath.Knockback <= 0.15) return;
             target.Pos.Motion.X += ux * breath.Knockback;
             target.Pos.Motion.Y += 0.16;
             target.Pos.Motion.Z += uz * breath.Knockback;

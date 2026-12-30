@@ -11,6 +11,7 @@ namespace Aetherkin
     /// </summary>
     public sealed class AetherRange
     {
+        const string HomeX = "aetherHomeX", HomeZ = "aetherHomeZ"; // saved with the world, on the server only
         const double Range = 56;     // blocks round the place where it lives
         const double Sees = 24;      // how far it sees food in somebody's hand
 
@@ -28,13 +29,19 @@ namespace Aetherkin
         public bool Stops => stops > 0;
 
         /// <summary>It lives where it is now: it was ridden here, or carried off.</summary>
-        public void Settle() => settled = false;
+        public void Settle() { settled = false; entity.Attributes.RemoveAttribute(HomeX); }
 
         /// <summary>The heading to the next place in its range.</summary>
         public double Heading(double dt, double speed)
         {
             double x = entity.Pos.X, z = entity.Pos.Z;
-            if (!settled || Far(homeX - x, homeZ - z) > 3 * Range) { homeX = x; homeZ = z; settled = true; stops = 0; Next(); }
+            if (!settled || Far(homeX - x, homeZ - z) > 3 * Range)
+            {
+                homeX = entity.Attributes.GetDouble(HomeX, x); homeZ = entity.Attributes.GetDouble(HomeZ, z);
+                if (settled || Far(homeX - x, homeZ - z) > 3 * Range) { homeX = x; homeZ = z; }
+                entity.Attributes.SetDouble(HomeX, homeX); entity.Attributes.SetDouble(HomeZ, homeZ);
+                settled = true; stops = 0; Next();
+            }
             travels += dt;
             if (stops > 0) { stops -= dt; if (stops <= 0) Next(); return entity.Pos.Yaw; }
 

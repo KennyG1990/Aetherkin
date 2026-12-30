@@ -88,6 +88,9 @@ namespace Aetherkin
         /// <summary>In water: how far the legs are in their stroke, 0 to 1, and how much they trail beside a body that swims by itself.</summary>
         public double Paddle, Trails;
 
+        /// <summary>It swims.</summary>
+        public bool Afloat;
+
         readonly EntityAgent entity;
         readonly List<Leg> legs = new();
         readonly List<Trunk> trunks = new();
@@ -307,8 +310,8 @@ namespace Aetherkin
 
             double speed = Math.Sqrt(velX * velX + velZ * velZ), froude = speed * speed / (AetherAtmosphere.Gravity * long_);
             double run = Smooth((froude - 0.5) / 3.0);
-            airTime = entity.OnGround || carried || entity.Swimming ? 0 : airTime + dt;
-            var next = entity.Swimming ? Mode.Water : airTime > 0.12 ? Mode.Air : Mode.Ground;
+            airTime = entity.OnGround || carried || Afloat ? 0 : airTime + dt;
+            var next = Afloat ? Mode.Water : airTime > 0.12 ? Mode.Air : Mode.Ground;
             bool changed = next != mode;
             if (changed && next == Mode.Ground)
                 foreach (var leg in legs) { leg.Swings = false; leg.Ready = true; Plant(leg, leg.Now + new V(x, y, z), yaw); }

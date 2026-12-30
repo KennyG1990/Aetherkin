@@ -93,7 +93,7 @@ namespace Aetherkin
         public static bool Without(ICoreAPI api, Vec3d at, int dimension, long creature, out double[] ofOthers, out double[] ofItself)
         {
             others ??= new double[6]; whole ??= new double[6]; ofOthers = others; ofItself = whole;
-            if (Part(api) is not { } part) return false;
+            if (dimension != 0 || Part(api) is not { } part) return false; // it knows only the ordinary world
             Array.Clear(others); Array.Clear(whole);
             part(dimension, at.X, at.Y, at.Z, creature, others);
             if (creature == 0) return true;
@@ -135,9 +135,8 @@ namespace Aetherkin
         static bool Gives(Entity one, double[] into, int at, double reaches)
         {
             if (!AetherWeatherManager.TryGetProfile(one.Code.Path, out var of)) return false;
-            // The players' computers do not know whether it stands. What lives on land is a little weaker for good, a flyer never
-            bool land = one.Properties?.Habitat != EnumHabitat.Air && of.Kind != "heatwave";
-            var s = AetherWeatherManager.Measure(one, of, land);
+            // The players' computers do not know whether one on land stands, so those are a little weaker for good
+            var s = AetherWeatherManager.Measure(one, of, AetherWeatherManager.Still(one, of, true));
             if (s.Radius < reaches) return false;
             int kind = Array.IndexOf(Kinds, of.Kind);
             // Real cold would freeze its rider and whoever lives beside its stable, and its rain would soak them. Mist is left
@@ -159,7 +158,7 @@ namespace Aetherkin
         /// </summary>
         void Dust(float dt)
         {
-            if (Part(api) is not { } part || (api as ICoreClientAPI)?.World.Player?.Entity?.Pos is not { } me) return;
+            if (Part(api) is not { } part || (api as ICoreClientAPI)?.World.Player?.Entity?.Pos is not { } me || me.Dimension != 0) return;
             int n = List(me.Dimension, me.X, me.Y, me.Z, 28, near); var rand = api.World.Rand;
             for (int i = 0; i < n; i++)
             {

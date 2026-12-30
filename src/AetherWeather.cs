@@ -275,7 +275,6 @@ namespace Aetherkin
                 long lid = tickListenerId;
                 tickListenerId = 0;
                 swirlPhase = 0.0;
-                standsBack = false;
                 TrackedEntities.Clear();
                 ActiveZones.Clear();
                 if (api != null)
@@ -353,26 +352,25 @@ namespace Aetherkin
                 Math.Clamp(prof.BaseFog * intensity, 0.0, 1.0));
         }
 
-        /// <summary>Another mod makes the weather of the creatures: nothing is left of the one made here.</summary>
+        /// <summary>
+        /// Another mod makes the weather of the creatures in the ordinary world: nothing is left there of the one made here, also not of
+        /// those that came with the world and still have the values they were saved with.
+        /// </summary>
         static void StandBack()
         {
-            lock (Sync)
-            {
-                if (standsBack && ActiveZones.Count == 0) return;
-                standsBack = true;
-                // Also those that came with the world, before the other mod was there, and still have the values they were saved with
-                foreach (var ent in TrackedEntities.Values) ClearWeatherAttributes(ent);
-                ActiveZones.Clear();
-            }
+            lock (Sync) foreach (var ent in TrackedEntities.Values) if (ent.Pos.Dimension == 0) ClearWeatherAttributes(ent);
         }
-        static bool standsBack;
+
+        /// <summary>It gives off less: on land one that stands, of those that fly one that lies on the ground. Heat does not care.</summary>
+        public static bool Still(Entity ent, in AetherWeatherProfile prof, bool stands) => prof.Kind != "heatwave" &&
+            (ent.Properties?.Habitat == EnumHabitat.Air ? ent.WatchedAttributes.GetString(EntityBehaviorAetherFlight.AttrFlightState, "") == "grounded" : stands);
 
         static void OnServerTick(float dt)
         {
             var api = sapi;
             if (api == null || AetherkinSystem.Rests(api)) return;
-            if (AetherWeatherSources.MadeElsewhere(api)) { StandBack(); return; }
-            standsBack = false;
+            // The other mod knows only the ordinary world. In all others the weather is still made here
+            bool elsewhere = AetherWeatherSources.MadeElsewhere(api); if (elsewhere) StandBack();
             double stepDt = double.IsFinite(dt) ? Math.Clamp(dt, 0.05, 1.0) : 0.5;
             swirlPhase = (swirlPhase + stepDt * 0.45) % (Math.PI * 2.0);
             double nowSec = (api.World?.ElapsedMilliseconds ?? 0L) / 1000.0;
@@ -385,7 +383,8 @@ namespace Aetherkin
                     ActiveZones.Clear();
                     return;
                 }
-                snapshot = new List<Entity>(TrackedEntities.Values);
+                snapshot = new List<Entity>(TrackedEntities.Count);
+                foreach (var ent in TrackedEntities.Values) if (!elsewhere || ent.Pos.Dimension != 0) snapshot.Add(ent);
             }
 
             var toRemove = new List<long>();
@@ -410,7 +409,7 @@ namespace Aetherkin
                     continue;
                 }
 
-                var m = Measure(ent, prof, ent.OnGround && prof.Kind != "heatwave");
+                var m = Measure(ent, prof, Still(ent, prof, ent.OnGround));
                 double angle = swirlPhase + (ent.EntityId % 17) * 0.37, windX = Math.Cos(angle) * m.Wind, windZ = Math.Sin(angle) * m.Wind;
                 double updraft = prof.BaseUpdraft * m.Intensity;
                 double lightning = Math.Clamp(prof.BaseLightningChance * m.Intensity * (m.Agitated ? 1.35 : 0.85), 0.0, 1.0);

@@ -17,6 +17,7 @@ What is different then:
 - **Armour** protects only as much as its warmth in the game, 12 °C for a full Boreal set. The protection of up to 85 % belongs to Aetherkin's own chill.
 - **A tame creature** gives a quarter of its cold, heat and wind, half of its mist, and no rain or snow, so it does not soak its rider. When it is angry it gives all of it.
 - **Aboard a ship** a creature gives no wind, or it would push the ship along with itself.
+- It is so in the ordinary world. In other dimensions Aetherkin makes the weather itself as before, and the two calls still answer for them.
 - Aetherkin still draws dust, embers, and the snow and rain that are seen from outside a storm.
 
 ---

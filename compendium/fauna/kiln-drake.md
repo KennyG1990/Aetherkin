@@ -7,7 +7,7 @@ stage: Stage II (Heavy Forge Drake)
 affinity: Pyroclastic / Kiln
 habitat_tier: Surface
 tameable: true
-rideable: false
+rideable: true
 status: Live Prototype
 ---
 
@@ -23,16 +23,16 @@ status: Live Prototype
 | **Scientific Name** | *Salamandra fornax* |
 | **Family & Stage** | Pyroclastic Draconidae — Stage II (Heavy Forge Drake) |
 | **Resonance Affinity** | Pyroclastic / Kiln |
-| **Role** | Heavy Armored Guard Partner, Smithy Heat Companion & Cold-Weather Ally |
-| **Size & Weight Range** | Starts at `~2.3–3.4` blocks (`0.94×–1.35×`, `160–390 kg`) and **grows with age up to `~6.0` blocks** (`2.40×`, `1,650 kg`) · **Indeterminate Elder Morphology:** grows `4 → 6` titan legs, volcanic dorsal chimneys & twin caldera horns |
+| **Role** | Rideable Heavy Armored Land Mount, Smithy Heat Companion & Cold-Weather Ally |
+| **Size & Weight Range** | Starts at `~2.3–3.4` blocks (`0.94×–1.35×`, `453–1,270 kg`) and **grows with age up to `~6.0` blocks** (`2.40×`, `6,546 kg`) · **Indeterminate Elder Morphology:** grows `4 → 6` titan legs, volcanic dorsal chimneys & twin caldera horns |
 | **Vitality** | `60` HP · Fall Damage Multiplier `1.0` |
 | **Procedural Rig** | `AetherRigProfile.KilnDrake()` — terrain-slope pitch alignment, breathing ember wing-mantle flare, 3-link heavy armored tail spring, gaze tracking, `PlantStop` & `StandUp` bridges |
 | **Spawn Climate** | `-5°C` to `48°C` · Rain `0.0–0.85` |
 | **Natural Density** | Worldgen `0.032` tries/chunk · Solitary (`groupSize 1`) · Runtime max `4` (chance `0.003`) |
 | **Activity Peak** | Diurnal & Twilight (basks on sun-warmed stone and curls snugly when resting) |
-| **Diet** | Heavy meats (`meat`, weight `1.0`), roasted game, charcoal nuggets, and [Cinderwort](../flora/cinderwort.md) bulbs |
-| **Taming Requirement** | *(Planned full-mod loop)* Ember-Spiced Jerky ([Cinderwort](../flora/cinderwort.md)) + Tin-Bronze/Iron Pyroclastic Resonance Prism *(currently pettable in prototype)* |
-| **Ascension Line** | *(Planned Stage I)* Cinder Newt → **Kiln Drake** (Stage II) |
+| **Diet** | Charcoal, coal and seared meat |
+| **Taming Requirement** | Hand-feed to `80` Trust + **Brass Resonance Prism** (nobody can ride it while it is wild), or ascend a bonded [Cinder Newt](cinder-newt.md) with a **Brass Resonance Prism** |
+| **Ascension Line** | [Cinder Newt](cinder-newt.md) (Stage I) → **Kiln Drake** (Stage II / Indeterminate Elder up to `2.4×`) |
 | **Implementation Status** | **Live Prototype** (spawns naturally & verified in VS `1.22` with full 5-layer `AetherProceduralRig`) |
 
 ---
@@ -89,16 +89,12 @@ Synced directly to `assets/aetherkin/entities/kilndrake.json`:
 
 ## 6. Taming & Resonance Bonding
 
-> **Prototype Note:** Live prototype Kiln Drakes include `pettable` (`minGeneration: 0`). The full bonding ritual below defines the target full-mod gameplay loop.
+1. Feed it by hand: charcoal, coal or seared meat. Trust rises with every feeding.
+2. At `80` Trust, right-click it with a **Brass Resonance Prism**. It is yours from then on.
+3. Right-click with an empty hand to climb into the saddle. `WASD` steers, `Sprint` runs, `Shift` gets you down.
+4. Sneak + right-click gives you some of its charcoal once a day. Any other time it tells it to follow you or to stay.
 
-- **Preparation *(Designed)*:** Craft `4–6` pieces of **Ember-Spiced Jerky** (seared meat + crushed [Cinderwort](../flora/cinderwort.md)) and a **Tin-Bronze or Iron Pyroclastic Resonance Prism** treated with Cinderwort tallow oil.
-- **Approach & Trust Protocol *(Designed)*:**
-  1. Approach calmly on dry stone during daylight (never during rain or near deep water, which agitates wild drakes).
-  2. Watch its folded wings: **flared high wings** mean stand back; **relaxed breathing wings** mean it is receptive.
-  3. Toss Ember-Spiced Jerky within `4` blocks; after `3–4` feedings, the drake sits and banks its ember glow to a calm golden warmth.
-  4. Raise your **Pyroclastic Resonance Prism** to seal the bond.
-- **What Breaks Trust:** Throwing water buckets, driving it into rivers, attacking it, or offering raw soggy food.
-- **Bond Confirmation:** Chest furnace pulses bright amber-gold once with a low satisfied rumble; unlocks Guard, Follow, and Hearth-Rest commands.
+A wild Kiln Drake lets nobody ride it, and a bonded one only its owner.
 
 ---
 
@@ -132,6 +128,6 @@ Synced directly to `assets/aetherkin/entities/kilndrake.json`:
 
 > *"The winter my firewood ran short, Old Cinder curled beside the anvil and kept the whole smithy thawed till April. Feed a Kiln Drake Cinderwort and keep it dry, and it'll guard your door better than an iron gate."* — Journal of Blacksmith H. Vance
 
-- **Evolution Line:** *(Planned Stage I)* Cinder Newt → **Stage II Kiln Drake**
+- **Evolution Line:** Cinder Newt → **Stage II Kiln Drake**
 - **Symbiotic Flora:** [Cinderwort](../flora/cinderwort.md)
 - **World Context:** [World Lore — The Resonance Awakening](../WORLD_LORE.md)

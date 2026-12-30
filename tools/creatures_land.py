@@ -147,7 +147,12 @@ def build_kilndrake() -> dict[str, Any]:
         children=[
             make_box("FurnaceChest", (-0.6, 0.4, 1.4), (3.4, 5.2, 8.4), atlas, "ember_glow", glow=240),
             make_box("ChestHarness", (1.2, -0.3, -0.3), (4.6, 7.2, 10.1), atlas, "iron_plate"),
-            make_box("Saddle", (4.8, 7.2, 1.2), (12.4, 8.6, 8.6), atlas, "leather"),
+            make_box("Saddle", (4.8, 7.2, 1.2), (12.4, 8.6, 8.6), atlas, "leather",
+                attachmentpoints=[{"code": "Rider", "posX": "3.9", "posY": "1.7", "posZ": "3.7", "rotationX": "0.0", "rotationY": "0.0", "rotationZ": "0.0"}],
+                children=[
+                    make_box("SaddlePommel", (0.2, 1.0, 1.4), (1.8, 2.9, 6.0), atlas, "leather", rot=(0.0, 0.0, -14.0)),
+                    make_box("SaddleCantle", (6.0, 1.0, 1.1), (7.6, 3.1, 6.3), atlas, "leather", rot=(0.0, 0.0, 16.0)),
+                ]),
             make_box("EmberVentL", (1.8, 3.8, 9.6), (5.2, 5.8, 10.3), atlas, "ember_glow", glow=235),
             make_box("EmberVentR", (1.8, 3.8, -0.5), (5.2, 5.8, 0.2), atlas, "ember_glow", glow=235),
             make_box("BackRidge1", (1.4, 7.2, 3.8), (4.6, 9.4, 6.0), atlas, "basalt_dark", rot=(0.0, 0.0, 18.0)),
@@ -307,7 +312,6 @@ def build_tidehound() -> dict[str, Any]:
             {"code": "Center", "posX": "6.2", "posY": "2.6", "posZ": "3.2", "rotationX": "0.0", "rotationY": "0.0", "rotationZ": "0.0"}
         ],
         children=[
-            make_box("Saddle", (2.6, 4.8, -0.2), (8.6, 6.0, 6.6), atlas, "leather"),
             make_box("DorsalFin", (8.4, 4.8, 2.8), (12.8, 7.2, 3.6), atlas, "coral", rot=(0.0, 0.0, 16.0)),
             make_leg("LegFL", 1.2, 4.6),
             make_leg("LegFR", 1.2, -0.3),

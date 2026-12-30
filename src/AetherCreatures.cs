@@ -1019,6 +1019,9 @@ namespace Aetherkin
         float clientSmoothedAirspeed;
         bool clientFlyingClip;
 
+        /// <summary>It lies on the ground because the wind is too strong for it.</summary>
+        public bool SitsOutTheWind => landing?.SitsOut == true;
+
         public float LiveSpeedBps { get; private set; }
         public float LiveFwdAccel { get; private set; }
         public float LiveLatAccel { get; private set; }
@@ -1043,6 +1046,7 @@ namespace Aetherkin
         float floorAge = 1f;
         double floorX, floorZ;
         AetherRange range;
+        AetherLanding landing;
 
         public EntityBehaviorAetherFlight(Entity entity) : base(entity) { }
 
@@ -1060,6 +1064,7 @@ namespace Aetherkin
             }
             aero = AetherAtmosphere.GetProfile(entity.Code?.Path);
             range = new AetherRange(entity);
+            landing = new AetherLanding(entity);
             bobPhase = (float)((entity.EntityId % 31) * 0.21);
             turnDir = (entity.EntityId % 2 == 0) ? 1f : -1f;
             capi = entity.Api as ICoreClientAPI;
@@ -1310,7 +1315,7 @@ namespace Aetherkin
             if (entity.Api.Side == EnumAppSide.Server && activeSeat?.Passenger != null)
             {
                 flightFloor = double.NaN; floorAge = 1f; // the rider decides; when it flies alone again it looks anew
-                range.Settle();
+                range.Settle(); landing.Reset();
                 // The engine stops every clip of a creature that is mounted, and its gait starts none until it moves
                 if (entity.AnimManager?.IsAnimationActive("fly", "hover") == false) entity.AnimManager.StartAnimation("hover");
                 double nowSec = (entity.World?.ElapsedMilliseconds ?? 0L) / 1000.0;
@@ -1385,7 +1390,7 @@ namespace Aetherkin
             if ((atmoSampleAccum += stepDt) >= 0.25f)
             {
                 atmoSampleAccum = 0f;
-                AetherAtmosphere.SampleAt(entity.World, entity.Pos.XYZ, out cachedOutsideC, out cachedAirDensity, out cachedWind, out cachedRidgeUpdraft, entity.Pos.Dimension, entity.EntityId);
+                AetherAtmosphere.SampleAt(entity.World, landing.WindAt, out cachedOutsideC, out cachedAirDensity, out cachedWind, out cachedRidgeUpdraft, entity.Pos.Dimension, entity.EntityId);
                 if (AetherAtlasBridge.TryGetAboardShip(entity, out _, out double shipRho, out var shipWind))
                 {
                     if (!double.IsNaN(shipRho)) cachedAirDensity = shipRho;
@@ -1410,6 +1415,33 @@ namespace Aetherkin
             bool combatGrounded = groundedUntil > nowHours && groundedUntil <= nowHours + maxPlausible;
             bool bladderRuptured = (bladderVentedUntil > nowHours && bladderVentedUntil <= nowHours + maxPlausible) || combatGrounded;
             bool wingsShredded = entity.WatchedAttributes.GetBool("fangforgeWingsShredded", false);
+
+            // On the ground: too much wind for it, or it rests
+            var provokedTarget = activeSeat?.Passenger == null ? AetherElementalAttacks.GetActiveProvokedTarget(entity) : null;
+            bool lands = entity.Api.Side == EnumAppSide.Server && activeSeat?.Passenger == null;
+            if (lands)
+            {
+                // Whoever follows its owner does not lie down for the night, and nobody rests while somebody holds out food
+                bool follows = ecology is { IsBonded: true, IsFollowing: true } && entity.World.PlayerByUid(ecology.OwnerUid)?.Entity is { } leader &&
+                    leader.Pos.Dimension == entity.Pos.Dimension && entity.Pos.DistanceTo(leader.Pos) < 64.0;
+                bool rests = !follows && ecology != null && ecology.TryGetActiveDirective(out string told, out _) && told == "roost" && ecology.FromHome < 20.0 && range.Host(stepDt, ecology) == null;
+                if (landing.Decide(stepDt, cachedWind, aero.CruiseAirspeed * 1.4, rests, provokedTarget != null || hasExternalTether || combatGrounded || wingsShredded))
+                {
+                    // Up with a jump. Then the wings carry it
+                    entity.Pos.Motion.Y = 3.0 / VsTickRate;
+                    flightFloor = double.NaN; floorAge = 1f;
+                }
+                if (landing.Lies)
+                {
+                    landing.Hold(stepDt, cachedWind, totalMassKg, 1.0 - 0.56 * aero.SeaLevelBuoyancy, Math.Max(0.15, cachedAirDensity), Math.Max(0.5, aero.BaseAreaM2 * Math.Pow(scale, 1.95)));
+                    yawVelRad = prevFwdSpeedBps = prevFwdAccel = prevLatAccel = 0.0;
+                    LiveSpeedBps = (float)(Math.Sqrt(entity.Pos.Motion.X * entity.Pos.Motion.X + entity.Pos.Motion.Z * entity.Pos.Motion.Z) * VsTickRate);
+                    LiveFwdAccel = LiveLatAccel = LiveYawVelDeg = LiveSlipDeg = LiveJerk = 0f; LiveAirbraking = false;
+                    SyncTelemetry(0f, "grounded", cachedAirDensity, 0.0);
+                    return;
+                }
+            }
+            double landVx = 0.0, landVz = 0.0;
 
             // 3. Determine pilot/AI desired heading, thrust effort, and climb/dive demand
             double desiredFwd = 0.0;
@@ -1521,8 +1553,13 @@ namespace Aetherkin
                 double wildEffort = 0.65; // the share of its cruising speed
                 double circle = 0.0;      // how wide it circles round something
 
-                var provokedTarget = AetherElementalAttacks.GetActiveProvokedTarget(entity);
-                if (hasExternalTether && tetherAnchor != null)
+                double sinks = double.NaN;
+                if (lands && landing.Comes)
+                {
+                    landing.Approach(cachedWind, aero.CruiseAirspeed, out desiredYaw, out landVx, out landVz, out sinks);
+                    wildEffort = 0.0;
+                }
+                else if (hasExternalTether && tetherAnchor != null)
                 {
                     // Harpooned wild flyers physically fight the tether line! Massive dragons surge outward to break free or drag boats!
                     double dx = entity.Pos.X - tetherAnchor.X;
@@ -1647,7 +1684,7 @@ namespace Aetherkin
                 desiredYawGoal = desiredYaw;
                 hasSteeringGoal = true;
                 desiredFwd = 1.0;
-                desiredVertVel = GameMath.Clamp((desiredY - entity.Pos.Y) * 0.65, -3.5, 4.2);
+                desiredVertVel = double.IsNaN(sinks) ? GameMath.Clamp((desiredY - entity.Pos.Y) * 0.65, -3.5, 4.2) : sinks;
                 deliberateVent = desiredVertVel < -1.8;
             }
 
@@ -1764,7 +1801,7 @@ namespace Aetherkin
                     double carried = activeSeat?.Passenger != null ? 0.25 : 0.0;
                     double goalVx = (fwdX * desiredFwd + leftX * desiredStrafe) * targetSpeed + cachedWind.X * carried;
                     double goalVz = (fwdZ * desiredFwd + leftZ * desiredStrafe) * targetSpeed + cachedWind.Z * carried;
-                    if (activeSeat?.Passenger == null) HoldCourse(ref goalVx, ref goalVz, wildSlowest);
+                    if (activeSeat?.Passenger == null) { goalVx += landVx; goalVz += landVz; HoldCourse(ref goalVx, ref goalVz, wildSlowest); }
                     double reqAx = GameMath.Clamp((goalVx - vx) * horizAccelGain, -10.5 / massInertiaFactor, 10.5 / massInertiaFactor);
                     double reqAz = GameMath.Clamp((goalVz - vz) * horizAccelGain, -10.5 / massInertiaFactor, 10.5 / massInertiaFactor);
                     double reqHorizN = totalMassKg * Math.Sqrt(reqAx * reqAx + reqAz * reqAz);
@@ -1860,7 +1897,7 @@ namespace Aetherkin
                     double carried = activeSeat?.Passenger != null ? 0.30 : 0.0;
                     double goalVx = (fwdX * desiredFwd + leftX * desiredStrafe) * targetSpeed + cachedWind.X * carried;
                     double goalVz = (fwdZ * desiredFwd + leftZ * desiredStrafe) * targetSpeed + cachedWind.Z * carried;
-                    if (activeSeat?.Passenger == null) HoldCourse(ref goalVx, ref goalVz, wildSlowest);
+                    if (activeSeat?.Passenger == null) { goalVx += landVx; goalVz += landVz; HoldCourse(ref goalVx, ref goalVz, wildSlowest); }
                     double reqAx = GameMath.Clamp((goalVx - vx) * horizAccelGain, -12.0 / massInertiaFactor, 12.0 / massInertiaFactor);
                     double reqAz = GameMath.Clamp((goalVz - vz) * horizAccelGain, -12.0 / massInertiaFactor, 12.0 / massInertiaFactor);
                     double reqHorizN = totalMassKg * Math.Sqrt(reqAx * reqAx + reqAz * reqAz);

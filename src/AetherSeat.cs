@@ -1,5 +1,7 @@
+using System;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
+using Vintagestory.API.MathTools;
 using Vintagestory.GameContent;
 
 namespace Aetherkin
@@ -33,8 +35,32 @@ namespace Aetherkin
             try { seat.DidUnmount(gone); }
             finally { seat.DoTeleportOnUnmount = sets; }
             seat.Controls?.StopAllMovement(); // the keys that were pressed last
-            mount.GetBehavior("seatable")?.ToBytes(true);
+            mount.GetBehavior<EntityBehaviorSeatable>()?.ToBytes(true);
             mount.WatchedAttributes.MarkPathDirty("seatdata");
+            if (AetherLanding.Aboard(mount)) return; // a place on a moving ship is for Atlas Core to keep
+            // They sit here again only if the creature is loaded when they come back. If not, they would fall from up here.
+            // In the middle of a block, so that no shoulder ends up in the wall beside it. Over lava their place stays as it is
+            double x = Math.Floor(gone.Pos.X) + 0.5, z = Math.Floor(gone.Pos.Z) + 0.5;
+            var blocks = mount.World.BlockAccessor; double ground = AetherGround.Below(blocks, x, gone.Pos.Y, z, 255, gone.Pos.Dimension);
+            if (double.IsNaN(ground)) return;
+            var on = blocks.GetBlock(new BlockPos((int)Math.Floor(x), (int)Math.Ceiling(ground) - 1, (int)Math.Floor(z), gone.Pos.Dimension), BlockLayersAccess.Fluid);
+            if (on?.BlockMaterial != EnumBlockMaterial.Lava) Puts(gone, x, ground, z);
+        }
+
+        /// <summary>
+        /// The creature has lain down. An absent rider comes back beside it from now on, so that it is loaded together with them.
+        /// Only at that moment: the place of somebody absent must not travel along with the creature.
+        /// </summary>
+        public static void LiesDown(Entity mount, EntityPlayer rider)
+        {
+            if (rider is { State: EnumEntityState.Despawned } && rider.MountedOn?.Entity == mount && rider.Pos.Dimension == mount.Pos.Dimension && !AetherLanding.Aboard(mount))
+                Puts(rider, mount.Pos.X, mount.Pos.Y, mount.Pos.Z);
+        }
+
+        static void Puts(EntityAgent gone, double x, double y, double z)
+        {
+            gone.Pos.SetPos(x, y + 0.01, z);
+            gone.Pos.Motion.Set(0, 0, 0);
         }
     }
 }

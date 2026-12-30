@@ -18,7 +18,7 @@ affinity: Temporal / Quartz
 | **Health** | 65 to 73, up to 101 when it is old |
 | **Eats** | Quartz Shards & Wild Meat, and what you pick from glowing plants |
 | **Climate** | -22 to 34 °C, rainfall 0 to 100 % |
-| **Awake** | day and night |
+| **Awake** | by day |
 <!-- /facts -->
 
 ## What it looks like

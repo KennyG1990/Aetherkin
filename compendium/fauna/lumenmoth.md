@@ -18,7 +18,7 @@ affinity: Lumen / Sylvan
 | **Health** | 32 |
 | **Eats** | Wildflowers, Honeycomb & Berries, and what you pick from glowing plants |
 | **Climate** | -10 to 34 °C, rainfall 15 to 100 % |
-| **Awake** | day and night |
+| **Awake** | at night |
 <!-- /facts -->
 
 ## What it looks like

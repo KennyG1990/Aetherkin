@@ -45,6 +45,9 @@ namespace Aetherkin
         /// <summary>It has done what it was told, and does what it likes.</summary>
         public bool Strolls => step == Step.Done || step == Step.There && Clip == null;
 
+        /// <summary>It is where it was sent. Who rests is there as soon as it lies.</summary>
+        public bool Arrived => order == "roost" ? Clip == "sit" : step != Step.Walks;
+
         /// <summary>Somebody hurt it: it does not lie down again at once.</summary>
         public void Startled() => calmAt = Now + LooksUp;
 

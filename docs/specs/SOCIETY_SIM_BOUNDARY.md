@@ -42,10 +42,11 @@ Aetherkin stays fully playable when Kin & Craft is not installed.
 
 - **Aetherkin → Society Sim (Facts Only):**
   - `ObjectCache["aetherkin.society.actors"]`: `Dictionary<long, ITreeAttribute>` (`entityId`, `species`, `scale`, `elderTier`, `sizeTier`, `diet`, `satiety`, `energy`, `trust`, `bonded`, `owner`, `activity`, `x/y/z`).
+    - When the last order carried a number: `order` (`long`, that number) and `orderState` (`going`, `there`, `done`, `refused` or `broken`). The number is not saved, so after loading both are missing until the next order (`src/AetherOrder.cs`).
   - `ObjectCache["aetherkin.society.demand"]`: `Dictionary<string, int>` regional Prism Wright crafting demand.
   - Event `aetherkin:village-sighting`: throttled sighting facts near settlements.
 - **Society Sim → Aetherkin (High-Level Spatial Intents):**
-  - Event `aetherkin:society-directive` or `ObjectCache["aetherkin.society.directives"]`: `{ entityId, directive, x, y, z, durationHours }`.
+  - Event `aetherkin:society-directive` or `ObjectCache["aetherkin.society.directives"]`: `{ entityId, directive, x, y, z, durationHours, order }`.
   - Carried out today: `coil_peak`, `visit_village_hearth`, `forage`, `patrol_perimeter`, `avoid_village`, `roost`. An unknown word is a walk to the place that came with it.
   - Planned for number 2 of this interface, not built (AK-SPEC-34 on the board): `gather`, `play`, `hunt`, `challenge`, `give_way`, `migrate_toward`, a report of how each order ended, and `ObjectCache["aetherkin.nature"]` with the description of each species.
 
@@ -60,7 +61,7 @@ Aetherkin stays fully playable when Kin & Craft is not installed.
 
 Without Kin & Craft, or when it has been silent for about 6 minutes, creatures live by simple rules in Aetherkin. These keep no memory and start no threads.
 
-- **Since 0.7.1:** a creature under half its satiety looks for food, land animals lie down in their hours of rest (the same hours as in Kin & Craft), and elders coil on a peak within 64 blocks. Otherwise they wander. The body carries this out in the same way as an order from the simulation (`Decide` in `src/AetherEcology.cs`). Flyers don't rest until they can land (AK-SPEC-32). The families that live on land also keep together, and those of Chronofox, Tidehound and Kiln Drake play (`src/AetherCompany.cs`). A page in `compendium/nature/` says in `in_game` which of its habits work, and `tools/check_nature.py` compares that with the entity files.
+- **Since 0.7.1:** a creature under half its satiety looks for food, animals lie down in their hours of rest (the same hours as in Kin & Craft), and elders coil on a peak within 64 blocks. Otherwise they wander. The body carries this out in the same way as an order from the simulation (`Decide` in `src/AetherEcology.cs`). Flyers do so since 0.8.0: they fly on until they come past open, level ground, and lie down there (AK-SPEC-32). The families that live on land also keep together, and those of Chronofox, Tidehound and Kiln Drake play (`src/AetherCompany.cs`). A page in `compendium/nature/` says in `in_game` which of its habits work, and `tools/check_nature.py` compares that with the entity files.
 - **Planned, not built (AK-SPEC-34):** simple versions of company, play, hunting, quarrels and leaving with the season. They read the same description of each species as the simulation does, so a species has the same nature either way. The descriptions are in `compendium/nature/`.
 
 The simple rules rest while the simulation sends orders. Nothing is lost in either direction when it comes or goes.

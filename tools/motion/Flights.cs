@@ -29,6 +29,8 @@ namespace Aetherkin.Motion
         public double Airspeed { get; private set; }
         public double Above => Creature.Pos.Y - sky.Top(Creature.Pos.X, Creature.Pos.Z);
         public double Speed => 60 * Math.Sqrt(Creature.Pos.Motion.X * Creature.Pos.Motion.X + Creature.Pos.Motion.Z * Creature.Pos.Motion.Z);
+        /// <summary>It is on its way down to a place that it chose.</summary>
+        public bool Lands => ((AetherLanding)typeof(EntityBehaviorAetherFlight).GetField("landing", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(flight)).Comes;
         public string State => Creature.WatchedAttributes.GetString("aetherFlightState", "");
         public string Clip => Creature.AnimManager.IsAnimationActive("perch") ? "perch" : Creature.AnimManager.IsAnimationActive("fly") ? "fly" : "hover";
 
@@ -85,12 +87,18 @@ namespace Aetherkin.Motion
 
         static Cuboidf Cube(JToken b) => new(-(float)b["x"] / 2, 0, -(float)b["x"] / 2, (float)b["x"] / 2, (float)b["y"], (float)b["x"] / 2);
 
+        /// <summary>How fast it ran into a hillside, at most.</summary>
+        public double Hit { get; private set; }
+
         public void Step()
         {
             if (sky.Hour is { } hour) { sky.Hour = hour + Dt / 120; ecology.OnGameTick((float)Dt); }
             flight.OnGameTick((float)Dt);
-            var p = Creature.Pos; var m = p.Motion;
-            p.X += m.X * 60 * Dt; p.Y += m.Y * 60 * Dt; p.Z += m.Z * 60 * Dt;
+            var p = Creature.Pos; var m = p.Motion; bool wall = false;
+            // A hillside stops it, as in the game. A step of one block does not
+            if (sky.Top(p.X + m.X * 60 * Dt, p.Z) <= p.Y + 1.1) p.X += m.X * 60 * Dt; else { Hit = Math.Max(Hit, Math.Abs(m.X * 60)); m.X = 0; wall = true; }
+            if (sky.Top(p.X, p.Z + m.Z * 60 * Dt) <= p.Y + 1.1) p.Z += m.Z * 60 * Dt; else { Hit = Math.Max(Hit, Math.Abs(m.Z * 60)); m.Z = 0; wall = true; }
+            p.Y += m.Y * 60 * Dt; Creature.CollidedHorizontally = wall;
             double ground = sky.Top(p.X, p.Z);
             Creature.OnGround = p.Y <= ground;
             if (Creature.OnGround) { p.Y = ground; if (m.Y < 0) m.Y = 0; }

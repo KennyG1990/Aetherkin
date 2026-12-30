@@ -124,6 +124,7 @@ namespace Aetherkin
             {
                 api.Logger.Notification("[aetherkin] Atlas Core detected (atlasphysics.api) — zero-DLL airship deck & physics bridge active.");
             }
+            api.Event.SaveGameLoaded += () => AetherWilds.Counts(api);
             AetherWeatherManager.Start(api);
             sources = new AetherWeatherSources(api);
             societyBridge = new AetherSocietyBridge(api);

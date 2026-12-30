@@ -1,6 +1,7 @@
 {
   "playstyles": [],
   "worldConfigAttributes": [
-    { "category": "survivalchallenges", "code": "aetherkinPlantsSpread", "dataType": "bool", "default": "true" }
+    { "category": "survivalchallenges", "code": "aetherkinPlantsSpread", "dataType": "bool", "default": "true" },
+    { "category": "survivalchallenges", "code": "aetherkinCreatures", "dataType": "dropdown", "values": ["0", "0.3", "1", "2", "4"], "names": ["None", "Few", "Usual", "Many", "Very many"], "default": "1" }
   ]
 }

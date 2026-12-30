@@ -219,10 +219,11 @@
     "spawnconditions": {
       "worldgen": {
         "TriesPerChunk": {
-          "avg": 0.05,
+          "avg": 0.004,
           "var": 0
         },
         "tryOnlySurface": true,
+        "companions": [],
         "groupSize": {
           "dist": "uniform",
           "avg": 1.5,
@@ -243,7 +244,8 @@
         "group": "neutral",
         "tryOnlySurface": true,
         "chance": 0.005,
-        "maxQuantity": 8,
+        "maxQuantity": 2,
+        "maxQuantityByGroup": { "code": "aetherkin:*", "maxQuantity": 20 },
         "groupSize": {
           "dist": "uniform",
           "avg": 1,

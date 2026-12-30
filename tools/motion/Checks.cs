@@ -265,6 +265,14 @@ namespace Aetherkin.Motion
                 if (on) burns++;
             }
             if (burns > 0) Fail($"{s}: lies down in a campfire, {burns} of {lies} times"); if (lies < 3) Fail($"{s}: finds a place between campfires only {lies} of 6 times");
+            // A hall with a hearth in the middle, and it hangs right over it. This one is only told, the stand-in for a roof is a rough one
+            string hall; try
+            {
+                var h = new Flights(root, s, (_, _) => 80, new Vec3d(), s.Length + 9) { Hearth = (x, z) => x == 0 && z == 0 }; h.Creature.Pos.SetPos(0.5, 86, 0.5); h.Creature.Pos.Dimension = 1; h.IsTold(); h.Creature.GetBehavior<EntityBehaviorAetherEcology>().ApplySocietyDirective("roost", 0.5, 80, 0.5, 500);
+                int t = 0; while (t < 60 * 30 && h.Clip != "perch") { h.Step(); t++; } hall = h.Clip == "perch" ? $"beside a hearth in a hall after {t / 30.0:0} s, {Math.Max(Math.Abs(h.Creature.Pos.X - 0.5), Math.Abs(h.Creature.Pos.Z - 0.5)):0.0} blocks from it" : "not down in a hall with a hearth";
+            }
+            catch (Exception e) { hall = "the hall does not work here: " + e.GetType().Name; }
+            Out.WriteLine($"{s,-18}{hall}");
             if (Flights.Awake(root, s) is not { } awake || awake == "all") return;
             var far = new Flights(root, s, (_, _) => 80, new Vec3d(2, 0, 1), s.Length + 3); var at = far.Creature.Pos; far.Creature.WatchedAttributes.SetString("aetherOwnerUid", "another"); far.Creature.WatchedAttributes.SetBool("aetherFollow", false);
             far.Lives(awake == "nocturnal" ? 2.0 : awake == "crepuscular" ? 8.0 : 12.0); far.Step(); double hx = at.X, hy = at.Y, hz = at.Z; for (int i = 0; i < 30 * 10; i++) far.Step();

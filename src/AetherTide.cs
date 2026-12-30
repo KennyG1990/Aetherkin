@@ -14,7 +14,7 @@ namespace Aetherkin
     /// </summary>
     public sealed class AetherTide : IDisposable
     {
-        const int Size = GlobalConstants.ChunkSize, Every = 3000, Most = 4096; // milliseconds between two rounds, and looks at one chunk in a round
+        const int Size = GlobalConstants.ChunkSize, Every = 3000, Most = 200000; // milliseconds between two rounds, and the looks of a round, which only time that is moved on very fast would exceed
         readonly ICoreServerAPI api; readonly long listener; readonly Random rand = new();
         readonly Dictionary<Vec3i, (bool Kelp, long Until)> known = new(); readonly HashSet<Vec3i> done = new(); readonly List<int> palette = new(); bool[] kelp;
 
@@ -34,7 +34,7 @@ namespace Aetherkin
         {
             if (looks <= 0) return 0;
             if (kelp == null) { kelp = new bool[api.World.Blocks.Count]; foreach (var b in api.World.Blocks) kelp[b.Id] = b is BlockAetherKelp; }
-            done.Clear(); if (known.Count > 50000) known.Clear(); long now = api.World.ElapsedMilliseconds; int found = 0;
+            done.Clear(); if (known.Count > 50000) known.Clear(); long now = api.World.ElapsedMilliseconds; int found = 0, left = Most;
             foreach (var m in middles) for (int dy = -range; dy <= range; dy++) for (int dz = -range; dz <= range; dz++) for (int dx = -range; dx <= range; dx++)
             {
                 var at = new Vec3i(m.X + dx, m.Y + dy, m.Z + dz); bool asked = known.TryGetValue(at, out var last) && now < last.Until;
@@ -45,7 +45,8 @@ namespace Aetherkin
                     known[at] = (has, now + 60000 + rand.Next(60000)); if (!has) continue;
                 }
                 found++; int count = (int)looks + (rand.NextDouble() < looks % 1 ? 1 : 0);
-                for (int i = Math.Min(count, Most); i > 0; i--)
+                count = Math.Min(count, Math.Min(Size * Size * Size, left)); left -= count;
+                for (; count > 0; count--)
                 {
                     int x = rand.Next(Size), y = rand.Next(Size), z = rand.Next(Size), id = chunk.UnpackAndReadBlock((y * Size + z) * Size + x, BlockLayersAccess.Solid);
                     if (id > 0 && id < kelp.Length && kelp[id]) Look(api.World, new BlockPos(at.X * Size + x, at.Y * Size % BlockPos.DimensionBoundary + y, at.Z * Size + z, at.Y * Size / BlockPos.DimensionBoundary), rand);

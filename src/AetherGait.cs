@@ -96,6 +96,7 @@ namespace Aetherkin
         double size = 1, line, rises; // the line of the ground under the body: its height over the position, and how fast it rises forward
         Mode mode = Mode.Ground;
         double clock, swim, airTime, stillTime, settled, hipHeight, lastX, lastY, lastZ, velX, velZ;
+        double changedSeat;
         bool started, ridden;
 
         public int Legs => legs.Count;
@@ -262,8 +263,19 @@ namespace Aetherkin
             double yaw = entity.Pos.Yaw;
             bool before = ridden;
             var (x, y, z) = DrawnAt();
-            if (ridden != before) { lastX = x - velX * dt; lastZ = z - velZ * dt; } // somebody mounts it: it is drawn from elsewhere and does not run
             double dx = x - lastX, dz = z - lastZ;
+            // Somebody mounts it or gets down: it is drawn from elsewhere for a moment, and its feet go with it instead of running
+            if (ridden != before) changedSeat = 0.6;
+            if ((changedSeat -= dt) > 0 && started)
+            {
+                double sx = dx - velX * dt, sz = dz - velZ * dt, off = Math.Sqrt(sx * sx + sz * sz), may = 0.5 * dt;
+                if (off > may)
+                {
+                    var shift = new V(sx, 0, sz) * (1 - may / off);
+                    foreach (var leg in legs) { leg.From += shift; leg.To += shift; leg.Aim += shift; }
+                    dx -= shift.X; dz -= shift.Z;
+                }
+            }
             lastX = x; lastY = y; lastZ = z;
             var renderer = entity.Properties?.Client?.Renderer as EntityShapeRenderer;
             Place(scale, renderer, lift);

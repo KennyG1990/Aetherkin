@@ -8,7 +8,7 @@ using Vintagestory.API.MathTools;
 
 namespace Aetherkin.Motion
 {
-    public static class Checks
+    public static partial class Checks
     {
         const float Dt = 1f / 60f;
 
@@ -49,6 +49,18 @@ namespace Aetherkin.Motion
 
         /// <summary>Only the flight of wild flyers.</summary>
         public static int Flying(string root) { var species = Species(root); Wild(root, species); return End(species); }
+
+        /// <summary>Only falls, dead bodies on slopes, the renderer and riders.</summary>
+        public static int Placing(string root) { var species = Species(root); Placed(root, species); return End(species); }
+
+        static void Placed(string root, string[] species)
+        {
+            Console.WriteLine("\n13. Off a ledge of four blocks: how far the body hangs behind in the fall and its largest step in a frame (centimetres), walking and running.");
+            Each(species, s => Ledge(root, s));
+            Console.WriteLine("\n    Dead: how far the lowest part is over the ground, from and to in three places (blocks), on level ground, uphill, downhill and on a stair.");
+            Each(species, s => DeadOnSlope(root, s));
+            DrawnThere(root); SlowStairs(root);
+        }
 
         /// <summary>Only attacks and hits.</summary>
         public static int Fighting(string root) { var species = Species(root); Fights(root, species); return End(species); }
@@ -106,7 +118,8 @@ namespace Aetherkin.Motion
             Fights(root, species);
             Console.WriteLine("\n12. The same walk and turn at 60, 30, 15, 10 and 7 frames a second: the pace of the clip and how far the body leans (degrees).");
             Each(species, s => Slowly(root, s));
-            Console.WriteLine("\n13. Other cases");
+            Placed(root, species);
+            Console.WriteLine("\n14. Other cases");
             Each(species, s => Drawn(root, s));
             Say("Every part the rig moves is drawn moving, any species", !failures.Any(f => f.Contains("moves on paper")));
             Each(species, s => Tail(root, s));

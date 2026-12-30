@@ -14,8 +14,12 @@ OUTPUT = ROOT / "bin" / "Release"
 
 
 def main():
-    subprocess.run(["dotnet", "build", str(ROOT / "AetherkinMod.csproj"), "-c", "Release", "-nologo", "-v", "q"], check=True)
+    subprocess.run(["dotnet", "build", str(ROOT / "AetherkinMod.csproj"), "-c", "Release", "-nologo", "-v", "q", "-p:DebugType=none"], check=True)
     version = json.loads((ROOT / "modinfo.json").read_text(encoding="utf-8-sig"))["version"]
+    # Without the switch above the compiler writes the folder it worked in into the DLL
+    built = (OUTPUT / "Aetherkin.dll").read_bytes()
+    if any(str(folder).encode() in built for folder in (ROOT, Path.home())):
+        raise SystemExit("The DLL names a folder of this computer. Delete obj/ and pack again.")
     archive = ROOT / "dist" / f"aetherkin_{version}.zip"
     archive.parent.mkdir(exist_ok=True)
 

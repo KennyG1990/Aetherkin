@@ -2,6 +2,7 @@ using System;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
 using Vintagestory.API.MathTools;
+using Vintagestory.GameContent;
 
 namespace Aetherkin
 {
@@ -20,13 +21,16 @@ namespace Aetherkin
         const double Sheltered = 0.5, Folded = 0.12, Grip = 0.9;
         const double Measures = 8;   // blocks above it, where the wind is measured while it lies
         const double Reach = 40;     // blocks to a place, at most
+        const double Close = 18;     // blocks from where it belongs, when it only rests
+        const double Alarmed = 12, Braves = 3; // seconds that it stays up after it was hurt, and in a storm
 
         enum Step { Flies, Comes, Lies }
 
         readonly Entity entity;
         Step step;
         double gust = double.NaN, looks, comes, calm, falls;
-        Vec3d place;
+        Vec3d place, near;
+        double fear;
         double spread = 1, tight, wants;
         bool firm = true, awake, stands;
 
@@ -54,8 +58,14 @@ namespace Aetherkin
         public void Reset()
         {
             if (Lies) entity.AnimManager?.StopAnimation("perch");
-            step = Step.Flies; gust = double.NaN; place = null; SitsOut = Flees = false; awake = true;
+            step = Step.Flies; gust = double.NaN; place = null; SitsOut = Flees = false; awake = true; fear = 0;
         }
+
+        /// <summary>
+        /// Something hurt it, whoever or whatever that was: fire, a shot from far away. It gets up and looks for another place, but in
+        /// a storm it does not wait for long, or the wind carries it off.
+        /// </summary>
+        public void Startled() => fear = Alarmed;
 
         /// <summary>Something else holds it from now on, such as a rope.</summary>
         public void Rises()
@@ -71,14 +81,18 @@ namespace Aetherkin
         /// <param name="kept">Something keeps it in the air: a fight, or a line it hangs on.</param>
         /// <param name="hurt">It cannot fly now. On the ground it stays there.</param>
         /// <param name="leader">Whom it follows.</param>
+        /// <param name="home">Where it belongs while its owner is away. It rests close by.</param>
         /// <returns>True in the moment it takes off.</returns>
-        public bool Decide(double dt, double blows, double fastest, bool rests, bool kept, bool hurt, Entity leader)
+        public bool Decide(double dt, double blows, double fastest, bool rests, bool kept, bool hurt, Entity leader, Vec3d home = null)
         {
             gust = double.IsNaN(gust) ? blows : gust + (blows - gust) * (1 - Math.Exp(-dt / 4));
             // Just loaded, and it stands: it stays down until it has felt the wind. In the first moments after loading the game says that
             // there is none, and whoever takes off then is carried away by the storm that comes a moment later
             if (!awake) { awake = true; if (!kept && Stands()) { step = Step.Lies; calm = falls = 0; } }
-            bool strong = Math.Max(gust, 0.85 * blows) > (step == Step.Flies ? Storm : Calm) * fastest, down = !kept && (rests || strong);
+            bool strong = Math.Max(gust, 0.85 * blows) > (step == Step.Flies ? Storm : Calm) * fastest;
+            near = strong ? null : home;
+            fear = Math.Max(0, (strong ? Math.Min(fear, Braves) : fear) - dt); kept |= fear > 0;
+            bool down = !kept && (rests || strong);
             SitsOut = Lies && !rests && strong; Flees = !Lies && down && strong;
             Seeks = step == Step.Flies && down && strong;
             switch (step)
@@ -235,7 +249,10 @@ namespace Aetherkin
                 double first = Math.Min(speed > 6 ? 36 : 30, 1 + speed * (0.5 + 0.35 * Math.Max(0, y - top))), ahead = first + i / 3 * 6, aside = i % 3 == 0 ? 0 : i % 3 == 1 ? 3 + i : -3 - i;
                 if (ahead * ahead + aside * aside > Reach * Reach) ahead = Math.Max(1, first - i / 3 * 6); // no farther, so nearer
                 if (ahead * ahead + aside * aside > Reach * Reach) continue;
-                double px = x + ax * ahead + az * aside, pz = z + az * ahead - ax * aside, level = AetherGround.Surface(blocks, px, pz);
+                double px = x + ax * ahead + az * aside, pz = z + az * ahead - ax * aside;
+                // Farther off it would turn back to where it belongs before it is down
+                if (near != null && (px - near.X) * (px - near.X) + (pz - near.Z) * (pz - near.Z) > Close * Close) continue;
+                double level = AetherGround.Surface(blocks, px, pz);
                 if (double.IsNaN(level) || y - level > 60 || !Bears(blocks, px, level, pz)) continue;
                 bool open = true;
                 for (int k = 0; k < 4 && open; k++)
@@ -248,13 +265,13 @@ namespace Aetherkin
             return null;
         }
 
-        /// <summary>Firm ground: no water, no lava and no tree top.</summary>
+        /// <summary>Firm ground: no water, no lava, no tree top and no fireplace.</summary>
         bool Bears(IBlockAccessor blocks, double x, double top, double z)
         {
             var at = new BlockPos((int)Math.Floor(x), (int)Math.Ceiling(top) - 1, (int)Math.Floor(z), entity.Pos.Dimension);
             if (blocks.GetBlock(at, BlockLayersAccess.Fluid).IsLiquid()) return false;
             var block = blocks.GetBlock(at, BlockLayersAccess.Solid);
-            return block.Id != 0 && block.BlockMaterial is not (EnumBlockMaterial.Leaves or EnumBlockMaterial.Plant or EnumBlockMaterial.Fire or EnumBlockMaterial.Lava);
+            return block.Id != 0 && block is not BlockFirepit && block.BlockMaterial is not (EnumBlockMaterial.Leaves or EnumBlockMaterial.Plant or EnumBlockMaterial.Fire or EnumBlockMaterial.Lava);
         }
     }
 }

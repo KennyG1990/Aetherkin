@@ -272,7 +272,8 @@ namespace Aetherkin
                 rec.SetString("nearestWitness", nearestVillager.GetName() ?? "villager");
 
                 // Only when the simulation has been silent for minutes while creatures wait: then Kin & Craft is too old to send orders, or stuck.
-                if (!Decides && eco != null && !eco.TryGetActiveDirective(out _, out _))
+                // A flyer in its hours of rest is left alone: it is about to lie down again.
+                if (!Decides && eco != null && !eco.TryGetActiveDirective(out _, out _) && !(eco.InItsRest && creature.Properties?.Habitat == EnumHabitat.Air))
                 {
                     IssueVillageCoupledDirective(creature, eco, growth, nearestVillager, dist, hourOfDay);
                 }

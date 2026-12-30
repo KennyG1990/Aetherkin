@@ -37,7 +37,7 @@
       "descendSpeed": 0.16,
       "hoverClearance": 6.5
     },
-    "gait": {
+    "aethergait": {
       "idleGaits": {
         "Land": "idle",
         "Sea": "swimidle"
@@ -92,7 +92,7 @@
         }
       ]
     },
-    "rideable": {
+    "aetherride": {
       "interactMountAnySeat": true,
       "seats": [
         {
@@ -215,13 +215,13 @@
         "code": "floatupwhenstuck"
       },
       {
-        "code": "gait"
+        "code": "aethergait"
       },
       {
         "code": "aetherecology"
       },
       {
-        "code": "rideable"
+        "code": "aetherride"
       },
       {
         "code": "aetherflight"
@@ -313,13 +313,13 @@
         "code": "breathe"
       },
       {
-        "code": "gait"
+        "code": "aethergait"
       },
       {
         "code": "aetherecology"
       },
       {
-        "code": "rideable"
+        "code": "aetherride"
       },
       {
         "code": "aetherflight"

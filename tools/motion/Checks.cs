@@ -50,6 +50,33 @@ namespace Aetherkin.Motion
         /// <summary>Only the flight of wild flyers.</summary>
         public static int Flying(string root) { var species = Species(root); Wild(root, species); return End(species); }
 
+        /// <summary>Only what a creature reports about the orders of Kin &amp; Craft. Takes a second.</summary>
+        public static int Reporting(string root) { Orders(root); return End(new[] { "prismwyvern" }); }
+
+        /// <summary>One flyer gets orders with a number. What does it say about each?</summary>
+        static void Orders(string root)
+        {
+            Console.WriteLine("\n16. Orders of Kin & Craft with a number, and what the creature says about them.");
+            Flights With(EntityPlayer host = null) { var f = new Flights(root, "prismwyvern", (_, _) => 80, new Vec3d(2, 0, 1), 3, host); f.Lives(12); return f; }
+            static EntityBehaviorAetherEcology Mind(Flights f) => f.Creature.GetBehavior<EntityBehaviorAetherEcology>();
+            static string After(Flights f, double seconds) { for (int i = 0; i < seconds * 30; i++) f.Step(); var o = Mind(f).Order; return o.Number + " " + o.State; }
+            void Is(string what, string says, string wanted) => Say($"{what}: {says}" + (says == wanted ? "" : $", should be {wanted}"), says == wanted);
+
+            var a = With(); a.Creature.WatchedAttributes.SetFloat("aetherSatiety", 0.6f); Mind(a).ApplySocietyDirective("forage", 5, 80, 0, 1, 7);
+            Is("Taken up", After(a, 0), "7 going"); Is("Sent to food near by", After(a, 5), "7 there"); Is("Full", After(a, 40), "7 done"); Is("Its time is up, and it was full before", After(a, 90), "7 done");
+            Mind(a).ApplySocietyDirective("patrol_perimeter", 5, 80, 0, 0.25, 8); Is("Circling", After(a, 10), "8 there"); Is("The time of the round is up", After(a, 25), "8 done");
+            Mind(a).ApplySocietyDirective("coil_peak", 5, 80, 0, 0.5, 13); Is("Round a mountain top", After(a, 20), "13 there");
+            Mind(a).ApplySocietyDirective("avoid_village", a.Creature.Pos.X + 5, 80, a.Creature.Pos.Z, 0.5, 14); Is("Still close to the village", After(a, 2.1), "14 going"); Is("Away from it", After(a, 25), "14 there");
+            Mind(a).ApplySocietyDirective("forage", 2000, 80, 0, 0.25, 9); Is("Too far to arrive", After(a, 40), "9 broken");
+            Mind(a).ApplySocietyDirective("roost", a.Creature.Pos.X, 80, a.Creature.Pos.Z, 2, 10); Is("Lies down to rest", After(a, 90), "10 there"); Is("Rested until the order was over", After(a, 170), "10 done");
+            Mind(a).ApplySocietyDirective("forage", 5, 80, 0, 1); Is("An order without a number", After(a, 5), "0 ");
+
+            var owner = new Flights.Holder(10, 80, 0, null); var b = With(owner); b.Creature.WatchedAttributes.SetString("aetherOwnerUid", "somebody");
+            Mind(b).ApplySocietyDirective("forage", 5, 80, 0, 1, 11); Is("Its owner is there", After(b, 5), "11 refused");
+            b.Creature.WatchedAttributes.SetBool("aetherFollow", false); b.Creature.WatchedAttributes.SetFloat("aetherSatiety", 0.6f);
+            Mind(b).ApplySocietyDirective("forage", 5, 80, 0, 1, 12); After(b, 5); b.Creature.WatchedAttributes.SetBool("aetherFollow", true); Is("Its owner calls while it eats", After(b, 5), "12 broken");
+        }
+
         /// <summary>Only falls, dead bodies on slopes, the renderer and riders.</summary>
         public static int Placing(string root) { var species = Species(root); Placed(root, species); return End(species); }
 
@@ -214,7 +241,7 @@ namespace Aetherkin.Motion
             Console.WriteLine("\n12. The same walk and turn at 60, 30, 15, 10 and 7 frames a second: the pace of the clip and how far the body leans (degrees).");
             Each(species, s => Slowly(root, s));
             Placed(root, species);
-            Water(root, species);
+            Water(root, species); Orders(root);
             Console.WriteLine("\n15. Other cases");
             Each(species, s => Drawn(root, s));
             Say("Every part the rig moves is drawn moving, any species", !failures.Any(f => f.Contains("moves on paper")));

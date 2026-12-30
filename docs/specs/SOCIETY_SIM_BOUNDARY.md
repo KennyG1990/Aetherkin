@@ -42,10 +42,11 @@ Aetherkin stays fully playable when Kin & Craft is not installed.
 
 - **Aetherkin → Society Sim (Facts Only):**
   - `ObjectCache["aetherkin.society.actors"]`: `Dictionary<long, ITreeAttribute>` (`entityId`, `species`, `scale`, `elderTier`, `sizeTier`, `diet`, `satiety`, `energy`, `trust`, `bonded`, `owner`, `activity`, `x/y/z`).
+    - When the last order carried a number: `order` (`long`, that number) and `orderState` (`going`, `there`, `done`, `refused` or `broken`). The number is not saved, so after loading both are missing until the next order (`src/AetherOrder.cs`).
   - `ObjectCache["aetherkin.society.demand"]`: `Dictionary<string, int>` regional Prism Wright crafting demand.
   - Event `aetherkin:village-sighting`: throttled sighting facts near settlements.
 - **Society Sim → Aetherkin (High-Level Spatial Intents):**
-  - Event `aetherkin:society-directive` or `ObjectCache["aetherkin.society.directives"]`: `{ entityId, directive, x, y, z, durationHours }`.
+  - Event `aetherkin:society-directive` or `ObjectCache["aetherkin.society.directives"]`: `{ entityId, directive, x, y, z, durationHours, order }`.
   - Carried out today: `coil_peak`, `visit_village_hearth`, `forage`, `patrol_perimeter`, `avoid_village`, `roost`. An unknown word is a walk to the place that came with it.
   - Planned for number 2 of this interface, not built (AK-SPEC-34 on the board): `gather`, `play`, `hunt`, `challenge`, `give_way`, `migrate_toward`, a report of how each order ended, and `ObjectCache["aetherkin.nature"]` with the description of each species.
 

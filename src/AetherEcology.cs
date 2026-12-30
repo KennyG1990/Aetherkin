@@ -120,6 +120,7 @@ namespace Aetherkin
         {
             entity.WatchedAttributes.SetBool(AttrFollow, yes);
             entity.WatchedAttributes.SetString(AttrDirective, ""); // what it was about to do elsewhere is over
+            Order.Breaks();
             Post();
         }
 
@@ -162,10 +163,12 @@ namespace Aetherkin
         }
 
         /// <summary>Accepts a logical behavioral directive from Society Sim / Kin &amp; Craft.</summary>
-        public void ApplySocietyDirective(string directive, double tx, double ty, double tz, double durationHours)
+        /// <param name="number">The number of the order, when the simulation wants to hear how it went.</param>
+        public void ApplySocietyDirective(string directive, double tx, double ty, double tz, double durationHours, long number = 0)
         {
             if (entity.Api.Side != EnumAppSide.Server) return;
             OnItsOwn = false;
+            Order.Takes(number);
             double until = (entity.World.Calendar?.TotalHours ?? 0.0) + Math.Max(0.25, durationHours);
             entity.WatchedAttributes.SetString(AttrDirective, directive ?? "");
             entity.WatchedAttributes.SetDouble(AttrDirectiveX, tx);
@@ -177,6 +180,9 @@ namespace Aetherkin
 
         /// <summary>Whether what it carries out now was its own idea and not that of a simulation.</summary>
         public bool OnItsOwn { get; private set; }
+
+        /// <summary>How the last order of the simulation went.</summary>
+        public AetherOrder Order { get; } = new();
 
         /// <summary>
         /// Nobody told it where to rest, so it looks round on its way instead of waiting on the spot. Whether it decided itself is
@@ -261,6 +267,16 @@ namespace Aetherkin
             return peakAnchor;
         }
 
+        /// <summary>Whether a flyer is where it was sent. It circles there, so nearly there is there.</summary>
+        bool Arrived(string dir, Vec3d target)
+        {
+            if (dir == "roost") return entity.GetBehavior<EntityBehaviorAetherFlight>()?.LiesDown == true;
+            // The rings it flies round a place, and ten blocks more
+            double ring = dir == "patrol_perimeter" ? 34 : dir == "coil_peak" ? 10 + Math.Max(18, 12 + 3.4 * entity.WatchedAttributes.GetFloat("aetherScale", 1f)) : 24;
+            double dx = entity.Pos.X - target.X, dz = entity.Pos.Z - target.Z; bool near = dx * dx + dz * dz < ring * ring;
+            return near != (dir == "avoid_village");
+        }
+
         void SyncActivityIfChanged(string next)
         {
             if (string.Equals(next, lastSyncedActivity, StringComparison.Ordinal)) return;
@@ -317,12 +333,13 @@ namespace Aetherkin
             bool onLand = entity.Properties.Habitat != EnumHabitat.Air;
             if (owner != null && (owner.Pos.Dimension != entity.Pos.Dimension || entity.Pos.DistanceTo(owner.Pos) >= (onLand ? 48.0 : 64.0))) owner = null;
             bool ridden = entity.GetBehavior<EntityBehaviorRideable>()?.AnyMounted() == true;
-            if (owner != null || ridden) Post();
+            if (owner != null || ridden) { Post(); Order.Breaks(); }
             if (wasRidden && !ridden) entity.WatchedAttributes.SetString(AttrDirective, ""); // that order was for the place where it was mounted
             wasRidden = ridden;
             if (owner == null && !ridden && !TryGetActiveDirective(out _, out _)) Decide(restHours, onLand);
             bool ordered = TryGetActiveDirective(out string dir, out Vec3d dirTarget) && owner == null && !ridden;
             bool social = ordered && Company != null && dir is "gather" or "play";
+            if (!ordered) Order.TimeIsUp();
             if (!ordered || social) Errand.Nothing(atOnce: social || owner != null || ridden);
             if (!social) Company?.Ends();
             if (owner != null || ridden) returns = false; else if (!ordered && onLand && Errand.Clip == null) KeepNear(elapsed);
@@ -347,7 +364,8 @@ namespace Aetherkin
             else if (social)
             {
                 SyncActivityIfChanged(FormatDirectiveLabel(dir));
-                if (dir == "play" ? Company.PlaysOn() : Company.Joins(elapsed)) entity.WatchedAttributes.SetString(AttrDirective, "");
+                Order.Carries(true);
+                if (dir == "play" ? Company.PlaysOn() : Company.Joins(elapsed)) { Order.Finishes(); entity.WatchedAttributes.SetString(AttrDirective, ""); }
             }
             else if (ordered)
             {
@@ -355,7 +373,8 @@ namespace Aetherkin
                 bool done = onLand && Errand.Tick(dir, dirTarget, entity.WatchedAttributes.GetDouble(AttrDirectiveUntil), elapsed, dietKeywords, Home, Near, ref simSatiety);
                 bool looks = dir == "roost" && !onLand && RestsWhereItLikes && entity.GetBehavior<EntityBehaviorAetherFlight>()?.LiesDown != true;
                 SyncActivityIfChanged(Errand.Clip == "eat" ? "Eating" : looks ? "Looking for a place to rest" : FormatDirectiveLabel(dir));
-                if (done) entity.WatchedAttributes.SetString(AttrDirective, "");
+                Order.Carries(onLand ? Errand.Arrived : Arrived(dir, dirTarget));
+                if (done) { Order.Finishes(); entity.WatchedAttributes.SetString(AttrDirective, ""); }
                 if (dir == "roost" && !looks) simEnergy = Math.Min(1f, simEnergy + elapsed * 0.018f);
                 if (dir == "visit_village_hearth" && Errand.Clip == "sit") simEnergy = Math.Min(1f, simEnergy + elapsed * 0.008f);
                 if (dir == "forage" && !onLand && simSatiety < 1f && Math.Abs(entity.Pos.X - dirTarget.X) < 24.0 && Math.Abs(entity.Pos.Z - dirTarget.Z) < 24.0)
@@ -365,6 +384,7 @@ namespace Aetherkin
                     simSatiety += gain;
                     entity.GetBehavior<EntityBehaviorAetherGrowth>()?.NotifyFed(gain);
                 }
+                if (dir == "forage" && !onLand && simSatiety >= 0.995f) Order.Finishes();
 
                 if (Math.Abs(simSatiety - lastSyncedSat) >= 0.02f)
                 {

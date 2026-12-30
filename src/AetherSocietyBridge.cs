@@ -136,7 +136,7 @@ namespace Aetherkin
             double ty = tree.GetDouble("y", ent.Pos.Y);
             double tz = tree.GetDouble("z", ent.Pos.Z);
             double durationHours = tree.GetDouble("durationHours", 1.5);
-            eco.ApplySocietyDirective(directive, tx, ty, tz, durationHours);
+            eco.ApplySocietyDirective(directive, tx, ty, tz, durationHours, tree.GetLong("order", 0));
 
             lastExternalDirectiveRealSec = NowRealSec();
             ExternalDirectivesReceived++;
@@ -245,6 +245,7 @@ namespace Aetherkin
                 rec.SetBool("bonded", eco?.IsBonded ?? false);
                 rec.SetString("owner", eco?.OwnerName ?? "");
                 rec.SetString("activity", eco?.Activity ?? "Exploring");
+                if (eco?.Order is { Number: not 0 } last) { rec.SetLong("order", last.Number); rec.SetString("orderState", last.State); }
                 rec.SetDouble("x", creature.Pos.X);
                 rec.SetDouble("y", creature.Pos.Y);
                 rec.SetDouble("z", creature.Pos.Z);

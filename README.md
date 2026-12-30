@@ -6,7 +6,7 @@
 
 ![Aetherkin Hero Banner](docs/media/aetherkin-banner.jpg)
 
-**[Download 0.8.0-rc.1](https://github.com/KennyG1990/Aetherkin/releases/tag/v0.8.0-rc.1)** · **[Install](#download-and-first-steps)** · **[Bestiary & Flora Wiki](https://github.com/KennyG1990/Aetherkin/wiki)** · **[World Lore](https://github.com/KennyG1990/Aetherkin/wiki/World-Lore)** · **[Kin & Craft Bridge](https://github.com/KennyG1990/Aetherkin/wiki/Society-Integration)** · **[33 Creatures](#live-creatures-33-species--16-families--ancient-mountain-coiler)** · **[Build from source](#build--play)**
+**[Download 0.9.0-rc.1](https://github.com/KennyG1990/Aetherkin/releases/tag/v0.9.0-rc.1)** · **[Install](#download-and-first-steps)** · **[Bestiary & Flora Wiki](https://github.com/KennyG1990/Aetherkin/wiki)** · **[World Lore](https://github.com/KennyG1990/Aetherkin/wiki/World-Lore)** · **[Kin & Craft Bridge](https://github.com/KennyG1990/Aetherkin/wiki/Society-Integration)** · **[33 Creatures](#live-creatures-33-species--16-families--ancient-mountain-coiler)** · **[Build from source](#build--play)**
 
 </div>
 
@@ -20,15 +20,15 @@ Every creature and plant in **Aetherkin** belongs to a shared ecological web sha
 
 ## Download and first steps
 
-**Newest version: [0.8.0-rc.1](https://github.com/KennyG1990/Aetherkin/releases/tag/v0.8.0-rc.1)**, a candidate for trying out. Its page lists what is new, what is mended and what is still broken.
+**Newest version: [0.9.0-rc.1](https://github.com/KennyG1990/Aetherkin/releases/tag/v0.9.0-rc.1)**, a candidate for trying out. Its page lists what is new, what is mended and what is still broken.
 
 **What it needs**
 - Vintage Story **1.22.8**, on the server and on the computer of every player. Nothing older has been tested.
-- No other mod. **Kin & Craft** is optional: with it the creatures live in the same society as the villagers.
+- No other mod. **Kin & Craft** is optional: with it the creatures live in the same society as the villagers. **WeatherWerks** is optional too: it can make real weather of what the dragons give off.
 
 **Install**
 1. Make a copy of your world if you already have one.
-2. Download [`aetherkin_0.8.0-rc.1.zip`](https://github.com/KennyG1990/Aetherkin/releases/download/v0.8.0-rc.1/aetherkin_0.8.0-rc.1.zip). Do not unpack it.
+2. Download [`aetherkin_0.9.0-rc.1.zip`](https://github.com/KennyG1990/Aetherkin/releases/download/v0.9.0-rc.1/aetherkin_0.9.0-rc.1.zip). Do not unpack it.
 3. Start the game, choose **Mod Manager**, then **Open Mods Folder**, and put the file in there. Take out an older Aetherkin.
 4. Start the game again. Aetherkin is in the list of the Mod Manager now. On a server the same file goes into its `Mods` folder as well.
 
@@ -38,7 +38,7 @@ Every creature and plant in **Aetherkin** belongs to a shared ecological web sha
 3. Make a **Copper Resonance Prism** from 2 copper ingots, clear quartz, beeswax and a hammer. Large grown creatures need the brass one.
 4. When it trusts you enough, right-click it with the prism. It is yours, and you keep the prism.
 
-A world made with 0.7.1 opens as it is.
+A world made with 0.8.0-rc.1 opens as it is.
 
 ## Live Creatures (33 Species · 16 Families + Ancient Mountain-Coiler)
 

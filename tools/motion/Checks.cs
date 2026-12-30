@@ -50,6 +50,25 @@ namespace Aetherkin.Motion
         /// <summary>Only the flight of wild flyers.</summary>
         public static int Flying(string root) { var species = Species(root); Wild(root, species); return End(species); }
 
+        /// <summary>Only attacks and hits.</summary>
+        public static int Fighting(string root) { var species = Species(root); Fights(root, species); return End(species); }
+
+        static void Fights(string root, string[] species)
+        {
+            Console.WriteLine("\n11. Attacks. How far the head draws back and how far it strikes from there (centimetres), when it is furthest (seconds), the largest step of a bone and of a leg in a frame (degrees); first the bite or blow, then the breath.");
+            Each(species, s => Attack(root, s));
+            Console.WriteLine("\n    A blow of 6 from the front, from behind, from the right and from the left. How far it tips the body and the largest step of a bone in a frame (degrees).");
+            Each(species, s => Blow(root, s));
+            Each(species, s =>
+            {
+                if (!new Stage(root, s, false).Has("breath")) return;
+                var stays = Flights.Breathes(root, s, false); var goes = Flights.Breathes(root, s, true);
+                bool good = stays.Announced && Math.Abs(stays.Lands - AetherElementalAttacks.WindUp) < 0.05 && goes.Announced && goes.Lands < 0;
+                if (!good) Fail($"{s}: its breath lands after {stays.Lands:0.00} seconds, and {(goes.Lands < 0 ? "misses" : "hits")} who goes round it");
+                Out.WriteLine($"{(good ? "ok  " : "FAIL")}  {s}: its breath is announced, lands after {stays.Lands:0.00} seconds and misses who goes round it");
+            });
+        }
+
         static void Wild(string root, string[] species)
         {
             Console.WriteLine("\n9. Wild flight over hills, ten minutes each in calm air and in winds of 6 and 12 blocks a second. The speed below which its wings do not carry it, how fast it flies through the air (middle value) and how often it is carried on the way, how often it glides, the farthest from home, the lowest over the ground (blocks), and changes of clip in a minute.");
@@ -84,14 +103,14 @@ namespace Aetherkin.Motion
             Console.WriteLine("\n8. Half a turn on the spot. How fast (degrees per second), how a standing foot slides (blocks per second), and seconds with fewer than two feet on the ground.");
             Each(species, s => Turns(root, s));
             Wild(root, species);
-            Console.WriteLine("\n11. Other cases");
+            Fights(root, species);
+            Console.WriteLine("\n12. Other cases");
             Each(species, s => Drawn(root, s));
             Say("Every part the rig moves is drawn moving, any species", !failures.Any(f => f.Contains("moves on paper")));
             Each(species, s => Tail(root, s));
             Say("In a turn a tail bends with the path flown, any species", !failures.Any(f => f.Contains("path flown")));
             Each(species, s => Two(root, s));
             Say("Two of a kind do not move each other, any species", !failures.Any(f => f.Contains("next to another")));
-            Each(species, s => Attack(root, s));
             Slopes(root);
             Cost(root, "chronofox"); Cost(root, "sovereignwyrm"); Rebuilding(root, "sovereignwyrm");
             return End(species);
@@ -359,13 +378,57 @@ namespace Aetherkin.Motion
         }
 
         /// <summary>A bite nobody sees is as wrong as one that snaps.</summary>
+        /// <summary>
+        /// Every attack has to be seen: the head draws back, is furthest from there when the damage lands, and nothing jumps. Bites
+        /// land after 0.43 seconds, a breath leaves the mouth after 0.7.
+        /// </summary>
         static void Attack(string root, string s)
         {
-            var st = new Stage(root, s, true); if (!st.Has("attack")) return;
-            st.Play("idle"); for (int i = 0; i < 120; i++) st.Frame(Dt);
-            double strike = 0; var clip = st.Animator.GetAnimationState("attack"); st.Play("idle", "attack");
-            var jump = Jump(st, 90, Dt, f => { if (clip.Running && clip.CurrentFrame is > 9 and < 11) strike = Math.Max(strike, clip.BlendedWeight); });
-            Say($"{s}: the attack counts for {strike:P0} at its strike, largest step {jump.Worst:0.0} degrees at {jump.At}, of a leg {jump.Leg:0.0} at {jump.LegAt}", strike > 0.8 && jump.Worst < 8 && jump.Leg < 22);
+            string line = $"{s,-18}";
+            foreach (var (code, lands) in new[] { ("attack", 0.43), ("breath", AetherElementalAttacks.WindUp) })
+            {
+                var st = new Stage(root, s, true); if (!st.Has(code)) { line += $"{"-",40}"; continue; }
+                string rest = st.Has("idle") ? "idle" : "hover";
+                if (rest == "hover") st.Flight(0.5f, "flapping");
+                st.Play(rest); for (int i = 0; i < 240; i++) st.Frame(Dt);
+                var head = st.Bones.First(b => b.ForElement.Name == "Head"); var clip = st.Animator.GetAnimationState(code);
+                Vec3d Nose() { var c = Mat4f.MulWithVec4(head.AnimModelMatrix, new[] { 0f, (float)(head.ForElement.To[1] - head.ForElement.From[1]) / 32, (float)(head.ForElement.To[2] - head.ForElement.From[2]) / 32, 1f }); return new(c[0], c[1], c[2]); }
+                Vec3d at = Nose(), drawn = at; double back = 0, strike = 0, when = 0, counts = 0; st.Play(rest, code);
+                var jump = Jump(st, 120, Dt, f =>
+                {
+                    double t = f * Dt; var now = Nose(); if (!clip.Running && t > 0.2) { st.Play(rest); return; }
+                    if (t < lands - 0.1 && now.DistanceTo(at) > back) { back = now.DistanceTo(at); drawn = now; }
+                    if (t > lands - 0.1 && t < lands + 0.4 && now.DistanceTo(drawn) > strike) { strike = now.DistanceTo(drawn); when = t; }
+                    if (Math.Abs(t - lands) < 0.04) counts = Math.Max(counts, clip.BlendedWeight);
+                });
+                line += $"{back * 100,8:0}{strike * 100,8:0}{when,8:0.00}{jump.Worst,8:0.0}{jump.Leg,8:0.0}";
+                if (counts < 0.8) Fail($"{s}: {code} counts for only {counts:P0} when it lands");
+                if (back < 0.1 || strike < 0.15) Fail($"{s}: {code} can hardly be seen: the head draws back {back * 100:0} centimetres and strikes {strike * 100:0}");
+                if (when < lands - 0.08 || when > lands + 0.3) Fail($"{s}: {code} is furthest from where it drew back after {when:0.00} seconds and lands after {lands:0.00}");
+                if (jump.Worst > 12) Fail($"{s}: {code} jumps by {jump.Worst:0.0} degrees at {jump.At}");
+                if (jump.Leg > 22) Fail($"{s}: {code} makes a leg jump by {jump.Leg:0.0} degrees at {jump.LegAt}");
+            }
+            if (line.Contains('.')) Out.WriteLine(line);
+        }
+
+        /// <summary>A blow pushes the body away from where it comes from, a heavy animal less.</summary>
+        static void Blow(string root, string s)
+        {
+            string line = $"{s,-18}";
+            foreach (var (from, away) in new[] { ("front", Math.PI), ("behind", 0), ("right", Math.PI / 2), ("left", -Math.PI / 2) })
+            {
+                var st = new Stage(root, s, true); string rest = st.Has("idle") ? "idle" : "hover"; if (rest == "hover") st.Flight(0.5f, "flapping");
+                st.Creature.WatchedAttributes.SetFloat("onHurtDir", -999f);
+                st.Play(rest); for (int i = 0; i < 240; i++) st.Frame(Dt);
+                var body = st.Bones.First(b => b.ForElement.Name == "Body"); double x = body.degOffX, z = body.degOffZ, mostX = 0, mostZ = 0;
+                st.Creature.WatchedAttributes.SetFloat("onHurt", 6); st.Creature.WatchedAttributes.SetFloat("onHurtDir", (float)(away + st.Yaw)); st.Creature.WatchedAttributes.SetInt("onHurtCounter", 1);
+                var jump = Jump(st, 90, Dt, _ => { double dx = body.degOffX - x, dz = body.degOffZ - z; if (Math.Abs(dx) > Math.Abs(mostX)) mostX = dx; if (Math.Abs(dz) > Math.Abs(mostZ)) mostZ = dz; });
+                bool along = from is "front" or "behind"; double most = along ? mostZ : mostX;
+                line += $"{most,9:0.0}{jump.Worst,6:0.0}";
+                if (Math.Abs(most) < 2.5 || Math.Sign(most) != (from is "front" ? -1 : from is "behind" ? 1 : from is "right" ? 1 : -1)) Fail($"{s}: a blow from the {from} tips it by {most:0.0} degrees");
+                if (jump.Worst > 9) Fail($"{s}: jumps when a blow comes from the {from}, {jump.Worst:0.0} degrees at {jump.At}");
+            }
+            Out.WriteLine(line);
         }
 
         static void Slopes(string root)

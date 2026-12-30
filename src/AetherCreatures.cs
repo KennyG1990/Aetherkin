@@ -13,11 +13,11 @@ namespace Aetherkin
     public abstract class EntityAetherBase : EntityAgent
     {
         AetherProceduralRig rig;
-        float elementalCooldown;
+        readonly AetherElementalAttacks.Breather breather = new();
         long aimingSince;
 
         /// <summary>A flyer about to breathe leaves its circle and flies at its target.</summary>
-        public bool AboutToBreathe => elementalCooldown < 1.8f;
+        public bool AboutToBreathe => breather.Soon;
 
         /// <summary>For flyers. One that cannot bring its head round within four seconds breathes from where it is.</summary>
         public bool HasAimed(Entity target)
@@ -81,7 +81,7 @@ namespace Aetherkin
             }
             else if (Api?.Side == EnumAppSide.Server && Alive)
             {
-                AetherElementalAttacks.OnServerTick(this, dt, ref elementalCooldown);
+                breather.Tick(this, dt);
                 AetherVocalizer.OnServerTick(this, dt, ref vocalTimer);
                 if ((massSyncAccum += dt) >= 0.75f)
                 {

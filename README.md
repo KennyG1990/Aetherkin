@@ -144,6 +144,8 @@ dotnet build tools/motion -c Release
 dotnet tools/motion/bin/Release/net10.0/Motion.dll .
 ```
 
+**Plants in water (`src/AetherFlow.cs`):** the kelp has its own movement on the graphics card. The root holds, the swell runs up the stem, and a bed moves like one field. `tools/shader` has the graphics driver translate the game's shaders with these lines in them, without starting the game.
+
 ---
 
 ## Bestiary & Flora Encyclopedia (GitHub Wiki)

@@ -189,9 +189,6 @@
     ]
   },
   "faceCullMode": "liquid",
-  "vertexFlags": {
-    "windMode": "WaterPlant"
-  },
   "materialDensity": 1100,
   "randomizeRotations": true,
   "randomDrawOffset": true

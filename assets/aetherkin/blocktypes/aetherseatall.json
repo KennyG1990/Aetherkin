@@ -189,8 +189,5 @@
     ]
   },
   "faceCullMode": "liquid",
-  "vertexFlags": {
-    "windMode": "WaterPlant"
-  },
   "materialDensity": 1100
 }

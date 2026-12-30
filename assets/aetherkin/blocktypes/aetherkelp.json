@@ -23,9 +23,6 @@
   "blockmaterial": "Plant",
   "randomizeRotations": true,
   "randomDrawOffset": true,
-  "vertexFlags": {
-    "windMode": "WaterPlant"
-  },
   "sideopaque": {
     "all": false
   },

@@ -6,10 +6,63 @@
   },
   "elements": [
     {
-      "name": "BladeALeaf",
+      "name": "BladeALeaf0",
       "from": [
         1.5,
         0.0,
+        7.9
+      ],
+      "to": [
+        14.5,
+        8.0,
+        8.1
+      ],
+      "rotationOrigin": [
+        8.0,
+        0.0,
+        8.0
+      ],
+      "rotationY": 45.0,
+      "faces": {
+        "north": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            16.0,
+            32,
+            32.0
+          ],
+          "glow": 60,
+          "windMode": [
+            11,
+            11,
+            11,
+            11
+          ]
+        },
+        "south": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            16.0,
+            32,
+            32.0
+          ],
+          "glow": 60,
+          "windMode": [
+            11,
+            11,
+            11,
+            11
+          ]
+        }
+      }
+    },
+    {
+      "name": "BladeALeaf1",
+      "from": [
+        1.5,
+        8.0,
         7.9
       ],
       "to": [
@@ -28,9 +81,9 @@
           "texture": "#flora",
           "uv": [
             0,
-            0,
+            0.0,
             32,
-            32
+            16.0
           ],
           "glow": 60,
           "windMode": [
@@ -44,9 +97,9 @@
           "texture": "#flora",
           "uv": [
             0,
-            0,
+            0.0,
             32,
-            32
+            16.0
           ],
           "glow": 60,
           "windMode": [
@@ -59,10 +112,63 @@
       }
     },
     {
-      "name": "BladeBLeaf",
+      "name": "BladeBLeaf0",
       "from": [
         1.5,
         0.0,
+        7.9
+      ],
+      "to": [
+        14.5,
+        8.0,
+        8.1
+      ],
+      "rotationOrigin": [
+        8.0,
+        0.0,
+        8.0
+      ],
+      "rotationY": -45.0,
+      "faces": {
+        "north": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            16.0,
+            32,
+            32.0
+          ],
+          "glow": 60,
+          "windMode": [
+            11,
+            11,
+            11,
+            11
+          ]
+        },
+        "south": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            16.0,
+            32,
+            32.0
+          ],
+          "glow": 60,
+          "windMode": [
+            11,
+            11,
+            11,
+            11
+          ]
+        }
+      }
+    },
+    {
+      "name": "BladeBLeaf1",
+      "from": [
+        1.5,
+        8.0,
         7.9
       ],
       "to": [
@@ -81,9 +187,9 @@
           "texture": "#flora",
           "uv": [
             0,
-            0,
+            0.0,
             32,
-            32
+            16.0
           ],
           "glow": 60,
           "windMode": [
@@ -97,9 +203,9 @@
           "texture": "#flora",
           "uv": [
             0,
-            0,
+            0.0,
             32,
-            32
+            16.0
           ],
           "glow": 60,
           "windMode": [

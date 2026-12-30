@@ -98,7 +98,7 @@ namespace Aetherkin.Motion
                 var type = Newtonsoft.Json.Linq.JObject.Parse(Read("entities", s + ".json")); string shape = Read("shapes", "entity", s + ".json");
                 if ((string)type["client"]["renderer"] is var name && name != "AetherShape") Fail($"{s}: the game draws it with {name}, which knows nothing of steps and slopes");
                 // What it wears says what it does. The Sovereign Wyrm is ridden bareback.
-                bool saddle = shape.Contains("\"name\": \"Saddle"), rides = type["server"]["behaviors"].Any(b => (string)b["code"] == "rideable"), rider = shape.Contains("\"code\": \"Rider\"");
+                bool saddle = shape.Contains("\"name\": \"Saddle"), rides = type["server"]["behaviors"].Any(b => (string)b["code"] == "aetherride"), rider = shape.Contains("\"code\": \"Rider\"");
                 if (saddle != rides && s != "sovereignwyrm") Fail($"{s}: {(saddle ? "it wears a saddle and nobody can ride it" : "it can be ridden and wears no saddle")}");
                 if (rides != rider) Fail($"{s}: {(rides ? "it can be ridden and has no place for a rider" : "it has a place for a rider and cannot be ridden")}");
             }
@@ -352,7 +352,7 @@ namespace Aetherkin.Motion
             Console.WriteLine("\n12. The same walk and turn at 60, 30, 15, 10 and 7 frames a second: the pace of the clip and how far the body leans (degrees).");
             Each(species, s => Slowly(root, s));
             Placed(root, species);
-            Water(root, species); Orders(root);
+            Water(root, species); Orders(root); Rides(root, species);
             Console.WriteLine("\n15. Other cases");
             Each(species, s => Drawn(root, s));
             Say("Every part the rig moves is drawn moving, any species", !failures.Any(f => f.Contains("moves on paper")));

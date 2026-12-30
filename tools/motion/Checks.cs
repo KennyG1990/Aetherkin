@@ -121,7 +121,8 @@ namespace Aetherkin.Motion
             Console.WriteLine("\n12. The same walk and turn at 60, 30, 15, 10 and 7 frames a second: the pace of the clip and how far the body leans (degrees).");
             Each(species, s => Slowly(root, s));
             Placed(root, species);
-            Console.WriteLine("\n14. Other cases");
+            Water(root, species);
+            Console.WriteLine("\n15. Other cases");
             Each(species, s => Drawn(root, s));
             Say("Every part the rig moves is drawn moving, any species", !failures.Any(f => f.Contains("moves on paper")));
             Each(species, s => Tail(root, s));

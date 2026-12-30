@@ -247,6 +247,15 @@
         }
       },
       {
+        "code": "breath",
+        "animation": "breath",
+        "animationSpeed": 1.0,
+        "weight": 10,
+        "blendMode": "Add",
+        "easeInSpeed": 8,
+        "easeOutSpeed": 6
+      },
+      {
         "code": "fly",
         "animation": "fly",
         "animationSpeed": 1.1,

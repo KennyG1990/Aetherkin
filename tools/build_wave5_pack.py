@@ -361,7 +361,7 @@ def build_wave5_pack() -> None:
             "variantgroups": [{"code": "branch", "states": ["tempest"]}],
             "behaviors": [{"name": "AnimationAuthoritative"}],
             "shape": {"base": "game:item/tool/spear/metal-steel"},
-            "textures": {"ingot": {"base": "aetherkin:item/weapons/tempest-spear"}},
+            "textures": {"steel": {"base": "aetherkin:item/weapons/tempest-spear"}},
             "heldTpIdleAnimation": "spearidle",
             "heldRightReadyAnimation": "spearidle",
             "heldTpHitAnimation": "spearhit",

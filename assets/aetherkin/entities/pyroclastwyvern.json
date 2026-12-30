@@ -199,7 +199,7 @@
     }
   },
   "client": {
-    "renderer": "Shape",
+    "renderer": "AetherShape",
     "shape": {
       "base": "aetherkin:entity/pyroclastwyvern"
     },

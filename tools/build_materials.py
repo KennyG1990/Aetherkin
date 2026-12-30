@@ -298,7 +298,7 @@ def main():
         "variantgroups": [{"code": "branch", "states": ["sovereign"]}],
         "behaviors": [{"name": "AnimationAuthoritative"}],
         "shape": {"base": "game:item/tool/spear/metal-steel"},
-        "textures": {"ingot": {"base": "aetherkin:item/weapons/sovereign-spear"}},
+        "textures": {"steel": {"base": "aetherkin:item/weapons/sovereign-spear"}},
         "heldTpIdleAnimation": "spearidle",
         "heldRightReadyAnimation": "spearidle",
         "heldTpHitAnimation": "spearhit",

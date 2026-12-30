@@ -113,6 +113,32 @@ namespace Aetherkin.Motion
             return (-1, began >= 0, 0);
         }
 
+        /// <summary>A player who counts what hits them.</summary>
+        public sealed class Somebody : EntityPlayer
+        {
+            public int Hits; public bool Lives = true, Spared;
+            public override bool Alive => Lives;
+            public override bool ReceiveDamage(DamageSource source, float damage) { if (Spared) return false; Hits++; return true; }
+        }
+
+        /// <summary>
+        /// A flyer that breathes is angry at a player five blocks before it. What happens to them, from the first moment and in the
+        /// moment the breath is announced? Returns how often it hits, and how far it pushes.
+        /// </summary>
+        public static (int Hits, double Push) BreathesAt(string root, string species, Action<EntityAgent, Somebody> first, Action<EntityAgent, Somebody> then)
+        {
+            var who = new Somebody { EntityId = 77 }; who.WatchedAttributes.SetString("playerUID", "somebody");
+            var c = (EntityAetherBase)new Flights(root, species, (_, _) => 80, new Vec3d(), 1, null, who).Creature; c.Pos.SetPos(0, 80, 0); who.Pos.SetPos(0, 80, 5);
+            c.WatchedAttributes.SetLong("aetherProvokedTarget", 77); c.WatchedAttributes.SetDouble("aetherProvokedUntilHours", 0.001);
+            first?.Invoke(c, who); var breather = new AetherElementalAttacks.Breather(); bool announced = false;
+            for (int i = 0; i < 60 * 3; i++)
+            {
+                breather.Tick(c, 1 / 60f);
+                if (!announced && c.AnimManager.IsAnimationActive("breath")) { announced = true; then?.Invoke(c, who); }
+            }
+            return (who.Hits, who.Pos.Motion.Length());
+        }
+
         /// <summary>A player who stands somewhere and holds something.</summary>
         public sealed class Holder : EntityPlayer
         {

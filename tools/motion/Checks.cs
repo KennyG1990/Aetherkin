@@ -59,7 +59,9 @@ namespace Aetherkin.Motion
             Each(species, s => Ledge(root, s));
             Console.WriteLine("\n    Dead: how far the lowest part is over the ground, from and to in three places (blocks), on level ground, uphill, downhill and on a stair.");
             Each(species, s => DeadOnSlope(root, s));
-            DrawnThere(root); SlowStairs(root);
+            DrawnThere(root); SlowStairs(root); Digs(root);
+            foreach (string s in species)
+                if ((string)Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(Path.Combine(root, "assets", "aetherkin", "entities", s + ".json")))["client"]["renderer"] is var name && name != "AetherShape") Fail($"{s}: the game draws it with {name}, which knows nothing of steps and slopes");
         }
 
         /// <summary>Only attacks and hits.</summary>
@@ -79,6 +81,13 @@ namespace Aetherkin.Motion
                 if (!good) Fail($"{s}: its breath lands after {stays.Lands:0.00} seconds, and {(goes.Lands < 0 ? "misses" : "hits")} who goes round it");
                 Out.WriteLine($"{(good ? "ok  " : "FAIL")}  {s}: its breath is announced, lands after {stays.Lands:0.00} seconds and misses who goes round it");
             });
+            const string dragon = "borealdragon";
+            (int Hits, double Push) At(Action<EntityAgent, Flights.Somebody> first, Action<EntityAgent, Flights.Somebody> then) => Flights.BreathesAt(root, dragon, first, then);
+            Say("A breath hits a player and pushes them", At(null, null) is { Hits: 1, Push: > 0.1 });
+            Say("It spares its owner, also when it was angry before they bonded", At((c, _) => c.WatchedAttributes.SetString("aetherOwnerUid", "somebody"), null).Hits == 0 && At((c, _) => c.WatchedAttributes.SetString("aetherOwnerUid", "another"), null).Hits == 1);
+            Say("It does not hit who is dead by then or in another dimension", At(null, (_, w) => w.Lives = false).Hits == 0 && At(null, (_, w) => w.Pos.Dimension = 1).Hits == 0);
+            Say("Close behind it nobody is hit, right before its chest they are", At(null, (_, w) => w.Pos.SetPos(0, 80, -1.9)).Hits == 0 && At(null, (_, w) => w.Pos.SetPos(1, 80, 1.5)).Hits == 1);
+            Say("Who cannot be hurt is not pushed either", At((_, w) => w.Spared = true, null) is { Hits: 0, Push: < 0.001 });
         }
 
         static void Wild(string root, string[] species)
@@ -87,6 +96,28 @@ namespace Aetherkin.Motion
             Each(species, s => Wild(root, s));
             Console.WriteLine("\n10. Somebody 20 blocks off holds out its food: seconds until it can be reached, how much of the time it stays within reach, farthest and fastest meanwhile. Then somebody with a stick: how often it is within reach.");
             Each(species, s => Comes(root, s));
+            Each(species, s => Over(root, s));
+            Say("A flyer right above somebody with food comes down beside them, any species", !failures.Any(f => f.Contains("on the head")));
+        }
+
+        /// <summary>It starts right above the player with its food. It may not come down on their head. A bonded one does not come to strangers.</summary>
+        static void Over(string root, string s)
+        {
+            if (!new Stage(root, s, false).Profile.IsFlyer) return;
+            var host = new Flights.Holder(0, 80, 0, Flights.Food(root, s)); var f = new Flights(root, s, (_, _) => 80, new Vec3d(), 3, host); int on = 0, near = 0;
+            f.Creature.Pos.SetPos(0.1, 86, 0.1);
+            for (int i = 0; i < 60 * 30; i++)
+            {
+                f.Step(); var b = f.Creature.SelectionBox; var p = f.Creature.Pos;
+                if (Math.Abs(p.X) < b.X2 && Math.Abs(p.Z) < b.X2 && p.Y < 81.8) on++;
+                if (f.Reach(host) < 4.5) near++;
+            }
+            if (on > 90) Fail($"{s}: comes down on the head of who feeds it and stays there for {on / 30.0:0} of 60 seconds");
+            if (near < 60 * 30 * 0.8) Fail($"{s}: from right above it reaches who feeds it only {near / 18.0:0}% of the time");
+            f = new Flights(root, s, (_, _) => 80, new Vec3d(2, 0, 1), 3, new Flights.Holder(16, 80, 12, Flights.Food(root, s))); near = 0;
+            f.Creature.WatchedAttributes.SetString("aetherOwnerUid", "another");
+            for (int i = 0; i < 60 * 30; i++) { f.Step(); if (Math.Abs(f.Creature.Pos.X - 16) < 4 && Math.Abs(f.Creature.Pos.Z - 12) < 4 && f.Creature.Pos.Y < 84) near++; }
+            if (near > 60 * 30 * 0.3) Fail($"{s}: is bonded and comes to a stranger with food");
         }
 
         public static int All(string root)

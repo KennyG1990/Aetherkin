@@ -1190,6 +1190,7 @@ namespace Aetherkin
         /// <summary>These swim with body and tail. The others paddle.</summary>
         static readonly System.Collections.Generic.HashSet<string> OfTheWater = new() { "bogstalker", "kelppup", "mireling", "tidehound", "tidenewt" };
         readonly bool ofTheWater;
+        bool afloat;
         float swims, paddle; // how far it has gone over to swimming, and where it is in its stroke, both 0 to 1
         float raised;        // how much higher it lies in the water so that its head is out, in blocks
 
@@ -1347,7 +1348,7 @@ namespace Aetherkin
             for (int i = 0; i < Math.Min(tailChains.Count, old.tailChains.Count); i++) tailChains[i].ContinueFrom(old.tailChains[i]);
             for (int i = 0; i < Math.Min(headChains.Count, old.headChains.Count); i++) headChains[i].ContinueFrom(old.headChains[i]);
 
-            swims = old.swims; paddle = old.paddle; raised = old.raised;
+            afloat = old.afloat; swims = old.swims; paddle = old.paddle; raised = old.raised;
             CurrentState = old.CurrentState; PreviousState = old.PreviousState;
             YawOffset = old.YawOffset; PitchOffset = old.PitchOffset;
             elapsed = old.elapsed; stateTimer = old.stateTimer; transitionBridgeRemaining = old.transitionBridgeRemaining;
@@ -1538,7 +1539,7 @@ namespace Aetherkin
                 (entity.Properties?.Client?.Renderer as AetherShapeRenderer)?.Place(lying.Lift, tilt.Value);
                 return;
             }
-            if (dying) { lying = null; tilt = default; }
+            if (dying) { lying = null; tilt = default; (entity.Properties?.Client?.Renderer as AetherShapeRenderer)?.Place(0); }
             dying = false;
             elapsed += clampedDt;
             stateTimer += clampedDt;
@@ -1637,7 +1638,9 @@ namespace Aetherkin
             }
             MaxActiveInertialDeg = maxInert;
 
-            swims += ((entity.Swimming && !profile.IsFlyer ? 1f : 0f) - swims) * (1f - (float)Math.Exp(-clampedDt * 5f));
+            // At its waterline the game says now that it swims and now that it does not. It swims until it stands or leaves the water
+            afloat = !profile.IsFlyer && (entity.Swimming || afloat && entity.FeetInLiquid && !entity.OnGround);
+            swims += ((afloat ? 1f : 0f) - swims) * (1f - (float)Math.Exp(-clampedDt * 5f));
             if (swims < 0.001f) { swims = 0f; raised = 0f; }
             else
             {
@@ -1660,6 +1663,7 @@ namespace Aetherkin
             // 5. The ground under the whole creature: how steep it is, and how high the body rides over it
             if (footing != null)
             {
+                footing.Afloat = afloat;
                 footing.Update(Math.Min(sinceDrawn, 0.3f), sinceDrawn, smoothedSpeedBps, mount?.AnyMounted() == true);
                 smoothedSlopeDeg = -(float)footing.SlopeDeg; // uphill the nose goes up, which is a turn the other way
                 (entity.Properties?.Client?.Renderer as AetherShapeRenderer)?.Place(Lift);
@@ -1700,7 +1704,7 @@ namespace Aetherkin
             if (gait is { Legs: > 0 })
             {
                 coming.Look(animManager.Animator, animManager.ActiveAnimationsByAnimCode, frameTime);
-                gait.Paddle = paddle; gait.Trails = ofTheWater ? swims * GameMath.Clamp(smoothedSpeedBps / 1.2f, 0f, 1f) : 0;
+                gait.Afloat = afloat; gait.Paddle = paddle; gait.Trails = ofTheWater ? swims * GameMath.Clamp(smoothedSpeedBps / 1.2f, 0f, 1f) : 0;
                 gait.Step(frameTime, sinceDrawn, coming, StridesPerSecond(1f), smoothedTurnRate, StrideOfClip(), shareOfClip, Lift, footing?.Grade ?? 0, footing?.Carried ?? entity.OnGround);
             }
             sinceDrawn = 0f;
@@ -1828,7 +1832,7 @@ namespace Aetherkin
         float StridesPerSecond(float authored)
         {
             float h = legLength * Math.Max(0.5f, entity.WatchedAttributes.GetFloat("aetherScale", 1f)), v = smoothedSpeedBps;
-            if (entity.Swimming) return StrokesPerSecond();
+            if (afloat) return StrokesPerSecond();
             if (h < 0.02f) return authored;
             if (v < 0.15f) return authored * 0.35f;
             double stride = 2.3 * h * Math.Pow(v * v / (AetherAtmosphere.Gravity * h), 0.3);
@@ -1867,7 +1871,7 @@ namespace Aetherkin
             else
             {
                 // Without ground under the feet there is no braking, no start and no skid
-                if (entity.Swimming)
+                if (afloat)
                 {
                     if (CurrentState != AetherFlowState.Swim) TransitionTo(AetherFlowState.Swim, bridgeSeconds: 0.4f);
                     return;

@@ -25,9 +25,10 @@ namespace Aetherkin
                 Value = 0f;
                 Velocity = 0f;
             }
-            // Substep if framerate dips so stiff springs never overshoot or diverge.
-            int steps = dt > 0.025f ? 2 : 1;
-            float h = Math.Min(dt, 0.05f) / steps;
+            // A long frame is taken in several steps, so that stiff springs never overshoot, however slowly the game runs
+            dt = Math.Min(dt, 0.25f);
+            int steps = (int)Math.Ceiling(dt / 0.025f);
+            float h = dt / steps;
             float omega = frequencyHz * (2f * (float)Math.PI);
             float omega2 = omega * omega;
             float twoZetaOmega = 2f * dampingRatio * omega;
@@ -1489,8 +1490,8 @@ namespace Aetherkin
         public void OnFrame(float dt)
         {
             if (dt <= 0f || !double.IsFinite(entity.Pos.X + entity.Pos.Y + entity.Pos.Z + entity.Pos.Yaw)) return;
-            float clampedDt = Math.Min(dt, 0.05f);
-            frameTime = Math.Min(dt, 0.2f); // the clips do not slow down in a slow frame
+            // In a slow frame nothing slows down, and speeds are worked out over the time that has really passed
+            float clampedDt = frameTime = Math.Min(dt, 0.2f);
             if (!entity.Alive)
             {
                 // The death clip has the body to itself, once it has faded in

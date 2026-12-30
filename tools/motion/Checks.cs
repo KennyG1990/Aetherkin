@@ -104,7 +104,9 @@ namespace Aetherkin.Motion
             Each(species, s => Turns(root, s));
             Wild(root, species);
             Fights(root, species);
-            Console.WriteLine("\n12. Other cases");
+            Console.WriteLine("\n12. The same walk and turn at 60, 30, 15, 10 and 7 frames a second: the pace of the clip and how far the body leans (degrees).");
+            Each(species, s => Slowly(root, s));
+            Console.WriteLine("\n13. Other cases");
             Each(species, s => Drawn(root, s));
             Say("Every part the rig moves is drawn moving, any species", !failures.Any(f => f.Contains("moves on paper")));
             Each(species, s => Tail(root, s));
@@ -409,6 +411,23 @@ namespace Aetherkin.Motion
                 if (jump.Leg > 22) Fail($"{s}: {code} makes a leg jump by {jump.Leg:0.0} degrees at {jump.LegAt}");
             }
             if (line.Contains('.')) Out.WriteLine(line);
+        }
+
+        /// <summary>On a slow computer a creature takes the same steps and leans the same.</summary>
+        static void Slowly(string root, string s)
+        {
+            string line = $"{s,-18}"; double pace0 = 0, lean0 = 0;
+            foreach (int fps in new[] { 60, 30, 15, 10, 7 })
+            {
+                var st = new Stage(root, s, true) { TurnRate = 34 * Math.PI / 180 }; bool flies = st.Profile.IsFlyer; string gait = flies ? "fly" : "walk"; if (!st.Has(gait)) return;
+                st.Speed = flies ? 6 : 1.1; st.Play(gait); if (flies) st.Flight(0.4f, "flapping");
+                double from = 0, lean = 0; int n = 0; var body = st.Bones.First(b => b.ForElement.Name == "Body"); var clip = st.Animator.GetAnimationState(gait);
+                for (int i = 0; i < 10 * fps; i++) { st.Frame(1f / fps); if (i < 4 * fps) continue; from += clip.meta?.AnimationSpeed ?? 0; lean += body.degOffX; n++; }
+                double pace = from / n; lean /= n; if (fps == 60) { pace0 = pace; lean0 = lean; }
+                line += $"{pace,8:0.00}{lean,7:0.0}";
+                if (Math.Abs(pace - pace0) > 0.05 * pace0 || Math.Abs(lean - lean0) > Math.Max(0.5, 0.05 * Math.Abs(lean0))) Fail($"{s}: at {fps} frames a second it steps at {pace:0.00} instead of {pace0:0.00} and leans {lean:0.0} instead of {lean0:0.0} degrees");
+            }
+            Out.WriteLine(line);
         }
 
         /// <summary>A blow pushes the body away from where it comes from, a heavy animal less.</summary>

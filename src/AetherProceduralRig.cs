@@ -1335,6 +1335,7 @@ namespace Aetherkin
             earTwitchTimer = old.earTwitchTimer; earTwitchSide = old.earTwitchSide; earTwitchPulse = old.earTwitchPulse;
             pivotPhase = old.pivotPhase;
             landingSpring = old.landingSpring; strokeGain = old.strokeGain;
+            flinchPitch = old.flinchPitch; flinchRoll = old.flinchRoll; flinchHead = old.flinchHead; lastBlow = old.lastBlow;
             initializedKinematics = old.initializedKinematics;
             fadeAge = old.fadeAge; restCap = old.restCap;
             blendShares = old.blendShares; blendStarted = old.blendStarted; resuming = true;
@@ -1892,10 +1893,35 @@ namespace Aetherkin
             }
         }
 
+        /// <summary>
+        /// A blow pushes the body away from where it came: from the front the chest goes up, from the side the body tips over its
+        /// feet. Harder for a hard blow, less for a heavy animal, and the head stays behind for a moment.
+        /// </summary>
+        void Flinch(float dt)
+        {
+            int blows = entity.WatchedAttributes.GetInt("onHurtCounter");
+            float away = entity.WatchedAttributes.GetFloat("onHurtDir", -999f), damage = entity.WatchedAttributes.GetFloat("onHurt");
+            if (blows != lastBlow && lastBlow >= 0 && away > -900f && damage > 0.05f && entity.Alive)
+            {
+                float off = away - entity.Pos.Yaw, push = GameMath.Clamp((5f + 1.6f * damage) / massWeightFactor, 5f, 20f);
+                float speed = FlinchHz * 2f * (float)Math.PI * 1.9f; // so fast that it gets as far as the push
+                flinchPitch.Impulse(push * (float)Math.Cos(off) * speed);
+                flinchRoll.Impulse(push * (float)Math.Sin(off) * speed);
+                flinchHead.Impulse(-push * (float)Math.Sin(off) * speed);
+            }
+            lastBlow = blows;
+            flinchPitch.Step(0f, FlinchHz, 0.55f, dt); flinchRoll.Step(0f, FlinchHz, 0.55f, dt); flinchHead.Step(0f, FlinchHz, 0.55f, dt);
+        }
+
+        const float FlinchHz = 1.9f;
+        SpringFloat flinchPitch, flinchRoll, flinchHead;
+        int lastBlow = -1;
+
         void DriveQuadrupedRig(float dt, EntityBehaviorAetherLocomotion loco)
         {
             float breath = (float)Math.Sin(elapsed * profile.BreathFreqHz * (2f * (float)Math.PI)) * profile.BreathAmpDeg;
             float landingDeg = landingSpring.Value;
+            Flinch(dt);
 
             // Physics-driven contextual pitch (nose UP = negative Z, nose DOWN = positive Z)
             float accelPitch = GameMath.Clamp(smoothedFwdAccel * 1.45f, -10f, 9f);
@@ -1924,13 +1950,13 @@ namespace Aetherkin
             float slipHipYaw = GameMath.Clamp(-smoothedSlipDeg * 0.55f, -22f, 22f);
             float bodyPitch = smoothedSlopeDeg + GameMath.Clamp(flowPitch + landingDeg * 0.35f + breath * 0.45f, -30f, 30f);
 
-            body?.Drive(bodyRoll, spineYaw * 0.28f, bodyPitch, dt, inertialFreqHz);
+            body?.Drive(bodyRoll + flinchRoll.Value, spineYaw * 0.28f, bodyPitch + flinchPitch.Value, dt, inertialFreqHz);
             abdomen?.Drive(-bodyRoll * 0.42f, -spineYaw * 0.62f + slipHipYaw, -breath * 0.35f - landingDeg * 0.25f, dt, inertialFreqHz);
 
             // Vestibular head stabilization & turn-lead gaze anticipation
             (float gazeYawDeg, float gazePitchDeg) = ComputeSmoothGaze();
             float jerkLeadBoost = 1f + GameMath.Clamp(smoothedJerk * 0.03f, 0f, 0.45f);
-            float headLeadYaw = GameMath.Clamp(gazeYawDeg + spineYaw * 0.90f * jerkLeadBoost + YawOffset, -52f, 52f);
+            float headLeadYaw = GameMath.Clamp(gazeYawDeg + spineYaw * 0.90f * jerkLeadBoost + YawOffset + flinchHead.Value, -52f, 52f);
             float headLeadPitch = GameMath.Clamp(gazePitchDeg - bodyPitch * 0.65f + PitchOffset, -30f, 30f);
 
             if (neck != null)
@@ -2078,14 +2104,15 @@ namespace Aetherkin
                 ? -15f * Math.Max(0.45f, (float)Math.Sin(GameMath.Clamp(transitionBridgeRemaining / 0.55f, 0f, 1f) * Math.PI))
                 : 0f;
 
-            body?.Drive(bankRoll, GameMath.Clamp(-smoothedSlipDeg * 0.25f, -14f, 14f), climbPitch + accelPitch + flarePitch + breath * 0.5f, dt, inertialFreqHz);
+            Flinch(dt);
+            body?.Drive(bankRoll + flinchRoll.Value, GameMath.Clamp(-smoothedSlipDeg * 0.25f, -14f, 14f), climbPitch + accelPitch + flarePitch + breath * 0.5f + flinchPitch.Value, dt, inertialFreqHz);
 
             // Head & neck gaze tracking + turn anticipation (head looks into the turn FIRST on jerk turns!)
             if (head != null || neck != null)
             {
                 float spineYaw = GameMath.Clamp(smoothedTurnRate * profile.SpineTurnGain, -24f, 24f);
                 (float gazeYawDeg, float gazePitchDeg) = ComputeSmoothGaze();
-                float leadYaw = GameMath.Clamp(gazeYawDeg * 0.65f + spineYaw * 0.95f + YawOffset, -46f, 46f);
+                float leadYaw = GameMath.Clamp(gazeYawDeg * 0.65f + spineYaw * 0.95f + YawOffset + flinchHead.Value, -46f, 46f);
                 float leadPitch = GameMath.Clamp(gazePitchDeg * 0.55f - climbPitch * 0.48f + PitchOffset, -26f, 26f);
                 if (neck != null)
                 {

@@ -22,6 +22,7 @@ from PIL import Image, ImageDraw
 
 from knees import knees
 from lay_down import lay
+from strikes import strikes
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets" / "aetherkin"
@@ -203,7 +204,7 @@ def make_shape_doc(
         "faces": {},
         "children": root_children,
     }
-    return lay(knees({
+    return strikes(lay(knees({
         "editor": {"collapsedPaths": "", "allAngles": True, "entityTextureMode": False},
         "textureWidth": 128,
         "textureHeight": 128,
@@ -211,7 +212,7 @@ def make_shape_doc(
         "textures": {tex_key: f"{modid}:entity/{name}"},
         "elements": [origin],
         "animations": animations,
-    }))
+    })))
 
 
 def make_anim(

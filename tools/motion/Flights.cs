@@ -34,10 +34,10 @@ namespace Aetherkin.Motion
         /// <summary>How fast the species has to fly for its wings to carry it. Nothing for those that float.</summary>
         public double CarriedAbove { get; }
 
-        public Flights(string root, string species, System.Func<double, double, double> top, Vec3d wind, int seed = 1, EntityPlayer host = null)
+        public Flights(string root, string species, System.Func<double, double, double> top, Vec3d wind, int seed = 1, EntityPlayer host = null, Entity other = null)
         {
             var def = JObject.Parse(File.ReadAllText(Path.Combine(root, "assets", "aetherkin", "entities", species + ".json")));
-            sky = new Sky(top, wind, seed, host);
+            sky = new Sky(top, wind, seed, host, other);
             var type = typeof(AetherProceduralRig).Assembly.GetType("Aetherkin." + def["class"].ToString().Split('.').Last(), true);
             Creature = (EntityAgent)Activator.CreateInstance(type);
             Creature.Code = new AssetLocation("aetherkin", species); Creature.EntityId = seed;
@@ -50,6 +50,7 @@ namespace Aetherkin.Motion
             Creature.WatchedAttributes.SetFloat("aetherScale", 1f);
             Creature.Pos.SetPos(0, top(0, 0) + 8, 0);
             Creature.AnimManager = new Clips();
+            if (def["behaviorConfigs"]["aetherflight"] == null) return;
             flight = new EntityBehaviorAetherFlight(Creature); var ecology = new EntityBehaviorAetherEcology(Creature);
             props.Server.Behaviors.Add(flight); props.Server.Behaviors.Add(ecology);
             flight.Initialize(props, Of("aetherflight")); ecology.Initialize(props, Of("aetherecology"));
@@ -84,6 +85,34 @@ namespace Aetherkin.Motion
             Airspeed = Math.Sqrt(Math.Pow(m.X * 60 - sky.Wind.X, 2) + Math.Pow(m.Z * 60 - sky.Wind.Z, 2));
         }
 
+        /// <summary>Somebody who counts what hits them.</summary>
+        public sealed class Victim : EntityAgent
+        {
+            public double Hurt; public int Hits;
+            public override bool Alive => true;
+            public override bool ReceiveDamage(DamageSource source, float damage) { Hurt += damage; Hits++; return true; }
+        }
+
+        /// <summary>
+        /// The creature is angry at somebody in front of it, who stands still or, once the breath is announced, walks round it.
+        /// Returns seconds from the announcement to the hit, or -1, and whether it announced it at all.
+        /// </summary>
+        public static (double Lands, bool Announced, double Hurt) Breathes(string root, string species, bool stepsAside)
+        {
+            var victim = new Victim { EntityId = 77 }; var f = new Flights(root, species, (_, _) => 80, new Vec3d(), 1, null, victim) { };
+            var c = (EntityAetherBase)f.Creature; c.Pos.SetPos(0, 80, 0); victim.Pos.SetPos(0, 80, 5);
+            c.WatchedAttributes.SetLong("aetherProvokedTarget", 77); c.WatchedAttributes.SetDouble("aetherProvokedUntilHours", 0.001);
+            var breather = new AetherElementalAttacks.Breather(); double began = -1;
+            for (int i = 0; i < 60 * 3; i++)
+            {
+                breather.Tick(c, (float)(1 / 60.0));
+                if (began < 0 && c.AnimManager.IsAnimationActive("breath")) began = i / 60.0;
+                if (victim.Hits > 0) return (i / 60.0 - began, began >= 0, victim.Hurt);
+                if (stepsAside && began >= 0) { double way = Math.Min(1.6, (i / 60.0 - began) * 4 / 5 * 2.2); victim.Pos.SetPos(5 * Math.Sin(way), 80, 5 * Math.Cos(way)); }
+            }
+            return (-1, began >= 0, 0);
+        }
+
         /// <summary>A player who stands somewhere and holds something.</summary>
         public sealed class Holder : EntityPlayer
         {
@@ -109,7 +138,7 @@ namespace Aetherkin.Motion
         {
             public readonly System.Func<double, double, double> Top; public readonly Vec3d Wind; public readonly IWorldAccessor World; public readonly ICoreAPI Api;
 
-            public Sky(System.Func<double, double, double> top, Vec3d wind, int seed, EntityPlayer host)
+            public Sky(System.Func<double, double, double> top, Vec3d wind, int seed, EntityPlayer host, Entity other)
             {
                 Top = (x, z) => Math.Floor(top(Math.Floor(x), Math.Floor(z))); Wind = wind; var rand = new Random(seed);
                 var blocks = Answers.To<IBlockAccessor>((m, a) => m switch
@@ -122,7 +151,7 @@ namespace Aetherkin.Motion
                 var players = host == null ? new IPlayer[0] : new[] { Player(host) };
                 World = Answers.To<IWorldAccessor>((m, a) => m switch
                 {
-                    "get_Side" => EnumAppSide.Server, "get_BlockAccessor" => blocks, "get_Rand" => rand, "get_SeaLevel" => 60, "get_AllOnlinePlayers" => players,
+                    "get_Side" => EnumAppSide.Server, "get_BlockAccessor" => blocks, "get_Rand" => rand, "get_SeaLevel" => 60, "get_AllOnlinePlayers" => players, "GetEntityById" => other,
                     _ => null
                 });
                 var kept = new Dictionary<string, object>();

@@ -84,6 +84,24 @@
         }
       },
       {
+        "code": "attack",
+        "animation": "attack",
+        "animationSpeed": 1.0,
+        "weight": 10,
+        "blendMode": "Add",
+        "easeInSpeed": 12,
+        "easeOutSpeed": 8
+      },
+      {
+        "code": "breath",
+        "animation": "breath",
+        "animationSpeed": 1.0,
+        "weight": 10,
+        "blendMode": "Add",
+        "easeInSpeed": 8,
+        "easeOutSpeed": 6
+      },
+      {
         "code": "walk",
         "animation": "walk",
         "animationSpeed": 1.2,
@@ -172,10 +190,10 @@
             "slot": 1,
             "mincooldown": 1500,
             "maxcooldown": 1800,
-            "attackDurationMs": 800,
-            "damagePlayerAtMs": 450,
-            "animation": "run",
-            "animationSpeed": 1.4,
+            "attackDurationMs": 820,
+            "damagePlayerAtMs": 430,
+            "animation": "attack",
+            "animationSpeed": 1.0,
             "sound": "game:creature/bear/attack",
             "whenInEmotionState": "aggressiveondamage"
           },

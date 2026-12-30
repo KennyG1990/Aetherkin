@@ -85,6 +85,9 @@ namespace Aetherkin
 
         enum Mode { Ground, Air, Water }
 
+        /// <summary>In water: how far the legs are in their stroke, 0 to 1, and how much they trail beside a body that swims by itself.</summary>
+        public double Paddle, Trails;
+
         readonly EntityAgent entity;
         readonly List<Leg> legs = new();
         readonly List<Trunk> trunks = new();
@@ -95,7 +98,7 @@ namespace Aetherkin
         readonly BlockPos at = new(0);
         double size = 1, line, rises; // the line of the ground under the body: its height over the position, and how fast it rises forward
         Mode mode = Mode.Ground;
-        double clock, swim, airTime, stillTime, settled, hipHeight, lastX, lastY, lastZ, velX, velZ;
+        double clock, airTime, stillTime, settled, hipHeight, lastX, lastY, lastZ, velX, velZ;
         double changedSeat;
         bool started, ridden;
 
@@ -138,7 +141,7 @@ namespace Aetherkin
 
         void ContinueFrom(AetherGait old)
         {
-            mode = old.mode; clock = old.clock; swim = old.swim; airTime = old.airTime; stillTime = old.stillTime; settled = old.settled; hipHeight = old.hipHeight;
+            mode = old.mode; clock = old.clock; airTime = old.airTime; stillTime = old.stillTime; settled = old.settled; hipHeight = old.hipHeight;
             lastX = old.lastX; lastY = old.lastY; lastZ = old.lastZ; velX = old.velX; velZ = old.velZ;
             foreach (var leg in legs)
             {
@@ -606,15 +609,14 @@ namespace Aetherkin
         /// <summary>A dog's paddle: back with the foot low and flat, forward again with the leg drawn up.</summary>
         void InWater(double dt, double scale, double long_, double yaw, double speed)
         {
-            double pace = Math.Min(3.5, (0.8 + 0.5 * speed) * Math.Sqrt(0.4 / Math.Max(0.1, long_)));
-            swim = (swim + pace * dt) % 1.0;
-            double fx = Math.Sin(yaw), fz = Math.Cos(yaw), wide = long_ * Math.Min(0.42, 0.24 + 0.1 * speed);
+            double fx = Math.Sin(yaw), fz = Math.Cos(yaw), wide = long_ * Math.Min(0.42, 0.24 + 0.1 * speed) * (1 - 0.55 * Trails);
             foreach (var leg in legs)
             {
-                double p = (swim + leg.Trot) * 2 * Math.PI, along = wide * Math.Cos(p), up = Math.Max(0, -Math.Sin(p));
+                double p = (Paddle + leg.Trot) * 2 * Math.PI, along = wide * Math.Cos(p), up = Math.Max(0, -Math.Sin(p));
                 var stand = Stand(leg, scale, yaw);
-                leg.Now = new V(stand.X + fx * along, OverSole(leg, scale) - long_ * (0.88 - 0.34 * up * up), stand.Z + fz * along);
-                leg.Yaw = yaw; leg.Toe = 30 * up; leg.Swings = false;
+                along -= 0.4 * Trails * long_;
+                leg.Now = new V(stand.X + fx * along, OverSole(leg, scale) - long_ * (0.88 - 0.34 * up * up - 0.2 * Trails), stand.Z + fz * along);
+                leg.Yaw = yaw; leg.Toe = 30 * up + 25 * Trails; leg.Swings = false;
             }
         }
 

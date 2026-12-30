@@ -377,6 +377,8 @@ namespace Aetherkin
                 stateInitialized = true;
             }
 
+            if (entity.Api.Side == EnumAppSide.Server && entity.Swimming && entity is EntityAgent swimmer) StayAfloat(swimmer, stepDt);
+
             // Detect vertical touchdown landing impact on both client and server (sequence-numbered so each landing fires ONCE!)
             double curVertVelBps = double.IsFinite(entity.Pos.Motion.Y) ? entity.Pos.Motion.Y * VsTickRate : 0.0;
             // One step down is a step, not a landing
@@ -675,6 +677,34 @@ namespace Aetherkin
                     SpawnSkidDust(traction);
                 }
             }
+        }
+
+        /// <summary>
+        /// The game holds an animal at the surface only while it is on its way somewhere, and lets it sink when it stops. Here it
+        /// stays up: it treads water until it goes on.
+        /// </summary>
+        static void StayAfloat(EntityAgent agent, float dt)
+        {
+            if (agent.Controls.TriesToMove || agent.Properties.Habitat is EnumHabitat.Sea or EnumHabitat.Underwater) return;
+            var pos = agent.Pos; int x = (int)pos.X, y = (int)pos.InternalY, z = (int)pos.Z; double top = (int)pos.Y;
+            var blocks = agent.World.BlockAccessor;
+            for (int i = 0; i < 3; i++)
+            {
+                var liquid = blocks.GetBlockRaw(x, y + i, z, 2);
+                if (liquid?.IsLiquid() != true) break;
+                top = (int)pos.Y + i + (liquid.LiquidLevel + 1) / 8.0;
+            }
+            agent.Controls.FlyVector.Set(0, 0, 0);
+            pos.Motion.Y = Float(pos.Motion.Y, top - pos.Y - agent.SwimmingOffsetY, dt);
+        }
+
+        /// <summary>The vertical motion of something that floats, in blocks per sixtieth of a second.</summary>
+        /// <param name="depth">How far its waterline is under the surface, in blocks.</param>
+        public static double Float(double motion, double depth, double dt)
+        {
+            double rises = GameMath.Clamp(2.5 * depth, -0.6, 1.0) / 60;
+            // The game takes a third of the usual weight from it in every tick, and gets it back here
+            return motion + (rises - motion) * Math.Min(1, dt * 6) + GlobalConstants.GravityPerSecond * 0.33 * dt;
         }
 
         void StepAutonomousServerPhysics(AetherGroundProfile prof, double totalMassKg, double traction, double dt)

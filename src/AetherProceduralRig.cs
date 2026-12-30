@@ -79,7 +79,8 @@ namespace Aetherkin
         LaunchDrive,
         SkidTurn,
         PivotStep,
-        LandingCrouch
+        LandingCrouch,
+        Swim
     }
 
     /// <summary>
@@ -295,6 +296,9 @@ namespace Aetherkin
             for (int i = 0; i < curve.Length; i++) curve[i] = old.curve[Math.Min(i, old.curve.Length - 1)];
         }
 
+        /// <summary>In water the tail drives: how far it swings (degrees), and where it is in its stroke (0 to 1).</summary>
+        public float Stroke, StrokeAt;
+
         public void Update(float dt, float turnRateDegPerSec, float speedBps, float scale, float fwdAccel, float vertVel, float speedRatio, float aeroEffort = 0f, bool ventingDive = false)
         {
             int count = Links.Length;
@@ -323,6 +327,7 @@ namespace Aetherkin
                 float idxFactor = Math.Min(2.45f, 1f + i * (longSerpent ? 0.16f : 0.32f));
                 float wavePhase = (float)phase + PhaseOffset - i * phaseStep;
                 float swayY = (float)Math.Sin(wavePhase) * SwayAmpDeg * waveAmpMult * idxFactor * (1f + speedRatio * 0.35f);
+                swayY -= Stroke * idxFactor * (float)Math.Sin(StrokeAt * 2 * Math.PI - (i + 1) * 0.9);
                 float swayZ = (float)Math.Cos(wavePhase * 0.8f) * (SwayAmpDeg * 0.42f) * waveAmpMult * idxFactor;
 
                 float turn = mostTurnDeg * (float)Math.Tanh(curve[i] * full / mostTurnDeg) * lengths[i] / length;
@@ -1182,13 +1187,22 @@ namespace Aetherkin
         float smoothedSlipDeg;
         float smoothedJerk;
         float smoothedSlopeDeg;
+        /// <summary>These swim with body and tail. The others paddle.</summary>
+        static readonly System.Collections.Generic.HashSet<string> OfTheWater = new() { "bogstalker", "kelppup", "mireling", "tidehound", "tidenewt" };
+        readonly bool ofTheWater;
+        float swims, paddle; // how far it has gone over to swimming, and where it is in its stroke, both 0 to 1
+        float raised;        // how much higher it lies in the water so that its head is out, in blocks
+
         readonly AetherFooting footing;
         AetherFooting lying;
         float deadFor;
         SpringFloat tilt;
 
         /// <summary>How much higher than its position the body is drawn, in blocks.</summary>
-        public double Lift => (lying ?? footing)?.Lift ?? 0;
+        public double Lift => ((lying ?? footing)?.Lift ?? 0) + Bob + swims * raised;
+
+        /// <summary>It goes up and down a little with its strokes.</summary>
+        double Bob => swims * 0.05 * legLength * (float)Math.Max(0.5, entity.Properties?.Client?.Size ?? 1f) * Math.Sin(paddle * 4 * Math.PI);
 
         /// <summary>How far a dead body is tipped to lie on a slope, in degrees. Uphill is positive.</summary>
         public double Tilt => tilt.Value;
@@ -1222,6 +1236,7 @@ namespace Aetherkin
             animManager = animationManager;
             this.entity = entity;
             this.profile = profile;
+            ofTheWater = OfTheWater.Contains(entity.Code?.Path ?? "");
 
             double massKg = AetherAtmosphere.ComputeBiologicalMassKg(entity);
             massWeightFactor = GameMath.Clamp((float)Math.Pow(Math.Max(8.0, massKg) / 110.0, 0.24), 0.72f, 1.85f);
@@ -1332,6 +1347,7 @@ namespace Aetherkin
             for (int i = 0; i < Math.Min(tailChains.Count, old.tailChains.Count); i++) tailChains[i].ContinueFrom(old.tailChains[i]);
             for (int i = 0; i < Math.Min(headChains.Count, old.headChains.Count); i++) headChains[i].ContinueFrom(old.headChains[i]);
 
+            swims = old.swims; paddle = old.paddle; raised = old.raised;
             CurrentState = old.CurrentState; PreviousState = old.PreviousState;
             YawOffset = old.YawOffset; PitchOffset = old.PitchOffset;
             elapsed = old.elapsed; stateTimer = old.stateTimer; transitionBridgeRemaining = old.transitionBridgeRemaining;
@@ -1621,6 +1637,20 @@ namespace Aetherkin
             }
             MaxActiveInertialDeg = maxInert;
 
+            swims += ((entity.Swimming && !profile.IsFlyer ? 1f : 0f) - swims) * (1f - (float)Math.Exp(-clampedDt * 5f));
+            if (swims < 0.001f) { swims = 0f; raised = 0f; }
+            else
+            {
+                paddle = (paddle + StrokesPerSecond() * clampedDt) % 1f;
+                // The game puts two thirds of every animal under water. One that carries its head low lies higher, or it would drown
+                if ((head ?? body)?.Pose is { AnimModelMatrix: { } m, ForElement: { To: not null } e })
+                {
+                    double tall = (entity.SelectionBox?.YSize ?? 1f), middle = (m[1] * (e.To[0] - e.From[0]) + m[5] * (e.To[1] - e.From[1]) + m[9] * (e.To[2] - e.From[2])) / 32 + m[13];
+                    float wants = (float)GameMath.Clamp(tall * 0.69 - middle * Math.Max(0.05, entity.Properties?.Client?.Size ?? 1f), 0, tall * 0.35);
+                    raised += (wants - raised) * (1f - (float)Math.Exp(-clampedDt * 3f));
+                }
+            }
+
             // 3. Context-aware Flow State Machine ("animation depends on your last animation")
             UpdateFlowState(clampedDt, loco, flight);
 
@@ -1632,7 +1662,7 @@ namespace Aetherkin
             {
                 footing.Update(Math.Min(sinceDrawn, 0.3f), sinceDrawn, smoothedSpeedBps, mount?.AnyMounted() == true);
                 smoothedSlopeDeg = -(float)footing.SlopeDeg; // uphill the nose goes up, which is a turn the other way
-                (entity.Properties?.Client?.Renderer as AetherShapeRenderer)?.Place(footing.Lift);
+                (entity.Properties?.Client?.Renderer as AetherShapeRenderer)?.Place(Lift);
             }
 
             // 6. Drive procedural rig layers (torso, neck, head, wings, legs, passive inertial bones)
@@ -1658,6 +1688,7 @@ namespace Aetherkin
             float chainScale = Math.Max(0.2f, entity.WatchedAttributes.GetFloat("aetherScale", 1f));
             for (int i = 0; i < tailChains.Count; i++)
             {
+                tailChains[i].Stroke = swims * (ofTheWater ? 7f + 9f * GameMath.Clamp(smoothedSpeedBps / 1.2f, 0f, 1f) : 3f); tailChains[i].StrokeAt = paddle;
                 tailChains[i].Update(clampedDt, chainTurnDrive, smoothedSpeedBps, chainScale, chainAccelDrive, smoothedVertVel, speedRatio, aeroEffort, ventingDive);
             }
             for (int i = 0; i < headChains.Count; i++)
@@ -1669,7 +1700,8 @@ namespace Aetherkin
             if (gait is { Legs: > 0 })
             {
                 coming.Look(animManager.Animator, animManager.ActiveAnimationsByAnimCode, frameTime);
-                gait.Step(frameTime, sinceDrawn, coming, StridesPerSecond(1f), smoothedTurnRate, StrideOfClip(), shareOfClip, footing?.Lift ?? 0, footing?.Grade ?? 0, footing?.Carried ?? entity.OnGround);
+                gait.Paddle = paddle; gait.Trails = ofTheWater ? swims * GameMath.Clamp(smoothedSpeedBps / 1.2f, 0f, 1f) : 0;
+                gait.Step(frameTime, sinceDrawn, coming, StridesPerSecond(1f), smoothedTurnRate, StrideOfClip(), shareOfClip, Lift, footing?.Grade ?? 0, footing?.Carried ?? entity.OnGround);
             }
             sinceDrawn = 0f;
         }
@@ -1796,10 +1828,18 @@ namespace Aetherkin
         float StridesPerSecond(float authored)
         {
             float h = legLength * Math.Max(0.5f, entity.WatchedAttributes.GetFloat("aetherScale", 1f)), v = smoothedSpeedBps;
+            if (entity.Swimming) return StrokesPerSecond();
             if (h < 0.02f) return authored;
             if (v < 0.15f) return authored * 0.35f;
             double stride = 2.3 * h * Math.Pow(v * v / (AetherAtmosphere.Gravity * h), 0.3);
             return GameMath.Clamp((float)(v / stride), 0.35f * authored, 8f);
+        }
+
+        /// <summary>Slower for longer legs, and only a little faster at speed.</summary>
+        float StrokesPerSecond()
+        {
+            float h = Math.Max(0.1f, (legLength < 0.02f ? 0.25f : legLength) * Math.Max(0.5f, entity.WatchedAttributes.GetFloat("aetherScale", 1f)));
+            return Math.Min(3.5f, (0.8f + 0.5f * smoothedSpeedBps) * (float)Math.Sqrt(0.4f / h));
         }
 
         void UpdateFlowState(float dt, EntityBehaviorAetherLocomotion loco, EntityBehaviorAetherFlight flight)
@@ -1826,6 +1866,12 @@ namespace Aetherkin
             }
             else
             {
+                // Without ground under the feet there is no braking, no start and no skid
+                if (entity.Swimming)
+                {
+                    if (CurrentState != AetherFlowState.Swim) TransitionTo(AetherFlowState.Swim, bridgeSeconds: 0.4f);
+                    return;
+                }
                 bool sitting = animManager.IsAnimationActive("sit");
                 bool braking = (loco != null && loco.LiveIsBraking) || smoothedFwdAccel < -2.6f;
                 bool launching = smoothedFwdAccel > 2.2f && smoothedSpeedBps > 0.35f && smoothedSpeedBps < 4.5f;
@@ -1983,6 +2029,16 @@ namespace Aetherkin
                 _ => accelPitch * 0.55f
             };
 
+            // In water it lies flatter, turns without leaning, and rolls and winds with its strokes. The head stays out
+            float goes = GameMath.Clamp(smoothedSpeedBps / 1.2f, 0f, 1f), stroke = (float)Math.Sin(paddle * 2 * Math.PI), wind = 0f, rolls = 0f, headUp = 0f;
+            if (swims > 0.001f)
+            {
+                flowPitch += (GameMath.Lerp(ofTheWater ? -5f : -10f, ofTheWater ? -1f : -6f, goes) + 1.2f * (float)Math.Sin(paddle * 4 * Math.PI) - flowPitch) * swims;
+                rolls = swims * stroke * (ofTheWater ? 1.5f : 3f);
+                wind = swims * stroke * (ofTheWater ? 3f + 5f * goes : 1.5f);
+                headUp = swims * (ofTheWater ? 6f : 12f);
+            }
+
             // Coordinated centripetal cornering lean (real bicycle/horse physics: bank = atan(latAccel / g)!)
             float centripetalBankDeg = (float)(Math.Atan(smoothedLatAccel / AetherAtmosphere.Gravity) * (180.0 / Math.PI));
             float bodyRoll = GameMath.Clamp(
@@ -1994,25 +2050,26 @@ namespace Aetherkin
             // Jerk-recovery anticipation cascade: head & neck lead FIRST, shoulders curve, hips swing with lateral slip!
             float spineYaw = GameMath.Clamp(smoothedTurnRate * profile.SpineTurnGain, -26f, 26f);
             float slipHipYaw = GameMath.Clamp(-smoothedSlipDeg * 0.55f, -22f, 22f);
+            bodyRoll += (bodyRoll * 0.35f - bodyRoll) * swims;
             float bodyPitch = smoothedSlopeDeg + GameMath.Clamp(flowPitch + landingDeg * 0.35f + breath * 0.45f, -30f, 30f);
 
-            body?.Drive(bodyRoll + flinchRoll.Value, spineYaw * 0.28f, bodyPitch + flinchPitch.Value, dt, inertialFreqHz);
-            abdomen?.Drive(-bodyRoll * 0.42f, -spineYaw * 0.62f + slipHipYaw, -breath * 0.35f - landingDeg * 0.25f, dt, inertialFreqHz);
+            body?.Drive(bodyRoll + rolls + flinchRoll.Value, spineYaw * 0.28f + wind, bodyPitch + flinchPitch.Value, dt, inertialFreqHz);
+            abdomen?.Drive(-bodyRoll * 0.42f, -spineYaw * 0.62f + slipHipYaw - 1.6f * wind, -breath * 0.35f - landingDeg * 0.25f, dt, inertialFreqHz);
 
             // Vestibular head stabilization & turn-lead gaze anticipation
             (float gazeYawDeg, float gazePitchDeg) = ComputeSmoothGaze();
             float jerkLeadBoost = 1f + GameMath.Clamp(smoothedJerk * 0.03f, 0f, 0.45f);
-            float headLeadYaw = GameMath.Clamp(gazeYawDeg + spineYaw * 0.90f * jerkLeadBoost + YawOffset + flinchHead.Value, -52f, 52f);
-            float headLeadPitch = GameMath.Clamp(gazePitchDeg - bodyPitch * 0.65f + PitchOffset, -30f, 30f);
+            float headLeadYaw = GameMath.Clamp(gazeYawDeg + spineYaw * 0.90f * jerkLeadBoost + YawOffset + flinchHead.Value - wind, -52f, 52f);
+            float headLeadPitch = GameMath.Clamp(gazePitchDeg - bodyPitch * 0.65f + PitchOffset - headUp, -30f, 30f);
 
             if (neck != null)
             {
-                neck.Drive(-bodyRoll * 0.30f, headLeadYaw * 0.45f, headLeadPitch * 0.40f - breath * 0.5f, dt, inertialFreqHz);
-                head?.Drive(-bodyRoll * 0.60f, headLeadYaw * 0.55f, headLeadPitch * 0.60f, dt, inertialFreqHz);
+                neck.Drive(-bodyRoll * 0.30f - rolls * 0.4f, headLeadYaw * 0.45f, headLeadPitch * 0.40f - breath * 0.5f, dt, inertialFreqHz);
+                head?.Drive(-bodyRoll * 0.60f - rolls * 0.6f, headLeadYaw * 0.55f, headLeadPitch * 0.60f, dt, inertialFreqHz);
             }
             else
             {
-                head?.Drive(-bodyRoll * 0.65f, headLeadYaw * 0.85f, headLeadPitch * 0.80f - breath * 0.35f, dt, inertialFreqHz);
+                head?.Drive(-bodyRoll * 0.65f - rolls, headLeadYaw * 0.85f, headLeadPitch * 0.80f - breath * 0.35f, dt, inertialFreqHz);
             }
 
             // Expressive ear micro-life (alert swivel + periodic flick + sprint/brake layback)

@@ -180,6 +180,13 @@
             "maxGeneration": 1
           },
           {
+            "code": "getoutofwater",
+            "priority": 1.8,
+            "movespeed": 0.017,
+            "animation": "walk",
+            "animationSpeed": 1.8
+          },
+          {
             "code": "wander",
             "priority": 1.0,
             "movespeed": 0.008,

@@ -2,7 +2,7 @@
 id: chronofox
 title: "Chronofox and Glimmerkit"
 category: nature
-in_game: no
+in_game: [company, play]
 adult: [chronofox]
 young: [glimmerkit]
 company: pair

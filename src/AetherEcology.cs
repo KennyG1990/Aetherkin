@@ -85,6 +85,8 @@ namespace Aetherkin
             }
 
             Errand = new AetherErrand(entity);
+            if (entity.Api.Side == EnumAppSide.Server && properties.Habitat != EnumHabitat.Air && attributes?["family"].AsString(null) is { } family)
+                Company = new AetherCompany(entity, family, attributes["keepsTogether"].AsBool(false), attributes["plays"].AsBool(false), isJuvenile);
             if (entity.Api.Side == EnumAppSide.Server)
             {
                 if (properties.Habitat != EnumHabitat.Air && entity is EntityAgent agent && entity.GetBehavior<EntityBehaviorTaskAI>() is { } tasks)
@@ -174,15 +176,19 @@ namespace Aetherkin
         /// <summary>Whether what it carries out now was its own idea and not that of a simulation.</summary>
         public bool OnItsOwn { get; private set; }
 
+        /// <summary>What it does with its own family, or nothing for those that have none yet.</summary>
+        public AetherCompany Company { get; private set; }
+
         /// <summary>
-        /// Where no simulation decides, it does so itself: it eats when it is hungry, and on land it lies down in its hours of rest.
-        /// Flyers cannot land yet, so they only feed.
+        /// Where no simulation decides, it does so itself: it eats when it is hungry, goes to its family when it has strayed, lies
+        /// down in its hours of rest, and plays when all is well. Flyers cannot land yet, so they only feed.
         /// </summary>
         void Decide(bool restHours, bool onLand)
         {
+            if (AetherkinSystem.SimulationDecides(entity.Api)) return;
             restHours &= onLand;
-            string what = simSatiety < (restHours ? 0.25f : 0.5f) ? "forage" : restHours ? "roost" : null;
-            if (what == null || AetherkinSystem.SimulationDecides(entity.Api)) return;
+            string what = simSatiety < 0.25f ? "forage" : !IsBonded && Company?.Misses() == true ? "gather" : restHours ? "roost" : simSatiety < 0.5f ? "forage" : Company?.WantsToPlay() == true ? "play" : null;
+            if (what == null) return;
             double ground = onLand ? entity.Pos.Y : entity.World.BlockAccessor.GetTerrainMapheightAt(entity.Pos.AsBlockPos) + 1;
             ApplySocietyDirective(what, entity.Pos.X, ground, entity.Pos.Z, 1.0);
             OnItsOwn = true;
@@ -260,6 +266,7 @@ namespace Aetherkin
             base.OnGameTick(dt);
             if (!entity.Alive || entity.Api.Side != EnumAppSide.Server || AetherkinSystem.Rests(entity.Api)) return;
 
+            Company?.Step(dt);
             tickAccum += dt;
             if (tickAccum < 2.0f) return;
             float elapsed = tickAccum;
@@ -308,7 +315,9 @@ namespace Aetherkin
             wasRidden = ridden;
             if (owner == null && !ridden && !TryGetActiveDirective(out _, out _)) Decide(restHours, onLand);
             bool ordered = TryGetActiveDirective(out string dir, out Vec3d dirTarget) && owner == null && !ridden;
-            if (!ordered) Errand.Nothing(atOnce: owner != null || ridden);
+            bool social = ordered && Company != null && dir is "gather" or "play";
+            if (!ordered || social) Errand.Nothing(atOnce: social || owner != null || ridden);
+            if (!social) Company?.Ends();
             if (owner != null || ridden) returns = false; else if (!ordered && onLand && Errand.Clip == null) KeepNear(elapsed);
             if (ridden)
             {
@@ -323,6 +332,11 @@ namespace Aetherkin
                     SyncActivityIfChanged($"Following {OwnerName}");
                 }
                 else SyncActivityIfChanged(simSatiety < 0.35f ? "Hungry · Seeking food" : "At ease beside bond");
+            }
+            else if (social)
+            {
+                SyncActivityIfChanged(FormatDirectiveLabel(dir));
+                if (dir == "play" ? Company.PlaysOn() : Company.Joins(elapsed)) entity.WatchedAttributes.SetString(AttrDirective, "");
             }
             else if (ordered)
             {
@@ -815,6 +829,8 @@ namespace Aetherkin
             "patrol_perimeter" => "Circling its territory",
             "avoid_village" => "Keeping clear of the village",
             "roost" => "Resting",
+            "gather" => "Keeping to its family",
+            "play" => "Playing",
             "roam" => "Roaming territory",
             _ => string.IsNullOrEmpty(dir) ? "Exploring" : dir
         };

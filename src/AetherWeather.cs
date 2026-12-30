@@ -298,6 +298,7 @@ namespace Aetherkin
             {
                 TrackedEntities[entity.EntityId] = entity;
             }
+            if (AetherWeatherSources.MadeElsewhere(sapi)) ClearWeatherAttributes(entity); // saved with the world
         }
 
         static void OnEntityRemoved(Entity entity, EntityDespawnData reason)
@@ -328,10 +329,45 @@ namespace Aetherkin
         /// <summary>Refreshes all tracked creature weather zones immediately (also callable directly by automated tests).</summary>
         public static void RefreshNow(float dt = 0.5f) => OnServerTick(dt);
 
+        /// <summary>What a creature gives off at its size and in its mood.</summary>
+        public readonly record struct Strength(float Scale, bool Agitated, double Radius, double Intensity, double Wind, double TempDeltaC, double Precipitation, double Fog);
+
+        /// <param name="still">It gives off less, as one that stands.</param>
+        public static Strength Measure(Entity ent, in AetherWeatherProfile prof, bool still)
+        {
+            float rawScale = ent.WatchedAttributes.GetFloat("aetherScale", 1.0f);
+            float scale = float.IsFinite(rawScale) ? Math.Clamp(rawScale, 0.5f, 7.0f) : 1.0f;
+            float tetherStrain = ent.WatchedAttributes.GetFloat("aetherTetherStrain", 0f);
+            bool agitated = ent.WatchedAttributes.GetLong("aetherProvokedTarget", 0) != 0 || (float.IsFinite(tetherStrain) && tetherStrain > 0.15f);
+            double sizeFactor = Math.Pow(scale, 0.52);
+            double intensity = Math.Clamp(
+                (0.62 + 0.14 * Math.Min(2.5, scale - 0.8)) * (agitated ? 1.28 : 1.0) * (still ? 0.72 : 1.0),
+                0.22, 1.0);
+            return new(scale, agitated,
+                Math.Clamp(prof.BaseRadius * sizeFactor * (agitated ? 1.18 : 1.0), 8.0, 76.0),
+                intensity,
+                prof.BaseWindSpeed * Math.Clamp(0.65 + 0.35 * sizeFactor, 0.65, 1.85) * intensity,
+                Math.Clamp(prof.BaseTempDeltaC * Math.Clamp(0.75 + 0.25 * sizeFactor, 0.75, 1.65) * intensity, -42.0, 32.0),
+                Math.Clamp(prof.BasePrecip * intensity, 0.0, 1.0),
+                Math.Clamp(prof.BaseFog * intensity, 0.0, 1.0));
+        }
+
+        /// <summary>Another mod makes the weather of the creatures: nothing is left of the one made here.</summary>
+        static void StandBack()
+        {
+            lock (Sync)
+            {
+                if (ActiveZones.Count == 0) return;
+                foreach (long id in ActiveZones.Keys) if (TrackedEntities.TryGetValue(id, out var ent)) ClearWeatherAttributes(ent);
+                ActiveZones.Clear();
+            }
+        }
+
         static void OnServerTick(float dt)
         {
             var api = sapi;
             if (api == null || AetherkinSystem.Rests(api)) return;
+            if (AetherWeatherSources.MadeElsewhere(api)) { StandBack(); return; }
             double stepDt = double.IsFinite(dt) ? Math.Clamp(dt, 0.05, 1.0) : 0.5;
             swirlPhase = (swirlPhase + stepDt * 0.45) % (Math.PI * 2.0);
             double nowSec = (api.World?.ElapsedMilliseconds ?? 0L) / 1000.0;
@@ -369,29 +405,10 @@ namespace Aetherkin
                     continue;
                 }
 
-                float rawScale = ent.WatchedAttributes.GetFloat("aetherScale", 1.0f);
-                float scale = float.IsFinite(rawScale) ? Math.Clamp(rawScale, 0.5f, 7.0f) : 1.0f;
-
-                bool provoked = ent.WatchedAttributes.GetLong("aetherProvokedTarget", 0) != 0;
-                float tetherStrain = ent.WatchedAttributes.GetFloat("aetherTetherStrain", 0f);
-                bool agitated = provoked || (float.IsFinite(tetherStrain) && tetherStrain > 0.15f);
-                bool grounded = ent.OnGround && prof.Kind != "heatwave";
-
-                double sizeFactor = Math.Pow(scale, 0.52);
-                double radius = Math.Clamp(prof.BaseRadius * sizeFactor * (agitated ? 1.18 : 1.0), 8.0, 76.0);
-                double intensity = Math.Clamp(
-                    (0.62 + 0.14 * Math.Min(2.5, scale - 0.8)) * (agitated ? 1.28 : 1.0) * (grounded ? 0.72 : 1.0),
-                    0.22, 1.0);
-
-                double angle = swirlPhase + (ent.EntityId % 17) * 0.37;
-                double windSpd = prof.BaseWindSpeed * Math.Clamp(0.65 + 0.35 * sizeFactor, 0.65, 1.85) * intensity;
-                double windX = Math.Cos(angle) * windSpd;
-                double windZ = Math.Sin(angle) * windSpd;
-                double updraft = prof.BaseUpdraft * intensity;
-                double tempDelta = Math.Clamp(prof.BaseTempDeltaC * Math.Clamp(0.75 + 0.25 * sizeFactor, 0.75, 1.65) * intensity, -42.0, 32.0);
-                double precip = Math.Clamp(prof.BasePrecip * intensity, 0.0, 1.0);
-                double fog = Math.Clamp(prof.BaseFog * intensity, 0.0, 1.0);
-                double lightning = Math.Clamp(prof.BaseLightningChance * intensity * (agitated ? 1.35 : 0.85), 0.0, 1.0);
+                var m = Measure(ent, prof, ent.OnGround && prof.Kind != "heatwave");
+                double angle = swirlPhase + (ent.EntityId % 17) * 0.37, windX = Math.Cos(angle) * m.Wind, windZ = Math.Sin(angle) * m.Wind;
+                double updraft = prof.BaseUpdraft * m.Intensity;
+                double lightning = Math.Clamp(prof.BaseLightningChance * m.Intensity * (m.Agitated ? 1.35 : 0.85), 0.0, 1.0);
 
                 var zone = new AetherWeatherZone
                 {
@@ -400,15 +417,15 @@ namespace Aetherkin
                     Kind = prof.Kind,
                     Dimension = ent.Pos.Dimension,
                     Pos = ent.Pos.XYZ.Clone(),
-                    Radius = Math.Round(radius, 1),
-                    Intensity = Math.Round(intensity, 3),
-                    TempDeltaC = Math.Round(tempDelta, 1),
+                    Radius = Math.Round(m.Radius, 1),
+                    Intensity = Math.Round(m.Intensity, 3),
+                    TempDeltaC = Math.Round(m.TempDeltaC, 1),
                     Wind = new Vec3d(Math.Round(windX, 2), Math.Round(updraft, 2), Math.Round(windZ, 2)),
                     Updraft = Math.Round(updraft, 2),
-                    Precipitation = Math.Round(precip, 3),
-                    FogDensity = Math.Round(fog, 3),
+                    Precipitation = Math.Round(m.Precipitation, 3),
+                    FogDensity = Math.Round(m.Fog, 3),
                     LightningChance = Math.Round(lightning, 3),
-                    Scale = scale,
+                    Scale = m.Scale,
                     UpdatedAtSec = nowSec
                 };
                 liveZones.Add(zone);
@@ -530,60 +547,64 @@ namespace Aetherkin
 
                 double spread = Math.Min(18.0, z.Radius * 0.55);
                 int count = (int)Math.Clamp(Math.Round(10.0 * z.Intensity), 4, 16);
-                int col;
-                float gravity;
-                float sizeMin, sizeMax;
-                int glow = 80;
-
-                switch (z.Kind)
-                {
-                    case "blizzard":
-                        col = ColorUtil.ToRgba(210, 224, 244, 255);
-                        gravity = 0.04f;
-                        sizeMin = 0.20f; sizeMax = 0.42f;
-                        glow = 120;
-                        break;
-                    case "sandstorm":
-                        col = ColorUtil.ToRgba(195, 214, 172, 112);
-                        gravity = 0.01f;
-                        sizeMin = 0.26f; sizeMax = 0.55f;
-                        glow = 40;
-                        break;
-                    case "thunderstorm":
-                        col = ColorUtil.ToRgba(195, 162, 226, 255);
-                        gravity = 0.14f;
-                        sizeMin = 0.16f; sizeMax = 0.34f;
-                        glow = 190;
-                        break;
-                    case "heatwave":
-                        col = ColorUtil.ToRgba(215, 255, 138, 48);
-                        gravity = -0.05f;
-                        sizeMin = 0.14f; sizeMax = 0.28f;
-                        glow = 230;
-                        break;
-                    default: // squall
-                        col = ColorUtil.ToRgba(165, 206, 232, 245);
-                        gravity = 0.06f;
-                        sizeMin = 0.18f; sizeMax = 0.34f;
-                        glow = 90;
-                        break;
-                }
-
                 float vx = (float)Math.Clamp(z.Wind.X * 0.35, -4.5, 4.5);
                 float vy = (float)Math.Clamp(z.Updraft * 0.35, -2.0, 2.5);
                 float vz = (float)Math.Clamp(z.Wind.Z * 0.35, -4.5, 4.5);
 
-                var p = new SimpleParticleProperties(
-                    count, count + 5, col,
-                    z.Pos.AddCopy(-spread, -2.0, -spread),
-                    z.Pos.AddCopy(spread, Math.Min(12.0, spread * 0.65), spread),
-                    new Vec3f(vx - 0.6f, vy - 0.4f, vz - 0.6f),
-                    new Vec3f(vx + 0.6f, vy + 0.5f, vz + 0.6f),
-                    1.15f, gravity, sizeMin, sizeMax, EnumParticleModel.Quad);
-                p.VertexFlags = glow;
-                p.SelfPropelled = true;
-                api.World.SpawnParticles(p);
+                Draw(api.World, z.Kind, count, 5, z.Pos.AddCopy(-spread, -2.0, -spread), z.Pos.AddCopy(spread, Math.Min(12.0, spread * 0.65), spread), vx, vy, vz);
             }
+        }
+
+        /// <summary>A few flakes, drops, grains or embers between two corners.</summary>
+        public static void Draw(IWorldAccessor world, string kind, int count, int more, Vec3d from, Vec3d to, float vx, float vy, float vz)
+        {
+            int col;
+            float gravity;
+            float sizeMin, sizeMax;
+            int glow = 80;
+
+            switch (kind)
+            {
+                case "blizzard":
+                    col = ColorUtil.ToRgba(210, 224, 244, 255);
+                    gravity = 0.04f;
+                    sizeMin = 0.20f; sizeMax = 0.42f;
+                    glow = 120;
+                    break;
+                case "sandstorm":
+                    col = ColorUtil.ToRgba(195, 214, 172, 112);
+                    gravity = 0.01f;
+                    sizeMin = 0.26f; sizeMax = 0.55f;
+                    glow = 40;
+                    break;
+                case "thunderstorm":
+                    col = ColorUtil.ToRgba(195, 162, 226, 255);
+                    gravity = 0.14f;
+                    sizeMin = 0.16f; sizeMax = 0.34f;
+                    glow = 190;
+                    break;
+                case "heatwave":
+                    col = ColorUtil.ToRgba(215, 255, 138, 48);
+                    gravity = -0.05f;
+                    sizeMin = 0.14f; sizeMax = 0.28f;
+                    glow = 230;
+                    break;
+                default: // squall
+                    col = ColorUtil.ToRgba(165, 206, 232, 245);
+                    gravity = 0.06f;
+                    sizeMin = 0.18f; sizeMax = 0.34f;
+                    glow = 90;
+                    break;
+            }
+
+            var p = new SimpleParticleProperties(
+                count, count + more, col, from, to,
+                new Vec3f(vx - 0.6f, vy - 0.4f, vz - 0.6f),
+                new Vec3f(vx + 0.6f, vy + 0.5f, vz + 0.6f),
+                1.15f, gravity, sizeMin, sizeMax, EnumParticleModel.Quad);
+            p.VertexFlags = glow;
+            p.SelfPropelled = true;
+            world.SpawnParticles(p);
         }
 
         public static List<Dictionary<string, object>> GetActiveInfluenceSnapshots()

@@ -347,7 +347,170 @@
                     15
                   ]
                 }
-              }
+              },
+              "attachmentpoints": [
+                {
+                  "code": "Rider",
+                  "posX": "3.9",
+                  "posY": "1.7",
+                  "posZ": "3.7",
+                  "rotationX": "0.0",
+                  "rotationY": "0.0",
+                  "rotationZ": "0.0"
+                }
+              ],
+              "children": [
+                {
+                  "name": "SaddlePommel",
+                  "from": [
+                    0.2,
+                    1.0,
+                    1.4
+                  ],
+                  "to": [
+                    1.8,
+                    2.9,
+                    6.0
+                  ],
+                  "rotationOrigin": [
+                    1.0,
+                    1.95,
+                    3.7
+                  ],
+                  "faces": {
+                    "north": {
+                      "texture": "#skin",
+                      "uv": [
+                        113,
+                        1,
+                        127,
+                        15
+                      ]
+                    },
+                    "east": {
+                      "texture": "#skin",
+                      "uv": [
+                        113,
+                        1,
+                        127,
+                        15
+                      ]
+                    },
+                    "south": {
+                      "texture": "#skin",
+                      "uv": [
+                        113,
+                        1,
+                        127,
+                        15
+                      ]
+                    },
+                    "west": {
+                      "texture": "#skin",
+                      "uv": [
+                        113,
+                        1,
+                        127,
+                        15
+                      ]
+                    },
+                    "up": {
+                      "texture": "#skin",
+                      "uv": [
+                        113,
+                        1,
+                        127,
+                        15
+                      ]
+                    },
+                    "down": {
+                      "texture": "#skin",
+                      "uv": [
+                        113,
+                        1,
+                        127,
+                        15
+                      ]
+                    }
+                  },
+                  "rotationZ": -14.0
+                },
+                {
+                  "name": "SaddleCantle",
+                  "from": [
+                    6.0,
+                    1.0,
+                    1.1
+                  ],
+                  "to": [
+                    7.6,
+                    3.1,
+                    6.3
+                  ],
+                  "rotationOrigin": [
+                    6.8,
+                    2.05,
+                    3.7
+                  ],
+                  "faces": {
+                    "north": {
+                      "texture": "#skin",
+                      "uv": [
+                        113,
+                        1,
+                        127,
+                        15
+                      ]
+                    },
+                    "east": {
+                      "texture": "#skin",
+                      "uv": [
+                        113,
+                        1,
+                        127,
+                        15
+                      ]
+                    },
+                    "south": {
+                      "texture": "#skin",
+                      "uv": [
+                        113,
+                        1,
+                        127,
+                        15
+                      ]
+                    },
+                    "west": {
+                      "texture": "#skin",
+                      "uv": [
+                        113,
+                        1,
+                        127,
+                        15
+                      ]
+                    },
+                    "up": {
+                      "texture": "#skin",
+                      "uv": [
+                        113,
+                        1,
+                        127,
+                        15
+                      ]
+                    },
+                    "down": {
+                      "texture": "#skin",
+                      "uv": [
+                        113,
+                        1,
+                        127,
+                        15
+                      ]
+                    }
+                  },
+                  "rotationZ": 16.0
+                }
+              ]
             },
             {
               "name": "EmberVentL",

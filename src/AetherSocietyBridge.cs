@@ -48,7 +48,6 @@ namespace Aetherkin
 
         const double VillageSightRadius = 56.0;
         const double SightingCooldownHours = 2.0;
-        const double ExternalSimStartupGraceSec = 24.0;
         const double ExternalSimActiveTtlSec = 90.0;
         const double SilenceSec = 300.0;
 
@@ -58,7 +57,6 @@ namespace Aetherkin
         bool loggedFirstBusPublish;
         bool loggedFirstExternalDirective;
         bool loggedSilence;
-        double startedAtRealSec;
         double quietSinceRealSec;
         double lastExternalDirectiveRealSec = -1.0;
 
@@ -104,7 +102,7 @@ namespace Aetherkin
             }
 
             Active = true;
-            startedAtRealSec = quietSinceRealSec = NowRealSec();
+            quietSinceRealSec = NowRealSec();
             lastExternalDirectiveRealSec = -1.0;
             ExternalDirectivesReceived = 0;
             loggedFirstExternalDirective = false;
@@ -273,11 +271,8 @@ namespace Aetherkin
                 rec.SetDouble("nearestVillageDist", dist);
                 rec.SetString("nearestWitness", nearestVillager.GetName() ?? "villager");
 
-                // Yield directly to Kin & Craft's live Society Sim WildlifeHost whenever active (and during its initial
-                // 24s startup window) so local fallback never starves WildlifeClock.Step! Only fall back on older
-                // Kin & Craft builds that do not emit aetherkin:society-directive events.
-                bool allowLocalFallback = !ExternalSimActive && (NowRealSec() - startedAtRealSec) >= ExternalSimStartupGraceSec;
-                if (allowLocalFallback && eco != null && !eco.TryGetActiveDirective(out _, out _))
+                // Only when the simulation has been silent for minutes while creatures wait: then Kin & Craft is too old to send orders, or stuck.
+                if (!Decides && eco != null && !eco.TryGetActiveDirective(out _, out _))
                 {
                     IssueVillageCoupledDirective(creature, eco, growth, nearestVillager, dist, hourOfDay);
                 }
@@ -378,11 +373,11 @@ namespace Aetherkin
                 double peakFromTown = peak.DistanceTo(villager.Pos.XYZ);
                 if (peakFromTown >= 26.0)
                 {
-                    eco.ApplySocietyDirective("coil_peak", peak.X, peak.Y, peak.Z, durationHours: 2.0);
+                    eco.Undertakes("coil_peak", peak.X, peak.Y, peak.Z, durationHours: 2.0);
                 }
                 else
                 {
-                    eco.ApplySocietyDirective("avoid_village", villager.Pos.X, villager.Pos.Y, villager.Pos.Z, durationHours: 1.0);
+                    eco.Undertakes("avoid_village", villager.Pos.X, villager.Pos.Y, villager.Pos.Z, durationHours: 1.0);
                 }
                 return;
             }
@@ -395,7 +390,7 @@ namespace Aetherkin
                 double len = Math.Max(0.1, Math.Sqrt(dx * dx + dz * dz));
                 double fx = villager.Pos.X + (dx / len) * 32.0;
                 double fz = villager.Pos.Z + (dz / len) * 32.0;
-                eco.ApplySocietyDirective("forage", fx, villager.Pos.Y, fz, durationHours: 1.2);
+                eco.Undertakes("forage", fx, villager.Pos.Y, fz, durationHours: 1.2);
                 return;
             }
 
@@ -403,11 +398,11 @@ namespace Aetherkin
             {
                 if (dist < 22.0)
                 {
-                    eco.ApplySocietyDirective("avoid_village", villager.Pos.X, villager.Pos.Y, villager.Pos.Z, durationHours: 0.8);
+                    eco.Undertakes("avoid_village", villager.Pos.X, villager.Pos.Y, villager.Pos.Z, durationHours: 0.8);
                 }
                 else
                 {
-                    eco.ApplySocietyDirective("patrol_perimeter", villager.Pos.X, villager.Pos.Y + 12.0, villager.Pos.Z, durationHours: 1.5);
+                    eco.Undertakes("patrol_perimeter", villager.Pos.X, villager.Pos.Y + 12.0, villager.Pos.Z, durationHours: 1.5);
                 }
                 return;
             }
@@ -415,7 +410,7 @@ namespace Aetherkin
             // Friendly / bonded land companions stroll warmly near the village hearth during dusk/evening
             if ((eco.IsBonded || eco.Trust >= 20f) && (hourOfDay >= 17.5f || hourOfDay <= 7.0f) && dist > 10.0)
             {
-                eco.ApplySocietyDirective("visit_village_hearth", villager.Pos.X, villager.Pos.Y, villager.Pos.Z, durationHours: 1.5);
+                eco.Undertakes("visit_village_hearth", villager.Pos.X, villager.Pos.Y, villager.Pos.Z, durationHours: 1.5);
             }
         }
 

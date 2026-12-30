@@ -169,6 +169,20 @@ namespace Aetherkin
             if (entity.Api.Side != EnumAppSide.Server) return;
             OnItsOwn = false;
             Order.Takes(number);
+            Sets(directive, tx, ty, tz, durationHours);
+        }
+
+        /// <summary>Something it takes up by itself, because no simulation told it anything. What it last reported about an order stays as it is.</summary>
+        public void Undertakes(string what, double tx, double ty, double tz, double durationHours)
+        {
+            if (entity.Api.Side != EnumAppSide.Server) return;
+            OnItsOwn = true;
+            Order.TimeIsUp();
+            Sets(what, tx, ty, tz, durationHours);
+        }
+
+        void Sets(string directive, double tx, double ty, double tz, double durationHours)
+        {
             double until = (entity.World.Calendar?.TotalHours ?? 0.0) + Math.Max(0.25, durationHours);
             entity.WatchedAttributes.SetString(AttrDirective, directive ?? "");
             entity.WatchedAttributes.SetDouble(AttrDirectiveX, tx);
@@ -203,8 +217,7 @@ namespace Aetherkin
             string what = simSatiety < 0.25f ? "forage" : !IsBonded && Company?.Misses() == true ? "gather" : restHours ? "roost" : simSatiety < 0.5f ? "forage" : Company?.WantsToPlay() == true ? "play" : null;
             if (what == null) return;
             double ground = onLand ? entity.Pos.Y : entity.World.BlockAccessor.GetTerrainMapheightAt(entity.Pos.AsBlockPos) + 1;
-            ApplySocietyDirective(what, entity.Pos.X, ground, entity.Pos.Z, 1.0);
-            OnItsOwn = true;
+            Undertakes(what, entity.Pos.X, ground, entity.Pos.Z, 1.0);
         }
 
         public bool TryGetActiveDirective(out string directive, out Vec3d target)

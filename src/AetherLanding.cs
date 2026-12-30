@@ -28,7 +28,7 @@ namespace Aetherkin
         double gust = double.NaN, looks, comes, calm, falls;
         Vec3d place;
         double spread = 1, tight, wants;
-        bool firm = true;
+        bool firm = true, awake, stands;
 
         public AetherLanding(Entity entity) => this.entity = entity;
 
@@ -54,7 +54,7 @@ namespace Aetherkin
         public void Reset()
         {
             if (Lies) entity.AnimManager?.StopAnimation("perch");
-            step = Step.Flies; gust = double.NaN; place = null; SitsOut = false;
+            step = Step.Flies; gust = double.NaN; place = null; SitsOut = false; awake = true;
         }
 
         /// <summary>Something else holds it from now on, such as a rope.</summary>
@@ -75,6 +75,9 @@ namespace Aetherkin
         public bool Decide(double dt, double blows, double fastest, bool rests, bool kept, bool hurt, Entity leader)
         {
             gust = double.IsNaN(gust) ? blows : gust + (blows - gust) * (1 - Math.Exp(-dt / 4));
+            // Just loaded, and it stands: it stays down until it has felt the wind. In the first moments after loading the game says that
+            // there is none, and whoever takes off then is carried away by the storm that comes a moment later
+            if (!awake) { awake = true; if (!kept && Stands()) { step = Step.Lies; calm = falls = 0; } }
             bool strong = Math.Max(gust, 0.85 * blows) > (step == Step.Flies ? Storm : Calm) * fastest, down = !kept && (rests || strong);
             SitsOut = Lies && !rests && strong;
             Seeks = step == Step.Flies && down && strong;
@@ -105,7 +108,8 @@ namespace Aetherkin
                 default:
                     // A lull is not the end of a storm. What frightens it is no matter of waiting
                     calm = down || hurt ? 0 : calm + dt;
-                    falls = Grounded ? 0 : falls + dt;
+                    // Far from every player the game does not move it, and never says that it stands
+                    stands = Grounded || Stands(); falls = stands ? 0 : falls + dt;
                     if (calm < (kept ? 0.01 : 5) && falls < 1 && !entity.FeetInLiquid) return false;
                     step = Step.Flies; looks = 2;
                     entity.AnimManager?.StopAnimation("perch"); entity.AnimManager?.StartAnimation("hover");
@@ -200,7 +204,7 @@ namespace Aetherkin
             double stays = Math.Exp(-8 * dt), push = drag > holds && blows > 0.1 ? (drag - holds) / massKg * dt / blows : 0;
             motion.X = (vx * (push > 0 ? 1 : stays) + wx * push) / 60;
             motion.Z = (vz * (push > 0 ? 1 : stays) + wz * push) / 60;
-            motion.Y = Grounded ? -0.02 : motion.Y - AetherAtmosphere.Gravity * dt / 60; Sinks = motion.Y < 0;
+            motion.Y = stands || Grounded ? -0.02 : motion.Y - AetherAtmosphere.Gravity * dt / 60; Sinks = motion.Y < 0;
             if (entity.AnimManager is { } clips && !clips.IsAnimationActive("perch"))
             {
                 clips.StopAnimation("fly"); clips.StopAnimation("hover");

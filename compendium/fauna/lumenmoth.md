@@ -40,6 +40,7 @@ It flutters low over woods and flower meadows. At night you see its light first.
 - **Riding:** Only its owner can ride it. Right-click with an empty hand to get on. It flies where you look. `W` flies, `Space` climbs, `Shift` gets you off.
 - **Daily gift:** Sneak and right-click it with an empty hand, about once a day, when it isn't hungry: 2 × Luminous Moth-Silk.
 - **Young:** Two bonded ones that are well fed lay an Aetherkin Clutch Egg (Sylvan), and a Silkgrub hatches from it.
+- **Pollen:** It carries the pollen of Aetherbloom from plant to plant, over up to 24 blocks.
 - **In a fight:** It flies away when you hurt it.
 <!-- /living -->
 

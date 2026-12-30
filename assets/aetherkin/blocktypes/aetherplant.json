@@ -585,6 +585,292 @@
       "*"
     ]
   },
+  "particlePropertiesByType": {
+    "*-aetherbloom-male": [
+      {
+        "hsvaColor": [
+          {
+            "avg": 32,
+            "var": 3
+          },
+          {
+            "avg": 150,
+            "var": 20
+          },
+          {
+            "avg": 240,
+            "var": 15
+          },
+          {
+            "avg": 170,
+            "var": 40
+          }
+        ],
+        "opacityEvolve": {
+          "transform": "quadratic",
+          "factor": -12
+        },
+        "gravityEffect": {
+          "avg": 0.004
+        },
+        "posOffset": [
+          {
+            "avg": 0,
+            "var": 0.35
+          },
+          {
+            "avg": -0.35,
+            "var": 0.3
+          },
+          {
+            "avg": 0,
+            "var": 0.35
+          }
+        ],
+        "velocity": [
+          {
+            "avg": 0,
+            "var": 0.06
+          },
+          {
+            "avg": 0.02,
+            "var": 0.04
+          },
+          {
+            "avg": 0,
+            "var": 0.06
+          }
+        ],
+        "quantity": {
+          "avg": 0.012
+        },
+        "size": {
+          "avg": 0.12,
+          "var": 0.05
+        },
+        "particleModel": "Quad",
+        "lifeLength": {
+          "avg": 3,
+          "var": 1
+        },
+        "vertexFlags": 60,
+        "windAffectednes": 0.6
+      }
+    ],
+    "*-canopyglowmoss-male": [
+      {
+        "hsvaColor": [
+          {
+            "avg": 32,
+            "var": 3
+          },
+          {
+            "avg": 150,
+            "var": 20
+          },
+          {
+            "avg": 240,
+            "var": 15
+          },
+          {
+            "avg": 170,
+            "var": 40
+          }
+        ],
+        "opacityEvolve": {
+          "transform": "quadratic",
+          "factor": -12
+        },
+        "gravityEffect": {
+          "avg": 0.004
+        },
+        "posOffset": [
+          {
+            "avg": 0,
+            "var": 0.35
+          },
+          {
+            "avg": -0.35,
+            "var": 0.3
+          },
+          {
+            "avg": 0,
+            "var": 0.35
+          }
+        ],
+        "velocity": [
+          {
+            "avg": 0,
+            "var": 0.06
+          },
+          {
+            "avg": 0.02,
+            "var": 0.04
+          },
+          {
+            "avg": 0,
+            "var": 0.06
+          }
+        ],
+        "quantity": {
+          "avg": 0.012
+        },
+        "size": {
+          "avg": 0.12,
+          "var": 0.05
+        },
+        "particleModel": "Quad",
+        "lifeLength": {
+          "avg": 3,
+          "var": 1
+        },
+        "vertexFlags": 60,
+        "windAffectednes": 0.6
+      }
+    ],
+    "*-cinderwort-male": [
+      {
+        "hsvaColor": [
+          {
+            "avg": 32,
+            "var": 3
+          },
+          {
+            "avg": 150,
+            "var": 20
+          },
+          {
+            "avg": 240,
+            "var": 15
+          },
+          {
+            "avg": 170,
+            "var": 40
+          }
+        ],
+        "opacityEvolve": {
+          "transform": "quadratic",
+          "factor": -12
+        },
+        "gravityEffect": {
+          "avg": 0.004
+        },
+        "posOffset": [
+          {
+            "avg": 0,
+            "var": 0.35
+          },
+          {
+            "avg": -0.35,
+            "var": 0.3
+          },
+          {
+            "avg": 0,
+            "var": 0.35
+          }
+        ],
+        "velocity": [
+          {
+            "avg": 0,
+            "var": 0.06
+          },
+          {
+            "avg": 0.02,
+            "var": 0.04
+          },
+          {
+            "avg": 0,
+            "var": 0.06
+          }
+        ],
+        "quantity": {
+          "avg": 0.012
+        },
+        "size": {
+          "avg": 0.12,
+          "var": 0.05
+        },
+        "particleModel": "Quad",
+        "lifeLength": {
+          "avg": 3,
+          "var": 1
+        },
+        "vertexFlags": 60,
+        "windAffectednes": 0.6
+      }
+    ],
+    "*-cloudspirereed-male": [
+      {
+        "hsvaColor": [
+          {
+            "avg": 32,
+            "var": 3
+          },
+          {
+            "avg": 150,
+            "var": 20
+          },
+          {
+            "avg": 240,
+            "var": 15
+          },
+          {
+            "avg": 170,
+            "var": 40
+          }
+        ],
+        "opacityEvolve": {
+          "transform": "quadratic",
+          "factor": -12
+        },
+        "gravityEffect": {
+          "avg": 0.004
+        },
+        "posOffset": [
+          {
+            "avg": 0,
+            "var": 0.35
+          },
+          {
+            "avg": -0.35,
+            "var": 0.3
+          },
+          {
+            "avg": 0,
+            "var": 0.35
+          }
+        ],
+        "velocity": [
+          {
+            "avg": 0,
+            "var": 0.06
+          },
+          {
+            "avg": 0.02,
+            "var": 0.04
+          },
+          {
+            "avg": 0,
+            "var": 0.06
+          }
+        ],
+        "quantity": {
+          "avg": 0.012
+        },
+        "size": {
+          "avg": 0.12,
+          "var": 0.05
+        },
+        "particleModel": "Quad",
+        "lifeLength": {
+          "avg": 3,
+          "var": 1
+        },
+        "vertexFlags": 60,
+        "windAffectednes": 0.6
+      }
+    ]
+  },
   "skipVariants": [
     "aetherplant-canopyglowmoss-wilted"
   ],

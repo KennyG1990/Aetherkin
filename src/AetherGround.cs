@@ -76,8 +76,11 @@ namespace Aetherkin
             double x = e.Pos.X, y = e.Pos.Y, z = e.Pos.Z, here = Surface(blocks, x, z);
             if (double.IsNaN(here) || e.Pos.Dimension != 0 || y < here - 1.5)
                 return Below(blocks, x, y + 0.5, z, 40, e.Pos.Dimension);
-            for (double t = 0.75; t <= 3; t += 0.75)
+            // At least every four blocks, so that it does not miss a single tree
+            int looks = Math.Clamp((int)Math.Ceiling(0.75 * Math.Sqrt(vx * vx + vz * vz)), 4, 12);
+            for (int i = 1; i <= looks; i++)
             {
+                double t = 3.0 * i / looks;
                 double ahead = Surface(blocks, x + vx * t, z + vz * t);
                 if (ahead > here) here = ahead;
             }

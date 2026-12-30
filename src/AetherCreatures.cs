@@ -992,7 +992,6 @@ namespace Aetherkin
         public int RenderRange => 128;
 
         float cruiseSpeed = 0.28f;
-        float wildGlideSpeed = 0.045f;
         float ascendSpeed = 0.15f;
         float descendSpeed = 0.14f;
         float hoverClearance = 3.2f;
@@ -1037,6 +1036,7 @@ namespace Aetherkin
         double flightFloor = double.NaN;
         float floorAge = 1f;
         double floorX, floorZ;
+        AetherRange range;
 
         public EntityBehaviorAetherFlight(Entity entity) : base(entity) { }
 
@@ -1048,12 +1048,12 @@ namespace Aetherkin
             if (attributes != null)
             {
                 cruiseSpeed = attributes["cruiseSpeed"].AsFloat(0.28f);
-                wildGlideSpeed = attributes["wildGlideSpeed"].AsFloat(0.045f);
                 ascendSpeed = attributes["ascendSpeed"].AsFloat(0.15f);
                 descendSpeed = attributes["descendSpeed"].AsFloat(0.14f);
                 hoverClearance = attributes["hoverClearance"].AsFloat(3.2f);
             }
             aero = AetherAtmosphere.GetProfile(entity.Code?.Path);
+            range = new AetherRange(entity);
             bobPhase = (float)((entity.EntityId % 31) * 0.21);
             turnDir = (entity.EntityId % 2 == 0) ? 1f : -1f;
             capi = entity.Api as ICoreClientAPI;
@@ -1288,6 +1288,7 @@ namespace Aetherkin
             if (entity.Api.Side == EnumAppSide.Server && activeSeat?.Passenger != null)
             {
                 flightFloor = double.NaN; floorAge = 1f; // the rider decides; when it flies alone again it looks anew
+                range.Settle();
                 // The engine stops every clip of a creature that is mounted, and its gait starts none until it moves
                 if (entity.AnimManager?.IsAnimationActive("fly", "hover") == false) entity.AnimManager.StartAnimation("hover");
                 double nowSec = (entity.World?.ElapsedMilliseconds ?? 0L) / 1000.0;
@@ -1419,6 +1420,13 @@ namespace Aetherkin
             }
             double curHorizSpd0 = Math.Sqrt(vx0 * vx0 + vz0 * vz0);
 
+            // How fast it has to fly for the wings to carry it. A sky dragon floats and needs no speed
+            double massInertiaFactor = Math.Pow(Math.Max(12.0, totalMassKg) / 140.0, 0.28);
+            double carriedAbove = aero.Mode == AetherFlightMode.AerodynamicWing
+                ? Math.Sqrt(2.0 * totalMassKg * AetherAtmosphere.Gravity / Math.Max(0.1, Math.Max(0.15, cachedAirDensity) * Math.Max(0.5, aero.BaseAreaM2 * Math.Pow(scale, 1.95)) * aero.MaxLiftCoeff))
+                : 0.0;
+            double wildSpeed = 0.0, wildSlowest = 0.0;
+
             if (activeSeat?.Passenger != null)
             {
                 EntityControls ctrl = activeSeat.Controls;
@@ -1476,7 +1484,9 @@ namespace Aetherkin
                     // Up at once for what is ahead, down slowly, so gaps between tree tops do not pull it down
                     if (Math.Abs(entity.Pos.X - floorX) + Math.Abs(entity.Pos.Z - floorZ) > 24) flightFloor = double.NaN; // teleported
                     floorX = entity.Pos.X; floorZ = entity.Pos.Z;
-                    double floor = AetherGround.FlightFloor(entity, vx0, vz0);
+                    // It looks where it flies, and also where it is about to fly when it has just begun to move
+                    double faster = Math.Max(0.0, 0.65 * aero.CruiseAirspeed - curHorizSpd0);
+                    double floor = AetherGround.FlightFloor(entity, vx0 + Math.Sin(entity.Pos.Yaw) * faster, vz0 + Math.Cos(entity.Pos.Yaw) * faster);
                     if (double.IsNaN(floor)) floor = double.IsNaN(flightFloor) ? entity.Pos.Y - hoverClearance : flightFloor;
                     flightFloor = double.IsNaN(flightFloor) ? floor : Math.Max(floor, flightFloor - 1.5 * floorAge);
                     floorAge = 0f;
@@ -1484,9 +1494,10 @@ namespace Aetherkin
                 double groundY = flightFloor - 1.0;
                 float effClearance = hoverClearance + Math.Min(10f, (scale - 1f) * 2.2f);
 
-                double desiredYaw = entity.Pos.Yaw + turnDir * 0.14 * stepDt;
+                double desiredYaw;
                 double desiredY = groundY + 1.5 + effClearance + Math.Sin(bobPhase) * 0.55;
-                double wildEffort = 0.65;
+                double wildEffort = 0.65; // the share of its cruising speed
+                double circle = 0.0;      // how wide it circles round something
 
                 var provokedTarget = AetherElementalAttacks.GetActiveProvokedTarget(entity);
                 if (hasExternalTether && tetherAnchor != null)
@@ -1494,7 +1505,7 @@ namespace Aetherkin
                     // Harpooned wild flyers physically fight the tether line! Massive dragons surge outward to break free or drag boats!
                     double dx = entity.Pos.X - tetherAnchor.X;
                     double dz = entity.Pos.Z - tetherAnchor.Z;
-                    if (dx * dx + dz * dz > 0.25) desiredYaw = Math.Atan2(dx, dz);
+                    desiredYaw = dx * dx + dz * dz > 0.25 ? Math.Atan2(dx, dz) : entity.Pos.Yaw;
                     desiredY = Math.Max(groundY + 5.0, tetherAnchor.Y + 6.5 + Math.Sin(bobPhase * 2.2) * 1.4);
                     wildEffort = 1.0;
                     if (tetherRoarCooldown <= 0f)
@@ -1513,6 +1524,7 @@ namespace Aetherkin
                         desiredYaw = entity is EntityAetherBase { AboutToBreathe: true }
                             ? Math.Atan2(provokedTarget.Pos.X - entity.Pos.X, provokedTarget.Pos.Z - entity.Pos.Z)
                             : ComputeOrbitYaw(entity.Pos.X, entity.Pos.Z, provokedTarget.Pos.X, provokedTarget.Pos.Z, combatOrbit, turnDir);
+                        circle = combatOrbit;
                         desiredY = Math.Max(groundY + 3.0, provokedTarget.Pos.Y + 3.4 + Math.Sin(bobPhase) * 0.8);
                         wildEffort = 0.95;
                     }
@@ -1524,6 +1536,16 @@ namespace Aetherkin
                         desiredY = Math.Max(desiredY, provokedTarget.Pos.Y + 9.0);
                         wildEffort = 1.0;
                     }
+                }
+                else if (ecology != null && !(ecology.TryGetActiveDirective(out string flees, out _) && flees == "avoid_village") && range.Host(stepDt, ecology) is { } host)
+                {
+                    // Somebody holds out its food: it comes down, slows down and stays in front of them within reach
+                    double dx = host.Pos.X - entity.Pos.X, dz = host.Pos.Z - entity.Pos.Z, far = Math.Sqrt(dx * dx + dz * dz);
+                    double left = far - 1.4 - (entity.SelectionBox?.XSize ?? 1f) * 0.5;
+                    desiredYaw = far > 0.3 ? Math.Atan2(dx, dz) : entity.Pos.Yaw;
+                    desiredY = Math.Max(flightFloor + 0.15, host.Pos.Y + 0.4 + Math.Max(0.0, left - 3.0) * 0.4) + Math.Sin(bobPhase) * 0.08;
+                    double turned = Math.Cos(WrapAngle(desiredYaw - entity.Pos.Yaw)); // it does not rush off while it turns round
+                    wildEffort = GameMath.Clamp(left * 0.8 * GameMath.Clamp(turned, 0.2, 1.0) / aero.CruiseAirspeed, 0.0, 0.75);
                 }
                 else if (ecology != null && ecology.TryGetActiveDirective(out string dir, out Vec3d dirTarget) && dirTarget != null)
                 {
@@ -1537,6 +1559,7 @@ namespace Aetherkin
                     {
                         double orbitR = dir == "coil_peak" ? Math.Max(18.0, 12.0 + scale * 3.4) : 24.0;
                         desiredYaw = ComputeOrbitYaw(entity.Pos.X, entity.Pos.Z, dirTarget.X, dirTarget.Z, orbitR, turnDir);
+                        circle = orbitR;
                         double helixWave = Math.Sin(bobPhase * 0.35) * (dir == "coil_peak" ? 4.2 : 1.8);
                         desiredY = Math.Max(groundY + 5.0, dirTarget.Y + Math.Min(14.0, effClearance * 0.65) + helixWave);
                         wildEffort = 0.78;
@@ -1545,11 +1568,12 @@ namespace Aetherkin
                     {
                         desiredYaw = entity.Pos.Yaw + turnDir * 0.06 * stepDt;
                         desiredY = Math.Max(groundY + 2.5, groundY + 2.8 + Math.Sin(bobPhase * 0.5) * 0.35);
-                        wildEffort = 0.28;
+                        wildEffort = 0.0; // rests on the spot
                     }
                     else
                     {
-                        desiredYaw = ComputeOrbitYaw(entity.Pos.X, entity.Pos.Z, dirTarget.X, dirTarget.Z, 9.0, turnDir);
+                        circle = 12.0;
+                        desiredYaw = ComputeOrbitYaw(entity.Pos.X, entity.Pos.Z, dirTarget.X, dirTarget.Z, circle, turnDir);
                         desiredY = Math.Max(groundY + 3.0, dirTarget.Y + 4.5 + Math.Sin(bobPhase) * 0.5);
                         wildEffort = 0.60;
                     }
@@ -1559,30 +1583,46 @@ namespace Aetherkin
                     Vec3d peak = ecology.GetOrFindMountainPeakAnchor();
                     double orbitR = Math.Max(16.0, 11.0 + scale * 3.2);
                     desiredYaw = ComputeOrbitYaw(entity.Pos.X, entity.Pos.Z, peak.X, peak.Z, orbitR, turnDir);
+                    circle = orbitR;
                     double helixWave = Math.Sin(bobPhase * 0.30) * 5.0;
                     desiredY = Math.Max(groundY + 5.5, peak.Y + 4.5 + helixWave);
                     wildEffort = 0.78;
                 }
-                else if (ecology != null && ecology.IsBonded && ecology.IsFollowing)
+                else if (ecology != null && ecology.IsBonded && ecology.IsFollowing && entity.World.PlayerByUid(ecology.OwnerUid)?.Entity is { } owner &&
+                    owner.Pos.Dimension == entity.Pos.Dimension && entity.Pos.DistanceTo(owner.Pos) < 64.0)
                 {
-                    var owner = entity.World.PlayerByUid(ecology.OwnerUid)?.Entity;
-                    if (owner != null && owner.Pos.Dimension == entity.Pos.Dimension && entity.Pos.DistanceTo(owner.Pos) < 64.0)
-                    {
-                        desiredYaw = ComputeOrbitYaw(entity.Pos.X, entity.Pos.Z, owner.Pos.X, owner.Pos.Z, 7.5, turnDir);
-                        desiredY = Math.Max(groundY + 3.0, owner.Pos.Y + 4.5 + Math.Sin(bobPhase) * 0.5);
-                        wildEffort = 0.82;
-                    }
+                    circle = 8.5;
+                    desiredYaw = ComputeOrbitYaw(entity.Pos.X, entity.Pos.Z, owner.Pos.X, owner.Pos.Z, circle, turnDir);
+                    desiredY = Math.Max(groundY + 3.0, owner.Pos.Y + 4.5 + Math.Sin(bobPhase) * 0.5);
+                    wildEffort = 0.82;
+                    range.Settle();
                 }
+                else
+                {
+                    desiredYaw = range.Heading(stepDt, curHorizSpd0);
+                    if (range.Stops) wildEffort = 0.0; else desiredY += range.Rise;
+                }
+
+                // It travels fast enough for its wings to carry it, but not faster than it can follow a tight circle, and slower
+                // when the ground before it rises more steeply than it climbs
+                wildSpeed = aero.CruiseAirspeed * wildEffort;
+                if (wildEffort >= 0.6) wildSpeed = Math.Max(wildSpeed, 1.15 * carriedAbove);
+                if (circle > 0.0)
+                {
+                    double turns = GameMath.Clamp(1.55 / massInertiaFactor / (1.0 + 0.042 * wildSpeed), 0.52, 2.75);
+                    wildSpeed = Math.Min(wildSpeed, 0.7 * turns * circle);
+                }
+                if (desiredY - entity.Pos.Y > 5.0) wildSpeed *= Math.Max(0.3, 5.0 / (desiredY - entity.Pos.Y));
+                if (wildSpeed >= 1.1 * carriedAbove) wildSlowest = 1.1 * carriedAbove;
 
                 desiredYawGoal = desiredYaw;
                 hasSteeringGoal = true;
-                desiredFwd = wildEffort;
+                desiredFwd = 1.0;
                 desiredVertVel = GameMath.Clamp((desiredY - entity.Pos.Y) * 0.65, -3.5, 4.2);
                 deliberateVent = desiredVertVel < -1.8;
             }
 
             // 3.5. Rotational Inertia Integrator (tau = I * alpha): heavier & larger dragons sweep gracefully instead of snapping!
-            double massInertiaFactor = Math.Pow(Math.Max(12.0, totalMassKg) / 140.0, 0.28);
             double speedTurnScale = 1.0 / (1.0 + 0.042 * curHorizSpd0);
             double maxYawRate = GameMath.Clamp((activeSeat?.Passenger != null ? 2.15 : 1.55) / massInertiaFactor * speedTurnScale, 0.52, 2.75);
             double maxYawAccel = GameMath.Clamp((activeSeat?.Passenger != null ? 8.0 : 6.2) / massInertiaFactor, 2.0, 12.5);
@@ -1653,7 +1693,10 @@ namespace Aetherkin
             {
                 // === CLASS II: WINGLESS SKY DRAGONS (Archimedes H2 Swim-Bladders + Chrysopelea Lifting-Body Aero-Swimming) ===
                 double archRatio = Math.Max(0.0, (rho - HydrogenDensity) / (AetherAtmosphere.SeaLevelRefDensity - HydrogenDensity));
-                double ventFactor = bladderRuptured ? 0.35 : (deliberateVent ? 0.56 : 1.0);
+                // To go down it lets out as much gas as that takes and no more, so that it does not drop like a stone
+                double full = dryMassKg * AetherAtmosphere.Gravity * aero.SeaLevelBuoyancy * archRatio;
+                double needed = weightN + totalMassKg * GameMath.Clamp((desiredVertVel - vy) * 2.8, -10.0, 12.0);
+                double ventFactor = bladderRuptured ? 0.35 : (deliberateVent ? GameMath.Clamp(needed / Math.Max(1.0, full), 0.56, 1.0) : 1.0);
                 double rawBuoyancyTrim = aero.SeaLevelBuoyancy * archRatio * ventFactor;
                 double buoyancyN = dryMassKg * AetherAtmosphere.Gravity * rawBuoyancyTrim;
                 fyN += buoyancyN;
@@ -1666,7 +1709,7 @@ namespace Aetherkin
                 double maxWaveThrustN = dryMassKg * AetherAtmosphere.Gravity * aero.MaxThrustToWeight * densityRatio * (bladderRuptured ? 0.35 : 1.0);
                 double targetSpeed = (activeSeat?.Passenger != null
                     ? (sprintBoost ? aero.CruiseAirspeed * 1.40 : aero.CruiseAirspeed)
-                    : Math.Max(2.8, wildGlideSpeed * VsTickRate * 1.35));
+                    : wildSpeed);
 
                 double appliedHorizN = 0.0;
                 if (mountedCoasting)
@@ -1692,7 +1735,7 @@ namespace Aetherkin
                     double carried = activeSeat?.Passenger != null ? 0.25 : 0.0;
                     double goalVx = (fwdX * desiredFwd + leftX * desiredStrafe) * targetSpeed + cachedWind.X * carried;
                     double goalVz = (fwdZ * desiredFwd + leftZ * desiredStrafe) * targetSpeed + cachedWind.Z * carried;
-                    if (activeSeat?.Passenger == null) HoldCourse(ref goalVx, ref goalVz);
+                    if (activeSeat?.Passenger == null) HoldCourse(ref goalVx, ref goalVz, wildSlowest);
                     double reqAx = GameMath.Clamp((goalVx - vx) * horizAccelGain, -10.5 / massInertiaFactor, 10.5 / massInertiaFactor);
                     double reqAz = GameMath.Clamp((goalVz - vz) * horizAccelGain, -10.5 / massInertiaFactor, 10.5 / massInertiaFactor);
                     double reqHorizN = totalMassKg * Math.Sqrt(reqAx * reqAx + reqAz * reqAz);
@@ -1713,8 +1756,7 @@ namespace Aetherkin
                 double vertDemandN = totalMassKg * GameMath.Clamp((desiredVertVel - vy) * 2.8, -10.0, 12.0);
                 double apparentGravityRemN = Math.Max(0.0, -fyN);
                 double totalVertWaveReq = Math.Max(0.0, apparentGravityRemN + vertDemandN);
-                double maxVertWaveN = maxWaveThrustN * (deliberateVent ? 0.25 : 1.0);
-                double appliedVertWaveN = Math.Min(totalVertWaveReq, maxVertWaveN);
+                double appliedVertWaveN = Math.Min(totalVertWaveReq, maxWaveThrustN);
                 fyN += appliedVertWaveN;
 
                 effortOut = maxWaveThrustN > 1e-3
@@ -1765,7 +1807,7 @@ namespace Aetherkin
 
                 double targetSpeed = (activeSeat?.Passenger != null
                     ? (sprintBoost ? aero.CruiseAirspeed * 1.42 : aero.CruiseAirspeed)
-                    : Math.Max(3.2, wildGlideSpeed * VsTickRate * 1.45));
+                    : wildSpeed);
                 if (wingsShredded || combatGrounded) targetSpeed *= 0.45;
 
                 if (mountedCoasting)
@@ -1789,7 +1831,7 @@ namespace Aetherkin
                     double carried = activeSeat?.Passenger != null ? 0.30 : 0.0;
                     double goalVx = (fwdX * desiredFwd + leftX * desiredStrafe) * targetSpeed + cachedWind.X * carried;
                     double goalVz = (fwdZ * desiredFwd + leftZ * desiredStrafe) * targetSpeed + cachedWind.Z * carried;
-                    if (activeSeat?.Passenger == null) HoldCourse(ref goalVx, ref goalVz);
+                    if (activeSeat?.Passenger == null) HoldCourse(ref goalVx, ref goalVz, wildSlowest);
                     double reqAx = GameMath.Clamp((goalVx - vx) * horizAccelGain, -12.0 / massInertiaFactor, 12.0 / massInertiaFactor);
                     double reqAz = GameMath.Clamp((goalVz - vz) * horizAccelGain, -12.0 / massInertiaFactor, 12.0 / massInertiaFactor);
                     double reqHorizN = totalMassKg * Math.Sqrt(reqAx * reqAx + reqAz * reqAz);
@@ -1815,7 +1857,8 @@ namespace Aetherkin
                     ? GameMath.Clamp(appliedFlapVertN / maxFlapThrustN, 0.0, 1.0)
                     : 1.0;
 
-                bool stalling = !entity.OnGround && (wingsShredded || combatGrounded || (horizAirspeed < stallSpeed * 0.85 && fyN < -weightN * 0.15));
+                // It stalls when neither the air nor its wing beats can hold it. Letting itself down slowly is not a stall
+                bool stalling = !entity.OnGround && (wingsShredded || combatGrounded || (horizAirspeed < stallSpeed * 0.85 && fyN < -weightN * 0.15 && deficitN > maxFlapThrustN));
                 if (stalling)
                 {
                     flightStateOut = "stalling";
@@ -1944,18 +1987,18 @@ namespace Aetherkin
             else
             {
                 SyncTelemetry((float)effortOut, flightStateOut, rho, buoyancyTrimOut, hasExternalTether ? tetherStrain : 0f);
-                if (activeSeat?.Passenger == null) PlayWildClip(curHoriz);
+                if (activeSeat?.Passenger == null) PlayWildClip(horizAirspeed, carriedAbove > 0.0 ? carriedAbove : aero.CruiseAirspeed * 0.35);
             }
         }
 
         /// <summary>A flyer nobody rides also flies with its flying clip, not only with the hovering one.</summary>
-        void PlayWildClip(double speed)
+        void PlayWildClip(double airspeed, double carriedAbove)
         {
             var anims = entity.AnimManager;
             if (anims == null) return;
             bool flying = anims.IsAnimationActive("fly");
-            if (!flying && speed > 2.4) { anims.StopAnimation("hover"); anims.StartAnimation("fly"); }
-            else if (flying && speed < 1.4) { anims.StopAnimation("fly"); anims.StartAnimation("hover"); }
+            if (!flying && airspeed > 0.8 * carriedAbove) { anims.StopAnimation("hover"); anims.StartAnimation("fly"); }
+            else if (flying && airspeed < 0.55 * carriedAbove) { anims.StopAnimation("fly"); anims.StartAnimation("hover"); }
         }
 
         public override void GetInfoText(StringBuilder infotext)
@@ -1979,11 +2022,13 @@ namespace Aetherkin
         }
 
         /// <summary>
-        /// A wild flyer flies as fast through the air as it takes to get where it wants over the ground. In a wind that is
-        /// stronger than its fastest flight it is carried off.
+        /// A wild flyer flies as fast through the air as it takes to get where it wants over the ground, and before the wind not
+        /// slower than its wings need. In a wind that is stronger than its fastest flight it is carried off.
         /// </summary>
-        void HoldCourse(ref double goalVx, ref double goalVz)
+        void HoldCourse(ref double goalVx, ref double goalVz, double slowest)
         {
+            double fx = Math.Sin(entity.Pos.Yaw), fz = Math.Cos(entity.Pos.Yaw), missing = slowest - (goalVx - cachedWind.X) * fx - (goalVz - cachedWind.Z) * fz;
+            if (slowest > 0.0 && missing > 0.0) { goalVx += fx * missing; goalVz += fz * missing; }
             double airX = goalVx - cachedWind.X, airZ = goalVz - cachedWind.Z;
             double airspeed = Math.Sqrt(airX * airX + airZ * airZ), fastest = aero.CruiseAirspeed * 1.4;
             if (airspeed <= fastest) return;

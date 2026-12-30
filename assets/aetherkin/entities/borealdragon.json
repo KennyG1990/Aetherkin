@@ -38,7 +38,6 @@
     },
     "aetherflight": {
       "cruiseSpeed": 0.35,
-      "wildGlideSpeed": 0.056,
       "ascendSpeed": 0.18,
       "descendSpeed": 0.15,
       "hoverClearance": 6.0

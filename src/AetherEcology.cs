@@ -323,6 +323,10 @@ namespace Aetherkin
             {
                 SyncActivityIfChanged("Carrying a rider");
             }
+            else if (!onLand && entity.GetBehavior<EntityBehaviorAetherFlight>()?.SitsOutTheWind == true)
+            {
+                SyncActivityIfChanged("Waiting for the wind to drop");
+            }
             else if (owner != null && onLand)
             {
                 double dist = entity.Pos.DistanceTo(owner.Pos);

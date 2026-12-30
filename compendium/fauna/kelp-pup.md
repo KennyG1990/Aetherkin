@@ -31,7 +31,7 @@ Pups are born in burrows on river banks, among the reeds. They keep their thick 
 
 ## How it lives
 
-It bounds along the shore and through shallow water, close to a grown [Tidehound](tidehound.md), and yips.
+It bounds along the shore and through shallow water, close to a grown [Tidehound](tidehound.md), and yips. It never has enough of playing: it creeps up on a tail, pounces, darts off and comes back.
 
 ## Living with it
 

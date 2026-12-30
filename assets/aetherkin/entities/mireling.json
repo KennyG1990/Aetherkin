@@ -291,6 +291,8 @@
       "indeterminate": false
     },
     "aetherecology": {
+      "family": "bogstalker",
+      "keepsTogether": true,
       "dietKeywords": [
         "mushroom",
         "fish",

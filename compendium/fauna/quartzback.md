@@ -33,7 +33,7 @@ Miners like to have one along.
 
 ## How it lives
 
-It comes out at night and walks over stony hills with heavy steps, its tail swinging after it. A [Geode Kit](geode-kit.md) often keeps close to it. It is calm as long as it's treated with respect.
+It comes out at night and walks over stony hills with heavy steps, its tail swinging after it. Two of them keep together, with a [Geode Kit](geode-kit.md) behind them. It is calm as long as it's treated with respect.
 
 ## Living with it
 

@@ -2,7 +2,7 @@
 id: quartzback
 title: "Quartzback and Geode Kit"
 category: nature
-in_game: no
+in_game: [company]
 adult: [quartzback]
 young: [geodekit]
 company: pair

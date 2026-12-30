@@ -2,7 +2,7 @@
 id: kiln-drake
 title: "Kiln Drake and Cinder Newt"
 category: nature
-in_game: no
+in_game: [company, play]
 adult: [kilndrake]
 young: [cindernewt]
 company: pair

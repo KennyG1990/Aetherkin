@@ -2820,6 +2820,204 @@
           }
         }
       ]
+    },
+    {
+      "name": "Perch",
+      "code": "perch",
+      "quantityframes": 78,
+      "onActivityStopped": "EaseOut",
+      "onAnimationEnd": "Repeat",
+      "keyframes": [
+        {
+          "frame": 0,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -4.02,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "Head": {
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "EarL": {
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "EarR": {
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "WingL_Inner": {
+              "rotationX": -40.0,
+              "rotationY": 35.0,
+              "rotationZ": 10.0
+            },
+            "WingL_Tip": {
+              "rotationX": 0.0,
+              "rotationY": 50.0,
+              "rotationZ": 0.0
+            },
+            "WingR_Inner": {
+              "rotationX": 40.0,
+              "rotationY": -35.0,
+              "rotationZ": 10.0
+            },
+            "WingR_Tip": {
+              "rotationX": 0.0,
+              "rotationY": -50.0,
+              "rotationZ": 0.0
+            },
+            "LegL": {
+              "rotationX": -45.0,
+              "rotationY": -20.0,
+              "rotationZ": 60.0
+            },
+            "LegR": {
+              "rotationX": -45.0,
+              "rotationY": -20.0,
+              "rotationZ": 60.0
+            },
+            "Tail1": {
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 6.0
+            }
+          }
+        },
+        {
+          "frame": 39,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -4.02,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "Head": {
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 2.0
+            },
+            "EarL": {
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "EarR": {
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "WingL_Inner": {
+              "rotationX": -38.8,
+              "rotationY": 35.0,
+              "rotationZ": 10.0
+            },
+            "WingL_Tip": {
+              "rotationX": 0.0,
+              "rotationY": 50.0,
+              "rotationZ": 0.0
+            },
+            "WingR_Inner": {
+              "rotationX": 38.8,
+              "rotationY": -35.0,
+              "rotationZ": 10.0
+            },
+            "WingR_Tip": {
+              "rotationX": 0.0,
+              "rotationY": -50.0,
+              "rotationZ": 0.0
+            },
+            "LegL": {
+              "rotationX": -45.0,
+              "rotationY": -20.0,
+              "rotationZ": 60.0
+            },
+            "LegR": {
+              "rotationX": -45.0,
+              "rotationY": -20.0,
+              "rotationZ": 60.0
+            },
+            "Tail1": {
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 6.0
+            }
+          }
+        },
+        {
+          "frame": 77,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -4.02,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "Head": {
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "EarL": {
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "EarR": {
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "WingL_Inner": {
+              "rotationX": -40.0,
+              "rotationY": 35.0,
+              "rotationZ": 10.0
+            },
+            "WingL_Tip": {
+              "rotationX": 0.0,
+              "rotationY": 50.0,
+              "rotationZ": 0.0
+            },
+            "WingR_Inner": {
+              "rotationX": 40.0,
+              "rotationY": -35.0,
+              "rotationZ": 10.0
+            },
+            "WingR_Tip": {
+              "rotationX": 0.0,
+              "rotationY": -50.0,
+              "rotationZ": 0.0
+            },
+            "LegL": {
+              "rotationX": -45.0,
+              "rotationY": -20.0,
+              "rotationZ": 60.0
+            },
+            "LegR": {
+              "rotationX": -45.0,
+              "rotationY": -20.0,
+              "rotationZ": 60.0
+            },
+            "Tail1": {
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 6.0
+            }
+          }
+        }
+      ]
     }
   ]
 }

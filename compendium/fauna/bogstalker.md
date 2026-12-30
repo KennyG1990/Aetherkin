@@ -34,7 +34,7 @@ Wax and bark plates from a Bogstalker make armour that doesn't mind damp.
 
 ## How it lives
 
-It walks through marshes at night and lies still among the roots for hours. You see the fog first, then the light. A [Mireling](mireling.md) often hops behind it.
+It walks through marshes at night and lies still among the roots for hours. You see the fog first, then the light. It keeps to itself, but [Mirelings](mireling.md) hop behind it.
 
 ## Living with it
 

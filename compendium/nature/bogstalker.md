@@ -2,7 +2,7 @@
 id: bogstalker
 title: "Bogstalker and Mireling"
 category: nature
-in_game: no
+in_game: [company]
 adult: [bogstalker]
 young: [mireling]
 company: alone

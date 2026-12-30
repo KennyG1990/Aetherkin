@@ -34,7 +34,9 @@ def main() -> int:
             page[s] = d; facts[s] = {k: d.get(k, {}).get(s, []) for k in ("hunts", "hunted_by", "rivals", "gives_way", "mobs", "friends")}
     for s, d in page.items():
         says = set(d["in_game"] or []) | ({"family " + d["id"]} if d["in_game"] else set())  # `no` in the files that describe what isn't built yet
-        if live.get(s, set()) != says - ({"play"} if s in d["adult"] else set()): wrong.append(f"{s}: the page says {sorted(says) or 'nothing'} is in the game, its entity file says {sorted(live.get(s, [])) or 'nothing'}")
+        # Only the young have to play, and a grown one that lives alone keeps no company
+        needs = says - ({"play"} if s in d["adult"] else set()) - ({"company"} if s in d["adult"] and d["company"] == "alone" else set())
+        if not needs <= live.get(s, set()) <= says: wrong.append(f"{s}: the page says {sorted(says) or 'nothing'} is in the game, its entity file says {sorted(live.get(s, [])) or 'nothing'}")
     wrong += [f"{s}: has no page" for s in diet.keys() - page.keys()] + [f"{s}: isn't in the game" for s in page.keys() - diet.keys()]
     for s, own in facts.items():
         for key, others in own.items():

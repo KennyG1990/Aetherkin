@@ -88,8 +88,10 @@ namespace Aetherkin
             out Vec3d windVel,
             out double ridgeUpdraft,
             int dimension = 0,
-            long excludeWeatherEntityId = 0)
+            long excludeWeatherEntityId = 0,
+            Vec3d windOfOthers = null)
         {
+            windOfOthers?.Set(0, 0, 0);
             outsideC = 15.0;
             airDensity = SeaLevelRefDensity;
             windVel = new Vec3d();
@@ -118,9 +120,8 @@ namespace Aetherkin
             try
             {
                 var w = ba.GetWindSpeedAt(pos);
-                // Wind strengthens gently with altitude just like Atlas Core Chapter 16
-                double altBoost = 1.0 + GameMath.Clamp(aboveSea / 140.0, 0.0, 0.55);
-                windVel.Set(w.X * StiffWindBlocksPerSec * altBoost, 0.0, w.Z * StiffWindBlocksPerSec * altBoost);
+                // The game already lets it blow harder higher up. Atlas Core takes it the same way for ships
+                windVel.Set(w.X * StiffWindBlocksPerSec, 0.0, w.Z * StiffWindBlocksPerSec);
             }
             catch { }
 
@@ -132,6 +133,7 @@ namespace Aetherkin
                 airDensity = Density(outsideC, aboveSea);
                 windVel.X += weatherMod.WindX;
                 windVel.Z += weatherMod.WindZ;
+                windOfOthers?.Set(weatherMod.WindX, 0, weatherMod.WindZ);
                 ridgeUpdraft = GameMath.Clamp(ridgeUpdraft + weatherMod.WindY, -5.0, 6.5);
             }
 

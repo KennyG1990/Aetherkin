@@ -61,7 +61,22 @@ namespace Aetherkin
             if (entity?.Code?.Domain == "aetherkin" && AetherWeatherManager.TryGetProfile(entity.Code.Path, out _) && !all.Contains(entity)) all.Add(entity);
         }
 
-        void Goes(Entity entity, EntityDespawnData reason) => all.Remove(entity);
+        void Goes(Entity entity, EntityDespawnData reason) { all.Remove(entity); aboard.Remove(entity.EntityId); }
+
+        readonly Dictionary<long, (long Asked, bool Is)> aboard = new();
+
+        /// <summary>
+        /// It is on the deck of a ship. Its wind would push that ship along with it for ever. Only the server knows, and it is asked
+        /// once a second for each creature.
+        /// </summary>
+        bool Aboard(Entity one)
+        {
+            if (api.Side != EnumAppSide.Server) return false;
+            long now = api.World.ElapsedMilliseconds;
+            if (aboard.TryGetValue(one.EntityId, out var last) && now - last.Asked < 1000) return last.Is;
+            bool on = AetherAtlasBridge.TryGetAboardShip(one, out _, out _, out _);
+            aboard[one.EntityId] = (now, on); return on;
+        }
 
         /// <summary>Another mod makes the weather of the creatures now.</summary>
         public static bool MadeElsewhere(ICoreAPI api) => Part(api) != null;
@@ -109,7 +124,9 @@ namespace Aetherkin
                     }
                     if (at < 0) continue;
                 }
-                if (Gives(one, into, at * Numbers, away - far) && at == n) n++;
+                if (!Gives(one, into, at * Numbers, away - far)) continue;
+                if (at == n) n++;
+                if (into[at * Numbers + 5] > 0 && Aboard(one)) into[at * Numbers + 5] = 0;
             }
             return n;
         }
@@ -123,27 +140,37 @@ namespace Aetherkin
             var s = AetherWeatherManager.Measure(one, of, land);
             if (s.Radius < reaches) return false;
             int kind = Array.IndexOf(Kinds, of.Kind);
-            // Real cold would freeze its rider and whoever lives beside its stable
+            // Real cold would freeze its rider and whoever lives beside its stable, and its rain would soak them. Mist is left
             bool tame = !s.Agitated && !string.IsNullOrEmpty(one.WatchedAttributes.GetString(EntityBehaviorAetherEcology.AttrOwnerUid, ""));
-            double part = tame ? 0.25 : 1, half = tame ? 0.5 : 1;
+            double part = tame ? 0.25 : 1;
             into[at] = one.Pos.X; into[at + 1] = one.Pos.Y; into[at + 2] = one.Pos.Z; into[at + 3] = s.Radius;
             into[at + 4] = s.TempDeltaC * part; into[at + 5] = s.Wind * part;
-            into[at + 6] = kind is Sand or Heat ? 0 : s.Precipitation * half; // dust makes nothing wet
-            into[at + 7] = s.Fog * half; into[at + 8] = kind; into[at + 9] = one.EntityId;
+            into[at + 6] = tame || kind is Sand or Heat ? 0 : s.Precipitation; // dust makes nothing wet
+            into[at + 7] = s.Fog * (tame ? 0.5 : 1); into[at + 8] = kind; into[at + 9] = one.EntityId;
             return true;
         }
 
         readonly double[] near = new double[8 * Numbers], air = new double[6];
 
-        /// <summary>The game draws rain and snow by itself. Dust and embers it does not know, so they are drawn here, for this player only.</summary>
+        /// <summary>
+        /// What is seen of it, for this player only. The game draws rain and snow for the air the player is in, so from outside a
+        /// storm would not be seen, and dust and embers it does not know at all. A tame one keeps a few flakes or drops round it that
+        /// make nothing wet. It is a look and no weather.
+        /// </summary>
         void Dust(float dt)
         {
             if (Part(api) is not { } part || (api as ICoreClientAPI)?.World.Player?.Entity?.Pos is not { } me) return;
             int n = List(me.Dimension, me.X, me.Y, me.Z, 28, near); var rand = api.World.Rand;
             for (int i = 0; i < n; i++)
             {
-                int at = i * Numbers, kind = (int)near[at + 8]; double much = near[at + 7];
-                if (kind is not (Sand or Heat) || much < 0.05) continue;
+                int at = i * Numbers, kind = (int)near[at + 8]; double much = near[at + 7], falls = near[at + 6];
+                if (falls > 0)
+                {
+                    // The nearer to the middle, the more of it the game draws itself
+                    double dx = near[at] - me.X, dy = near[at + 1] - me.Y, dz = near[at + 2] - me.Z;
+                    much = Math.Max(much, falls) * GameMath.Clamp((Math.Sqrt(dx * dx + dy * dy + dz * dz) / near[at + 3] - 0.5) / 0.4, 0, 1);
+                }
+                if (much < 0.05) continue;
                 double spread = Math.Min(18, near[at + 3] * 0.55);
                 for (int k = 0; k < 3; k++)
                 {

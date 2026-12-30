@@ -6,6 +6,21 @@ Aetherkin deliberately does **not** inject custom volumetric cloud/weather shade
 
 ---
 
+## While another mod makes the weather
+
+WeatherWerks can make the creatures' weather as real weather of the game. Its setting `weatherwerksCreatures` turns that on, and it is off by default. Aetherkin then only tells it what each creature gives off (`aetherkin.weather.sources`, described in `src/AetherWeatherSources.cs`) and makes none of its own. Never both, never neither.
+
+What is different then:
+
+- `aetherkin.weather.influences` is empty and `aetherkin.weather.sample` finds nothing. The values on the creatures (section 2) are cleared.
+- **The cold can hurt.** Aetherkin's own chill stops at 33.2 °C of body temperature. Real cold does not. Beside an angry wild Boreal Dragon, in land at 0 °C and without warm clothes, it takes seven to nine minutes until it does damage.
+- **Armour** protects only as much as its warmth in the game, 12 °C for a full Boreal set. The protection of up to 85 % belongs to Aetherkin's own chill.
+- **A tame creature** gives a quarter of its cold, heat and wind, half of its mist, and no rain or snow, so it does not soak its rider. When it is angry it gives all of it.
+- **Aboard a ship** a creature gives no wind, or it would push the ship along with itself.
+- Aetherkin still draws dust, embers, and the snow and rain that are seen from outside a storm.
+
+---
+
 ## 1. Zero-DLL `ObjectCache` Contract (Server-Side)
 
 | Key | CLR Type | Description |

@@ -62,6 +62,8 @@ namespace Aetherkin.Motion
             Check(sand[6] == 0 && sand[7] > 0.3 && sand[8] == 1 && sand[4] > 0 && ash[6] == 0 && ash[7] > 0.3 && ash[8] == 4, "dust and ash make nothing wet");
             var bog = Put("bogstalker", 4000, 80, 0, flies: false); double lies = Of(bog)[7]; bog.OnGround = true; double stands = Of(bog)[7]; var kiln = Of(Put("kilndrake", 4500, 80, 0, flies: false));
             Check(Near(lies, stands) && Near(lies, 0.86 * 0.648 * 0.72, 0.01) && Near(kiln[4], 12.3, 0.1), "whether one stands makes no difference, on land they are weaker for good, and heat is not");
+            var rests = Put("borealdragon", 5000, 80, 0); double flies = Of(rests)[4]; rests.WatchedAttributes.SetString("aetherFlightState", "grounded"); double lying = Of(rests)[4];
+            Check(Near(flies, wild[4]) && Near(lying, flies * 0.72, 0.1), $"a flyer that lies on the ground gives 72 % of it ({lying:0.0} of {flies:0.0} degrees)"); rests.WatchedAttributes.SetString("aetherFlightState", "gliding");
             Check(Of(Put("glimmerkit", 0, 80, 0, flies: false)) == null, "one that makes no weather is not in the list");
             int few = list(0, 0, 90, 0, 10, into); Check(few == 1, $"asked for 10 blocks round the first one: {few} in the list");
             Check(list(1, 0, 90, 0, 1e7, into) == 0, "nothing in another dimension");
@@ -78,6 +80,7 @@ namespace Aetherkin.Motion
             Check(Near(wind.X, 8) && Near(wind.Z, -3), $"with it, its own part is taken off: wind {wind.X:0.#} and {wind.Z:0.#}, 8 and -3 expected");
             Check(Near(cold - calm, 16) && Near(up, 1), $"also the cold ({cold - calm:0.#} degrees, 16 expected) and the rising air ({up:0.#}, 1 expected)");
             Check(Near(whole.X, 16) && Near(whole.Z, 2), "whoever is no creature gets the whole wind");
+            Check(!AetherWeatherSources.Without(api, new Vec3d(0, 90, 0), 2, 1, out _, out _) && AetherWeatherSources.Without(api, new Vec3d(0, 90, 0), 0, 1, out _, out _), "in another dimension the weather is not theirs");
             Air(1, theirs, out _, out _, out _); Check(Near(theirs.X, 2) && Near(theirs.Z, 0), "the part of the others is known by itself, so nobody lands because a dragon flies past");
             Check(AetherWeatherSources.MadeElsewhere(api), "the entry of the other mod is found"); cache["weatherwerks.creatures"] = "something else"; Check(!AetherWeatherSources.MadeElsewhere(api), "an entry of another form counts for nothing");
             cache.Remove("weatherwerks.creatures"); Check(!AetherWeatherSources.MadeElsewhere(api), "and when it is gone, Aetherkin does it again");

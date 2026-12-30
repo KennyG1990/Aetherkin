@@ -24,7 +24,7 @@ Every creature and plant in **Aetherkin** belongs to a shared ecological web sha
 
 **What it needs**
 - Vintage Story **1.22.8**, on the server and on the computer of every player. Nothing older has been tested.
-- No other mod. **Kin & Craft** is optional: with it the creatures live in the same society as the villagers. **WeatherWerks** is optional too: it can make real weather of what the dragons give off.
+- No other mod. **Kin & Craft** is optional: with it the creatures live in the same society as the villagers.
 
 **Install**
 1. Make a copy of your world if you already have one.

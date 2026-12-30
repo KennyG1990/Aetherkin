@@ -1559,7 +1559,7 @@ namespace Aetherkin
                         wildEffort = 1.0;
                     }
                 }
-                else if (ecology != null && !(ecology.TryGetActiveDirective(out string flees, out _) && flees == "avoid_village") && range.Host(stepDt, ecology) is { } host)
+                else if (ecology != null && !(!ecology.IsBonded && ecology.TryGetActiveDirective(out string flees, out _) && flees == "avoid_village") && range.Host(stepDt, ecology) is { } host)
                 {
                     // Somebody holds out its food: it comes down, slows down and stays in front of them within reach
                     double dx = host.Pos.X - entity.Pos.X, dz = host.Pos.Z - entity.Pos.Z, far = Math.Sqrt(dx * dx + dz * dz);
@@ -1576,7 +1576,16 @@ namespace Aetherkin
                         wildEffort = 0.25;
                     }
                 }
-                else if (ecology != null && ecology.TryGetActiveDirective(out string dir, out Vec3d dirTarget) && dirTarget != null)
+                else if (ecology != null && ecology.IsBonded && ecology.IsFollowing && entity.World.PlayerByUid(ecology.OwnerUid)?.Entity is { } owner &&
+                    owner.Pos.Dimension == entity.Pos.Dimension && entity.Pos.DistanceTo(owner.Pos) < 64.0)
+                {
+                    circle = 8.5;
+                    desiredYaw = ComputeOrbitYaw(entity.Pos.X, entity.Pos.Z, owner.Pos.X, owner.Pos.Z, circle, turnDir);
+                    desiredY = Math.Max(groundY + 3.0, owner.Pos.Y + 4.5 + Math.Sin(bobPhase) * 0.5);
+                    wildEffort = 0.82;
+                    range.Settle();
+                }
+                else if (ecology != null && ecology.TryGetActiveDirective(out string dir, out Vec3d dirTarget) && dirTarget != null && ecology.FromHome < (dir == "roost" ? 20.0 : 40.0))
                 {
                     if (dir == "avoid_village")
                     {
@@ -1607,7 +1616,7 @@ namespace Aetherkin
                         wildEffort = 0.60;
                     }
                 }
-                else if (ecology != null && (ecology.IsMountainCoiler || ((growth?.IsIndeterminate ?? false) && scale >= 2.2f)))
+                else if (ecology is { IsBonded: false } && (ecology.IsMountainCoiler || ((growth?.IsIndeterminate ?? false) && scale >= 2.2f)))
                 {
                     Vec3d peak = ecology.GetOrFindMountainPeakAnchor();
                     double orbitR = Math.Max(16.0, 11.0 + scale * 3.2);
@@ -1617,18 +1626,9 @@ namespace Aetherkin
                     desiredY = Math.Max(groundY + 5.5, peak.Y + 4.5 + helixWave);
                     wildEffort = 0.78;
                 }
-                else if (ecology != null && ecology.IsBonded && ecology.IsFollowing && entity.World.PlayerByUid(ecology.OwnerUid)?.Entity is { } owner &&
-                    owner.Pos.Dimension == entity.Pos.Dimension && entity.Pos.DistanceTo(owner.Pos) < 64.0)
-                {
-                    circle = 8.5;
-                    desiredYaw = ComputeOrbitYaw(entity.Pos.X, entity.Pos.Z, owner.Pos.X, owner.Pos.Z, circle, turnDir);
-                    desiredY = Math.Max(groundY + 3.0, owner.Pos.Y + 4.5 + Math.Sin(bobPhase) * 0.5);
-                    wildEffort = 0.82;
-                    range.Settle();
-                }
                 else
                 {
-                    desiredYaw = range.Heading(stepDt, curHorizSpd0);
+                    desiredYaw = range.Heading(stepDt, curHorizSpd0, ecology?.Home);
                     if (range.Stops) wildEffort = 0.0; else desiredY += range.Rise;
                 }
 

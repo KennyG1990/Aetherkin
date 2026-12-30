@@ -77,6 +77,7 @@ namespace Aetherkin
             api.RegisterBlockClass("BlockAetherEgg", typeof(BlockAetherEgg));
             api.RegisterBlockEntityClass("AetherEgg", typeof(BlockEntityAetherEgg));
 
+            Vintagestory.GameContent.AiTaskRegistry.Register<AiTaskAetherStay>(AiTaskAetherStay.Code);
             api.RegisterEntityBehaviorClass("aetherflight", typeof(EntityBehaviorAetherFlight));
             api.RegisterEntityBehaviorClass("aetherlocomotion", typeof(EntityBehaviorAetherLocomotion));
             api.RegisterEntityBehaviorClass("aethergrowth", typeof(EntityBehaviorAetherGrowth));

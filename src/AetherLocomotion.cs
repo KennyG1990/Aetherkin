@@ -132,6 +132,7 @@ namespace Aetherkin
         Vec3d autoTarget;
         double autoDesiredSpeedBps;
         double autoTargetExpireSec;
+        double autoWithin = 2.0;
         bool wasAutoSteering;
 
         // Live client/server telemetry readable at 0ms latency by AetherProceduralRig
@@ -205,11 +206,12 @@ namespace Aetherkin
         }
 
         /// <summary>Sets a smooth physics steering goal for autonomous / Society Sim / bonded-follow ground movement.</summary>
-        public void SetAutonomousTarget(Vec3d targetPos, double desiredSpeedBps, double holdSeconds = 2.6)
+        public void SetAutonomousTarget(Vec3d targetPos, double desiredSpeedBps, double holdSeconds = 2.6, double within = 2.0)
         {
             if (targetPos == null || entity?.World == null) return;
             autoTarget = targetPos.Clone();
             autoDesiredSpeedBps = Math.Max(0.0, desiredSpeedBps);
+            autoWithin = within;
             autoTargetExpireSec = (entity.World.ElapsedMilliseconds / 1000.0) + Math.Max(0.4, holdSeconds);
         }
 
@@ -707,6 +709,14 @@ namespace Aetherkin
             return motion + (rises - motion) * Math.Min(1, dt * 6) + GlobalConstants.GravityPerSecond * 0.33 * dt;
         }
 
+        /// <summary>It is angry or afraid. Then it neither rests nor eats, and goes where that takes it.</summary>
+        public static bool InTrouble(Entity entity)
+        {
+            var feels = entity.GetBehavior<EntityBehaviorEmotionStates>();
+            return feels != null && (feels.IsInEmotionState("aggressiveondamage") || feels.IsInEmotionState("fleeondamage"))
+                || AetherElementalAttacks.GetActiveProvokedTarget(entity) != null; // which also ends when its time is over
+        }
+
         void StepAutonomousServerPhysics(AetherGroundProfile prof, double totalMassKg, double traction, double dt)
         {
             double nowSec = (entity.World?.ElapsedMilliseconds ?? 0L) / 1000.0;
@@ -731,9 +741,7 @@ namespace Aetherkin
             wasAutoSteering = true;
 
             // P1-1: Never cancel active combat retaliation, fleeing, or water-escape AI! Yield cleanly to combat AI.
-            var emo = entity.GetBehavior<EntityBehaviorEmotionStates>();
-            bool inCombatOrFlee = (emo != null && emo.IsInEmotionState("aggressiveondamage"))
-                               || entity.WatchedAttributes.GetLong("aetherProvokedTarget", 0) != 0;
+            bool inCombatOrFlee = InTrouble(entity);
             var taskAi = entity.GetBehavior<EntityBehaviorTaskAI>();
             if (!inCombatOrFlee && taskAi?.TaskManager?.ActiveTasksBySlot != null)
             {
@@ -790,10 +798,10 @@ namespace Aetherkin
 
             // Arrival deceleration ramp (starts slowing smoothly before target so creature plants to a stop cleanly!)
             double stopDist = (curSpd * curSpd) / Math.Max(1.0, 2.0 * prof.CoastDecelMps2 * Math.Max(0.3, traction));
-            double desiredSpeed = dist <= 2.0 ? 0.0 : autoDesiredSpeedBps;
-            if (dist < stopDist + 2.2 && desiredSpeed > 0.0)
+            double desiredSpeed = dist <= autoWithin ? 0.0 : autoDesiredSpeedBps;
+            if (dist < stopDist + autoWithin + 0.2 && desiredSpeed > 0.0)
             {
-                desiredSpeed *= GameMath.Clamp((dist - 1.4) / Math.Max(1.5, stopDist + 0.8), 0.0, 1.0);
+                desiredSpeed *= GameMath.Clamp((dist - autoWithin + 0.6) / Math.Max(1.5, stopDist + 0.8), 0.0, 1.0);
             }
             // Slow down organically when turning sharply (> 45 deg off heading)
             double alignFactor = Math.Max(0.25, Math.Cos(Math.Min(Math.PI * 0.5, Math.Abs(yawErr))));
@@ -882,7 +890,7 @@ namespace Aetherkin
             double slipDeg2 = newSpd2 > 0.45 ? Math.Atan2(vLat2, Math.Abs(vFwd2) + 0.25) * (180.0 / Math.PI) : 0.0;
             UpdateTelemetry(newSpd2, accel, totalLat, yawVelRad * (180.0 / Math.PI), slipDeg2, traction, braking, dt);
 
-            if (dist <= 2.0 && newSpd2 < 0.15)
+            if (dist <= autoWithin && newSpd2 < 0.15)
             {
                 wasAutoSteering = false;
                 if (entity is EntityAgent agDone) agDone.Controls.WalkVector.Set(0.0, 0.0, 0.0);

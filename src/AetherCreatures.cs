@@ -1681,6 +1681,7 @@ namespace Aetherkin
                 desiredYawGoal = desiredYaw;
                 hasSteeringGoal = true;
                 desiredFwd = 1.0;
+                if (landing.Seeks) desiredY = Math.Min(desiredY, Math.Max(groundY + 4.0, entity.Pos.Y)); // it looks for a place to land and does not climb away from it
                 desiredVertVel = double.IsNaN(sinks) ? GameMath.Clamp((desiredY - entity.Pos.Y) * 0.65, -3.5, 4.2) : sinks;
                 deliberateVent = desiredVertVel < -1.8 || landing.Comes && desiredVertVel < 0; // it floats, so also for a slow way down to the ground
             }
@@ -1829,7 +1830,7 @@ namespace Aetherkin
 
                 if (bladderRuptured || (deliberateVent && vy < -1.2))
                     flightStateOut = "venting";
-                else if (entity.OnGround && horizAirspeed < 0.8)
+                else if (landing.Grounded && horizAirspeed < 0.8)
                     flightStateOut = "grounded";
                 else
                     flightStateOut = "swimming";
@@ -1922,14 +1923,14 @@ namespace Aetherkin
                     : 1.0;
 
                 // It stalls when neither the air nor its wing beats can hold it. Letting itself down slowly is not a stall
-                bool stalling = !entity.OnGround && (wingsShredded || combatGrounded || (horizAirspeed < stallSpeed * 0.85 && fyN < -weightN * 0.15 && deficitN > maxFlapThrustN));
+                bool stalling = !landing.Grounded && (wingsShredded || combatGrounded || (horizAirspeed < stallSpeed * 0.85 && fyN < -weightN * 0.15 && deficitN > maxFlapThrustN));
                 if (stalling)
                 {
                     flightStateOut = "stalling";
                     fxN += fwdX * weightN * 0.18;
                     fzN += fwdZ * weightN * 0.18;
                 }
-                else if (entity.OnGround && horizAirspeed < 0.8)
+                else if (landing.Grounded && horizAirspeed < 0.8)
                 {
                     flightStateOut = "grounded";
                 }
@@ -2012,6 +2013,7 @@ namespace Aetherkin
             }
             if (double.IsFinite(vx)) entity.Pos.Motion.X = vx / VsTickRate;
             if (double.IsFinite(vy)) entity.Pos.Motion.Y = vy / VsTickRate;
+            landing.Sinks = entity.Pos.Motion.Y < 0.0;
             if (double.IsFinite(vz)) entity.Pos.Motion.Z = vz / VsTickRate;
 
             // Update live kinematics telemetry for procedural rig (acceleration, centripetal G, jerk, aerodynamic slip)

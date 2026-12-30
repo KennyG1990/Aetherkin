@@ -23,7 +23,7 @@ namespace Aetherkin.Motion
         public readonly EntityAgent Creature;
         readonly EntityBehaviorAetherFlight flight;
         readonly Sky sky;
-        readonly double sinks;
+        readonly double sinks, slows, half;
 
         public double Airspeed { get; private set; }
         public double Above => Creature.Pos.Y - sky.Top(Creature.Pos.X, Creature.Pos.Z);
@@ -39,20 +39,24 @@ namespace Aetherkin.Motion
         /// <summary>How fast the species has to fly for its wings to carry it. Nothing for those that float.</summary>
         public double CarriedAbove { get; }
 
-        public Flights(string root, string species, System.Func<double, double, double> top, Vec3d wind, int seed = 1, EntityPlayer host = null, Entity other = null)
+        public Flights(string root, string species, System.Func<double, double, double> top, Vec3d wind, int seed = 1, EntityPlayer host = null, Entity other = null, System.Func<double, double, bool> water = null, double size = 1)
         {
             var def = JObject.Parse(File.ReadAllText(Path.Combine(root, "assets", "aetherkin", "entities", species + ".json")));
-            sky = new Sky(top, wind, seed, host, other);
+            sky = new Sky(top, wind, seed, host, other, water);
             var type = typeof(AetherProceduralRig).Assembly.GetType("Aetherkin." + def["class"].ToString().Split('.').Last(), true);
             Creature = (EntityAgent)Activator.CreateInstance(type);
             Creature.Code = new AssetLocation("aetherkin", species); Creature.EntityId = seed;
             Creature.World = sky.World; Creature.Api = sky.Api;
             Creature.State = EnumEntityState.Active;
             Creature.SelectionBox = def["hitboxSize"] is { } b ? Cube(b) : def["collisionBoxSize"] is { } c ? Cube(c) : new Cuboidf(-0.5f, 0, -0.5f, 0.5f, 1, 0.5f);
+            // The body the game stops at walls. It grows with the animal, up to a point
+            half = Creature.SelectionBox.XSize / 2 * Math.Min(size, 2.2); Creature.CollisionBox = Creature.SelectionBox.Clone();
+            if (size != 1) { Creature.SelectionBox = Creature.SelectionBox.Clone(); Creature.SelectionBox.Set(Creature.SelectionBox.X1 * (float)size, 0, Creature.SelectionBox.Z1 * (float)size, Creature.SelectionBox.X2 * (float)size, Creature.SelectionBox.Y2 * (float)size, Creature.SelectionBox.Z2 * (float)size); }
+            slows = def["attributes"]?["physics"]?["airDragFallingFactor"] is not { } factor ? 1 : (double)factor;
             JsonObject Of(string code) => new(def["behaviorConfigs"][code] ?? throw new InvalidDataException($"{species} has no settings for {code}"));
             var props = new EntityProperties { Code = Creature.Code, Habitat = EnumHabitat.Air, Server = new EntityServerProperties(new JsonObject[0], null), Client = new EntityClientProperties(new JsonObject[0], null) };
             typeof(Entity).GetProperty("Properties").SetValue(Creature, props);
-            Creature.WatchedAttributes.SetFloat("aetherScale", 1f);
+            Creature.WatchedAttributes.SetFloat("aetherScale", (float)size);
             Creature.Pos.SetPos(0, top(0, 0) + 8, 0);
             Creature.AnimManager = new Clips();
             if (def["behaviorConfigs"]["aetherflight"] == null) return;
@@ -71,6 +75,13 @@ namespace Aetherkin.Motion
             return Math.Sqrt(dx * dx + dy * dy + dz * dz);
         }
 
+        /// <summary>How big it usually is in the wild, against its data, and how big at most.</summary>
+        public static (double Usual, double Largest) Sizes(string root, string species)
+        {
+            var grows = JObject.Parse(File.ReadAllText(Path.Combine(root, "assets", "aetherkin", "entities", species + ".json")))["behaviorConfigs"]?["aethergrowth"];
+            return grows == null ? (1, 1) : (Math.Clamp(1, (double)grows["minSpawnScale"], (double)grows["maxSpawnScale"]), (double)grows["maxSpawnScale"]);
+        }
+
         public static string Food(string root, string species)
         {
             var def = JObject.Parse(File.ReadAllText(Path.Combine(root, "assets", "aetherkin", "entities", species + ".json")));
@@ -82,18 +93,65 @@ namespace Aetherkin.Motion
         /// <summary>How fast it ran into a hillside, at most.</summary>
         public double Hit { get; private set; }
 
+        /// <summary>How often it got into water.</summary>
+        public int Dips { get; private set; }
+
+        /// <summary>The game was slow and moves it twice for every time that it thinks.</summary>
+        public bool Lags;
+
         public void Step()
         {
-            flight.OnGameTick((float)Dt);
-            var p = Creature.Pos; var m = p.Motion; bool wall = false;
-            // A hillside stops it, as in the game. A step of one block does not
-            if (sky.Top(p.X + m.X * 60 * Dt, p.Z) <= p.Y + 1.1) p.X += m.X * 60 * Dt; else { Hit = Math.Max(Hit, Math.Abs(m.X * 60)); m.X = 0; wall = true; }
-            if (sky.Top(p.X, p.Z + m.Z * 60 * Dt) <= p.Y + 1.1) p.Z += m.Z * 60 * Dt; else { Hit = Math.Max(Hit, Math.Abs(m.Z * 60)); m.Z = 0; wall = true; }
-            p.Y += m.Y * 60 * Dt; Creature.CollidedHorizontally = wall;
-            double ground = sky.Top(p.X, p.Z);
-            Creature.OnGround = p.Y <= ground;
-            if (Creature.OnGround) { p.Y = ground; if (m.Y < 0) m.Y = 0; }
-            Airspeed = Math.Sqrt(Math.Pow(m.X * 60 - sky.Wind.X, 2) + Math.Pow(m.Z * 60 - sky.Wind.Z, 2));
+            if (!Lags || (moves++ & 1) == 0) flight.OnGameTick((float)(Lags ? 2 * Dt : Dt));
+            Move();
+            var m = Creature.Pos.Motion; Airspeed = Math.Sqrt(Math.Pow(m.X * 60 - sky.Wind.X, 2) + Math.Pow(m.Z * 60 - sky.Wind.Z, 2));
+        }
+
+        int moves; double rubs;
+
+        /// <summary>
+        /// One tick of the game's own physics for an animal of the air: friction on the ground, its drag in air or water, then the
+        /// way down or up, then to both sides with the whole width of the body. The game lets an animal step up a block only when it
+        /// walks, and the flight gives it no steps, so every block is a wall.
+        /// </summary>
+        void Move()
+        {
+            var p = Creature.Pos; var m = p.Motion; double fell = m.Y; bool wet = Creature.FeetInLiquid;
+            if (Creature.OnGround) rubs = 0.15;
+            if (rubs > 0) { rubs -= Dt; m.X *= 0.49; m.Z *= 0.49; }
+            double drag = Math.Pow(wet ? 0.92 : 1 - 0.017 * slows, 33 * Dt); m.X *= drag; m.Y *= drag; m.Z *= drag;
+
+            double y = p.Y + m.Y * 60 * Dt, ground = Floor(p.X - half, p.Z - half, p.X + half, p.Z + half, p.Y); bool lands = m.Y * 60 * Dt < -1e-4 && y <= ground;
+            if (lands) { y = ground; m.Y = 0; }
+            p.Y = y; Creature.CollidedVertically = lands; Creature.OnGround = lands && fell <= 0;
+
+            bool wall = false; double way = m.X * 60 * Dt, to = Free(way, p.X, c => Floor(c + 0.5, p.Z - half, c + 0.5, p.Z + half, 999) > p.Y + 1e-4);
+            if (to != p.X + way) { Hit = Math.Max(Hit, Math.Abs(m.X * 60)); m.X = 0; wall = true; }
+            p.X = to; way = m.Z * 60 * Dt; to = Free(way, p.Z, c => Floor(p.X - half, c + 0.5, p.X + half, c + 0.5, 999) > p.Y + 1e-4);
+            if (to != p.Z + way) { Hit = Math.Max(Hit, Math.Abs(m.Z * 60)); m.Z = 0; wall = true; }
+            p.Z = to; Creature.CollidedHorizontally = wall;
+            Creature.FeetInLiquid = sky.Water != null && sky.Water(p.X, p.Z) && p.Y < sky.Top(p.X, p.Z) - 0.05;
+            if (Creature.FeetInLiquid && !wet) Dips++;
+        }
+
+        /// <summary>How far the side of the body gets before the first column that stops it.</summary>
+        double Free(double way, double at, System.Func<int, bool> stops)
+        {
+            if (way > 0) for (int c = (int)Math.Ceiling(at + half - 1e-6); c < at + half + way; c++) if (stops(c)) return Math.Max(at, c - half - 1e-7);
+            if (way < 0) for (int c = (int)Math.Floor(at - half + 1e-6) - 1; c + 1 > at - half + way; c--) if (stops(c)) return Math.Min(at, c + 1 + half + 1e-7);
+            return at + way;
+        }
+
+        /// <summary>The highest ground under the body that is not above it. The bed of water is four blocks down.</summary>
+        double Floor(double x1, double z1, double x2, double z2, double above)
+        {
+            double most = double.NegativeInfinity;
+            for (int x = (int)Math.Floor(x1 + 1e-6); x < Math.Max(x2 - 1e-6, Math.Floor(x1 + 1e-6) + 0.5); x++)
+                for (int z = (int)Math.Floor(z1 + 1e-6); z < Math.Max(z2 - 1e-6, Math.Floor(z1 + 1e-6) + 0.5); z++)
+                {
+                    double top = sky.Top(x, z) - (sky.Water != null && sky.Water(x, z) ? 4 : 0);
+                    if (top <= above + 1e-4) most = Math.Max(most, top);
+                }
+            return most;
         }
 
         /// <summary>Somebody who counts what hits them.</summary>
@@ -173,18 +231,21 @@ namespace Aetherkin.Motion
 
         sealed class Sky
         {
-            public readonly System.Func<double, double, double> Top; public readonly Vec3d Wind; public readonly IWorldAccessor World; public readonly ICoreAPI Api;
+            public readonly System.Func<double, double, double> Top; public readonly System.Func<double, double, bool> Water; public readonly Vec3d Wind; public readonly IWorldAccessor World; public readonly ICoreAPI Api;
 
-            public Sky(System.Func<double, double, double> top, Vec3d wind, int seed, EntityPlayer host, Entity other)
+            public Sky(System.Func<double, double, double> top, Vec3d wind, int seed, EntityPlayer host, Entity other, System.Func<double, double, bool> water)
             {
+                if (water != null) Water = (x, z) => water(Math.Floor(x), Math.Floor(z));
                 Top = (x, z) => Math.Floor(top(Math.Floor(x), Math.Floor(z))); Wind = wind; var rand = new Random(seed);
-                Block air = new() { Code = new AssetLocation("game", "air") }, soil = new() { Code = new AssetLocation("game", "soil"), BlockId = 1, BlockMaterial = EnumBlockMaterial.Soil };
+                Block air = new() { Code = new AssetLocation("game", "air") }, soil = new() { Code = new AssetLocation("game", "soil"), BlockId = 1, BlockMaterial = EnumBlockMaterial.Soil }, lake = new() { Code = new AssetLocation("game", "water"), BlockId = 2, BlockMaterial = EnumBlockMaterial.Water, MatterState = EnumMatterState.Liquid, LiquidLevel = 7 };
+                bool Wet(BlockPos p) => Water != null && Water(p.X, p.Z) && p.Y < Top(p.X, p.Z) && p.Y >= Top(p.X, p.Z) - 4;
                 var blocks = Answers.To<IBlockAccessor>((m, a) => m switch
                 {
                     "GetRainMapHeightAt" or "GetTerrainMapheightAt" => (int)(a.Length == 2 ? Top((int)a[0], (int)a[1]) : Top(((BlockPos)a[0]).X, ((BlockPos)a[0]).Z)) - 1,
                     "get_MapSizeY" => 256,
                     "GetWindSpeedAt" => new Vec3d(wind.X / 15, 0, wind.Z / 15),
-                    "GetBlock" => a.Length > 1 && a[1] is BlockLayersAccess.Fluid || a[0] is BlockPos p && p.Y >= Top(p.X, p.Z) ? air : soil,
+                    "GetBlock" when a[0] is BlockPos p => a.Length > 1 && a[1] is BlockLayersAccess.Fluid ? (Wet(p) ? lake : air) : Wet(p) ? (a.Length > 1 ? air : lake) : p.Y >= Top(p.X, p.Z) ? air : soil,
+                    "GetBlock" => soil,
                     _ => null
                 });
                 var players = host == null ? new IPlayer[0] : new[] { Player(host) };

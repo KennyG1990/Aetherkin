@@ -465,6 +465,9 @@ namespace Aetherkin
             }
         }
 
+        /// <summary>Whether it eats this.</summary>
+        public bool Eats(ItemStack stack) => stack != null && MatchesDiet(stack);
+
         bool MatchesDiet(ItemStack stack)
         {
             if (stack?.Collectible == null) return false;

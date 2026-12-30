@@ -38,10 +38,29 @@ namespace Aetherkin.Motion
             return good ? "" : "  <-- FAIL";
         }
 
+        static string[] Species(string root) => Directory.GetFiles(Path.Combine(root, "assets", "aetherkin", "entities"), "*.json")
+            .Select(Path.GetFileNameWithoutExtension).OrderBy(s => s).ToArray();
+
+        static int End(string[] species)
+        {
+            Console.WriteLine(failures.Count == 0 ? $"\nPASS: {species.Length} species" : $"\nFAIL: {failures.Count}\n  " + string.Join("\n  ", failures.Order()));
+            return failures.Count == 0 ? 0 : 1;
+        }
+
+        /// <summary>Only the flight of wild flyers.</summary>
+        public static int Flying(string root) { var species = Species(root); Wild(root, species); return End(species); }
+
+        static void Wild(string root, string[] species)
+        {
+            Console.WriteLine("\n9. Wild flight over hills, ten minutes each in calm air and in winds of 6 and 12 blocks a second. The speed below which its wings do not carry it, how fast it flies through the air (middle value) and how often it is carried on the way, how often it glides, the farthest from home, the lowest over the ground (blocks), and changes of clip in a minute.");
+            Each(species, s => Wild(root, s));
+            Console.WriteLine("\n10. Somebody 20 blocks off holds out its food: seconds until it can be reached, how much of the time it stays within reach, farthest and fastest meanwhile. Then somebody with a stick: how often it is within reach.");
+            Each(species, s => Comes(root, s));
+        }
+
         public static int All(string root)
         {
-            var species = Directory.GetFiles(Path.Combine(root, "assets", "aetherkin", "entities"), "*.json")
-                .Select(Path.GetFileNameWithoutExtension).OrderBy(s => s).ToArray();
+            var species = Species(root);
             Console.WriteLine("1. Steady gait. The rig keeps the whole swing of the clip and adds no kick of its own (degrees per second in one frame).");
             Console.WriteLine($"{"species",-18}{"gait",-6}{"clip kick",10}{"with rig",10}{"swing kept",12}{"residual",10}");
             Each(species, s => Steady(root, s));
@@ -64,7 +83,8 @@ namespace Aetherkin.Motion
             Each(species, s => Edge(root, s));
             Console.WriteLine("\n8. Half a turn on the spot. How fast (degrees per second), how a standing foot slides (blocks per second), and seconds with fewer than two feet on the ground.");
             Each(species, s => Turns(root, s));
-            Console.WriteLine("\n9. Other cases");
+            Wild(root, species);
+            Console.WriteLine("\n11. Other cases");
             Each(species, s => Drawn(root, s));
             Say("Every part the rig moves is drawn moving, any species", !failures.Any(f => f.Contains("moves on paper")));
             Each(species, s => Tail(root, s));
@@ -74,8 +94,7 @@ namespace Aetherkin.Motion
             Each(species, s => Attack(root, s));
             Slopes(root);
             Cost(root, "chronofox"); Cost(root, "sovereignwyrm"); Rebuilding(root, "sovereignwyrm");
-            Console.WriteLine(failures.Count == 0 ? $"\nPASS: {species.Length} species" : $"\nFAIL: {failures.Count}\n  " + string.Join("\n  ", failures.Order()));
-            return failures.Count == 0 ? 0 : 1;
+            return End(species);
         }
 
         /// <summary>No limb, neck, tail or wing may come off by more than this beyond the resting model, in blocks.</summary>
@@ -437,6 +456,62 @@ namespace Aetherkin.Motion
                 if (whirl > 40) Fail($"{s}: a leg turns by {whirl:0} degrees in one frame, {kind}, {whirled}");
                 if (feet.Count > 0 && inside / seen > 0.12) Fail($"{s}: a foot is in the ground {inside / seen:P0} of the time, {kind}");
                 if (feet.Count > 0 && near / seen < 0.4) Fail($"{s}: the feet are on the ground only {near / seen:P0} of the time, {kind}");
+            }
+            Out.WriteLine(line);
+        }
+
+        static void Wild(string root, string s)
+        {
+            if (!new Stage(root, s, false).Profile.IsFlyer) return;
+            static double Hills(double x, double z) => 80 + 9 * Math.Sin(x / 23) * Math.Cos(z / 19) + (Math.Sin(x / 61 + z / 47) > 0.85 ? 14 : 0);
+            string line = $"{s,-18}";
+            foreach (double wind in new[] { 0.0, 6, 12 })
+            {
+                var f = new Flights(root, s, Hills, new Vec3d(wind * 0.8, 0, wind * 0.6), s.Length);
+                var air = new List<double>(); int carried = 0, way = 0, glides = 0, changes = 0, all = 0; double far = 0, low = 99; int stalls = 0; string clip = f.Clip;
+                for (int i = 0; i < 600 * 30; i++)
+                {
+                    f.Step(); var p = f.Creature.Pos;
+                    if (!double.IsFinite(p.X + p.Y + p.Z)) { Fail($"{s}: flies to nowhere, wind {wind}"); break; }
+                    if (i < 300) { clip = f.Clip; continue; }
+                    all++; far = Math.Max(far, Math.Sqrt(p.X * p.X + p.Z * p.Z)); low = Math.Min(low, f.Above);
+                    if (f.Clip != clip) { changes++; clip = f.Clip; }
+                    if (f.Clip == "fly") { way++; air.Add(f.Airspeed); if (f.Airspeed >= f.CarriedAbove) carried++; if (f.State == "gliding") glides++; }
+                    if (f.State == "stalling") stalls++;
+                }
+                air.Sort();
+                line += $"{(wind == 0 ? $"{f.CarriedAbove,6:0.0}" : "")}{(air.Count > 0 ? air[air.Count / 2] : 0),7:0.0}{(double)carried / Math.Max(1, way),6:P0}{(double)glides / Math.Max(1, way),6:P0}{far,6:0}{low,6:0.0}{changes / 9.8,6:0.0}{(double)way / all,6:P0} |";
+                if (stalls > 0) Fail($"{s}: stalls for {stalls / 30.0:0.0} seconds, wind {wind}");
+                if (wind > 6) continue; // a storm carries the small ones off
+                if (air.Count == 0 || air[air.Count / 2] < 1.05 * f.CarriedAbove || (double)carried / way < 0.9) Fail($"{s}: flies too slowly for its wings, wind {wind}");
+                if (changes / 9.8 > 8) Fail($"{s}: changes between flying and hovering {changes / 9.8:0} times a minute, wind {wind}");
+                if (wind == 0 && (far > (s == "sovereignwyrm" ? 130 : 75) || low < 1.5)) // the wyrm circles round the highest mountain it finds
+                    Fail($"{s}: goes {far:0} blocks away and down to {low:0.0} over the ground");
+            }
+            Out.WriteLine(line);
+        }
+
+        /// <summary>Somebody stands 20 blocks off and holds something. It comes for its food, stays within reach, and comes for nothing else.</summary>
+        static void Comes(string root, string s)
+        {
+            if (!new Stage(root, s, false).Profile.IsFlyer) return;
+            string line = $"{s,-18}";
+            foreach (bool food in new[] { true, false })
+            {
+                var host = new Flights.Holder(16, 80, 12, food ? Flights.Food(root, s) : "stick");
+                var f = new Flights(root, s, (_, _) => 80, new Vec3d(2, 0, 1), 3, host);
+                double arrives = -1, farthest = 0, fastest = 0; int near = 0, after = 0;
+                for (int i = 0; i < 90 * 30; i++)
+                {
+                    f.Step(); double reach = f.Reach(host);
+                    if (arrives < 0 && reach < 4) arrives = i / 30.0;
+                    if (arrives < 0 || i / 30.0 < arrives + 3) continue;
+                    after++; if (reach < 4.5) near++;
+                    farthest = Math.Max(farthest, reach); fastest = Math.Max(fastest, f.Speed);
+                }
+                if (!food) { line += $"{(double)near / Math.Max(1, after),12:P0}"; if (after > 0 && (double)near / after > 0.3) Fail($"{s}: comes to somebody without food"); continue; }
+                line += $"{arrives,8:0.0}{(double)near / Math.Max(1, after),8:P0}{farthest,8:0.0}{fastest,8:0.0}";
+                if (arrives < 0 || arrives > 25 || (double)near / Math.Max(1, after) < 0.95) Fail($"{s}: does not come and stay for its food ({arrives:0} s, {(double)near / Math.Max(1, after):P0})");
             }
             Out.WriteLine(line);
         }

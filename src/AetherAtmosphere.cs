@@ -125,8 +125,21 @@ namespace Aetherkin
             }
             catch { }
 
+            // When another mod makes the weather of the creatures, the total has them already, also this one. It does not fly in
+            // the storm that it makes itself, so its own part is taken off again
+            bool elsewhere = AetherWeatherSources.Without(world.Api, pos, dimension, excludeWeatherEntityId, out var ofOthers, out var ofItself);
+            if (elsewhere)
+            {
+                outsideC -= ofItself[0];
+                airDensity = Density(outsideC, aboveSea);
+                windVel.X -= ofItself[1];
+                windVel.Z -= ofItself[3];
+                windOfOthers?.Set(ofOthers[1], 0, ofOthers[3]);
+                ridgeUpdraft = GameMath.Clamp(ofOthers[2], -5.0, 6.5);
+            }
+
             // Blend active localized creature microclimates (excluding self so dragons don't ride their own storm!)
-            var weatherMod = AetherWeatherManager.SampleAt(pos, dimension, excludeWeatherEntityId);
+            var weatherMod = elsewhere ? AetherWeatherSample.Inactive : AetherWeatherManager.SampleAt(pos, dimension, excludeWeatherEntityId);
             if (weatherMod.Active)
             {
                 outsideC += weatherMod.TempDeltaC;

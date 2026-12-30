@@ -7,7 +7,7 @@
     "Moshine"
   ],
   "website": "https://github.com/KennyG1990/Aetherkin",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "side": "Universal",
   "dependencies": {
     "game": "1.22.0"

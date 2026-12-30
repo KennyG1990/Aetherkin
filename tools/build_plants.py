@@ -287,11 +287,12 @@ def shape(name, elements, size=32, **textures):
 
 def shapes():
     faces = {}
-    heads = {"aetherbloom": 14, "cinderwort": 22, "cloudspirereed": 14}
-    for code, split in heads.items():
+    # Seen in the game at noon with Sunbreak: at 90 a pale blossom is one white patch, at 20 a stem as pale as that shows its drawing
+    heads = {"aetherbloom": (14, 25), "cinderwort": (22, 90), "cloudspirereed": (14, 25)}
+    for code, (split, bright) in heads.items():
         for stage in SMALL:
             small = stage in ("sprout", "young", "wilted")
-            faces[f"{code}-{stage}"] = shape(f"{code}-{stage}", crossed(14.5, 32 if small else split, {"sprout": 10, "young": 20, "wilted": 25}.get(stage, 90)), flora=f"{code}-{stage}")
+            faces[f"{code}-{stage}"] = shape(f"{code}-{stage}", crossed(14.5, 32 if small else split, {"sprout": 10, "young": 20, "wilted": 25}.get(stage, bright)), flora=f"{code}-{stage}")
     for stage in SMALL + ("",):  # the last one is the grown kelp of before
         parts = crossed(15.5, 32, 60, mode=11, steps=2)
         for e in parts:
@@ -301,12 +302,12 @@ def shapes():
     for code, mode, glow in (("aetherbloom", 5, 15), ("cloudspirereed", 5, 15), ("tideglasskelp", 11, 60)):
         faces[f"{code}-stem"] = shape(f"{code}-stem", crossed(16.0, 32, glow, mode, foot=False, steps=2 if mode == 11 else 1), flora=f"{code}-stem")
     for stage in CROWNS:
-        faces[f"cloudspirereed-tall-{stage}"] = shape(f"cloudspirereed-tall-{stage}", crossed(16.0, 22, 90, 5, foot=False), flora=f"cloudspirereed-tall-{stage}")
+        faces[f"cloudspirereed-tall-{stage}"] = shape(f"cloudspirereed-tall-{stage}", crossed(16.0, 22, 25, 5, foot=False), flora=f"cloudspirereed-tall-{stage}")
         faces[f"tideglasskelp-tall-{stage}"] = shape(f"tideglasskelp-tall-{stage}", crossed(16.0, 32, 60, 11, foot=False, steps=2), flora=f"tideglasskelp-tall-{stage}")
         faces[f"cinderwort-tall-{stage}"] = shape(f"cinderwort-tall-{stage}", crossed(24.0, 34, 90, 5, foot=False, wide=22.0, sheet=48), 48, flora=f"cinderwort-tall-{stage}")
-        head = crossed(20.0, 32, 70, 5, foot=False, wide=20.0)
+        head = crossed(20.0, 32, 25, 5, foot=False, wide=20.0)
         if stage in ("male", "female"):
-            faces[f"aetherbloom-tall-{stage}"] = shape(f"aetherbloom-tall-{stage}", head + petals("petal", 8.5, 90), flora=f"aetherbloom-tall-{stage}", petal="aetherbloom-petal")
+            faces[f"aetherbloom-tall-{stage}"] = shape(f"aetherbloom-tall-{stage}", head + petals("petal", 8.5, 25), flora=f"aetherbloom-tall-{stage}", petal="aetherbloom-petal")
         else: faces[f"aetherbloom-tall-{stage}"] = shape(f"aetherbloom-tall-{stage}", head, flora=f"aetherbloom-tall-{stage}")
 
     def cushion(boxes, glow=50):
@@ -314,7 +315,7 @@ def shapes():
     faces["canopyglowmoss-sprout"] = shape("canopyglowmoss-sprout", cushion([(5, 0, 6, 9, 0.8, 10)], 25), moss="canopyglowmoss")
     faces["canopyglowmoss-young"] = shape("canopyglowmoss-young", cushion([(3, 0, 3.5, 12, 1.1, 12.5), (5, 1.1, 5, 8, 1.8, 8)], 35), moss="canopyglowmoss")
     for stage in ("male", "female", "seeds"):
-        stalks = crossed(9.0, 32, 90, 2, foot=True, wide=14.0)
+        stalks = crossed(9.0, 32, 50, 2, foot=True, wide=14.0)
         for e in stalks: e["from"][1] += 1.4; e["to"][1] += 1.4
         faces[f"canopyglowmoss-{stage}"] = shape(f"canopyglowmoss-{stage}", cushion([(0.5, 0, 0.5, 15.5, 1.4, 15.5)]) + stalks, moss="canopyglowmoss", flora=f"canopyglowmoss-{stage}")
     return faces

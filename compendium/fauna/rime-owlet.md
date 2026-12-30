@@ -18,7 +18,7 @@ affinity: Zephyr / Glacial-Quartz
 | **Health** | 16 |
 | **Eats** | Raw Poultry, Game Meat & Berries, and what you pick from glowing plants |
 | **Climate** | -38 to 8 °C, rainfall 15 to 100 % |
-| **Awake** | day and night |
+| **Awake** | at dawn and dusk |
 <!-- /facts -->
 
 ## What it looks like

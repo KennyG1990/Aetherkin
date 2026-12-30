@@ -69,7 +69,7 @@ namespace Aetherkin
                     // It stands already: in a yard, on a deck, or where it lay before the world was loaded. No place is better than this one
                     if (entity.OnGround && !entity.FeetInLiquid || looksRound && Stands()) { step = Step.Lies; calm = falls = 0; return false; }
                     if (!looksRound) return false;
-                    looks = 0.5;
+                    looks = strong ? 0.5 : 3; // a storm does not wait, the night does
                     // It cannot fly to a place, or a ship would leave it behind there
                     if (hurt || Aboard(entity) || Aboard(leader)) return false;
                     if ((place = Place()) != null) { step = Step.Comes; comes = 0; }

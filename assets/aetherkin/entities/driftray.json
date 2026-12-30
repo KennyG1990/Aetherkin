@@ -53,7 +53,7 @@
       "ascendsTo": "aetherkin:galewingmanta",
       "ascendCatalyst": "aetherkin:skyharness",
       "perkKind": "wind_gift",
-      "circadian": "crepuscular",
+      "circadian": "all",
       "bondTrustNeeded": 40,
       "isJuvenile": true,
       "mountainCoiler": false

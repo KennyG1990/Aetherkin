@@ -105,6 +105,8 @@ namespace Aetherkin.Motion
             Console.WriteLine("\n10. Somebody 20 blocks off holds out its food: seconds until it can be reached, how much of the time it stays within reach, farthest and fastest meanwhile. Then somebody with a stick: how often it is within reach.");
             Each(species, s => Comes(root, s));
             Each(species, s => Over(root, s));
+            Console.WriteLine("\n    Its hours of rest without Kin & Craft, over hills: seconds until it lies down, how much of the next minutes it lies there, how fast it comes down, and seconds until it is up again when they are over.");
+            Each(species, s => Sleeps(root, s));
             Console.WriteLine("\n    Killed 40 blocks over the ground in full flight: how far it still rises, seconds until it lands, and how fast it is then.");
             Each(species, s => Drops(root, s));
             Say("A flyer right above somebody with food comes down beside them, any species", !failures.Any(f => f.Contains("on the head")));
@@ -120,6 +122,30 @@ namespace Aetherkin.Motion
             for (int i = 0; i < 30 * 30 && lands < 0; i++) { double y = c.Pos.Y; f.Step(); top = Math.Max(top, c.Pos.Y); if (c.OnGround) lands = i / 30.0; else fast = (y - c.Pos.Y) * 30; }
             Out.WriteLine($"{s,-18}{top - 120,8:0.0}{lands,8:0.0}{fast,8:0.0}");
             if (lands is < 2 or > 10 || top > 122) Fail($"{s}: killed in the air it rises by {top - 120:0.0} blocks and lands after {lands:0.0} seconds");
+        }
+
+        /// <summary>Nobody tells it to rest. In its hours of rest it finds a place by itself, stays there, and gets up afterwards. Over the sea it flies on.</summary>
+        static void Sleeps(string root, string s)
+        {
+            if (!new Stage(root, s, false).Profile.IsFlyer) return;
+            string awake = Flights.Awake(root, s);
+            (double rests, double wakes) = awake switch { "diurnal" => (23.0, 36.0), "nocturnal" => (9.0, 23.0), "crepuscular" => (11.3, 18.0), _ => (23.0, 36.0) };
+            static double Hills(double x, double z) => 80 + 9 * Math.Sin(x / 23) * Math.Cos(z / 19) + (Math.Sin(x / 61 + z / 47) > 0.85 ? 14 : 0);
+            var f = new Flights(root, s, Hills, new Vec3d(2, 0, 1), s.Length); for (int i = 0; i < 600; i++) f.Step();
+            f.Lives(rests); double lies = -1, sank = 0, falls = 0, up = -1; int there = 0, after = 0;
+            for (int i = 0; i < 360 * 30; i++)
+            {
+                double y = f.Creature.Pos.Y; f.Step();
+                if (lies < 0 && f.Clip == "perch") { lies = i / 30.0; falls = sank; }
+                sank = (y - f.Creature.Pos.Y) * 30; if (lies >= 0) { after++; if (f.Clip == "perch") there++; }
+            }
+            if (awake == "all") { Out.WriteLine($"{s,-18}   never"); if (lies >= 0) Fail($"{s}: lies down, though it is awake day and night"); return; }
+            f.Lives(wakes); for (int i = 0; i < 60 * 30 && up < 0; i++) { f.Step(); if (f.Clip != "perch") up = i / 30.0; }
+            double stays = (double)there / Math.Max(1, after);
+            Out.WriteLine($"{s,-18}{lies,8:0.0}{stays,8:P0}{falls,8:0.0}{up,8:0.0}");
+            if (lies < 0 || lies > 120) Fail($"{s}: does not lie down in its hours of rest ({lies:0} s)"); else if (stays < 0.98) Fail($"{s}: gets up again and again in its hours of rest, lies {stays:P0} of the time");
+            if (falls > 4) Fail($"{s}: comes down to rest with {falls:0.0} blocks a second");
+            if (up < 0) Fail($"{s}: does not get up when its hours of rest are over");
         }
 
         /// <summary>It starts right above the player with its food. It may not come down on their head. A bonded one does not come to strangers.</summary>

@@ -22,6 +22,7 @@ namespace Aetherkin.Motion
 
         public readonly EntityAgent Creature;
         readonly EntityBehaviorAetherFlight flight;
+        readonly EntityBehaviorAetherEcology ecology;
         readonly Sky sky;
         readonly double sinks;
 
@@ -33,6 +34,9 @@ namespace Aetherkin.Motion
 
         /// <summary>From now on the wind blows like this, in blocks per second.</summary>
         public void Blows(double x, double z) => sky.Wind.Set(x, 0, z);
+
+        /// <summary>From now on it has needs and hours of the day, from this hour on. An hour takes two minutes, as in the game.</summary>
+        public void Lives(double hour) => sky.Hour = hour;
 
         /// <summary>How fast the species has to fly for its wings to carry it. Nothing for those that float.</summary>
         public double CarriedAbove { get; }
@@ -54,7 +58,7 @@ namespace Aetherkin.Motion
             Creature.Pos.SetPos(0, top(0, 0) + 8, 0);
             Creature.AnimManager = new Clips();
             if (def["behaviorConfigs"]["aetherflight"] == null) return;
-            flight = new EntityBehaviorAetherFlight(Creature); var ecology = new EntityBehaviorAetherEcology(Creature);
+            flight = new EntityBehaviorAetherFlight(Creature); ecology = new EntityBehaviorAetherEcology(Creature);
             props.Server.Behaviors.Add(flight); props.Server.Behaviors.Add(ecology);
             flight.Initialize(props, Of("aetherflight")); ecology.Initialize(props, Of("aetherecology"));
             var aero = AetherAtmosphere.GetProfile(species);
@@ -69,6 +73,10 @@ namespace Aetherkin.Motion
             return Math.Sqrt(dx * dx + dy * dy + dz * dz);
         }
 
+        /// <summary>When it is awake: diurnal, nocturnal, crepuscular or all.</summary>
+        public static string Awake(string root, string species) =>
+            (string)JObject.Parse(File.ReadAllText(Path.Combine(root, "assets", "aetherkin", "entities", species + ".json")))["behaviorConfigs"]["aetherecology"]["circadian"];
+
         public static string Food(string root, string species)
         {
             var def = JObject.Parse(File.ReadAllText(Path.Combine(root, "assets", "aetherkin", "entities", species + ".json")));
@@ -79,6 +87,7 @@ namespace Aetherkin.Motion
 
         public void Step()
         {
+            if (sky.Hour is { } hour) { sky.Hour = hour + Dt / 120; ecology.OnGameTick((float)Dt); }
             flight.OnGameTick((float)Dt);
             var p = Creature.Pos; var m = p.Motion;
             p.X += m.X * 60 * Dt; p.Y += m.Y * 60 * Dt; p.Z += m.Z * 60 * Dt;
@@ -165,7 +174,7 @@ namespace Aetherkin.Motion
 
         sealed class Sky
         {
-            public readonly System.Func<double, double, double> Top; public readonly Vec3d Wind; public readonly IWorldAccessor World; public readonly ICoreAPI Api;
+            public readonly System.Func<double, double, double> Top; public readonly Vec3d Wind; public readonly IWorldAccessor World; public readonly ICoreAPI Api; public double? Hour;
 
             public Sky(System.Func<double, double, double> top, Vec3d wind, int seed, EntityPlayer host, Entity other)
             {
@@ -180,13 +189,16 @@ namespace Aetherkin.Motion
                     _ => null
                 });
                 var players = host == null ? new IPlayer[0] : new[] { Player(host) };
+                var calendar = Answers.To<IGameCalendar>((m, a) => m switch { "get_HourOfDay" => (float)(Hour.Value % 24), "get_TotalHours" => Hour.Value, "get_TotalDays" => Hour.Value / 24, "get_HoursPerDay" => 24f, "get_SpeedOfTime" => 60f, _ => null });
+                var loader = Answers.To<IModLoader>((_, _) => null);
                 World = Answers.To<IWorldAccessor>((m, a) => m switch
                 {
+                    "get_Calendar" => Hour == null ? null : calendar,
                     "get_Side" => EnumAppSide.Server, "get_BlockAccessor" => blocks, "get_Rand" => rand, "get_SeaLevel" => 60, "get_AllOnlinePlayers" => players, "PlayerByUid" => (string)a[0] == "somebody" ? players.FirstOrDefault() : null, "GetEntityById" => other,
                     _ => null
                 });
                 var kept = new Dictionary<string, object>();
-                Api = Answers.To<ICoreAPI>((m, a) => m switch { "get_Side" => EnumAppSide.Server, "get_World" => World, "get_ObjectCache" => kept, _ => null });
+                Api = Answers.To<ICoreAPI>((m, a) => m switch { "get_Side" => EnumAppSide.Server, "get_World" => World, "get_ObjectCache" => kept, "get_ModLoader" => loader, _ => null });
             }
         }
 

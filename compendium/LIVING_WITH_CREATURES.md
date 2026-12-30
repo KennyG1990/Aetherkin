@@ -34,7 +34,7 @@ What holds for all creatures. What is different for each one is on its own page.
 
 ## Day and night
 
-Land animals lie down to rest at the hours when they aren't awake. Their pages say when that is. Flyers stay in the air at all hours.
+Creatures lie down to rest at the hours when they aren't awake. Their pages say when that is. A flyer needs open, level ground for it, and flies on until it finds some.
 
 ## Follow and stay
 

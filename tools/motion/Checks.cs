@@ -100,7 +100,7 @@ namespace Aetherkin.Motion
 
         static void Wild(string root, string[] species)
         {
-            Console.WriteLine("\n9. Wild flight over hills, ten minutes each in calm air and in winds of 6, 12 and 20 blocks a second, the last two growing in the first minute. The speed below which its wings do not carry it, how fast it flies through the air (middle value) and how often it is carried on the way, how often it glides, the farthest from home, the lowest over the ground (blocks), changes of clip in a minute, and how much of the time it flies and lies on the ground.");
+            Console.WriteLine("\n9. Wild flight over hills, ten minutes each in calm air and in winds of 6, 12, 20 and 24 blocks a second, the last three growing in the first minute, the last one in gusts. The speed below which its wings do not carry it, how fast it flies through the air (middle value) and how often it is carried on the way, how often it glides, the farthest from home, the lowest over the ground (blocks), changes of clip in a minute, and how much of the time it flies and lies on the ground.");
             Each(species, s => Wild(root, s));
             Console.WriteLine("\n10. Somebody 20 blocks off holds out its food: seconds until it can be reached, how much of the time it stays within reach, farthest and fastest meanwhile. Then somebody with a stick: how often it is within reach.");
             Each(species, s => Comes(root, s));
@@ -652,13 +652,17 @@ namespace Aetherkin.Motion
             if (!new Stage(root, s, false).Profile.IsFlyer) return;
             static double Hills(double x, double z) => 80 + 9 * Math.Sin(x / 23) * Math.Cos(z / 19) + (Math.Sin(x / 61 + z / 47) > 0.85 ? 14 : 0);
             string line = $"{s,-18}";
-            foreach (double wind in new[] { 0.0, 6, 12, 20 })
+            foreach (double wind in new[] { 0.0, 6, 12, 20, 24 })
             {
                 var f = new Flights(root, s, Hills, new Vec3d(wind * 0.8, 0, wind * 0.6), s.Length); int lies = 0; double slides = 0, lands = 0, sank = 0;
                 var air = new List<double>(); int carried = 0, way = 0, glides = 0, changes = 0, all = 0; double far = 0, low = 99; int stalls = 0; string clip = f.Clip;
                 for (int i = 0; i < 600 * 30; i++)
                 {
-                    if (wind > 6) f.Blows(wind * 0.8 * Math.Min(1, i / 1800.0), wind * 0.6 * Math.Min(1, i / 1800.0));
+                    if (wind > 6)
+                    {
+                        double blows = wind * Math.Min(1, i / 1800.0) * (wind > 20 ? 1 + 0.07 * Math.Sin(i / 41.0) + 0.03 * Math.Sin(i / 13.0) : 1);
+                        f.Blows(blows * 0.8, blows * 0.6);
+                    }
                     double height = f.Creature.Pos.Y; f.Step(); var p = f.Creature.Pos;
                     if (f.Clip == "perch") { if (clip != "perch") lands = Math.Max(lands, sank); else if (lies > 30) slides = Math.Max(slides, f.Speed); if (i >= 300) lies++; }
                     sank = (height - p.Y) * 30;
@@ -688,6 +692,14 @@ namespace Aetherkin.Motion
                     Fail($"{s}: goes {far:0} blocks away and down to {low:0.0} over the ground");
             }
             Out.WriteLine(line);
+            // It stands in a yard with walls round it when a storm blows, as after its rider got off or after the world was loaded
+            var yard = new Flights(root, s, (x, z) => Math.Abs(x) < 2 && Math.Abs(z) < 2 ? 80 : 84, new Vec3d(16, 0, 12), 1); var at = yard.Creature.Pos; at.SetPos(0.5, 80, 0.5);
+            int up = 0; for (int i = 0; i < 60 * 30; i++) { yard.Step(); if (i > 60 && yard.Clip != "perch") up++; }
+            if (up > 0 || Math.Abs(at.X - 0.5) + Math.Abs(at.Z - 0.5) > 1) Fail($"{s}: does not stay in its yard in a storm, up for {up / 30.0:0.0} seconds, {Math.Abs(at.X - 0.5) + Math.Abs(at.Z - 0.5):0.0} blocks away");
+            // Its wings are torn while it lies there. It does not try to fly, neither in the storm nor after it
+            yard.Creature.WatchedAttributes.SetBool("fangforgeWingsShredded", true); up = 0;
+            for (int i = 0; i < 40 * 30; i++) { if (i == 600) yard.Blows(0, 0); yard.Step(); if (yard.Clip != "perch") up++; }
+            if (up > 0) Fail($"{s}: takes off with torn wings, up for {up / 30.0:0.0} seconds");
         }
 
         /// <summary>Somebody stands 20 blocks off and holds something. It comes for its food, stays within reach, and comes for nothing else.</summary>

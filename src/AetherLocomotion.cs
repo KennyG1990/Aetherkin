@@ -272,13 +272,7 @@ namespace Aetherkin
 
         IMountableSeat FindActiveControlSeat()
         {
-            var rideable = entity.GetBehavior<EntityBehaviorRideable>();
-            if (rideable?.Seats == null) return null;
-            foreach (var seat in rideable.Seats)
-            {
-                if (seat?.Passenger != null && seat.CanControl) return seat;
-            }
-            return null;
+            return AetherSeat.Steered(entity);
         }
 
         bool IsLocallyControlledMount(out IMountableSeat seat)

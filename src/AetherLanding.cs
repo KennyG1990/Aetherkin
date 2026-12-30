@@ -34,47 +34,71 @@ namespace Aetherkin
         /// <summary>Where the wind that matters to it is: on the ground it asks how it blows where it would fly.</summary>
         public Vec3d WindAt => Lies ? entity.Pos.XYZ.Add(0, Measures, 0) : entity.Pos.XYZ;
 
-        /// <summary>Somebody rides it, or it has died: it starts anew afterwards.</summary>
+        /// <summary>Somebody rides it: it starts anew afterwards.</summary>
         public void Reset()
         {
             if (Lies) entity.AnimManager?.StopAnimation("perch");
             step = Step.Flies; gust = double.NaN; place = null; SitsOut = false;
         }
 
+        /// <summary>Something else holds it from now on, such as a rope.</summary>
+        public void Rises()
+        {
+            if (Lies) entity.AnimManager?.StartAnimation("hover");
+            Reset();
+        }
+
         /// <summary>Decides whether it wants to be on the ground, and looks for a place.</summary>
-        /// <param name="wind">Blocks per second.</param>
+        /// <param name="blows">The wind, in blocks per second.</param>
         /// <param name="fastest">Its fastest flight, in blocks per second.</param>
         /// <param name="rests">It is told to rest.</param>
         /// <param name="kept">Something keeps it in the air: a fight, or a line it hangs on.</param>
+        /// <param name="hurt">It cannot fly now. On the ground it stays there.</param>
+        /// <param name="leader">Whom it follows.</param>
         /// <returns>True in the moment it takes off.</returns>
-        public bool Decide(double dt, Vec3d wind, double fastest, bool rests, bool kept)
+        public bool Decide(double dt, double blows, double fastest, bool rests, bool kept, bool hurt, Entity leader)
         {
-            double blows = Math.Sqrt(wind.X * wind.X + wind.Z * wind.Z);
             gust = double.IsNaN(gust) ? blows : gust + (blows - gust) * (1 - Math.Exp(-dt / 4));
-            bool down = !kept && (rests || Math.Max(gust, 0.85 * blows) > (step == Step.Flies ? Storm : Calm) * fastest);
-            SitsOut = Lies && !rests;
+            bool strong = Math.Max(gust, 0.85 * blows) > (step == Step.Flies ? Storm : Calm) * fastest, down = !kept && (rests || strong);
+            SitsOut = Lies && !rests && strong;
             switch (step)
             {
                 case Step.Flies:
-                    if (!down || (looks -= dt) > 0) return false;
+                    if (!down) return false;
+                    bool looksRound = (looks -= dt) <= 0;
+                    // It stands already: in a yard, on a deck, or where it lay before the world was loaded. No place is better than this one
+                    if (entity.OnGround && !entity.FeetInLiquid || looksRound && Stands()) { step = Step.Lies; calm = falls = 0; return false; }
+                    if (!looksRound) return false;
                     looks = 0.5;
+                    // It cannot fly to a place, or a ship would leave it behind there
+                    if (hurt || Aboard(entity) || Aboard(leader)) return false;
                     if ((place = Place()) != null) { step = Step.Comes; comes = 0; }
                     return false;
                 case Step.Comes:
-                    if (!down) { step = Step.Flies; return false; }
+                    if (!down || hurt) { step = Step.Flies; return false; }
                     if (entity.OnGround && !entity.FeetInLiquid) { step = Step.Lies; calm = falls = 0; return false; }
                     // The wind carried it past, or the place is out of reach: it takes another one, a little lower by now
-                    if ((comes += dt) > 25 || Away > Reach || entity.FeetInLiquid || comes > 2 && Away > 3 && Nears < -0.5) { step = Step.Flies; looks = 0; }
+                    if ((comes += dt) > 25 || Away > Reach || entity.FeetInLiquid || comes > 2 && Away > 3 && Nears < -0.5) { step = Step.Flies; looks = comes > 2 ? 0 : 0.5; }
                     return false;
                 default:
                     // A lull is not the end of a storm. What frightens it is no matter of waiting
-                    calm = down ? 0 : calm + dt;
+                    calm = down || hurt ? 0 : calm + dt;
                     falls = entity.OnGround ? 0 : falls + dt;
                     if (calm < (kept ? 0.01 : 5) && falls < 1 && !entity.FeetInLiquid) return false;
                     step = Step.Flies; looks = 2;
                     entity.AnimManager?.StopAnimation("perch"); entity.AnimManager?.StartAnimation("hover");
-                    return true;
+                    return !hurt;
             }
+        }
+
+        static bool Aboard(Entity who) => who != null && AetherAtlasBridge.TryGetAboardShip(who, out _, out _, out _);
+
+        /// <summary>Firm ground right under it. After loading the game does not know yet that it stands.</summary>
+        bool Stands()
+        {
+            var blocks = entity.World.BlockAccessor; var at = entity.Pos;
+            double top = AetherGround.Below(blocks, at.X, at.Y + 0.5, at.Z, 1, at.Dimension);
+            return Math.Abs(at.Y - top) < 0.5 && Bears(blocks, at.X, top, at.Z); // NaN is no ground
         }
 
         /// <summary>Whether it is on the ground because of the wind.</summary>
@@ -136,6 +160,7 @@ namespace Aetherkin
             {
                 // Straight ahead first, as far as it glides until it is down there
                 double ahead = Math.Min(30, 1 + speed * (0.5 + 0.35 * Math.Max(0, y - top))) + i / 3 * 6, aside = i % 3 == 0 ? 0 : i % 3 == 1 ? 3 + i : -3 - i;
+                if (ahead * ahead + aside * aside > Reach * Reach) continue;
                 double px = x + ax * ahead + az * aside, pz = z + az * ahead - ax * aside, level = AetherGround.Surface(blocks, px, pz);
                 if (double.IsNaN(level) || y - level > 60 || !Bears(blocks, px, level, pz)) continue;
                 bool open = true;

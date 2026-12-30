@@ -1009,6 +1009,7 @@ namespace Aetherkin
         double cachedOutsideC = 15.0;
         double cachedAirDensity = AetherAtmosphere.SeaLevelRefDensity;
         Vec3d cachedWind = new();
+        readonly Vec3d windOfOthers = new(); // the part of it that other creatures make
         double cachedRidgeUpdraft;
 
         // AK-SPEC-23: Rotational inertia & linear acceleration/jerk telemetry for smooth AAA flight feel!
@@ -1255,20 +1256,7 @@ namespace Aetherkin
 
             float stepDt = Math.Min(dt, 0.1f);
             var agent = entity as EntityAgent;
-            var rideable = entity.GetBehavior<EntityBehaviorRideable>();
-            IMountableSeat activeSeat = null;
-
-            if (rideable?.Seats != null)
-            {
-                foreach (var seat in rideable.Seats)
-                {
-                    if (seat?.Passenger != null && seat.CanControl)
-                    {
-                        activeSeat = seat;
-                        break;
-                    }
-                }
-            }
+            var activeSeat = AetherSeat.Steered(entity);
 
             bobPhase += stepDt * 1.65f;
 
@@ -1381,7 +1369,10 @@ namespace Aetherkin
             if (AetherAtlasBridge.IsOnAtlasRope(entity) && !hasExternalTether)
             {
                 if (entity.Api.Side == EnumAppSide.Server)
+                {
+                    landing.Rises();
                     SyncTelemetry(0.15f, "tethered", cachedAirDensity, 0.0, 0.25f);
+                }
                 return;
             }
 
@@ -1390,11 +1381,11 @@ namespace Aetherkin
             if ((atmoSampleAccum += stepDt) >= 0.25f)
             {
                 atmoSampleAccum = 0f;
-                AetherAtmosphere.SampleAt(entity.World, landing.WindAt, out cachedOutsideC, out cachedAirDensity, out cachedWind, out cachedRidgeUpdraft, entity.Pos.Dimension, entity.EntityId);
+                AetherAtmosphere.SampleAt(entity.World, landing.WindAt, out cachedOutsideC, out cachedAirDensity, out cachedWind, out cachedRidgeUpdraft, entity.Pos.Dimension, entity.EntityId, windOfOthers);
                 if (AetherAtlasBridge.TryGetAboardShip(entity, out _, out double shipRho, out var shipWind))
                 {
                     if (!double.IsNaN(shipRho)) cachedAirDensity = shipRho;
-                    if (shipWind != null) cachedWind = shipWind;
+                    if (shipWind != null) { cachedWind = shipWind; windOfOthers.Set(0, 0, 0); }
                 }
             }
 
@@ -1416,16 +1407,22 @@ namespace Aetherkin
             bool bladderRuptured = (bladderVentedUntil > nowHours && bladderVentedUntil <= nowHours + maxPlausible) || combatGrounded;
             bool wingsShredded = entity.WatchedAttributes.GetBool("fangforgeWingsShredded", false);
 
+            // Whoever holds out food. It looks round once in a tick, however often that is asked
+            EntityPlayer feeder = null; bool looked = false;
+            EntityPlayer Feeder() { if (!looked) { looked = true; feeder = range.Host(stepDt, ecology); } return feeder; }
+
             // On the ground: too much wind for it, or it rests
             var provokedTarget = activeSeat?.Passenger == null ? AetherElementalAttacks.GetActiveProvokedTarget(entity) : null;
             bool lands = entity.Api.Side == EnumAppSide.Server && activeSeat?.Passenger == null;
             if (lands)
             {
                 // Whoever follows its owner does not lie down for the night, and nobody rests while somebody holds out food
-                bool follows = ecology is { IsBonded: true, IsFollowing: true } && entity.World.PlayerByUid(ecology.OwnerUid)?.Entity is { } leader &&
-                    leader.Pos.Dimension == entity.Pos.Dimension && entity.Pos.DistanceTo(leader.Pos) < 64.0;
-                bool rests = !follows && ecology != null && ecology.TryGetActiveDirective(out string told, out _) && told == "roost" && ecology.FromHome < 20.0 && range.Host(stepDt, ecology) == null;
-                if (landing.Decide(stepDt, cachedWind, aero.CruiseAirspeed * 1.4, rests, provokedTarget != null || hasExternalTether || combatGrounded || wingsShredded))
+                var leader = ecology is { IsBonded: true, IsFollowing: true } ? entity.World.PlayerByUid(ecology.OwnerUid)?.Entity : null;
+                if (leader != null && (leader.Pos.Dimension != entity.Pos.Dimension || entity.Pos.DistanceTo(leader.Pos) >= 64.0)) leader = null;
+                bool rests = leader == null && ecology != null && ecology.TryGetActiveDirective(out string told, out _) && told == "roost" && ecology.FromHome < 20.0 && Feeder() == null;
+                // The storm a dragon makes is no reason for the others round it to stay on the ground
+                double blows = Math.Sqrt(Math.Pow(cachedWind.X - windOfOthers.X, 2) + Math.Pow(cachedWind.Z - windOfOthers.Z, 2));
+                if (landing.Decide(stepDt, blows, aero.CruiseAirspeed * 1.4, rests, provokedTarget != null || hasExternalTether, bladderRuptured || wingsShredded, leader))
                 {
                     // Up with a jump. Then the wings carry it
                     entity.Pos.Motion.Y = 3.0 / VsTickRate;
@@ -1596,7 +1593,7 @@ namespace Aetherkin
                         wildEffort = 1.0;
                     }
                 }
-                else if (ecology != null && !(!ecology.IsBonded && ecology.TryGetActiveDirective(out string flees, out _) && flees == "avoid_village") && range.Host(stepDt, ecology) is { } host)
+                else if (ecology != null && !(!ecology.IsBonded && ecology.TryGetActiveDirective(out string flees, out _) && flees == "avoid_village") && Feeder() is { } host)
                 {
                     // Somebody holds out its food: it comes down, slows down and stays in front of them within reach
                     double dx = host.Pos.X - entity.Pos.X, dz = host.Pos.Z - entity.Pos.Z, far = Math.Sqrt(dx * dx + dz * dz);

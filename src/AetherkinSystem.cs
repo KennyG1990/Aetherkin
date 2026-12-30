@@ -126,6 +126,7 @@ namespace Aetherkin
         {
             base.StartClientSide(api);
             sources = new AetherWeatherSources(api);
+            AetherCoat.Forget();
         }
 
         public override void Dispose()

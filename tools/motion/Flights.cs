@@ -29,7 +29,10 @@ namespace Aetherkin.Motion
         public double Above => Creature.Pos.Y - sky.Top(Creature.Pos.X, Creature.Pos.Z);
         public double Speed => 60 * Math.Sqrt(Creature.Pos.Motion.X * Creature.Pos.Motion.X + Creature.Pos.Motion.Z * Creature.Pos.Motion.Z);
         public string State => Creature.WatchedAttributes.GetString("aetherFlightState", "");
-        public string Clip => Creature.AnimManager.IsAnimationActive("fly") ? "fly" : "hover";
+        public string Clip => Creature.AnimManager.IsAnimationActive("perch") ? "perch" : Creature.AnimManager.IsAnimationActive("fly") ? "fly" : "hover";
+
+        /// <summary>From now on the wind blows like this, in blocks per second.</summary>
+        public void Blows(double x, double z) => sky.Wind.Set(x, 0, z);
 
         /// <summary>How fast the species has to fly for its wings to carry it. Nothing for those that float.</summary>
         public double CarriedAbove { get; }
@@ -167,11 +170,13 @@ namespace Aetherkin.Motion
             public Sky(System.Func<double, double, double> top, Vec3d wind, int seed, EntityPlayer host, Entity other)
             {
                 Top = (x, z) => Math.Floor(top(Math.Floor(x), Math.Floor(z))); Wind = wind; var rand = new Random(seed);
+                Block air = new() { Code = new AssetLocation("game", "air") }, soil = new() { Code = new AssetLocation("game", "soil"), BlockId = 1, BlockMaterial = EnumBlockMaterial.Soil };
                 var blocks = Answers.To<IBlockAccessor>((m, a) => m switch
                 {
                     "GetRainMapHeightAt" or "GetTerrainMapheightAt" => (int)(a.Length == 2 ? Top((int)a[0], (int)a[1]) : Top(((BlockPos)a[0]).X, ((BlockPos)a[0]).Z)) - 1,
                     "get_MapSizeY" => 256,
                     "GetWindSpeedAt" => new Vec3d(wind.X / 15, 0, wind.Z / 15),
+                    "GetBlock" => a.Length > 1 && a[1] is BlockLayersAccess.Fluid ? air : soil,
                     _ => null
                 });
                 var players = host == null ? new IPlayer[0] : new[] { Player(host) };

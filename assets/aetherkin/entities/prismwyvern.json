@@ -263,6 +263,14 @@
         "easeOutSpeed": 3
       },
       {
+        "code": "perch",
+        "animation": "perch",
+        "animationSpeed": 1.0,
+        "blendMode": "Average",
+        "easeInSpeed": 2.5,
+        "easeOutSpeed": 3
+      },
+      {
         "code": "hover",
         "animation": "hover",
         "animationSpeed": 1.0,

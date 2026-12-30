@@ -16,9 +16,11 @@ SECTIONS = ("Company", "Through the year", "Food and enemies", "Quarrels", "Play
 
 
 def main() -> int:
-    diet = {}
+    diet, live = {}, {}
     for f in (ROOT / "assets/aetherkin/entities").rglob("*.json"):
         d = json.loads(f.read_text(encoding="utf-8-sig"))
+        eco = d["behaviorConfigs"]["aetherecology"]; live[d["code"]] = {k for k, on in (("company", eco.get("keepsTogether")), ("play", eco.get("plays"))) if on}
+        if eco.get("family"): live[d["code"]].add("family " + eco["family"])
         diet[d["code"]] = next((b["dietKeywords"] for b in [*d["server"]["behaviors"], *d.get("behaviorConfigs", {}).values()] if "dietKeywords" in b), None)
     wrong, page, facts = [], {}, {}
     for f in sorted((ROOT / "compendium/nature").glob("*.md")):
@@ -30,6 +32,9 @@ def main() -> int:
         for s in d["adult"] + d["young"]:
             if s in page: wrong.append(f"{s}: on two pages")
             page[s] = d; facts[s] = {k: d.get(k, {}).get(s, []) for k in ("hunts", "hunted_by", "rivals", "gives_way", "mobs", "friends")}
+    for s, d in page.items():
+        says = set(d["in_game"] or []) | ({"family " + d["id"]} if d["in_game"] else set())  # `no` in the files that describe what isn't built yet
+        if live.get(s, set()) != says - ({"play"} if s in d["adult"] else set()): wrong.append(f"{s}: the page says {sorted(says) or 'nothing'} is in the game, its entity file says {sorted(live.get(s, [])) or 'nothing'}")
     wrong += [f"{s}: has no page" for s in diet.keys() - page.keys()] + [f"{s}: isn't in the game" for s in page.keys() - diet.keys()]
     for s, own in facts.items():
         for key, others in own.items():

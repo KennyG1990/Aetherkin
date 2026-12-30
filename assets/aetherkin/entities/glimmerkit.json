@@ -285,6 +285,9 @@
       "indeterminate": false
     },
     "aetherecology": {
+      "family": "chronofox",
+      "keepsTogether": true,
+      "plays": true,
       "dietKeywords": [
         "fruit",
         "berry",

@@ -31,7 +31,7 @@ Every [Chronofox](chronofox.md) starts like this, with one tail and a little lig
 
 ## How it lives
 
-It trots over meadows and through light woods at dusk, often beside a grown Chronofox. It flicks its ears one at a time, tilts its head to look up at you, and sits down when nothing happens. If it falls into a brook, it gets out as fast as it can.
+It trots over meadows and through light woods at dusk and dawn, never far from a grown Chronofox. When it's fed and rested, it plays: it creeps up on a tail, pounces, darts off and turns round to do it again. It flicks its ears one at a time, tilts its head to look up at you, and sits down when nothing happens. If it falls into a brook, it gets out as fast as it can.
 
 ## Living with it
 

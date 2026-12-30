@@ -1,0 +1,446 @@
+{
+  "code": "aethertall",
+  "class": "BlockAetherPlant",
+  "variantgroups": [
+    {
+      "code": "species",
+      "states": [
+        "aetherbloom",
+        "cinderwort",
+        "cloudspirereed"
+      ]
+    },
+    {
+      "code": "tall",
+      "states": [
+        "stem",
+        "crown",
+        "male",
+        "female",
+        "seeds"
+      ]
+    }
+  ],
+  "shapeByType": {
+    "*-aetherbloom-stem": {
+      "base": "aetherkin:block/flora/aetherbloom-stem"
+    },
+    "*-aetherbloom-crown": {
+      "base": "aetherkin:block/flora/aetherbloom-tall-crown"
+    },
+    "*-aetherbloom-male": {
+      "base": "aetherkin:block/flora/aetherbloom-tall-male"
+    },
+    "*-aetherbloom-female": {
+      "base": "aetherkin:block/flora/aetherbloom-tall-female"
+    },
+    "*-aetherbloom-seeds": {
+      "base": "aetherkin:block/flora/aetherbloom-tall-seeds"
+    },
+    "*-cinderwort-crown": {
+      "base": "aetherkin:block/flora/cinderwort-tall-crown"
+    },
+    "*-cinderwort-male": {
+      "base": "aetherkin:block/flora/cinderwort-tall-male"
+    },
+    "*-cinderwort-female": {
+      "base": "aetherkin:block/flora/cinderwort-tall-female"
+    },
+    "*-cinderwort-seeds": {
+      "base": "aetherkin:block/flora/cinderwort-tall-seeds"
+    },
+    "*-cloudspirereed-stem": {
+      "base": "aetherkin:block/flora/cloudspirereed-stem"
+    },
+    "*-cloudspirereed-crown": {
+      "base": "aetherkin:block/flora/cloudspirereed-tall-crown"
+    },
+    "*-cloudspirereed-male": {
+      "base": "aetherkin:block/flora/cloudspirereed-tall-male"
+    },
+    "*-cloudspirereed-female": {
+      "base": "aetherkin:block/flora/cloudspirereed-tall-female"
+    },
+    "*-cloudspirereed-seeds": {
+      "base": "aetherkin:block/flora/cloudspirereed-tall-seeds"
+    }
+  },
+  "drawtype": "JSON",
+  "renderpass": "OpaqueNoCull",
+  "blockmaterial": "Plant",
+  "sideopaque": {
+    "all": false
+  },
+  "sidesolid": {
+    "all": false
+  },
+  "replaceable": 3000,
+  "lightAbsorption": 0,
+  "resistance": 0.4,
+  "lightHsvByType": {
+    "*-aetherbloom-stem": [
+      35,
+      5,
+      4
+    ],
+    "*-aetherbloom-crown": [
+      35,
+      5,
+      13
+    ],
+    "*-aetherbloom-male": [
+      35,
+      5,
+      14
+    ],
+    "*-aetherbloom-female": [
+      35,
+      5,
+      14
+    ],
+    "*-aetherbloom-seeds": [
+      35,
+      5,
+      12
+    ],
+    "*-cinderwort-crown": [
+      5,
+      7,
+      14
+    ],
+    "*-cinderwort-male": [
+      5,
+      7,
+      15
+    ],
+    "*-cinderwort-female": [
+      5,
+      7,
+      15
+    ],
+    "*-cinderwort-seeds": [
+      5,
+      7,
+      13
+    ],
+    "*-cloudspirereed-stem": [
+      10,
+      4,
+      4
+    ],
+    "*-cloudspirereed-crown": [
+      10,
+      4,
+      12
+    ],
+    "*-cloudspirereed-male": [
+      10,
+      4,
+      12
+    ],
+    "*-cloudspirereed-female": [
+      10,
+      4,
+      12
+    ],
+    "*-cloudspirereed-seeds": [
+      10,
+      4,
+      10
+    ]
+  },
+  "collisionbox": null,
+  "selectionboxByType": {
+    "*-aetherbloom-stem": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 1.0,
+      "z2": 0.85
+    },
+    "*-aetherbloom-crown": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 1.0,
+      "z2": 0.85
+    },
+    "*-aetherbloom-male": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 1.0,
+      "z2": 0.85
+    },
+    "*-aetherbloom-female": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 1.0,
+      "z2": 0.85
+    },
+    "*-aetherbloom-seeds": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 1.0,
+      "z2": 0.85
+    },
+    "*-cinderwort-crown": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 1.0,
+      "z2": 0.85
+    },
+    "*-cinderwort-male": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 1.0,
+      "z2": 0.85
+    },
+    "*-cinderwort-female": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 1.0,
+      "z2": 0.85
+    },
+    "*-cinderwort-seeds": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 1.0,
+      "z2": 0.85
+    },
+    "*-cloudspirereed-stem": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 1.0,
+      "z2": 0.85
+    },
+    "*-cloudspirereed-crown": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 1.0,
+      "z2": 0.85
+    },
+    "*-cloudspirereed-male": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 1.0,
+      "z2": 0.85
+    },
+    "*-cloudspirereed-female": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 1.0,
+      "z2": 0.85
+    },
+    "*-cloudspirereed-seeds": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 1.0,
+      "z2": 0.85
+    }
+  },
+  "dropsByType": {
+    "*-aetherbloom-stem": [
+      {
+        "type": "item",
+        "code": "aetherkin:botanical-aetherbloom",
+        "quantity": {
+          "avg": 0.8,
+          "var": 0.6
+        }
+      }
+    ],
+    "*-aetherbloom-crown": [
+      {
+        "type": "item",
+        "code": "aetherkin:botanical-aetherbloom",
+        "quantity": {
+          "avg": 2.4,
+          "var": 0.6
+        }
+      }
+    ],
+    "*-aetherbloom-male": [
+      {
+        "type": "item",
+        "code": "aetherkin:botanical-aetherbloom",
+        "quantity": {
+          "avg": 3.6,
+          "var": 0.6
+        }
+      }
+    ],
+    "*-aetherbloom-female": [
+      {
+        "type": "item",
+        "code": "aetherkin:botanical-aetherbloom",
+        "quantity": {
+          "avg": 3.6,
+          "var": 0.6
+        }
+      }
+    ],
+    "*-aetherbloom-seeds": [
+      {
+        "type": "item",
+        "code": "aetherkin:botanical-aetherbloom",
+        "quantity": {
+          "avg": 1.5,
+          "var": 0.6
+        }
+      },
+      {
+        "type": "item",
+        "code": "aetherkin:aetherseed-aetherbloom",
+        "quantity": {
+          "avg": 4,
+          "var": 1
+        }
+      }
+    ],
+    "*-cinderwort-crown": [
+      {
+        "type": "item",
+        "code": "aetherkin:botanical-cinderwort",
+        "quantity": {
+          "avg": 2.4,
+          "var": 0.6
+        }
+      }
+    ],
+    "*-cinderwort-male": [
+      {
+        "type": "item",
+        "code": "aetherkin:botanical-cinderwort",
+        "quantity": {
+          "avg": 3.6,
+          "var": 0.6
+        }
+      }
+    ],
+    "*-cinderwort-female": [
+      {
+        "type": "item",
+        "code": "aetherkin:botanical-cinderwort",
+        "quantity": {
+          "avg": 3.6,
+          "var": 0.6
+        }
+      }
+    ],
+    "*-cinderwort-seeds": [
+      {
+        "type": "item",
+        "code": "aetherkin:botanical-cinderwort",
+        "quantity": {
+          "avg": 1.5,
+          "var": 0.6
+        }
+      },
+      {
+        "type": "item",
+        "code": "aetherkin:aetherseed-cinderwort",
+        "quantity": {
+          "avg": 4,
+          "var": 1
+        }
+      }
+    ],
+    "*-cloudspirereed-stem": [
+      {
+        "type": "item",
+        "code": "aetherkin:botanical-cloudspirereed",
+        "quantity": {
+          "avg": 0.8,
+          "var": 0.6
+        }
+      }
+    ],
+    "*-cloudspirereed-crown": [
+      {
+        "type": "item",
+        "code": "aetherkin:botanical-cloudspirereed",
+        "quantity": {
+          "avg": 2.4,
+          "var": 0.6
+        }
+      }
+    ],
+    "*-cloudspirereed-male": [
+      {
+        "type": "item",
+        "code": "aetherkin:botanical-cloudspirereed",
+        "quantity": {
+          "avg": 3.6,
+          "var": 0.6
+        }
+      }
+    ],
+    "*-cloudspirereed-female": [
+      {
+        "type": "item",
+        "code": "aetherkin:botanical-cloudspirereed",
+        "quantity": {
+          "avg": 3.6,
+          "var": 0.6
+        }
+      }
+    ],
+    "*-cloudspirereed-seeds": [
+      {
+        "type": "item",
+        "code": "aetherkin:botanical-cloudspirereed",
+        "quantity": {
+          "avg": 1.5,
+          "var": 0.6
+        }
+      },
+      {
+        "type": "item",
+        "code": "aetherkin:aetherseed-cloudspirereed",
+        "quantity": {
+          "avg": 4,
+          "var": 1
+        }
+      }
+    ]
+  },
+  "sounds": {
+    "place": "game:block/plant",
+    "break": "game:block/plant",
+    "hit": "game:block/plant"
+  },
+  "creativeinventory": {
+    "aetherkin": [
+      "*"
+    ]
+  },
+  "skipVariants": [
+    "aethertall-cinderwort-stem"
+  ]
+}

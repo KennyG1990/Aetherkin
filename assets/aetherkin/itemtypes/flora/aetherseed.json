@@ -1,0 +1,31 @@
+{
+  "code": "aetherseed",
+  "class": "ItemAetherSeed",
+  "maxstacksize": 64,
+  "variantgroups": [
+    {
+      "code": "species",
+      "states": [
+        "aetherbloom",
+        "canopyglowmoss",
+        "cinderwort",
+        "cloudspirereed",
+        "tideglass"
+      ]
+    }
+  ],
+  "texture": {
+    "base": "aetherkin:item/flora/seed-{species}"
+  },
+  "creativeinventory": {
+    "general": [
+      "*"
+    ],
+    "items": [
+      "*"
+    ],
+    "aetherkin": [
+      "*"
+    ]
+  }
+}

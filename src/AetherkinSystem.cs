@@ -81,6 +81,10 @@ namespace Aetherkin
 
             api.RegisterBlockClass("BlockAetherEgg", typeof(BlockAetherEgg));
             api.RegisterBlockEntityClass("AetherEgg", typeof(BlockEntityAetherEgg));
+            api.RegisterBlockClass("BlockAetherPlant", typeof(BlockAetherPlant));
+            api.RegisterBlockClass("BlockAetherKelp", typeof(BlockAetherKelp));
+            api.RegisterItemClass("ItemAetherSeed", typeof(ItemAetherSeed));
+            PlantLife.Forget();
 
             Vintagestory.GameContent.AiTaskRegistry.Register<AiTaskAetherStay>(AiTaskAetherStay.Code);
             Vintagestory.GameContent.AiTaskRegistry.Register<AiTaskAetherShy>("aethershy");

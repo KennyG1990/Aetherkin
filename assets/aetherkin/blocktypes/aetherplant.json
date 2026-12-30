@@ -1,0 +1,593 @@
+{
+  "code": "aetherplant",
+  "class": "BlockAetherPlant",
+  "variantgroups": [
+    {
+      "code": "species",
+      "states": [
+        "aetherbloom",
+        "canopyglowmoss",
+        "cinderwort",
+        "cloudspirereed"
+      ]
+    },
+    {
+      "code": "stage",
+      "states": [
+        "sprout",
+        "young",
+        "male",
+        "female",
+        "seeds",
+        "wilted"
+      ]
+    }
+  ],
+  "shapeByType": {
+    "*-aetherbloom-sprout": {
+      "base": "aetherkin:block/flora/aetherbloom-sprout"
+    },
+    "*-aetherbloom-young": {
+      "base": "aetherkin:block/flora/aetherbloom-young"
+    },
+    "*-aetherbloom-male": {
+      "base": "aetherkin:block/flora/aetherbloom-male"
+    },
+    "*-aetherbloom-female": {
+      "base": "aetherkin:block/flora/aetherbloom-female"
+    },
+    "*-aetherbloom-seeds": {
+      "base": "aetherkin:block/flora/aetherbloom-seeds"
+    },
+    "*-aetherbloom-wilted": {
+      "base": "aetherkin:block/flora/aetherbloom-wilted"
+    },
+    "*-canopyglowmoss-sprout": {
+      "base": "aetherkin:block/flora/canopyglowmoss-sprout"
+    },
+    "*-canopyglowmoss-young": {
+      "base": "aetherkin:block/flora/canopyglowmoss-young"
+    },
+    "*-canopyglowmoss-male": {
+      "base": "aetherkin:block/flora/canopyglowmoss-male"
+    },
+    "*-canopyglowmoss-female": {
+      "base": "aetherkin:block/flora/canopyglowmoss-female"
+    },
+    "*-canopyglowmoss-seeds": {
+      "base": "aetherkin:block/flora/canopyglowmoss-seeds"
+    },
+    "*-cinderwort-sprout": {
+      "base": "aetherkin:block/flora/cinderwort-sprout"
+    },
+    "*-cinderwort-young": {
+      "base": "aetherkin:block/flora/cinderwort-young"
+    },
+    "*-cinderwort-male": {
+      "base": "aetherkin:block/flora/cinderwort-male"
+    },
+    "*-cinderwort-female": {
+      "base": "aetherkin:block/flora/cinderwort-female"
+    },
+    "*-cinderwort-seeds": {
+      "base": "aetherkin:block/flora/cinderwort-seeds"
+    },
+    "*-cinderwort-wilted": {
+      "base": "aetherkin:block/flora/cinderwort-wilted"
+    },
+    "*-cloudspirereed-sprout": {
+      "base": "aetherkin:block/flora/cloudspirereed-sprout"
+    },
+    "*-cloudspirereed-young": {
+      "base": "aetherkin:block/flora/cloudspirereed-young"
+    },
+    "*-cloudspirereed-male": {
+      "base": "aetherkin:block/flora/cloudspirereed-male"
+    },
+    "*-cloudspirereed-female": {
+      "base": "aetherkin:block/flora/cloudspirereed-female"
+    },
+    "*-cloudspirereed-seeds": {
+      "base": "aetherkin:block/flora/cloudspirereed-seeds"
+    },
+    "*-cloudspirereed-wilted": {
+      "base": "aetherkin:block/flora/cloudspirereed-wilted"
+    }
+  },
+  "drawtype": "JSON",
+  "renderpass": "OpaqueNoCull",
+  "blockmaterial": "Plant",
+  "sideopaque": {
+    "all": false
+  },
+  "sidesolid": {
+    "all": false
+  },
+  "replaceable": 3000,
+  "lightAbsorption": 0,
+  "resistance": 0.4,
+  "lightHsvByType": {
+    "*-aetherbloom-sprout": [
+      35,
+      5,
+      3
+    ],
+    "*-aetherbloom-young": [
+      35,
+      5,
+      5
+    ],
+    "*-aetherbloom-male": [
+      35,
+      5,
+      12
+    ],
+    "*-aetherbloom-female": [
+      35,
+      5,
+      12
+    ],
+    "*-aetherbloom-seeds": [
+      35,
+      5,
+      10
+    ],
+    "*-aetherbloom-wilted": [
+      35,
+      5,
+      4
+    ],
+    "*-canopyglowmoss-sprout": [
+      18,
+      6,
+      3
+    ],
+    "*-canopyglowmoss-young": [
+      18,
+      6,
+      4
+    ],
+    "*-canopyglowmoss-male": [
+      18,
+      6,
+      11
+    ],
+    "*-canopyglowmoss-female": [
+      18,
+      6,
+      11
+    ],
+    "*-canopyglowmoss-seeds": [
+      18,
+      6,
+      9
+    ],
+    "*-cinderwort-sprout": [
+      5,
+      7,
+      3
+    ],
+    "*-cinderwort-young": [
+      5,
+      7,
+      6
+    ],
+    "*-cinderwort-male": [
+      5,
+      7,
+      13
+    ],
+    "*-cinderwort-female": [
+      5,
+      7,
+      13
+    ],
+    "*-cinderwort-seeds": [
+      5,
+      7,
+      11
+    ],
+    "*-cinderwort-wilted": [
+      5,
+      7,
+      4
+    ],
+    "*-cloudspirereed-sprout": [
+      10,
+      4,
+      3
+    ],
+    "*-cloudspirereed-young": [
+      10,
+      4,
+      4
+    ],
+    "*-cloudspirereed-male": [
+      10,
+      4,
+      11
+    ],
+    "*-cloudspirereed-female": [
+      10,
+      4,
+      11
+    ],
+    "*-cloudspirereed-seeds": [
+      10,
+      4,
+      9
+    ],
+    "*-cloudspirereed-wilted": [
+      10,
+      4,
+      4
+    ]
+  },
+  "collisionbox": null,
+  "selectionboxByType": {
+    "*-aetherbloom-sprout": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 0.3,
+      "z2": 0.85
+    },
+    "*-aetherbloom-young": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 0.6,
+      "z2": 0.85
+    },
+    "*-aetherbloom-male": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 0.9,
+      "z2": 0.85
+    },
+    "*-aetherbloom-female": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 0.9,
+      "z2": 0.85
+    },
+    "*-aetherbloom-seeds": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 0.9,
+      "z2": 0.85
+    },
+    "*-aetherbloom-wilted": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 0.5,
+      "z2": 0.85
+    },
+    "*-canopyglowmoss-sprout": {
+      "x1": 0.3,
+      "y1": 0,
+      "z1": 0.35,
+      "x2": 0.6,
+      "y2": 0.1,
+      "z2": 0.65
+    },
+    "*-canopyglowmoss-young": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.2,
+      "x2": 0.8,
+      "y2": 0.12,
+      "z2": 0.8
+    },
+    "*-canopyglowmoss-male": {
+      "x1": 0.05,
+      "y1": 0,
+      "z1": 0.05,
+      "x2": 0.95,
+      "y2": 0.6,
+      "z2": 0.95
+    },
+    "*-canopyglowmoss-female": {
+      "x1": 0.05,
+      "y1": 0,
+      "z1": 0.05,
+      "x2": 0.95,
+      "y2": 0.6,
+      "z2": 0.95
+    },
+    "*-canopyglowmoss-seeds": {
+      "x1": 0.05,
+      "y1": 0,
+      "z1": 0.05,
+      "x2": 0.95,
+      "y2": 0.6,
+      "z2": 0.95
+    },
+    "*-cinderwort-sprout": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 0.3,
+      "z2": 0.85
+    },
+    "*-cinderwort-young": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 0.6,
+      "z2": 0.85
+    },
+    "*-cinderwort-male": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 0.9,
+      "z2": 0.85
+    },
+    "*-cinderwort-female": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 0.9,
+      "z2": 0.85
+    },
+    "*-cinderwort-seeds": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 0.9,
+      "z2": 0.85
+    },
+    "*-cinderwort-wilted": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 0.5,
+      "z2": 0.85
+    },
+    "*-cloudspirereed-sprout": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 0.3,
+      "z2": 0.85
+    },
+    "*-cloudspirereed-young": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 0.6,
+      "z2": 0.85
+    },
+    "*-cloudspirereed-male": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 0.9,
+      "z2": 0.85
+    },
+    "*-cloudspirereed-female": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 0.9,
+      "z2": 0.85
+    },
+    "*-cloudspirereed-seeds": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 0.9,
+      "z2": 0.85
+    },
+    "*-cloudspirereed-wilted": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 0.5,
+      "z2": 0.85
+    }
+  },
+  "dropsByType": {
+    "*-aetherbloom-sprout": [],
+    "*-aetherbloom-young": [],
+    "*-aetherbloom-male": [
+      {
+        "type": "item",
+        "code": "aetherkin:botanical-aetherbloom",
+        "quantity": {
+          "avg": 2.4,
+          "var": 0.6
+        }
+      }
+    ],
+    "*-aetherbloom-female": [
+      {
+        "type": "item",
+        "code": "aetherkin:botanical-aetherbloom",
+        "quantity": {
+          "avg": 2.4,
+          "var": 0.6
+        }
+      }
+    ],
+    "*-aetherbloom-seeds": [
+      {
+        "type": "item",
+        "code": "aetherkin:botanical-aetherbloom",
+        "quantity": {
+          "avg": 1.0,
+          "var": 0.6
+        }
+      },
+      {
+        "type": "item",
+        "code": "aetherkin:aetherseed-aetherbloom",
+        "quantity": {
+          "avg": 2,
+          "var": 1
+        }
+      }
+    ],
+    "*-aetherbloom-wilted": [],
+    "*-canopyglowmoss-sprout": [],
+    "*-canopyglowmoss-young": [],
+    "*-canopyglowmoss-male": [
+      {
+        "type": "item",
+        "code": "aetherkin:botanical-canopyglowmoss",
+        "quantity": {
+          "avg": 2.4,
+          "var": 0.6
+        }
+      }
+    ],
+    "*-canopyglowmoss-female": [
+      {
+        "type": "item",
+        "code": "aetherkin:botanical-canopyglowmoss",
+        "quantity": {
+          "avg": 2.4,
+          "var": 0.6
+        }
+      }
+    ],
+    "*-canopyglowmoss-seeds": [
+      {
+        "type": "item",
+        "code": "aetherkin:botanical-canopyglowmoss",
+        "quantity": {
+          "avg": 1.0,
+          "var": 0.6
+        }
+      },
+      {
+        "type": "item",
+        "code": "aetherkin:aetherseed-canopyglowmoss",
+        "quantity": {
+          "avg": 2,
+          "var": 1
+        }
+      }
+    ],
+    "*-cinderwort-sprout": [],
+    "*-cinderwort-young": [],
+    "*-cinderwort-male": [
+      {
+        "type": "item",
+        "code": "aetherkin:botanical-cinderwort",
+        "quantity": {
+          "avg": 2.4,
+          "var": 0.6
+        }
+      }
+    ],
+    "*-cinderwort-female": [
+      {
+        "type": "item",
+        "code": "aetherkin:botanical-cinderwort",
+        "quantity": {
+          "avg": 2.4,
+          "var": 0.6
+        }
+      }
+    ],
+    "*-cinderwort-seeds": [
+      {
+        "type": "item",
+        "code": "aetherkin:botanical-cinderwort",
+        "quantity": {
+          "avg": 1.0,
+          "var": 0.6
+        }
+      },
+      {
+        "type": "item",
+        "code": "aetherkin:aetherseed-cinderwort",
+        "quantity": {
+          "avg": 2,
+          "var": 1
+        }
+      }
+    ],
+    "*-cinderwort-wilted": [],
+    "*-cloudspirereed-sprout": [],
+    "*-cloudspirereed-young": [],
+    "*-cloudspirereed-male": [
+      {
+        "type": "item",
+        "code": "aetherkin:botanical-cloudspirereed",
+        "quantity": {
+          "avg": 2.4,
+          "var": 0.6
+        }
+      }
+    ],
+    "*-cloudspirereed-female": [
+      {
+        "type": "item",
+        "code": "aetherkin:botanical-cloudspirereed",
+        "quantity": {
+          "avg": 2.4,
+          "var": 0.6
+        }
+      }
+    ],
+    "*-cloudspirereed-seeds": [
+      {
+        "type": "item",
+        "code": "aetherkin:botanical-cloudspirereed",
+        "quantity": {
+          "avg": 1.0,
+          "var": 0.6
+        }
+      },
+      {
+        "type": "item",
+        "code": "aetherkin:aetherseed-cloudspirereed",
+        "quantity": {
+          "avg": 2,
+          "var": 1
+        }
+      }
+    ],
+    "*-cloudspirereed-wilted": []
+  },
+  "sounds": {
+    "place": "game:block/plant",
+    "break": "game:block/plant",
+    "hit": "game:block/plant"
+  },
+  "creativeinventory": {
+    "aetherkin": [
+      "*"
+    ]
+  },
+  "skipVariants": [
+    "aetherplant-canopyglowmoss-wilted"
+  ],
+  "randomizeRotations": true,
+  "randomDrawOffset": true
+}

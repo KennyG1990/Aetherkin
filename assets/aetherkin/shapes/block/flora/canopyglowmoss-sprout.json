@@ -1,0 +1,74 @@
+{
+  "textureWidth": 32,
+  "textureHeight": 32,
+  "textures": {
+    "moss": "aetherkin:block/flora/canopyglowmoss"
+  },
+  "elements": [
+    {
+      "name": "Moss0",
+      "from": [
+        5,
+        0,
+        6
+      ],
+      "to": [
+        9,
+        0.8,
+        10
+      ],
+      "faces": {
+        "up": {
+          "texture": "#moss",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 25
+        },
+        "north": {
+          "texture": "#moss",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 25
+        },
+        "south": {
+          "texture": "#moss",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 25
+        },
+        "east": {
+          "texture": "#moss",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 25
+        },
+        "west": {
+          "texture": "#moss",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 25
+        }
+      }
+    }
+  ]
+}

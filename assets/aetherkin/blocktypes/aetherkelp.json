@@ -1,11 +1,6 @@
 {
   "code": "aetherkelp",
-  "class": "BlockWaterPlant",
-  "behaviors": [
-    {
-      "name": "Unstable"
-    }
-  ],
+  "class": "BlockAetherKelp",
   "variantgroups": [
     {
       "code": "species",

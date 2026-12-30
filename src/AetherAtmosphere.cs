@@ -102,7 +102,9 @@ namespace Aetherkin
             int mapY = Math.Max(128, ba.MapSizeY);
             int seaY = world.SeaLevel;
             int bx = (int)Math.Floor(pos.X);
-            int by = GameMath.Clamp((int)Math.Floor(pos.Y), 1, mapY - 1);
+            // The game counts another dimension as 32768 blocks of height. There is no air up there, and a storm for ever
+            double y = pos.Y - dimension * (double)BlockPos.DimensionBoundary;
+            int by = GameMath.Clamp((int)Math.Floor(y), 1, mapY - 1);
             int bz = (int)Math.Floor(pos.Z);
 
             double climate = 15.0;
@@ -112,14 +114,14 @@ namespace Aetherkin
             }
             catch { }
 
-            outsideC = OutsideCelsius(climate, pos.Y, mapY);
-            double aboveSea = pos.Y - seaY;
+            outsideC = OutsideCelsius(climate, y, mapY);
+            double aboveSea = y - seaY;
             // Combine altitude pressure lapse with top-of-world warm inversion temperature
             airDensity = Density(outsideC, aboveSea);
 
             try
             {
-                var w = ba.GetWindSpeedAt(pos);
+                var w = ba.GetWindSpeedAt(dimension == 0 ? pos : new Vec3d(pos.X, y, pos.Z));
                 // The game already lets it blow harder higher up. Atlas Core takes it the same way for ships
                 windVel.Set(w.X * StiffWindBlocksPerSec, 0.0, w.Z * StiffWindBlocksPerSec);
             }
@@ -152,7 +154,7 @@ namespace Aetherkin
 
             // Orographic ridge updraft: wind blowing uphill pushes air upward over ridges & mountain slopes!
             double wMag = Math.Sqrt(windVel.X * windVel.X + windVel.Z * windVel.Z);
-            if (wMag > 0.35)
+            if (wMag > 0.35 && dimension == 0) // the map of the land is that of the ordinary world
             {
                 double wx = windVel.X / wMag;
                 double wz = windVel.Z / wMag;

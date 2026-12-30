@@ -43,6 +43,8 @@ namespace Aetherkin.Motion
         public void IsTold() { sky.Told = true; if (!AetherkinSystem.SimulationDecides(sky.Api)) throw new InvalidOperationException("the stand-in for the simulation does not decide"); }
         /// <summary>Where campfires burn.</summary>
         public System.Func<int, int, bool> Hearth { set => sky.Hearth = value; }
+        /// <summary>A roof over all of the land, its top at this height.</summary>
+        public int Roof { set => sky.Roof = value; }
 
         /// <summary>How fast the species has to fly for its wings to carry it. Nothing for those that float.</summary>
         public double CarriedAbove { get; }
@@ -251,7 +253,7 @@ namespace Aetherkin.Motion
 
         sealed class Sky
         {
-            public readonly System.Func<double, double, double> Top; public readonly System.Func<double, double, bool> Water; public readonly Vec3d Wind; public readonly IWorldAccessor World; public readonly ICoreAPI Api; public double? Hour; public System.Func<int, int, bool> Hearth;
+            public readonly System.Func<double, double, double> Top; public readonly System.Func<double, double, bool> Water; public readonly Vec3d Wind; public readonly IWorldAccessor World; public readonly ICoreAPI Api; public double? Hour; public System.Func<int, int, bool> Hearth; public int? Roof;
 
             /// <summary>As with Kin &amp; Craft: its simulation decides, and the creature does nothing on its own.</summary>
             public bool Told; object tells;
@@ -271,6 +273,8 @@ namespace Aetherkin.Motion
                 bool Wet(BlockPos p) => Water != null && Water(p.X, p.Z) && p.Y < Top(p.X, p.Z) && p.Y >= Top(p.X, p.Z) - 4;
                 var blocks = Answers.To<IBlockAccessor>((m, a) => m switch
                 {
+                    "GetRainMapHeightAt" when Roof is { } roof => roof - 1,
+                    "GetBlock" when Roof is { } roof && a[0] is BlockPos p && p.Y == roof - 1 => a.Length > 1 && a[1] is BlockLayersAccess.Fluid ? air : soil,
                     "GetRainMapHeightAt" or "GetTerrainMapheightAt" => (int)(a.Length == 2 ? Top((int)a[0], (int)a[1]) : Top(((BlockPos)a[0]).X, ((BlockPos)a[0]).Z)) - 1,
                     "get_MapSizeY" => 256,
                     "GetWindSpeedAt" => new Vec3d(wind.X / 15, 0, wind.Z / 15),

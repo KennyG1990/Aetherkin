@@ -40,6 +40,8 @@ namespace Aetherkin.Motion
         /// <summary>Of the trunk and the limbs. Crystals, ferns and spines may press into the ground.</summary>
         public double Lowest { get; private set; } = 9;
         public string LowestPart { get; private set; } = "";
+        /// <summary>How far down the mouth comes.</summary>
+        public double Mouth { get; private set; } = 9;
         public bool HasFeet => feet.Count > 0;
         public double FeetDown => feet.Values.Average(f => f.Down) / Math.Max(watched, Dt);
         public double Slide => feet.Values.Sum(f => f.Slip) / Math.Max(Dt, feet.Values.Sum(f => f.Held));
@@ -132,6 +134,7 @@ namespace Aetherkin.Motion
                 var corners = Corners(p);
                 double y = corners.Min(c => c.Y);
                 if (p.Rests && !Regex.IsMatch(p.Name, Limbs)) Trunk = Math.Min(Trunk, y);
+                if (Regex.IsMatch(p.Name, "^(Snout(Armor)?|Muzzle|Nose(Pad|Tip)?|Head)$")) Mouth = Math.Min(Mouth, y);
                 if (p.Name == "Body") Highest = Math.Max(Highest, corners.Average(c => c.Y));
                 if (p.Rests && y < Lowest) { Lowest = y; LowestPart = p.Name; }
                 if (Drifts(p) is var d && d > Drift.GetValueOrDefault(p.Name)) Drift[p.Name] = d;
@@ -179,7 +182,7 @@ namespace Aetherkin.Motion
                 .Where(t => (string)t["animation"] == clip && (clip != "walk" || (string)t["code"] == "wander"))
                 .Select(t => (double?)t["movespeed"] ?? 0).DefaultIfEmpty(0).Max() * 60 * 2.2;
 
-        public static readonly string[] Clips = { "idle", "walk", "run", "sit", "hurt", "attack", "fly", "hover", "die" };
+        public static readonly string[] Clips = { "idle", "walk", "run", "sit", "eat", "hurt", "attack", "fly", "hover", "die" };
 
         /// <summary>One clip of one creature, watched for two and a half seconds once it has settled.</summary>
         public static Body Watch(string root, string species, string clip, int elder = 0) => Watch(root, species, clip, elder, 120);
@@ -213,11 +216,11 @@ namespace Aetherkin.Motion
                 st.Speed = Pace(root, species, clip);
             if (flyer) st.Flight(0.4f, clip == "fly" ? "cruise" : "hover");
             if (clip == "die") st.Creature.Alive = false;
-            st.Play(clip == "hurt" ? new[] { rest, clip } : new[] { clip });
+            st.Play(clip is "hurt" or "eat" ? new[] { rest, clip } : new[] { clip });
             if (!blow) for (int i = 0; i < settle; i++) st.Frame(Dt);
 
             var body = new Body(st) { Speed = st.Speed };
-            for (int i = 0; i < (blow ? 40 : 150); i++) { st.Frame(Dt); body.Look(st.Speed, i % 3 == 0); }
+            for (int i = 0; i < (blow ? 40 : clip == "eat" ? 300 : 150); i++) { st.Frame(Dt); body.Look(st.Speed, i % 3 == 0); }
             return body;
         }
     }

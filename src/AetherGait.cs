@@ -70,7 +70,7 @@ namespace Aetherkin
             public double Waits, Sinks, Over; // the share of the swing in which it only goes up, from which it goes down, and how far it steps over something
         }
 
-        /// <summary>A link of a tail with what it carries. It bends up before it would go into the ground.</summary>
+        /// <summary>A link of a tail, or the neck and the head, with what it carries. It bends up before it would go into the ground.</summary>
         sealed class Link
         {
             public ProceduralBone Bone;
@@ -79,7 +79,8 @@ namespace Aetherkin
             public V Low, High;         // the corners of the box around it, in its own frame
             public Link[] Next;
             public readonly float[] ToWorld = Mat4f.Create();
-            public double Floor;        // under it, relative to the creature
+            public double Floor, FloorSpeed; // under it, relative to the creature, and how fast that rises
+            public int Up = 1;          // the way it turns to come up: a tail one way, a head the other
             public float Asked, Given;  // the angle the rig wanted, and the one it got
         }
 
@@ -194,9 +195,10 @@ namespace Aetherkin
                     });
                     continue;
                 }
-                if (e.Name.StartsWith("Tail", StringComparison.Ordinal))
+                bool head = e.Name is "Neck" or "Head";
+                if (head || e.Name.StartsWith("Tail", StringComparison.Ordinal))
                 {
-                    var tail = LinkOf(pose, animator, bind);
+                    var tail = LinkOf(pose, animator, bind, head ? -1 : 1);
                     tail.On = TrunkOf(above, animator);
                     tails.Add(tail);
                     continue;
@@ -215,10 +217,10 @@ namespace Aetherkin
             return trunk;
         }
 
-        static Link LinkOf(ElementPose pose, AnimatorBase animator, System.Func<ElementPose, ProceduralBone> bind)
+        static Link LinkOf(ElementPose pose, AnimatorBase animator, System.Func<ElementPose, ProceduralBone> bind, int up)
         {
             // The engine draws a turn of its own only for a part that some clip names. The rest is carried by its link.
-            bool Own(ElementPose p) => p.ForElement.Name.StartsWith("Tail", StringComparison.Ordinal) && animator.Animations.Any(a => Names(a.Animation, p.ForElement.Name));
+            bool Own(ElementPose p) => (up < 0 ? p.ForElement.Name == "Head" : p.ForElement.Name.StartsWith("Tail", StringComparison.Ordinal)) && animator.Animations.Any(a => Names(a.Animation, p.ForElement.Name));
             var links = pose.ChildElementPoses?.Where(Own).ToArray() ?? Array.Empty<ElementPose>();
             V low = new(double.MaxValue, double.MaxValue, double.MaxValue), high = new(double.MinValue, double.MinValue, double.MinValue);
             void Take(ShapeElement e, float[] m)
@@ -232,7 +234,7 @@ namespace Aetherkin
                     if (!links.Any(l => ReferenceEquals(l.ForElement, child))) { var own = (float[])m.Clone(); Into(own, child); Take(child, own); }
             }
             Take(pose.ForElement, Mat4f.Create());
-            return new Link { Bone = bind(pose), Path = ComingPose.PathTo(pose, animator.RootPoses), Low = low, High = high, Next = links.Select(l => LinkOf(l, animator, bind)).ToArray() };
+            return new Link { Bone = bind(pose), Path = ComingPose.PathTo(pose, animator.RootPoses), Low = low, High = high, Up = up, Next = links.Select(l => LinkOf(l, animator, bind, up)).ToArray() };
         }
 
         static bool Names(Animation clip, string part) => clip?.KeyFrames != null && clip.KeyFrames.Any(k => k.Elements != null && k.Elements.ContainsKey(part));
@@ -361,22 +363,41 @@ namespace Aetherkin
             Into(link.ToWorld, e, read, local);
 
             var joint = Times(above, At(e.RotationOrigin));
-            var end = Times(link.ToWorld, new V(link.High.X, link.Low.Y, (link.Low.Z + link.High.Z) / 2));
-            var blocks = entity.World?.BlockAccessor;
-            double floor = blocks == null ? 0 : AetherGround.Foothold(blocks, x + end.X, y + line + rises * (end.X * Math.Sin(entity.Pos.Yaw) + end.Z * Math.Cos(entity.Pos.Yaw)) + 0.6, z + end.Z, 2, entity.Pos.Dimension, at) - y;
-            if (double.IsNaN(floor)) floor = -2; // over an edge, or in a wall
-            link.Floor += (floor - link.Floor) * (1 - Math.Exp(-dt * 8));
+            bool head = link.Up < 0;
+            var end = Times(link.ToWorld, new V(head ? link.Low.X : link.High.X, link.Low.Y, (link.Low.Z + link.High.Z) / 2));
+            double Even(V at) => line + rises * (at.X * Math.Sin(entity.Pos.Yaw) + at.Z * Math.Cos(entity.Pos.Yaw)); // the ground there, if it goes on as it is
+            double lowest = double.MaxValue;
+            for (int i = 0; i < 4; i++) lowest = Math.Min(lowest, Times(link.ToWorld, new V((i & 1) == 0 ? link.Low.X : link.High.X, link.Low.Y, (i & 2) == 0 ? link.Low.Z : link.High.Z)).Y);
+            // Most heads are held high, and nobody has to look for the ground under them
+            bool high = head && (mode != Mode.Ground || lowest - Even(end) > 0.25 + 0.4 * size);
             double raise = 0;
-            for (int i = 0; i < 4; i++)
+            if (high && (double.IsNaN(link.Floor) || link.Floor < lowest - 0.3 * size)) { link.Floor = double.NaN; link.FloorSpeed = 0; }
+            else
             {
-                var c = Times(link.ToWorld, new V((i & 1) == 0 ? link.Low.X : link.High.X, link.Low.Y, (i & 2) == 0 ? link.Low.Z : link.High.Z));
-                // It meets the ground softly: from a hand's breadth above it bends up more and more
-                double level = (c - joint).Flat, near = 0.05 * size + 0.08 * level, below = link.Floor + near - c.Y, lift = below > 2 * near ? below - near : below * below / (4 * near);
-                if (below > 0 && level > 0.02) raise = Math.Max(raise, Math.Atan2(c.Y + lift - joint.Y, level) - Math.Atan2(c.Y - joint.Y, level));
+                var blocks = entity.World?.BlockAccessor;
+                double floor = high ? double.NaN : blocks == null ? 0 : AetherGround.Foothold(blocks, x + end.X, y + Even(end) + 0.6, z + end.Z, 2, entity.Pos.Dimension, at) - y;
+                if (double.IsNaN(floor)) floor = head ? lowest - 0.4 * size : -2; // over an edge, or in a wall
+                if (double.IsNaN(link.Floor)) link.Floor = Math.Min(floor, lowest - 0.3 * size); // it comes to bear little by little
+                // Over a step the ground changes at once. It follows without a jerk, as a spring does that does not swing: up in
+                // good time, down at leisure, so that nothing nods above the very edge
+                double stiff = floor > link.Floor ? 12 : 4, left = link.Floor - floor, pull = link.FloorSpeed + stiff * left, fades = Math.Exp(-stiff * dt);
+                link.Floor = floor + (left + pull * dt) * fades; link.FloorSpeed = (link.FloorSpeed - stiff * pull * dt) * fades;
+                for (int i = 0; i < 4; i++)
+                {
+                    if (head && (i & 1) == 1) continue; // behind its joint
+                    var c = Times(link.ToWorld, new V((i & 1) == 0 ? link.Low.X : link.High.X, link.Low.Y, (i & 2) == 0 ? link.Low.Z : link.High.Z));
+                    // A tail meets the ground softly: from a hand's breadth above it bends up more and more. A mouth may touch it,
+                    // and slows down where the ground is higher than under its feet.
+                    double level = (c - joint).Flat, near = head ? 0.015 * size + 0.02 * level + 0.25 * Math.Clamp(link.Floor - Even(c), 0, size) : 0.05 * size + 0.08 * level, below = link.Floor + near - c.Y, lift = below > 2 * near ? below - near : below * below / (4 * near);
+                    if (below <= 0 || level < 0.02) continue;
+                    // What hangs straight down from its joint does not come up by a turn, and it may not whip round there
+                    double turn = Math.Atan2(c.Y + lift - joint.Y, level) - Math.Atan2(c.Y - joint.Y, level);
+                    raise = Math.Max(raise, head ? turn * Smooth(level / (0.6 * Length(c - joint))) : turn);
+                }
             }
             if (raise > 0)
             {
-                pose.degOffZ += (float)(Math.Min(raise, 45 * Rad) / Rad);
+                pose.degOffZ += link.Up * (float)(Math.Min(raise, 45 * Rad) / Rad);
                 read.degOffZ = pose.degOffZ;
                 Array.Copy(above, link.ToWorld, 16);
                 Into(link.ToWorld, e, read, local);

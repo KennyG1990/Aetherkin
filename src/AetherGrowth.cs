@@ -127,11 +127,12 @@ namespace Aetherkin
         }
 
         /// <summary>Called when the creature eats a valid diet item — gently accelerates organic growth.</summary>
+        /// <param name="nutritionFactor">1 for a feeding by hand; an animal that grazes counts the hunger it stills.</param>
         public void NotifyFed(float nutritionFactor = 1.0f)
         {
             if (entity.Api.Side != EnumAppSide.Server) return;
             float prev = entity.WatchedAttributes.GetFloat(AttrFedGrowth, 0f);
-            float next = prev + growthPerFeeding * Math.Max(0.25f, nutritionFactor);
+            float next = prev + growthPerFeeding * Math.Max(0f, nutritionFactor);
             entity.WatchedAttributes.SetFloat(AttrFedGrowth, next);
             RecomputeScale();
         }

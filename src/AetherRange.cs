@@ -13,10 +13,12 @@ namespace Aetherkin
     {
         const string HomeX = "aetherHomeX", HomeZ = "aetherHomeZ"; // saved with the world, on the server only
         const double Range = 56;     // blocks round the place where it lives
+        const double Close = 24;     // blocks round the place where a companion was left
         const double Sees = 24;      // how far it sees food in somebody's hand
 
         readonly Entity entity;
         double homeX, homeZ, placeX, placeZ, looks, stops, travels;
+        double range = Range;
         bool settled;
         EntityPlayer host;
 
@@ -32,10 +34,18 @@ namespace Aetherkin
         public void Settle() { settled = false; entity.Attributes.RemoveAttribute(HomeX); }
 
         /// <summary>The heading to the next place in its range.</summary>
-        public double Heading(double dt, double speed)
+        /// <param name="keeps">Where a companion belongs while its owner is away. It keeps closer to that place than a wild one to its own.</param>
+        public double Heading(double dt, double speed, Vec3d keeps = null)
         {
             double x = entity.Pos.X, z = entity.Pos.Z;
-            if (!settled || Far(homeX - x, homeZ - z) > 3 * Range)
+            if (keeps != null)
+            {
+                bool other = !settled || Far(homeX - keeps.X, homeZ - keeps.Z) > 1;
+                homeX = keeps.X; homeZ = keeps.Z; range = Close; settled = true;
+                if (other) { stops = 0; Next(); }
+            }
+            else if (range != Range) { range = Range; settled = false; }
+            if (keeps == null && (!settled || Far(homeX - x, homeZ - z) > 3 * Range))
             {
                 homeX = entity.Attributes.GetDouble(HomeX, x); homeZ = entity.Attributes.GetDouble(HomeZ, z);
                 if (settled || Far(homeX - x, homeZ - z) > 3 * Range) { homeX = x; homeZ = z; }
@@ -61,9 +71,9 @@ namespace Aetherkin
             for (int i = 0; i < 8; i++)
             {
                 // Rather ahead than behind: a turn of up to 100 degrees to either side
-                double way = entity.Pos.Yaw + (rand.NextDouble() - 0.5) * 3.5 * (entity.CollidedHorizontally ? 2 : 1), far = 24 + 28 * rand.NextDouble();
+                double way = entity.Pos.Yaw + (rand.NextDouble() - 0.5) * 3.5 * (entity.CollidedHorizontally ? 2 : 1), far = (0.43 + 0.5 * rand.NextDouble()) * range;
                 placeX = x + Math.Sin(way) * far; placeZ = z + Math.Cos(way) * far;
-                if (Far(placeX - homeX, placeZ - homeZ) <= Range) break;
+                if (Far(placeX - homeX, placeZ - homeZ) <= range) break;
                 if (i == 7) { placeX = homeX; placeZ = homeZ; }
             }
             Rise = 7 * rand.NextDouble();

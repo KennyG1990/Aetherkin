@@ -49,9 +49,11 @@ When both mods run together, `AetherSocietyBridge` (`src/AetherSocietyBridge.cs`
 - **External Directive Receiver:** External Society Sim modules can steer any Aetherkin creature cleanly by firing event `aetherkin:society-directive` or queuing `ITreeAttribute` commands in `ObjectCache["aetherkin.society.directives"]` (`entityId`, `directive`, `x`, `y`, `z`, `durationHours`).
 - **Logical Village-Coupled Directives (`EntityBehaviorAetherEcology` + `EntityBehaviorAetherFlight`):**
   - **`coil_peak`:** Colossal dragons ([Sovereign Wyrm](fauna/sovereign-wyrm.md) and Elder [Aurelungs](fauna/aurelung.md) ≥ `2.2×`) claim the tallest mountain peak outside town and coil around the summit rather than crowding rooftops.
-  - **`visit_village_hearth`:** Friendly or bonded land companions stroll warmly toward village hearths at dusk and dawn to mingle with villagers (`generation = 2` keeps them recognized as safe companions).
-  - **`forage`:** Hungry creatures (`Satiety < 40%`) peel out to sunlit outer glades ~32 blocks beyond settlement edges to graze on their natural diet instead of raiding town stores.
+  - **`visit_village_hearth`:** Friendly or bonded land companions walk to the village hearth at dusk and dawn and sit down beside it.
+  - **`forage`:** An animal on land walks to the nearest thing it eats around the place it is sent to, lowers its head and eats until it is full. Then it stays about for a while, and the simulation decides anew. It grows by what it eats: only hunger that is stilled counts. Flyers feed on the wing.
+  - **`roost`:** An animal on land lies down and rests until the order is over. When the next order is to rest as well, it stays down.
   - **`patrol_perimeter` / `avoid_village`:** Wild sky-mounts (`Aurelung`, `Prism Wyvern`, `Galewing Manta`, `Lumenmoth`) circle settlement ridges well above roofs (`+10` to `+20` blocks clearance scaled to wingspan/body size).
+- **What comes first:** Danger, a fight and getting out of the water come before everything else. Then the owner: a bonded companion that follows somebody stays with them while they are near. Then the simulation, and without it the creature's own needs. A companion left behind keeps close to the place where it was told to stay, where its rider left it or where it was last at its owner's side: about ten blocks on land, a few dozen in the air. While somebody rides it, no order counts.
 
 ---
 

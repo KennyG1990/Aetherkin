@@ -3117,6 +3117,372 @@
           }
         }
       ]
+    },
+    {
+      "name": "eat",
+      "code": "eat",
+      "quantityframes": 141,
+      "onActivityStopped": "EaseOut",
+      "onAnimationEnd": "Repeat",
+      "keyframes": [
+        {
+          "frame": 0,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "Head": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            }
+          }
+        },
+        {
+          "frame": 9,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.37,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 6.8
+            },
+            "Head": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 16.8
+            }
+          }
+        },
+        {
+          "frame": 20,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.83,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 15.1
+            },
+            "Head": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 37.4
+            }
+          }
+        },
+        {
+          "frame": 27,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.79,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 14.4
+            },
+            "Head": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 30.5
+            }
+          }
+        },
+        {
+          "frame": 33,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.83,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 15.1
+            },
+            "Head": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 39.4
+            }
+          }
+        },
+        {
+          "frame": 40,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.78,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 14.2
+            },
+            "Head": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 30.1
+            }
+          }
+        },
+        {
+          "frame": 46,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.83,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 15.1
+            },
+            "Head": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 39.4
+            }
+          }
+        },
+        {
+          "frame": 58,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.74,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 13.6
+            },
+            "Head": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 30.6
+            }
+          }
+        },
+        {
+          "frame": 65,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.83,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 15.1
+            },
+            "Head": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 38.4
+            }
+          }
+        },
+        {
+          "frame": 72,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.79,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 14.4
+            },
+            "Head": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 30.5
+            }
+          }
+        },
+        {
+          "frame": 78,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.83,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 15.1
+            },
+            "Head": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 39.4
+            }
+          }
+        },
+        {
+          "frame": 88,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.66,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 12.1
+            },
+            "Head": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 29.9
+            }
+          }
+        },
+        {
+          "frame": 102,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.1,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 1.8
+            },
+            "Head": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 1.5
+            }
+          }
+        },
+        {
+          "frame": 110,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.07,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 1.2
+            },
+            "Head": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 1.0
+            }
+          }
+        },
+        {
+          "frame": 118,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.07,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 1.4
+            },
+            "Head": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 1.4
+            }
+          }
+        },
+        {
+          "frame": 128,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.05,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.9
+            },
+            "Head": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 2.2
+            }
+          }
+        },
+        {
+          "frame": 140,
+          "elements": {
+            "Body": {
+              "offsetX": 0.0,
+              "offsetY": -0.0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            },
+            "Head": {
+              "offsetX": 0.0,
+              "offsetY": 0,
+              "offsetZ": 0.0,
+              "rotationX": 0.0,
+              "rotationY": 0.0,
+              "rotationZ": 0.0
+            }
+          }
+        }
+      ]
     }
   ]
 }

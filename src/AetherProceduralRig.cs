@@ -2290,7 +2290,7 @@ namespace Aetherkin
 
         (float yawDeg, float pitchDeg) ComputeSmoothGaze()
         {
-            if (entity.Api is not ICoreClientAPI capi) return (0f, 0f);
+            if (entity.Api is not ICoreClientAPI capi || entity.AnimManager.IsAnimationActive("eat")) return (0f, 0f); // it looks at its food
             var playerEnt = capi.World?.Player?.Entity;
             if (playerEnt == null || playerEnt.MountedOn?.Entity == entity) return (0f, 0f); // it does not look round at its own rider
 

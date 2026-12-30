@@ -140,6 +140,20 @@ namespace Aetherkin.Motion
             f.Creature.WatchedAttributes.SetString("aetherOwnerUid", "another");
             for (int i = 0; i < 60 * 30; i++) { f.Step(); if (Math.Abs(f.Creature.Pos.X - 16) < 4 && Math.Abs(f.Creature.Pos.Z - 12) < 4 && f.Creature.Pos.Y < 84) near++; }
             if (near > 60 * 30 * 0.3) Fail($"{s}: is bonded and comes to a stranger with food");
+            // It follows its owner, and the simulation wants it elsewhere
+            var owner = new Flights.Holder(10, 80, 0, null); f = new Flights(root, s, (_, _) => 80, new Vec3d(2, 0, 1), 3, owner); double far = 0;
+            f.Creature.WatchedAttributes.SetString("aetherOwnerUid", "somebody");
+            foreach (var b in f.Creature.Properties.Server.Behaviors) if (b is EntityBehaviorAetherEcology life) life.ApplySocietyDirective("forage", 300, 80, 0, 5);
+            for (int i = 0; i < 60 * 30; i++) { f.Step(); far = Math.Max(far, f.Creature.Pos.DistanceTo(owner.Pos)); }
+            if (far > 45) Fail($"{s}: leaves its owner for an order of the simulation, by {far:0} blocks");
+            // It was told to stay, with orders that would lead it away, and without
+            foreach (string order in new[] { "", "forage", "patrol_perimeter", "roost" })
+            {
+                f = new Flights(root, s, (_, _) => 80, new Vec3d(2, 0, 1), 3); far = 0; f.Creature.WatchedAttributes.SetString("aetherOwnerUid", "somebody"); f.Creature.WatchedAttributes.SetBool("aetherFollow", false);
+                if (order != "") foreach (var b in f.Creature.Properties.Server.Behaviors) if (b is EntityBehaviorAetherEcology life) life.ApplySocietyDirective(order, 300, 80, 0, 500);
+                for (int i = 0; i < 30 * 60 * 10; i++) { f.Step(); far = Math.Max(far, Math.Sqrt(f.Creature.Pos.X * f.Creature.Pos.X + f.Creature.Pos.Z * f.Creature.Pos.Z)); }
+                if (far > 60) Fail($"{s}: was told to stay and gets {far:0} blocks away, with {(order == "" ? "no order" : "the order " + order)}");
+            }
         }
 
         public static int All(string root)
@@ -152,13 +166,13 @@ namespace Aetherkin.Motion
             Console.WriteLine($"{"species",-18}{"10 s",8}{"10 min",8}{"1 h",8}");
             Each(species, s => Ages(root, s));
             Console.WriteLine("\n3. No change of clip shows. Largest unexpected step of a bone in one frame, in degrees.");
-            Console.WriteLine($"{"species",-18}{"steady",8}  {"start/stop",-24}{"hit",-24}{"grows",-24}{"dies",-24}{"sits",-24}{"from/to rest",-24}{"uneven frames",-24}");
+            Console.WriteLine($"{"species",-18}{"steady",8}  {"start/stop",-24}{"hit",-24}{"grows",-24}{"dies",-24}{"sits",-24}{"eats",-24}{"eats higher up",-24}{"from/to rest",-24}{"uneven frames",-24}");
             Each(species, s => Changes(root, s));
             Console.WriteLine("\n4. Every part stays on the body it belongs to, elder shapes included. Largest gap, and furthest a joint moves off its place, in blocks over all clips.");
             Console.WriteLine($"{"species",-18}{"grown",-34}{"elder 1",-34}{"elder 2",-34}{"elder 3",-34}");
             Each(species, s => Together(root, s));
             Console.WriteLine("\n5. Feet and ground: speeds in blocks per second, heights in blocks. A foot that stands may not slide, and dead bodies have to lie on the ground.");
-            Console.WriteLine($"{"species",-18}{"walks",7}{"feet slide",12}{"feet down",11}{"lift",7}{"runs",7}{"feet slide",12}{"sits",8}{"lies dead",11}");
+            Console.WriteLine($"{"species",-18}{"walks",7}{"feet slide",12}{"feet down",11}{"lift",7}{"runs",7}{"feet slide",12}{"sits",8}{"mouth",8}{"lies dead",11}");
             Each(species, s => OnGround(root, s));
             Console.WriteLine("\n6. Uneven ground, five steps up and down. How far the body tips to and fro and how steep it is (degrees), its largest jolt (blocks per second), the most a thigh turns in a frame (degrees), and how often a foot is in the ground and on it.");
             Console.WriteLine($"{"species",-18}{"stairs: tips",12}{"slope",4}{"jolt",8}{"thigh",8}{"in",8}{"on",8}   {"hill: jolt, thigh, in, on",-29}  {"half blocks: jolt, thigh, in, on",-29}");
@@ -275,7 +289,7 @@ namespace Aetherkin.Motion
                 if (body is { HasFeet: true } && body.Slide > 0.05) Fail($"{s}: a standing foot slides {body.Slide:0.00} blocks a second when it {how}");
             if (!flies) foreach (var (how, body, least) in new[] { ("stands", Body.Watch(root, s, "idle"), 0.95), ("walks", walk, 0.35), ("runs", run, 0.1) })
                 if (body is { HasFeet: true } && body.FeetDown < least) Fail($"{s}: its feet are on the ground only {body.FeetDown:P0} of the time when it {how}");
-            foreach (string clip in new[] { "idle", "walk", "run", "sit", "attack", "hurt" })
+            foreach (string clip in new[] { "idle", "walk", "run", "sit", "eat", "attack", "hurt" })
                 if (Body.Watch(root, s, clip) is { HasFeet: true } alive && !flies && alive.Lowest < -0.05) Fail($"{s}: {alive.LowestPart} is {-alive.Lowest:0.00} in the ground, {clip}");
             for (int elder = 1; elder <= 3 && walk is { HasFeet: true } && !flies && AetherElderMorphology.ComputeElderTier(s, 99f, true) > 0; elder++)
                 foreach (string clip in new[] { "walk", "run", "sit" })
@@ -286,10 +300,16 @@ namespace Aetherkin.Motion
                         if (clip == "walk" && old.FeetDown < 0.2) Fail($"{s} elder {elder}: the feet are on the ground only {old.FeetDown:P0} of the time");
                     }
             if (sit is { HasFeet: true } && sit.DeepestFoot < -0.05) Fail($"{s}: a foot is {-sit.DeepestFoot:0.00} in the ground when it sits");
+            var eats = Body.Watch(root, s, "eat");
+            if (!flies && eats == null) Fail($"{s}: has no way to eat");
+            if (eats is { HasFeet: true } && (eats.Slide > 0.05 || eats.FeetDown < 0.9)) Fail($"{s}: when it eats its feet slide {eats.Slide:0.00} blocks a second and stand {eats.FeetDown:P0} of the time");
+            foreach (var (how, body) in new[] { ("stands", Body.Watch(root, s, "idle")), ("walks", walk), ("runs", run) })
+                if (!flies && body != null && body.Mouth < -0.03) Fail($"{s}: its nose is {-body.Mouth:0.00} in the ground when it {how}");
+            if (eats != null && eats.Mouth is < -0.05 or > 0.06) Fail($"{s}: when it eats its mouth is {eats.Mouth:0.00} over the ground");
             string F(double v) => v.ToString("0.00");
             string gait = walk == null || !walk.HasFeet ? $"{"",56}"
                 : $"{F(walk.Speed),7}{F(walk.Slide),12}{walk.FeetDown,11:P0}{F(walk.Lift),7}{F(run?.Speed ?? 0),7}{F(run?.Slide ?? 0),12}";
-            Out.WriteLine($"{s,-18}{gait}{(sit == null || !sit.HasFeet ? "" : F(sit.DeepestFoot)),8}{F(dead.Lowest),11}  {dead.LowestPart}");
+            Out.WriteLine($"{s,-18}{gait}{(sit == null || !sit.HasFeet ? "" : F(sit.DeepestFoot)),8}{(eats == null ? "" : F(eats.Mouth)),8}{F(dead.Lowest),11}  {dead.LowestPart}");
         }
 
         /// <summary>Largest change of angular speed between two frames, in degrees per second, over all bones and axes.</summary>
@@ -838,6 +858,19 @@ namespace Aetherkin.Motion
             st = New(); Settle(st, rest, 0);
             var sits = !st.Has("sit") ? new Leap(0, "-") : Jump(st, 300, Dt, f => st.Play(f is > 20 and < 160 ? "sit" : rest));
 
+            st = New(); Settle(st, slow, 1);
+            var eats = !st.Has("eat") ? new Leap(0, "-") : Jump(st, 480, Dt, f => { st.Speed = f < 20 ? 1 : f < 30 ? 1 - (f - 20) * 0.1f : 0; if (f < 30) st.Play(slow); else if (f < 330) st.Play(rest, "eat"); else st.Play(rest); });
+
+            // The ground is higher where its head comes down: a step before it, or a slope it looks up
+            var climbs = new Leap(0, "-");
+            if (st.Has("eat"))
+                foreach (var under in new System.Func<int, float>[] { z => z >= 1 ? 5 : 4, z => z >= 2 ? 5 : 4, z => z >= 1 ? 4.5f : 4, z => 4 + z * 0.5f })
+                {
+                    st = New(); st.Creature.World = World.Client(Ground.With(under)); st.Creature.Pos.SetPos(0.5, 4, 0.5); Settle(st, rest, 0);
+                    var r = Jump(st, 900, Dt, f => { if (f % 450 < 300) st.Play(rest, "eat"); else st.Play(rest); });
+                    climbs = new Leap(Math.Max(climbs.Worst, r.Worst), r.Worst > climbs.Worst ? r.At : climbs.At, Math.Max(climbs.Leg, r.Leg), r.Leg > climbs.Leg ? r.LegAt : climbs.LegAt);
+                }
+
             string Cell(Leap r, string what, double limit = 0)
             {
                 bool good = r.Worst <= Math.Max(5, Math.Max(steady.Worst * 1.25, limit)), leg = r.Leg <= Math.Max(30, Math.Max(steady.Leg, turning.Leg) * 1.25);
@@ -845,7 +878,7 @@ namespace Aetherkin.Motion
                 if (!leg) Fail($"{s}: a leg jumps when it {what}, {r.Leg:0.0} degrees at {r.LegAt}");
                 return $"{r.Worst,5:0.0}{(good && leg ? " " : "!")}{r.At,-18}";
             }
-            Out.WriteLine($"{s,-18}{steady.Worst,8:0.0}  {Cell(go, "starts or stops")}{Cell(hit, "is hit")}{Cell(grows, "grows", turning.Worst * 1.25)}{Cell(dies, "dies")}{Cell(sits, "sits")}{Cell(bare, "plays one clip from and to rest")}{Cell(busy, "changes gait on uneven frames", 2.4 * evenly.Worst)}");
+            Out.WriteLine($"{s,-18}{steady.Worst,8:0.0}  {Cell(go, "starts or stops")}{Cell(hit, "is hit")}{Cell(grows, "grows", turning.Worst * 1.25)}{Cell(dies, "dies")}{Cell(sits, "sits")}{Cell(eats, "eats")}{Cell(climbs, "eats from higher ground")}{Cell(bare, "plays one clip from and to rest")}{Cell(busy, "changes gait on uneven frames", 2.4 * evenly.Worst)}");
         }
     }
 }

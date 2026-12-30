@@ -275,6 +275,7 @@ namespace Aetherkin
                 long lid = tickListenerId;
                 tickListenerId = 0;
                 swirlPhase = 0.0;
+                standsBack = false;
                 TrackedEntities.Clear();
                 ActiveZones.Clear();
                 if (api != null)
@@ -357,17 +358,21 @@ namespace Aetherkin
         {
             lock (Sync)
             {
-                if (ActiveZones.Count == 0) return;
-                foreach (long id in ActiveZones.Keys) if (TrackedEntities.TryGetValue(id, out var ent)) ClearWeatherAttributes(ent);
+                if (standsBack && ActiveZones.Count == 0) return;
+                standsBack = true;
+                // Also those that came with the world, before the other mod was there, and still have the values they were saved with
+                foreach (var ent in TrackedEntities.Values) ClearWeatherAttributes(ent);
                 ActiveZones.Clear();
             }
         }
+        static bool standsBack;
 
         static void OnServerTick(float dt)
         {
             var api = sapi;
             if (api == null || AetherkinSystem.Rests(api)) return;
             if (AetherWeatherSources.MadeElsewhere(api)) { StandBack(); return; }
+            standsBack = false;
             double stepDt = double.IsFinite(dt) ? Math.Clamp(dt, 0.05, 1.0) : 0.5;
             swirlPhase = (swirlPhase + stepDt * 0.45) % (Math.PI * 2.0);
             double nowSec = (api.World?.ElapsedMilliseconds ?? 0L) / 1000.0;

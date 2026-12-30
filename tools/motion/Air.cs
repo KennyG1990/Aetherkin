@@ -20,7 +20,10 @@ namespace Aetherkin.Motion
         static readonly Dictionary<string, object> cache = new();
         static EntityDelegate loaded; static EntityDespawnDelegate gone;
         static ICoreAPI api; static IWorldAccessor world;
-        static long number;
+        static long number, clock = 5000;
+
+        /// <summary>Stands in for the mod with the ships: it knows who is aboard.</summary>
+        public sealed class Ships { public Entity On; public object Aboard(Entity who) => ReferenceEquals(who, On) ? new object() : null; }
 
         static EntityAgent Put(string species, double x, double y, double z, float size = 1, bool tame = false, bool angry = false, bool flies = true)
         {
@@ -39,7 +42,7 @@ namespace Aetherkin.Motion
                 if (m == "add_OnEntityLoaded") loaded = (EntityDelegate)a[0]; if (m == "add_OnEntityDespawn") gone = (EntityDespawnDelegate)a[0]; return null;
             });
             var blocks = Flights.Answers.To<IBlockAccessor>((m, a) => m switch { "GetRainMapHeightAt" or "GetTerrainMapheightAt" => 79, "get_MapSizeY" => 256, "GetWindSpeedAt" => new Vec3d(blows.X / 15, 0, blows.Z / 15), _ => null });
-            world = Flights.Answers.To<IWorldAccessor>((m, a) => m switch { "get_BlockAccessor" => blocks, "get_SeaLevel" => 60, "get_Api" => api, "get_Rand" => new Random(1), _ => null });
+            world = Flights.Answers.To<IWorldAccessor>((m, a) => m switch { "get_BlockAccessor" => blocks, "get_SeaLevel" => 60, "get_Api" => api, "get_Rand" => new Random(1), "get_ElapsedMilliseconds" => clock, _ => null });
             api = Flights.Answers.To<ICoreAPI>((m, a) => m switch { "get_Side" => EnumAppSide.Server, "get_World" => world, "get_ObjectCache" => cache, "get_Event" => events, _ => null });
             var ours = new AetherWeatherSources(api);
             Check(cache.TryGetValue("aetherkin.weather.sources", out object o) && o is System.Func<int, double, double, double, double, double[], int>, "the list is offered under the agreed name and form");
@@ -49,8 +52,12 @@ namespace Aetherkin.Motion
             var wild = Of(Put("borealdragon", 0, 90, 0)); var big = Of(Put("borealdragon", 500, 90, 0, 4)); var tame = Of(Put("borealdragon", 0, 90, 900, 1, true)); var cross = Of(Put("borealdragon", 0, 90, 1800, 1, true, true));
             Check(Near(wild[3], 30) && Near(wild[4], -15.6, 0.1) && Near(wild[5], 7.5, 0.1), $"a wild Boreal Dragon: reach {wild[3]:0.#}, {wild[4]:0.#} degrees, wind {wild[5]:0.#}");
             Check(Near(big[3], 62, 1) && Near(big[4], -29.4, 0.3) && Near(big[5], 15.3, 0.3), $"at size 4: reach {big[3]:0.#}, {big[4]:0.#} degrees, wind {big[5]:0.#}");
-            Check(Near(tame[4], wild[4] / 4) && Near(tame[5], wild[5] / 4) && Near(tame[6], wild[6] / 2) && Near(tame[7], wild[7] / 2) && Near(tame[3], wild[3]), "a tame one: a quarter of the degrees and the wind, half of the snow and fog, the same reach");
-            Check(cross[4] < wild[4] && cross[5] > wild[5] && cross[3] > wild[3], "a tame one that is angry gives off all of it");
+            Check(Near(tame[4], wild[4] / 4) && Near(tame[5], wild[5] / 4) && wild[6] > 0.3 && tame[6] == 0 && Near(tame[7], wild[7] / 2) && Near(tame[3], wild[3]), "a tame one: a quarter of the degrees and the wind, no snow, half of the mist, the same reach");
+            Check(cross[4] < wild[4] && cross[5] > wild[5] && cross[3] > wild[3] && cross[6] > wild[6], "a tame one that is angry gives off all of it");
+            // One of them stands on the deck of a ship
+            var sails = Put("borealdragon", 0, 90, 2700); double free = Of(sails)[5]; cache["atlasphysics.api"] = new Ships { On = sails }; double soon = Of(sails)[5]; clock += 1100; var on = Of(sails); var other = Of(Put("borealdragon", 0, 90, 2800));
+            Check(free > 7 && soon == free && on[5] == 0 && Near(on[4], wild[4]) && Near(other[5], wild[5]), $"aboard a ship it gives no wind any more ({free:0.#} before, {on[5]:0.#} after a second), its cold stays");
+            cache.Remove("atlasphysics.api"); clock += 1100; Check(Of(sails)[5] == free, "and off the ship it does again");
             var sand = Of(Put("siroccodrake", 3000, 90, 0)); var ash = Of(Put("pyroclastwyvern", 3500, 90, 0));
             Check(sand[6] == 0 && sand[7] > 0.3 && sand[8] == 1 && sand[4] > 0 && ash[6] == 0 && ash[7] > 0.3 && ash[8] == 4, "dust and ash make nothing wet");
             var bog = Put("bogstalker", 4000, 80, 0, flies: false); double lies = Of(bog)[7]; bog.OnGround = true; double stands = Of(bog)[7]; var kiln = Of(Put("kilndrake", 4500, 80, 0, flies: false));
@@ -76,11 +83,14 @@ namespace Aetherkin.Motion
             cache.Remove("weatherwerks.creatures"); Check(!AetherWeatherSources.MadeElsewhere(api), "and when it is gone, Aetherkin does it again");
 
             // What a question costs
+            // First until the computer has it ready to run at full speed, then the best of five rounds
+            for (int i = 0; i < 4000; i++) list(0, 0, 0, 0, 1e7, into);
+            System.Threading.Thread.Sleep(400);
             foreach (int n in new[] { 20, 60, 256 })
             {
                 ours.Dispose(); cache.Clear(); ours = new AetherWeatherSources(api); list = (System.Func<int, double, double, double, double, double[], int>)cache["aetherkin.weather.sources"];
                 for (int i = 0; i < n; i++) Put(i % 2 == 0 ? "borealdragon" : "tempestleviathan", i * 200, 90, i * 90, 1 + i % 4, i % 3 == 0);
-                double best = 1e9; int found = 0; for (int r = 0; r < 200; r++) { long t = Stopwatch.GetTimestamp(); found = list(0, 0, 0, 0, 1e7, into); best = Math.Min(best, Stopwatch.GetElapsedTime(t).TotalMilliseconds); }
+                double best = 1e9; int found = 0; for (int r = 0; r < 5; r++) { long t = Stopwatch.GetTimestamp(); for (int k = 0; k < 200; k++) found = list(0, 0, 0, 0, 1e7, into); best = Math.Min(best, Stopwatch.GetElapsedTime(t).TotalMilliseconds / 200); }
                 Check(found == n && (n > 20 || best < 0.01), $"{n} creatures: {best:0.0000} ms a question" + (n == 20 ? ", 0.01 allowed" : ""));
             }
             var last = Put("borealdragon", 0, 90, 0); int before = list(0, 0, 0, 0, 1e7, into); gone(last, null); Check(list(0, 0, 0, 0, 1e7, into) <= before && Of(last) == null, "one that is gone is out of the list");

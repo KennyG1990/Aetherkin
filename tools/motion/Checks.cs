@@ -249,7 +249,7 @@ namespace Aetherkin.Motion
 
         /// <summary>
         /// Campfires all over the land, eight blocks apart. The game burns whatever touches one, so a wide flyer may not lie down with a wing in it.
-        /// And one that turned its back on its place, a little farther off than it may rest, goes down soon all the same.
+        /// And one that a simulation told to rest, and that is a little farther off than it may rest and looks away, goes down soon all the same.
         /// </summary>
         static void BesideFires(string root, string s)
         {
@@ -264,13 +264,13 @@ namespace Aetherkin.Motion
                 for (double x = p.X - wide; x <= p.X + wide + 0.01; x += wide / 8) for (double z = p.Z - wide; z <= p.Z + wide + 0.01; z += wide / 8) on |= Fire(x, z);
                 if (on) burns++;
             }
-            if (burns > 0) Fail($"{s}: lies down in a campfire, {burns} of {lies} times");
+            if (burns > 0) Fail($"{s}: lies down in a campfire, {burns} of {lies} times"); if (lies < 3) Fail($"{s}: finds a place between campfires only {lies} of 6 times");
             if (Flights.Awake(root, s) is not { } awake || awake == "all") return;
             var far = new Flights(root, s, (_, _) => 80, new Vec3d(2, 0, 1), s.Length + 3); var at = far.Creature.Pos; far.Creature.WatchedAttributes.SetString("aetherOwnerUid", "another"); far.Creature.WatchedAttributes.SetBool("aetherFollow", false);
             far.Lives(awake == "nocturnal" ? 2.0 : awake == "crepuscular" ? 8.0 : 12.0); far.Step(); double hx = at.X, hy = at.Y, hz = at.Z; for (int i = 0; i < 30 * 10; i++) far.Step();
-            far.Lives(awake == "nocturnal" ? 9.0 : awake == "crepuscular" ? 11.3 : 23.0); at.SetPos(hx + 19, 88, hz); at.Yaw = (float)Math.PI / 2; at.Motion.Set(0, 0, 0);
-            far.Creature.GetBehavior<EntityBehaviorAetherEcology>().ApplySocietyDirective("roost", hx, hy, hz, 500); double down = -1; for (int i = 0; i < 90 * 30 && down < 0; i++) { far.Step(); if (far.Clip == "perch") down = i / 30.0; }
-            Out.WriteLine($"{s,-18}{burns,4} of {lies} in a fire, {down,6:0.0} s until it lies down 19 blocks off"); if (down < 0) Fail($"{s}: with its back to its place it does not lie down");
+            far.Lives(awake == "nocturnal" ? 9.0 : awake == "crepuscular" ? 11.3 : 23.0); at.SetPos(hx + 19, 88, hz); at.Yaw = (float)Math.PI / 2; at.Motion.Set(0, 0, 0); far.IsTold();
+            far.Creature.GetBehavior<EntityBehaviorAetherEcology>().ApplySocietyDirective("roost", hx, hy, hz, 500); double begins = -1, down = -1; for (int i = 0; i < 90 * 30 && down < 0; i++) { far.Step(); if (begins < 0 && far.Lands) begins = i / 30.0; if (far.Clip == "perch") down = i / 30.0; }
+            Out.WriteLine($"{s,-18}{burns,4} of {lies} in a fire; 19 blocks off it has a place after {begins,5:0.0} s and lies after {down,5:0.0} s"); if (begins < 0 || begins > 8 || down < 0) Fail($"{s}: with its back to its place it hangs in the air, {begins:0.0} s until it goes down and {down:0.0} s until it lies");
         }
 
         /// <summary>It starts right above the player with its food. It may not come down on their head. A bonded one does not come to strangers.</summary>

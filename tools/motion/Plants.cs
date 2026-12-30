@@ -54,10 +54,11 @@ namespace Aetherkin.Motion
                 _ => null
             });
             var calendar = Flights.Answers.To<IGameCalendar>((m, a) => m switch { "GetSeasonRel" => (float)Year, "get_DaysPerMonth" => 9, "get_CalendarSpeedMul" => 0.5f, "get_HoursPerDay" => 24f, "get_TotalHours" => Hours, _ => null });
+            var claims = Flights.Answers.To<ILandClaimAPI>((m, _) => m == "TryAccess" ? true : null);
             World = Flights.Answers.To<IWorldAccessor>((m, a) => m switch
             {
                 "get_BlockAccessor" => blocks, "get_Calendar" => calendar, "get_Rand" => rand, "get_Api" => null, "get_Seed" => Seed, "get_SeaLevel" => 40 /* the reed only comes up by itself 40 blocks over the sea */, "get_Side" => EnumAppSide.Server, "get_Config" => Config(),
-                "GetNearestEntity" => Visitor is { } v && a[0] is Vec3d near && Math.Abs(v.Pos.X - near.X) <= (float)a[1] && Math.Abs(v.Pos.Z - near.Z) <= (float)a[1] && Math.Abs(v.Pos.Y - near.Y) <= (float)a[2] && ((ActionConsumable<Entity>)a[3])(v) ? v : null,
+                "get_Claims" => claims, "GetNearestEntity" => Visitor is { } v && a[0] is Vec3d near && Math.Abs(v.Pos.X - near.X) <= (float)a[1] && Math.Abs(v.Pos.Z - near.Z) <= (float)a[1] && Math.Abs(v.Pos.Y - near.Y) <= (float)a[2] && ((ActionConsumable<Entity>)a[3])(v) ? v : null,
                 "GetBlock" when a[0] is AssetLocation at => named.GetValueOrDefault(at.ToString()), "GetBlock" when a[0] is int id => byId[id],
                 _ => null
             });
@@ -309,8 +310,7 @@ namespace Aetherkin.Motion
         /// <summary>Somebody carries pollen from a male plant to a female one with an empty hand.</summary>
         static void ByHand(PlantKind k)
         {
-            var hand = new DummySlot(); var body = new Flights.Holder(0, Garden.Ground, 0, null); var bag = Flights.Answers.To<IPlayerInventoryManager>((m, _) => m == "get_ActiveHotbarSlot" ? hand : null);
-            var me = Flights.Answers.To<IPlayer>((m, _) => m switch { "get_Entity" => body, "get_InventoryManager" => bag, _ => null }); double middle = (k.BloomsFrom + k.BloomsTo) / 2;
+            var body = new Flights.Holder(0, Garden.Ground, 0, null); var hand = body.RightHandItemSlot; var me = Flights.Player(body); double middle = (k.BloomsFrom + k.BloomsTo) / 2;
             var g = New(k, 2); g.Year = middle; g.Set(0, 0, PlantStage.Male); void She(bool tall = false) => g.Set(40, 0, PlantStage.Female, tall); PlantStage Now() => g.At(40, 0, 0).Stage; She();
             Expect(!g.Touch(40, 0, me) && Now() == PlantStage.Female, $"{k.Code}: clean hands give pollen");
             hand.Itemstack = new ItemStack(new Item { Code = new AssetLocation("game", "stick"), ItemId = 1 }); Expect(!g.Touch(0, 0, me), $"{k.Code}: a full hand takes pollen"); hand.Itemstack = null;

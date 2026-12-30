@@ -205,7 +205,7 @@ namespace Aetherkin
         /// <summary>What an empty hand does at this blossom: `take` its pollen, `give` it some, or nothing.</summary>
         string ByHand(IWorldAccessor world, BlockPos pos, IPlayer player)
         {
-            if (Stem || Stage is not (PlantStage.Male or PlantStage.Female) || player?.InventoryManager?.ActiveHotbarSlot?.Empty != true || !Kind.InBloom(world.Calendar.GetSeasonRel(pos))) return null;
+            if (Stem || Stage is not (PlantStage.Male or PlantStage.Female) || player?.Entity?.RightHandItemSlot?.Empty != true || !Kind.InBloom(world.Calendar.GetSeasonRel(pos))) return null;
             return Stage == PlantStage.Male ? "take" : OnHandsOf(world, player) ? "give" : null;
         }
 

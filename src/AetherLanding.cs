@@ -239,8 +239,15 @@ namespace Aetherkin
             double wide = Math.Max(1, Half + 0.5), top = AetherGround.Surface(blocks, x, z);
             if (double.IsNaN(top) || entity.Pos.Dimension != 0 || y < top - 1.5)
             {
-                double floor = AetherGround.Below(blocks, x, y + 0.5, z, 24, entity.Pos.Dimension);
-                return double.IsNaN(floor) || !Bears(blocks, x, floor, z) || Burns(blocks, x, floor, z, Half + 0.5) ? null : new Vec3d(x, floor, z);
+                // Right below it. Beside that only when a fire burns there, or it would hang over a hearth all night
+                for (int i = 0; i < 9; i++)
+                {
+                    double way = i * Math.PI / 4, off = i == 0 ? 0 : wide + 2.5, fx = x + Math.Sin(way) * off, fz = z + Math.Cos(way) * off;
+                    double floor = AetherGround.Below(blocks, fx, y + 0.5, fz, 24, entity.Pos.Dimension, i > 0); if (double.IsNaN(floor)) { if (i == 0) return null; continue; }
+                    bool burns = Burns(blocks, fx, floor, fz, wide); if (!burns && Bears(blocks, fx, floor, fz)) return new Vec3d(fx, floor, fz);
+                    if (i == 0 && !burns) return null;
+                }
+                return null;
             }
             double speed = Math.Sqrt(vx * vx + vz * vz), ax = speed > 0.5 ? vx / speed : Math.Sin(entity.Pos.Yaw), az = speed > 0.5 ? vz / speed : Math.Cos(entity.Pos.Yaw);
             // Almost as far from where it belongs as it may be, and slow: it looks back there, for everything ahead is too far

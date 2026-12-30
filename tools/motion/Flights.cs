@@ -258,7 +258,8 @@ namespace Aetherkin.Motion
             object Tells()
             {
                 if (tells != null) return tells; const BindingFlags Any = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
-                var bridge = new AetherSocietyBridge(Answers.To<Vintagestory.API.Server.ICoreServerAPI>((m, _) => m == "get_World" ? World : null)); typeof(AetherSocietyBridge).GetProperty("Active").SetValue(bridge, true);
+                var clock = Answers.To<Vintagestory.API.Server.IServerWorldAccessor>((_, _) => null); // it only asks for the time, and that is always 0
+                var bridge = new AetherSocietyBridge(Answers.To<Vintagestory.API.Server.ICoreServerAPI>((m, _) => m == "get_World" ? clock : null)); typeof(AetherSocietyBridge).GetProperty("Active").SetValue(bridge, true);
                 var mod = System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(AetherkinSystem)); typeof(AetherkinSystem).GetField("societyBridge", Any).SetValue(mod, bridge); return tells = mod;
             }
 

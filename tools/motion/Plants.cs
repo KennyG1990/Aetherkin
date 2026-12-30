@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
+using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Datastructures;
 using Vintagestory.API.MathTools;
@@ -112,7 +114,7 @@ namespace Aetherkin.Motion
 
         static Garden New(PlantKind k, int dice) => new(k, dice) { Warmth = (Math.Max(k.Coldest, 0) + Math.Min(k.Warmest, 30)) / 2, Rain = (k.Driest + k.Wettest) / 2, Sun = Math.Min(22, k.Brightest) };
 
-        public static int Run()
+        public static int Run(string root, string game)
         {
             Console.WriteLine("Plants, each kind by itself on flat land.");
             foreach (var k in PlantKind.All)
@@ -195,8 +197,46 @@ namespace Aetherkin.Motion
                     Expect(strange == 0, $"{k.Code}: {strange} plants come up off their own ground"); Expect(g.Fault == null, $"{k.Code}, {how}: {g.Fault}");
                 }
             }
+            Flows(root, game);
             Console.WriteLine(failures.Count == 0 ? $"\nPASS: {PlantKind.All.Length} plants" : $"\nFAIL: {failures.Count}\n  " + string.Join("\n  ", failures));
             return failures.Count == 0 ? 0 : 1;
+        }
+
+        /// <summary>
+        /// The kelp in moving water. The lines for the graphics card go into the game's own text and change nothing else in it. They stay out
+        /// when they do not fit. Each corner of a stem knows its height over the root, so the pieces hold together.
+        /// </summary>
+        static void Flows(string root, string game)
+        {
+            string text = File.ReadAllText(Path.Combine(game, "assets", "game", "shaderincludes", "vertexwarp.vsh")), with = AetherFlow.Into(text); const string east = "worldPos.x += bend + strength *", first = "uniform float windSpeed;";
+            int Times(string t, string part) => (t.Length - t.Replace(part, "").Length) / part.Length;
+            Expect(with != null, "the lines for moving water do not fit into the game's shader"); if (with == null) return;
+            int at = Enumerable.Range(0, text.Length).First(i => text[i] != with[i]), more = with.Length - text.Length; Expect(with.Remove(at, more) == text, "the lines for moving water change something else in the game's shader");
+            Expect(AetherFlow.Into(with) == null, "the lines go in twice"); Expect(AetherFlow.Into(text.Replace("int windData", "int otherData")) == null, "the lines go into a shader that they do not fit in");
+            Expect(AetherFlow.Into(text.Replace("case 11:", "case 14: break;\n case 11:")) == null, "the lines take a number that somebody else has");
+            Expect(Times(with, east) == Times(text, east) && Times(with, first) == Times(text, first), "WeatherWerks no longer finds the lines that it turns with the wind");
+            foreach (string block in new[] { "aetherkelp", "aetherseaplant", "aetherseatall" }) Expect(!File.ReadAllText(Path.Combine(root, "assets", "aetherkin", "blocktypes", block + ".json")).Contains("vertexFlags"), $"{block} has a wind mode of its own, the game mixes it into every corner");
+
+            var k = PlantKind.All.Single(k => k.Sea); var ready = typeof(AetherFlow).GetProperty("Ready"); var ys = new[] { 0f, 0.5f, 0.96875f, 1f };
+            foreach (bool flows in new[] { true, false })
+            {
+                ready.SetValue(null, flows); var g = New(k, 8); g.Spreads = false; g.Year = k.Wakes; g.Deep = 14; for (int i = 0; i < 8; i++) g.Set(i * 12, 0, PlantStage.Wilted);
+                g.Days(70); int most = 0;
+                for (int i = 0; i < 8; i++) for (int y = 0; y < g.High(i * 12, 0); y++)
+                {
+                    // What was in the corners before must not shine through
+                    var mesh = new MeshData(4, 6) { Flags = new[] { -1, 0, 11 << 25, 15 << 25 | 7 << 29 }, VerticesCount = 4, xyz = ys.SelectMany(v => new[] { 0.1f, v, 0.9f }).ToArray() }; int keep = mesh.Flags[0] & 0x1FFFFFF;
+                    g.At(i * 12, y, 0).Bends(g.World.BlockAccessor, new BlockPos(i * 12, Garden.Ground + y, 0, 0), mesh); most = Math.Max(most, y + 1); Expect((mesh.Flags[0] & 0x1FFFFFF) == keep, "the glow of a corner changes with its movement");
+                    for (int c = 0; c < 4; c++)
+                    {
+                        int mode = mesh.Flags[c] >> 25 & 15, data = mesh.Flags[c] >> 29 & 7; double up = ys[c] % 1 + data + (mode == AetherFlow.High ? 8 : 0);
+                        if (flows) Expect(mode is AetherFlow.Low or AetherFlow.High && Math.Abs(up - y - ys[c]) < 1e-5, $"a corner {y + ys[c]} blocks over the root of the kelp moves like one at {up} (number {mode})");
+                        else Expect(mode == (int)EnumWindBitMode.WaterPlant && data == Math.Min(7, c == 0 ? y : y + 1), $"without the lines a corner {y + ys[c]} blocks high has the number {mode} and the height {data}");
+                    }
+                }
+                Expect(most > 8, $"the highest kelp of this check has only {most} blocks, so nothing here is over eight"); Console.WriteLine($"  kelp of up to {most} blocks {(flows ? "flows with the water" : "sways like the game's seaweed")}");
+            }
+            ready.SetValue(null, false);
         }
 
         /// <summary>One female plant and one male one exactly so many blocks from it, or none at 0. With a wind of 1 it stands where the wind comes from.</summary>

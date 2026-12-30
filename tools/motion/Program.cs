@@ -32,7 +32,7 @@ namespace Aetherkin.Motion
             if (trace.Length == 1 && trace[0] == "flight") return Checks.Flying(root);
             if (trace.Length == 1 && trace[0] == "rest") return Checks.Rests(root);
             if (trace.Length == 1 && trace[0] == "orders") return Checks.Reporting(root);
-            if (trace.Length == 1 && trace[0] == "plants") return Plants.Run();
+            if (trace.Length == 1 && trace[0] == "plants") return Plants.Run(root, Environment.GetEnvironmentVariable("VINTAGE_STORY") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Vintagestory"));
             if (trace.Length == 1 && trace[0] == "gale") return Checks.Gales(root);
             if (trace.Length == 1 && trace[0] == "air") return Air.Run();
             if (trace.Length == 1 && trace[0] == "water") return Checks.Swimming(root);

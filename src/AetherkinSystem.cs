@@ -8,6 +8,7 @@ namespace Aetherkin
     public class AetherkinSystem : ModSystem
     {
         ICoreServerAPI serverApi;
+        ICoreClientAPI clientApi;
         AetherSocietyBridge societyBridge;
         AetherWeatherSources sources; // one on each side
         AetherFangForgeBridge fangForgeBridge;
@@ -131,6 +132,7 @@ namespace Aetherkin
             base.StartClientSide(api);
             sources = new AetherWeatherSources(api);
             AetherCoat.Forget();
+            AetherFlow.Start(clientApi = api);
         }
 
         public override void Dispose()
@@ -144,6 +146,8 @@ namespace Aetherkin
                 AetherAtlasBridge.ClearCache();
                 serverApi = null;
             }
+            if (clientApi != null) AetherFlow.Stop(clientApi);
+            clientApi = null;
             societyBridge?.Dispose();
             societyBridge = null;
             base.Dispose();

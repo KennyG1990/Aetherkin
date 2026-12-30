@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Has the graphics driver translate the game's shaders with the mod's lines in them. No game is started. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <AssemblyName>Shader</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <VsInstallDir Condition="'$(VsInstallDir)' == ''">$(APPDATA)\Vintagestory</VsInstallDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs;..\..\src\AetherFlow.cs" />
+    <Reference Include="VintagestoryAPI"><HintPath>$(VsInstallDir)\VintagestoryAPI.dll</HintPath></Reference>
+    <Reference Include="$(VsInstallDir)\Lib\OpenTK.*.dll" />
+    <None Include="$(VsInstallDir)\Lib\glfw3.dll" Link="glfw3.dll" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

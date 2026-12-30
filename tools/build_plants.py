@@ -255,13 +255,14 @@ def face(rows, wide, glow, mode, foot):
     return {side: {"texture": "#flora", "uv": [0, rows[0], wide, rows[1]], "glow": glow, "windMode": m} for side, m in (("north", north), ("south", south))}
 
 
-def crossed(high, split, glow, mode=2, foot=True, wide=13.0, sheet=32, low_glow=15, bottom=0.0):
-    """Two upright pictures that cross. Below the row "split" is the stem, which glows less."""
+def crossed(high, split, glow, mode=2, foot=True, wide=13.0, sheet=32, low_glow=15, bottom=0.0, steps=1):
+    """Two upright pictures that cross. Below the row "split" is the stem, which glows less. In several steps the picture can bend by itself."""
     a = 8 - wide / 2
     parts = []
     for name, turn in (("A", 45.0), ("B", -45.0)):
         cut = round(bottom + high * (1 - split / sheet), 3)
         pieces = [("Stem", bottom, cut, (split, sheet), low_glow, foot), ("Head", cut, bottom + high, (0, split), glow, False)] if 0 < split < sheet else [("Leaf", bottom, bottom + high, (0, sheet), glow, foot)]
+        if steps > 1: pieces = [(f"Leaf{i}", round(bottom + high * i / steps, 3), round(bottom + high * (i + 1) / steps, 3), (sheet - sheet * (i + 1) / steps, sheet - sheet * i / steps), glow, foot and i == 0) for i in range(steps)]
         for piece, low, top, rows, shine, stands in pieces:
             parts.append({"name": f"Blade{name}{piece}", "from": [a, low, 7.9], "to": [16 - a, top, 8.1], "rotationOrigin": [8.0, 0.0, 8.0], "rotationY": turn, "faces": face(rows, sheet, shine, mode, stands)})
     return parts
@@ -291,17 +292,17 @@ def shapes():
         for stage in SMALL:
             small = stage in ("sprout", "young", "wilted")
             faces[f"{code}-{stage}"] = shape(f"{code}-{stage}", crossed(14.5, 32 if small else split, {"sprout": 10, "young": 20, "wilted": 25}.get(stage, 90)), flora=f"{code}-{stage}")
-    for stage in SMALL:
-        parts = crossed(15.5, 32, 60, mode=11)
+    for stage in SMALL + ("",):  # the last one is the grown kelp of before
+        parts = crossed(15.5, 32, 60, mode=11, steps=2)
         for e in parts:
             for f in e["faces"].values(): f["windData"] = [2 if m else 0 for m in f["windMode"]]
-        faces[f"tideglasskelp-{stage}"] = shape(f"tideglasskelp-{stage}", parts, flora=f"tideglasskelp-{stage}")
+        name = f"tideglasskelp-{stage}".rstrip("-"); faces[name] = shape(name, parts, flora=name)
 
     for code, mode, glow in (("aetherbloom", 5, 15), ("cloudspirereed", 5, 15), ("tideglasskelp", 11, 60)):
-        faces[f"{code}-stem"] = shape(f"{code}-stem", crossed(16.0, 32, glow, mode, foot=False), flora=f"{code}-stem")
+        faces[f"{code}-stem"] = shape(f"{code}-stem", crossed(16.0, 32, glow, mode, foot=False, steps=2 if mode == 11 else 1), flora=f"{code}-stem")
     for stage in CROWNS:
         faces[f"cloudspirereed-tall-{stage}"] = shape(f"cloudspirereed-tall-{stage}", crossed(16.0, 22, 90, 5, foot=False), flora=f"cloudspirereed-tall-{stage}")
-        faces[f"tideglasskelp-tall-{stage}"] = shape(f"tideglasskelp-tall-{stage}", crossed(16.0, 32, 60, 11, foot=False), flora=f"tideglasskelp-tall-{stage}")
+        faces[f"tideglasskelp-tall-{stage}"] = shape(f"tideglasskelp-tall-{stage}", crossed(16.0, 32, 60, 11, foot=False, steps=2), flora=f"tideglasskelp-tall-{stage}")
         faces[f"cinderwort-tall-{stage}"] = shape(f"cinderwort-tall-{stage}", crossed(24.0, 34, 90, 5, foot=False, wide=22.0, sheet=48), 48, flora=f"cinderwort-tall-{stage}")
         head = crossed(20.0, 32, 70, 5, foot=False, wide=20.0)
         if stage in ("male", "female"):
@@ -368,7 +369,8 @@ def block(code, sea, tall, species, parts, skip=()):
         "creativeinventory": {"aetherkin": ["*"]},
     }
     if skip: body["skipVariants"] = [f"{code}-{s}" for s in skip]
-    if sea: body.update({"faceCullMode": "liquid", "vertexFlags": {"windMode": "WaterPlant"}, "materialDensity": 1100})
+    # The game mixes the block's own wind mode into every corner, so the corners of the shape carry it alone
+    if sea: body.update({"faceCullMode": "liquid", "materialDensity": 1100})
     if not tall: body.update({"randomizeRotations": True, "randomDrawOffset": True})
     write("blocktypes", code, body)
     return [f"{code}-{k}-{p}" for k, p in every]
@@ -430,7 +432,7 @@ def blocks():
     # The grown plants of before: the same blocks, with a life
     for name, kind in (("aetherflora", "BlockAetherPlant"), ("aetherkelp", "BlockAetherKelp")):
         old = json.loads((ASSETS / "blocktypes" / f"{name}.json").read_text(encoding="utf-8"))
-        old["class"] = kind; old.pop("behaviors", None)
+        old["class"] = kind; old.pop("behaviors", None); old.pop("vertexFlags" if name == "aetherkelp" else "behaviors", None)
         write("blocktypes", name, old)
     # In new land they come only on their own ground, so there are as many more tries, and as many plants as before
     path = ASSETS / "worldgen" / "blockpatches" / "aetherflora.json"

@@ -294,10 +294,11 @@ namespace Aetherkin
             int below = 0; for (var at = pos.DownCopy(); below < Most && Same(At(blocks, at)); at.Down()) below++;
             for (int i = 0; i < mesh.FlagsCount; i++)
             {
-                double y = mesh.xyz[i * 3 + 1]; int data = GameMath.Clamp(below + (int)Math.Floor(y + 0.001), 0, 7);
-                // Under water the game bends by whole blocks only
-                if (Kind.Sea) data = GameMath.Clamp(below + (y > 0.01 ? 1 : 0), 0, 7);
-                VertexFlags.ReplaceWindData(ref mesh.Flags[i], data);
+                double y = mesh.xyz[i * 3 + 1]; int up = below + (int)Math.Floor(y + 0.001);
+                if (Kind.Sea && AetherFlow.Ready) { AetherFlow.Corner(ref mesh.Flags[i], up); continue; }
+                // The game's own movement for plants in water goes by whole blocks only
+                if (Kind.Sea) AetherFlow.Corner(ref mesh.Flags[i], (int)EnumWindBitMode.WaterPlant, Math.Clamp(y <= 0.01 ? below : Tall ? below + 1 : 2, 0, 7));
+                else VertexFlags.ReplaceWindData(ref mesh.Flags[i], Math.Clamp(up, 0, 7));
             }
         }
     }
@@ -351,7 +352,7 @@ namespace Aetherkin
         public override string GetPlacedBlockInfo(IWorldAccessor world, BlockPos pos, IPlayer forPlayer) => Life.Tells(world, pos) + "\n" + base.GetPlacedBlockInfo(world, pos, forPlayer);
         public override void OnJsonTesselation(ref MeshData sourceMesh, ref int[] lightRgbsByCorner, BlockPos pos, Block[] chunkExtBlocks, int extIndex3d)
         {
-            if (Life.Tall) Life.Bends(api.World.BlockAccessor, pos, sourceMesh);
+            Life.Bends(api.World.BlockAccessor, pos, sourceMesh);
         }
     }
 

@@ -92,10 +92,10 @@ All thirty-three creatures (16 Stage I juveniles, 16 Stage II adults, plus the c
   - Hover over any Aetherkin to inspect its **Size Tier & block length**, **Diet & Satiety**, **Trust / Bond owner**, and live **Activity**.
   - Right-click with a species' favorite foods to feed, build Trust, and fuel growth. A wild flyer within 24 blocks comes down to whoever holds out its food and hovers within reach; a bonded one comes only to its owner.
   - Attune with a **Copper or Brass Resonance Prism** once trusted (`Sneak + Right-Click` toggles Follow/Stay); use a species' crafted Ascension catalyst (**Temporal Brass Collar** or **Tideglass Sky-Harness**, consumed on Ascension) on a bonded Stage I juvenile to trigger live **Stage I → Stage II Ascension**.
-  - Right-click fed bonded partners daily with an empty hand for **non-lethal perks**: rift stability calm (`Chronofox`), carapace mushrooms (`Mossback`), forge charcoal (`Kiln Drake`), luminous silk (`Lumenmoth`), wind plumes (`Aurelung` / `Galewing Manta`), or shed Clear Quartz (`Sovereign Wyrm` / `Prism Wyvern`).
+  - About once a day a fed creature of yours has a gift for you: right-click it with an empty hand, or sneak and right-click if you can ride it. A Chronofox calms your temporal stability. Others give a scale, a tuft or a few coals of their own.
 - **Live Symbiotic Flora in Worldgen (`worldgen/blockpatches/aetherflora.json`):** All **5 luminous symbiotic plants** (*Aetherbloom*, submerged *Tideglass Kelp* using `JSONAndWater`, *Canopy Glowmoss*, *Cinderwort*, *Cloudspire Reed*) spawn naturally in matching climates, harvest into botanical items + replantable stems, grant a **`+32` Symbiotic Flora Resonance Trust bonus** when hand-fed, and craft Resonance Prisms, Sky-Harnesses, and Resonant Nesting Beds.
 - **Player Breeding, Persistent Clutch Eggs & Coat Morph Genetics (`src/AetherBreeding.cs`):** Feeding well-fed bonded same-species adults within `14` blocks triggers courtship (`mating` duet vocalizations) and lays a persistent **`aetherkin:aetheregg-{affinity}`** Clutch Egg across all 16 families (incubating at `2×` speed atop a crafted **`aetherkin:nestbed`**, surviving world save/reload and block pickup, and hatching into a bonded `Gen+1` Stage I juvenile with heritable rare **Coat Morphs** — *Melanistic Obsidian*, *Gilded Sovereign*, *Frostfire Iridescent*, *Verdant Canopy*, *Celestial Quartz* — preserved through Stage II Ascension!).
-- **Native In-Game Vintage Story Handbook (`tools/compile_handbook.py` → `config/handbook/`):** Press **`H`** in-game to search and read all **41 compiled Bestiary, Herbarium, World Lore, and Society Integration guides** natively inside Vintage Story!
+- **In-game handbook:** press **`H`** and search for "Aetherkin". 42 pages on every creature and plant, on taming, riding and breeding, linked with each other. The numbers come straight from the game files (`tools/creature_facts.py`).
 
 ---
 
@@ -146,14 +146,13 @@ dotnet tools/motion/bin/Release/net10.0/Motion.dll .
 
 ---
 
-## Bestiary & Flora Encyclopedia (43-Page GitHub Wiki)
+## Bestiary & Flora Encyclopedia (GitHub Wiki)
 
-Browse all **43 encyclopedia pages** on the **[Aetherkin GitHub Wiki](https://github.com/KennyG1990/Aetherkin/wiki)** (mirrored from [`compendium/`](compendium/INDEX.md)):
+Browse the encyclopedia on the **[Aetherkin GitHub Wiki](https://github.com/KennyG1990/Aetherkin/wiki)** (mirrored from [`compendium/`](compendium/INDEX.md)):
 
-- **[Home & Master Registry](https://github.com/KennyG1990/Aetherkin/wiki/Home)** · **[World Lore](https://github.com/KennyG1990/Aetherkin/wiki/World-Lore)** · **[Kin & Craft Integration](https://github.com/KennyG1990/Aetherkin/wiki/Society-Integration)**
-- **33 Fauna Entries** (Stage III Sovereign Wyrm + all 16 Stage II adults + all 16 Stage I juveniles)
-- **5 Symbiotic Flora Entries** ([Aetherbloom](https://github.com/KennyG1990/Aetherkin/wiki/Aetherbloom), [Tideglass Kelp](https://github.com/KennyG1990/Aetherkin/wiki/Tideglass-Kelp), [Canopy Glowmoss](https://github.com/KennyG1990/Aetherkin/wiki/Canopy-Glowmoss), [Cinderwort](https://github.com/KennyG1990/Aetherkin/wiki/Cinderwort), [Cloudspire Reed](https://github.com/KennyG1990/Aetherkin/wiki/Cloudspire-Reed))
-- **Standardized Entry Schemas:** [Fauna Template](https://github.com/KennyG1990/Aetherkin/wiki/Fauna-Template) · [Flora Template](https://github.com/KennyG1990/Aetherkin/wiki/Flora-Template)
+- **[Home](https://github.com/KennyG1990/Aetherkin/wiki/Home)** · **[Living with creatures](https://github.com/KennyG1990/Aetherkin/wiki/Living-With-Creatures)** · **[The world of the Aetherkin](https://github.com/KennyG1990/Aetherkin/wiki/World-Lore)** · **[Creatures and Kin & Craft](https://github.com/KennyG1990/Aetherkin/wiki/Society-Integration)**
+- **33 creatures**
+- **5 plants** ([Aetherbloom](https://github.com/KennyG1990/Aetherkin/wiki/Aetherbloom), [Tideglass Kelp](https://github.com/KennyG1990/Aetherkin/wiki/Tideglass-Kelp), [Canopy Glowmoss](https://github.com/KennyG1990/Aetherkin/wiki/Canopy-Glowmoss), [Cinderwort](https://github.com/KennyG1990/Aetherkin/wiki/Cinderwort), [Cloudspire Reed](https://github.com/KennyG1990/Aetherkin/wiki/Cloudspire-Reed))
 
 ---
 

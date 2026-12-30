@@ -36,171 +36,172 @@ PAGE_MAP: dict[str, tuple[str, str | None]] = {
         "Society-Integration",
         f"![Aetherkin Hero Banner]({RAW_BASE}/aetherkin-banner.jpg)\n",
     ),
+    "LIVING_WITH_CREATURES.md": ("Living-With-Creatures", None),
     "templates/FAUNA_TEMPLATE.md": ("Fauna-Template", None),
     "templates/FLORA_TEMPLATE.md": ("Flora-Template", None),
     # --- Stage III Ancient Colossus (1) ---
     "fauna/sovereign-wyrm.md": (
         "Sovereign-Wyrm",
-        f"| Great Elder Sovereign Wyrm (14 Segments · 8 Legs · 3.91× Live!) | Mountain-Coiler Sky View |\n|---|---|\n"
+        f"| Very old, with eight legs | In the game |\n|---|---|\n"
         f"| ![Great Elder Sovereign Wyrm]({RAW_BASE}/ingame-elder-sovereignwyrm.png) | ![Sovereign Wyrm In-Game]({RAW_BASE}/ingame-sovereignwyrm.png) |\n",
     ),
     # --- Stage II Adults & Sky Mounts (14) ---
     "fauna/chronofox.md": (
         "Chronofox",
-        f"| In-Game (VS 1.22 Natural Spawn) | 3D Model Render |\n|---|---|\n"
+        f"| In the game | Model |\n|---|---|\n"
         f"| ![Chronofox In-Game]({RAW_BASE}/ingame-chronofox.png) | ![Chronofox 3D Render]({RAW_BASE}/render-chronofox.png) |\n",
     ),
     "fauna/galewing-manta.md": (
         "Galewing-Manta",
-        f"| In-Game (VS 1.22 Natural Spawn) | 3D Model Render |\n|---|---|\n"
+        f"| In the game | Model |\n|---|---|\n"
         f"| ![Galewing Manta In-Game]({RAW_BASE}/ingame-galewingmanta.png) | ![Galewing Manta 3D Render]({RAW_BASE}/render-galewingmanta.png) |\n",
     ),
     "fauna/aurelung.md": (
         "Aurelung",
-        f"| In-Game (VS 1.22 Natural Spawn) | 3D Model Render |\n|---|---|\n"
+        f"| In the game | Model |\n|---|---|\n"
         f"| ![Aurelung In-Game]({RAW_BASE}/ingame-aurelung.png) | ![Aurelung 3D Render]({RAW_BASE}/render-aurelung.png) |\n",
     ),
     "fauna/prism-wyvern.md": (
         "Prism-Wyvern",
-        f"| In-Game (VS 1.22 Natural Spawn) | 3D Model Render |\n|---|---|\n"
+        f"| In the game | Model |\n|---|---|\n"
         f"| ![Prism Wyvern In-Game]({RAW_BASE}/ingame-prismwyvern.png) | ![Prism Wyvern 3D Render]({RAW_BASE}/render-prismwyvern.png) |\n",
     ),
     "fauna/lumenmoth.md": (
         "Lumenmoth",
-        f"| In-Game (VS 1.22 Natural Spawn) | 3D Model Render |\n|---|---|\n"
+        f"| In the game | Model |\n|---|---|\n"
         f"| ![Lumenmoth In-Game]({RAW_BASE}/ingame-lumenmoth.png) | ![Lumenmoth 3D Render]({RAW_BASE}/render-lumenmoth.png) |\n",
     ),
     "fauna/kiln-drake.md": (
         "Kiln-Drake",
-        f"| In-Game (VS 1.22 Natural Spawn) | 3D Model Render |\n|---|---|\n"
+        f"| In the game | Model |\n|---|---|\n"
         f"| ![Kiln Drake In-Game]({RAW_BASE}/ingame-kilndrake.png) | ![Kiln Drake 3D Render]({RAW_BASE}/render-kilndrake.png) |\n",
     ),
     "fauna/tidehound.md": (
         "Tidehound",
-        f"| In-Game (VS 1.22 Natural Spawn) | 3D Model Render |\n|---|---|\n"
+        f"| In the game | Model |\n|---|---|\n"
         f"| ![Tidehound In-Game]({RAW_BASE}/ingame-tidehound.png) | ![Tidehound 3D Render]({RAW_BASE}/render-tidehound.png) |\n",
     ),
     "fauna/mossback.md": (
         "Mossback",
-        f"| In-Game (VS 1.22 Natural Spawn) | 3D Model Render |\n|---|---|\n"
+        f"| In the game | Model |\n|---|---|\n"
         f"| ![Mossback In-Game]({RAW_BASE}/ingame-mossback.png) | ![Mossback 3D Render]({RAW_BASE}/render-mossback.png) |\n",
     ),
     "fauna/glacier-strigid.md": (
         "Glacier-Strigid",
-        f"| Concept Art | 3D Model Render |\n|---|---|\n"
+        f"| Drawing | Model |\n|---|---|\n"
         f"| ![Glacier Strigid Concept]({RAW_BASE}/concept-wave3-tundra.jpg) | ![Glacier Strigid 3D Render]({RAW_BASE}/render-glacierstrigid.png) |\n",
     ),
     "fauna/quartzback.md": (
         "Quartzback",
-        f"| Concept Art | 3D Model Render |\n|---|---|\n"
+        f"| Drawing | Model |\n|---|---|\n"
         f"| ![Quartzback Concept]({RAW_BASE}/concept-wave3-cavern.jpg) | ![Quartzback 3D Render]({RAW_BASE}/render-quartzback.png) |\n",
     ),
     "fauna/boreal-dragon.md": (
         "Boreal-Dragon",
-        f"| Concept Art (Alpine Blizzard) | 3D Model Render |\n|---|---|\n"
+        f"| Drawing (Alpine Blizzard) | Model |\n|---|---|\n"
         f"| ![Boreal Dragon Concept]({RAW_BASE}/concept-wave4-frost.jpg) | ![Boreal Dragon 3D Render]({RAW_BASE}/render-borealdragon.png) |\n",
     ),
     "fauna/sirocco-drake.md": (
         "Sirocco-Drake",
-        f"| Concept Art (Desert Sandstorm) | 3D Model Render |\n|---|---|\n"
+        f"| Drawing (Desert Sandstorm) | Model |\n|---|---|\n"
         f"| ![Sirocco Drake Concept]({RAW_BASE}/concept-wave4-desert.jpg) | ![Sirocco Drake 3D Render]({RAW_BASE}/render-siroccodrake.png) |\n",
     ),
     "fauna/tempest-leviathan.md": (
         "Tempest-Leviathan",
-        f"| Concept Art (Coastal Monsoon) | 3D Model Render |\n|---|---|\n"
+        f"| Drawing (Coastal Monsoon) | Model |\n|---|---|\n"
         f"| ![Tempest Leviathan Concept]({RAW_BASE}/concept-wave5-ocean.jpg) | ![Tempest Leviathan 3D Render]({RAW_BASE}/render-tempestleviathan.png) |\n",
     ),
     "fauna/bogstalker.md": (
         "Bogstalker",
-        f"| Concept Art (Misty Peat Bog) | 3D Model Render |\n|---|---|\n"
+        f"| Drawing (Misty Peat Bog) | Model |\n|---|---|\n"
         f"| ![Bogstalker Concept]({RAW_BASE}/concept-wave5-bog.jpg) | ![Bogstalker 3D Render]({RAW_BASE}/render-bogstalker.png) |\n",
     ),
     "fauna/pyroclast-wyvern.md": (
         "Pyroclast-Wyvern",
-        f"![Pyroclast Wyvern & Cinder Whelp Concept Art]({RAW_BASE}/concept-wave6-pyroclast.jpg)\n",
+        f"![Pyroclast Wyvern & Cinder Whelp Drawing]({RAW_BASE}/concept-wave6-pyroclast.jpg)\n",
     ),
     "fauna/canopy-stag-drake.md": (
         "Canopy-Stag-Drake",
-        f"![Canopy Stag-Drake & Bramble Kit Concept Art]({RAW_BASE}/concept-wave6-canopy.jpg)\n",
+        f"![Canopy Stag-Drake & Bramble Kit Drawing]({RAW_BASE}/concept-wave6-canopy.jpg)\n",
     ),
     # --- Stage I Juveniles (14) ---
     "fauna/glimmerkit.md": (
         "Glimmerkit",
-        f"| 3D Model Render | Twilight Bioluminescence |\n|---|---|\n"
+        f"| Model | At dusk |\n|---|---|\n"
         f"| ![Glimmerkit 3D Render]({RAW_BASE}/render-glimmerkit.png) | ![Twilight Glow]({RAW_BASE}/render-twilight-glow.png) |\n",
     ),
     "fauna/cloudling.md": (
         "Cloudling",
-        f"| In-Game (VS 1.22 Natural Spawn) | 3D Model Render |\n|---|---|\n"
+        f"| In the game | Model |\n|---|---|\n"
         f"| ![Cloudling In-Game]({RAW_BASE}/ingame-cloudling.png) | ![Cloudling 3D Render]({RAW_BASE}/render-cloudling.png) |\n",
     ),
     "fauna/quartz-hatchling.md": (
         "Quartz-Hatchling",
-        f"| In-Game (VS 1.22 Natural Spawn) | 3D Model Render |\n|---|---|\n"
+        f"| In the game | Model |\n|---|---|\n"
         f"| ![Quartz Hatchling In-Game]({RAW_BASE}/ingame-quartzhatchling.png) | ![Quartz Hatchling 3D Render]({RAW_BASE}/render-quartzhatchling.png) |\n",
     ),
     "fauna/cinder-newt.md": (
         "Cinder-Newt",
-        f"| In-Game (VS 1.22 Natural Spawn) | 3D Model Render |\n|---|---|\n"
+        f"| In the game | Model |\n|---|---|\n"
         f"| ![Cinder Newt In-Game]({RAW_BASE}/ingame-cindernewt.png) | ![Cinder Newt 3D Render]({RAW_BASE}/render-cindernewt.png) |\n",
     ),
     "fauna/silkgrub.md": (
         "Silkgrub",
-        f"| 3D Model Render | Concept Art |\n|---|---|\n"
+        f"| Model | Drawing |\n|---|---|\n"
         f"| ![Silkgrub 3D Render]({RAW_BASE}/render-silkgrub.png) | ![Sky Mounts Concept]({RAW_BASE}/concept-sky-mounts.jpg) |\n",
     ),
     "fauna/drift-ray.md": (
         "Drift-Ray",
-        f"| In-Game (VS 1.22 Natural Spawn) | 3D Model Render |\n|---|---|\n"
+        f"| In the game | Model |\n|---|---|\n"
         f"| ![Drift Ray In-Game]({RAW_BASE}/ingame-driftray.png) | ![Drift Ray 3D Render]({RAW_BASE}/render-driftray.png) |\n",
     ),
     "fauna/kelp-pup.md": (
         "Kelp-Pup",
-        f"| In-Game (VS 1.22 Natural Spawn) | 3D Model Render |\n|---|---|\n"
+        f"| In the game | Model |\n|---|---|\n"
         f"| ![Kelp Pup In-Game]({RAW_BASE}/ingame-kelppup.png) | ![Kelp Pup 3D Render]({RAW_BASE}/render-kelppup.png) |\n",
     ),
     "fauna/pebble-shell.md": (
         "Pebble-Shell",
-        f"| In-Game (VS 1.22 Natural Spawn) | 3D Model Render |\n|---|---|\n"
+        f"| In the game | Model |\n|---|---|\n"
         f"| ![Pebble Shell In-Game]({RAW_BASE}/ingame-pebbleshell.png) | ![Pebble Shell 3D Render]({RAW_BASE}/render-pebbleshell.png) |\n",
     ),
     "fauna/rime-owlet.md": (
         "Rime-Owlet",
-        f"| 3D Model Render | Wave 3 Twilight Glow |\n|---|---|\n"
+        f"| Model | Wave 3 Twilight Glow |\n|---|---|\n"
         f"| ![Rime Owlet 3D Render]({RAW_BASE}/render-rimeowlet.png) | ![Wave 3 Twilight Glow]({RAW_BASE}/render-wave3-twilight.png) |\n",
     ),
     "fauna/geode-kit.md": (
         "Geode-Kit",
-        f"| 3D Model Render | Wave 3 Twilight Glow |\n|---|---|\n"
+        f"| Model | Wave 3 Twilight Glow |\n|---|---|\n"
         f"| ![Geode Kit 3D Render]({RAW_BASE}/render-geodekit.png) | ![Wave 3 Twilight Glow]({RAW_BASE}/render-wave3-twilight.png) |\n",
     ),
     "fauna/frostling.md": (
         "Frostling",
-        f"| 3D Model Render | Wave 4 Twilight Glow |\n|---|---|\n"
+        f"| Model | Wave 4 Twilight Glow |\n|---|---|\n"
         f"| ![Frostling 3D Render]({RAW_BASE}/render-frostling.png) | ![Wave 4 Twilight Glow]({RAW_BASE}/render-wave4-twilight.png) |\n",
     ),
     "fauna/dune-skink.md": (
         "Dune-Skink",
-        f"| 3D Model Render | Wave 4 Twilight Glow |\n|---|---|\n"
+        f"| Model | Wave 4 Twilight Glow |\n|---|---|\n"
         f"| ![Dune Skink 3D Render]({RAW_BASE}/render-duneskink.png) | ![Wave 4 Twilight Glow]({RAW_BASE}/render-wave4-twilight.png) |\n",
     ),
     "fauna/tide-newt.md": (
         "Tide-Newt",
-        f"| 3D Model Render | Wave 5 Twilight Glow |\n|---|---|\n"
+        f"| Model | Wave 5 Twilight Glow |\n|---|---|\n"
         f"| ![Tide Newt 3D Render]({RAW_BASE}/render-tidenewt.png) | ![Wave 5 Twilight Glow]({RAW_BASE}/render-wave5-twilight.png) |\n",
     ),
     "fauna/mireling.md": (
         "Mireling",
-        f"| 3D Model Render | Wave 5 Twilight Glow |\n|---|---|\n"
+        f"| Model | Wave 5 Twilight Glow |\n|---|---|\n"
         f"| ![Mireling 3D Render]({RAW_BASE}/render-mireling.png) | ![Wave 5 Twilight Glow]({RAW_BASE}/render-wave5-twilight.png) |\n",
     ),
     "fauna/cinder-whelp.md": (
         "Cinder-Whelp",
-        f"![Pyroclast Wyvern & Cinder Whelp Concept Art]({RAW_BASE}/concept-wave6-pyroclast.jpg)\n",
+        f"![Pyroclast Wyvern & Cinder Whelp Drawing]({RAW_BASE}/concept-wave6-pyroclast.jpg)\n",
     ),
     "fauna/bramble-kit.md": (
         "Bramble-Kit",
-        f"![Canopy Stag-Drake & Bramble Kit Concept Art]({RAW_BASE}/concept-wave6-canopy.jpg)\n",
+        f"![Canopy Stag-Drake & Bramble Kit Drawing]({RAW_BASE}/concept-wave6-canopy.jpg)\n",
     ),
     # --- Herbarium (5 Symbiotic Flora) ---
     "flora/aetherbloom.md": (
@@ -270,14 +271,15 @@ def build_sidebar() -> str:
     return f"""[![Aetherkin]({RAW_BASE}/aetherkin-emblem.png)]({WIKI_BASE}/Home)
 
 ### Aetherkin Encyclopedia
-- **[Home & Registry]({WIKI_BASE}/Home)**
-- **[World Lore]({WIKI_BASE}/World-Lore)**
-- **[Kin & Craft Integration]({WIKI_BASE}/Society-Integration)**
+- **[Home]({WIKI_BASE}/Home)**
+- **[Living with creatures]({WIKI_BASE}/Living-With-Creatures)**
+- **[The world of the Aetherkin]({WIKI_BASE}/World-Lore)**
+- **[Creatures and Kin & Craft]({WIKI_BASE}/Society-Integration)**
 
-### Ancient Colossus (Stage III)
+### The largest
 - **[Sovereign Wyrm]({WIKI_BASE}/Sovereign-Wyrm)** *(Mountain-Coiler)*
 
-### Sky Mounts (Stage II)
+### Creatures to fly on
 - **[Aurelung]({WIKI_BASE}/Aurelung)** ← [Cloudling]({WIKI_BASE}/Cloudling)
 - **[Tempest Leviathan]({WIKI_BASE}/Tempest-Leviathan)** ← [Tide Newt]({WIKI_BASE}/Tide-Newt)
 - **[Boreal Dragon]({WIKI_BASE}/Boreal-Dragon)** ← [Frostling]({WIKI_BASE}/Frostling)
@@ -289,7 +291,7 @@ def build_sidebar() -> str:
 - **[Pyroclast Wyvern]({WIKI_BASE}/Pyroclast-Wyvern)** ← [Cinder Whelp]({WIKI_BASE}/Cinder-Whelp)
 - **[Canopy Stag-Drake]({WIKI_BASE}/Canopy-Stag-Drake)** ← [Bramble Kit]({WIKI_BASE}/Bramble-Kit)
 
-### Companions & Guardians (Stage II)
+### Creatures on land
 - **[Chronofox]({WIKI_BASE}/Chronofox)** ← [Glimmerkit]({WIKI_BASE}/Glimmerkit)
 - **[Kiln Drake]({WIKI_BASE}/Kiln-Drake)** ← [Cinder Newt]({WIKI_BASE}/Cinder-Newt)
 - **[Tidehound]({WIKI_BASE}/Tidehound)** ← [Kelp Pup]({WIKI_BASE}/Kelp-Pup)
@@ -297,7 +299,7 @@ def build_sidebar() -> str:
 - **[Quartzback]({WIKI_BASE}/Quartzback)** ← [Geode Kit]({WIKI_BASE}/Geode-Kit)
 - **[Bogstalker]({WIKI_BASE}/Bogstalker)** ← [Mireling]({WIKI_BASE}/Mireling)
 
-### Herbarium (Flora)
+### Plants
 - **[Aetherbloom]({WIKI_BASE}/Aetherbloom)** *(Temporal)*
 - **[Tideglass Kelp]({WIKI_BASE}/Tideglass-Kelp)** *(Zephyr / Tidal)*
 - **[Canopy Glowmoss]({WIKI_BASE}/Canopy-Glowmoss)** *(Lumen / Sylvan)*
@@ -334,7 +336,7 @@ def main() -> int:
             print(f"Missing compendium source: {src}", file=sys.stderr)
             return 1
         body = strip_frontmatter(src.read_text(encoding="utf-8"))
-        body = rewrite_links(body)
+        body = rewrite_links(re.sub(r"<!--.*?-->\n?", "", body, flags=re.S))
         if banner:
             body = insert_banner_after_h1(body, banner)
         dest = wiki_dir / f"{wiki_stem}.md"

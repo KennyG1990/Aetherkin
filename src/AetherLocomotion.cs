@@ -681,7 +681,7 @@ namespace Aetherkin
 
         /// <summary>
         /// The game holds an animal at the surface only while it is on its way somewhere, and lets it sink when it stops. Here it
-        /// stays up: it treads water until it goes on.
+        /// stays up: it treads water until it goes on, with its waterline a hand below the surface so that it keeps swimming.
         /// </summary>
         static void StayAfloat(EntityAgent agent, float dt)
         {
@@ -695,7 +695,7 @@ namespace Aetherkin
                 top = (int)pos.Y + i + (liquid.LiquidLevel + 1) / 8.0;
             }
             agent.Controls.FlyVector.Set(0, 0, 0);
-            pos.Motion.Y = Float(pos.Motion.Y, top - pos.Y - agent.SwimmingOffsetY, dt);
+            pos.Motion.Y = Float(pos.Motion.Y, top - pos.Y - agent.SwimmingOffsetY - 0.08, dt);
         }
 
         /// <summary>The vertical motion of something that floats, in blocks per sixtieth of a second.</summary>

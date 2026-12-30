@@ -186,7 +186,7 @@
     }
   },
   "client": {
-    "renderer": "Shape",
+    "renderer": "AetherShape",
     "shape": {
       "base": "aetherkin:entity/galewingmanta"
     },

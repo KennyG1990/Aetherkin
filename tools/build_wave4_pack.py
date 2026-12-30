@@ -390,7 +390,7 @@ def build_wave4_pack() -> None:
             "variantgroups": [{"code": "branch", "states": ["sirocco"]}],
             "behaviors": [{"name": "AnimationAuthoritative"}],
             "shape": {"base": "game:item/tool/spear/metal-steel"},
-            "textures": {"ingot": {"base": "aetherkin:item/weapons/sirocco-spear"}},
+            "textures": {"steel": {"base": "aetherkin:item/weapons/sirocco-spear"}},
             "heldTpIdleAnimation": "spearidle",
             "heldRightReadyAnimation": "spearidle",
             "heldTpHitAnimation": "spearhit",

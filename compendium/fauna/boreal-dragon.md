@@ -19,7 +19,7 @@ affinity: Zephyr / Glacial
 | **Eats** | Raw Venison, Cold-Water Fish & Clear Quartz, and what you pick from glowing plants |
 | **Climate** | -32 to 0 °C, rainfall 12 to 100 % |
 | **Awake** | day and night |
-| **Around it** | a snowstorm, bitterly cold, for about 30 blocks |
+| **Around it** | whirling snow and bitter cold, for 29 to 36 blocks |
 <!-- /facts -->
 
 ## What it looks like
@@ -40,7 +40,7 @@ It circles over snowfields and passes, day and night. First the temperature drop
 
 <!-- living -->
 - **Taming:** Feed it by hand until its trust is at 80. Then right-click it with a Brass Resonance Prism. From then on it is yours. You can also raise a Frostling.
-- **Riding:** Only its owner can ride it. Right-click with an empty hand to get on. `W A S D` steers, `Space` climbs, `Ctrl` sinks, `Shift` gets you off.
+- **Riding:** Only its owner can ride it. Right-click with an empty hand to get on. It flies where you look. `W` flies, `Space` climbs, `Shift` gets you off.
 - **Daily gift:** Sneak and right-click it with an empty hand, about once a day, when it isn't hungry: 2 × Boreal Frost-Scale.
 - **Young:** Two bonded ones that are well fed lay an Aetherkin Clutch Egg (Glacial), and a Frostling hatches from it.
 - **In a fight:** It leaves you alone until you hurt it. It breathes ice-cold air, up to 12.5 blocks far.

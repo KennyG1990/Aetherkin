@@ -16,10 +16,10 @@ affinity: Zephyr / Glacial-Quartz
 |---|---|
 | **Size** | 2.7 to 3.8 blocks long, 132 to 315 kg. Grows to 6.4 blocks and 1,160 kg |
 | **Health** | 68 to 76, up to 94 when it is old |
-| **Eats** | Wild Poultry, Venison & Alpine Berries, and what you pick from glowing plants |
+| **Eats** | Wild Poultry, Venison & Berries, and what you pick from glowing plants |
 | **Climate** | -38 to 8 °C, rainfall 15 to 100 % |
-| **Awake** | at dawn and dusk |
-| **Around it** | driving snow, cold, for about 18 blocks |
+| **Awake** | day and night |
+| **Around it** | driving snow, and it is cold, for 17 to 21 blocks |
 <!-- /facts -->
 
 ## What it looks like
@@ -34,13 +34,13 @@ Mountain people treasure the down. A coat of it is worth a winter.
 
 ## How it lives
 
-It patrols snowy ridges at dusk and dawn, just above the ground, often with a [Rime Owlet](rime-owlet.md). It banks sharply, cups its wings to brake, and keeps its head perfectly still while the rest of it moves. It won't let a stranger on its back.
+It patrols snowy ridges just above the ground, often with a [Rime Owlet](rime-owlet.md). It banks sharply, cups its wings to brake, and keeps its head perfectly still while the rest of it moves. It won't let a stranger on its back.
 
 ## Living with it
 
 <!-- living -->
 - **Taming:** Feed it by hand until its trust is at 80. Then right-click it with a Brass Resonance Prism. From then on it is yours. You can also raise a Rime Owlet.
-- **Riding:** Only its owner can ride it. Right-click with an empty hand to get on. `W A S D` steers, `Space` climbs, `Ctrl` sinks, `Shift` gets you off.
+- **Riding:** Only its owner can ride it. Right-click with an empty hand to get on. It flies where you look. `W` flies, `Space` climbs, `Shift` gets you off.
 - **Daily gift:** Sneak and right-click it with an empty hand, about once a day, when it isn't hungry: 2 × Glacial Down-Plume.
 - **Young:** Two bonded ones that are well fed lay an Aetherkin Clutch Egg (Glacial), and a Rime Owlet hatches from it.
 - **In a fight:** It leaves you alone until you hurt it. It breathes frost, up to 11 blocks far.

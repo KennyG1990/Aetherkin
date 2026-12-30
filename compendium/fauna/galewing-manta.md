@@ -18,7 +18,7 @@ affinity: Zephyr / Barometric
 | **Health** | 45 |
 | **Eats** | Berries, Kelp & Coastal Fish, and what you pick from glowing plants |
 | **Climate** | -20 to 38 °C, rainfall 0 to 100 % |
-| **Awake** | at dawn and dusk |
+| **Awake** | day and night |
 <!-- /facts -->
 
 ## What it looks like
@@ -27,22 +27,22 @@ A ray as wide as a barn door, twilight blue on top, with cyan veins that light u
 
 ## Where it comes from
 
-Long ago, rays that grazed the kelp beds off the coast grew light, hollow struts in their fins. The wind did the rest. Where it blows up a cliff, a Galewing can hang in the air without moving a wing. It turns heavily and carries a great deal.
+Long ago, rays that grazed the kelp beds off the coast grew light, hollow struts in their fins. The wind did the rest. Where it blows up a cliff, a Galewing can hang in the air without moving a wing. It is heavy, and it turns like it.
 
 Cartographers prefer it to anything faster. It doesn't jolt.
 
 ## How it lives
 
-It glides at dusk and dawn, slowly, with its wing tips flexing. When it climbs, the tips hang down, and when it dives, they sweep back. When it stops, it rears up, cups its wings, and the lantern swings forward. [Drift Rays](drift-ray.md) keep it company, and they call to each other in deep, whale-like tones.
+It glides slowly, with its wing tips flexing. When it climbs, the tips hang down, and when it dives, they sweep back. When it stops, it rears up, cups its wings, and the lantern swings forward. [Drift Rays](drift-ray.md) keep it company, and they call to each other in deep, whale-like tones.
 
 ## Living with it
 
 <!-- living -->
 - **Taming:** Feed it by hand until its trust is at 80. Then right-click it with a Brass Resonance Prism. From then on it is yours. You can also raise a Drift Ray.
-- **Riding:** Only its owner can ride it. Right-click with an empty hand to get on. `W A S D` steers, `Space` climbs, `Ctrl` sinks, `Shift` gets you off.
+- **Riding:** Only its owner can ride it. Right-click with an empty hand to get on. It flies where you look. `W` flies, `Space` climbs, `Shift` gets you off.
 - **Daily gift:** Sneak and right-click it with an empty hand, about once a day, when it isn't hungry: 2 × Starlight Fin-Spur.
 - **Young:** Two bonded ones that are well fed lay an Aetherkin Clutch Egg (Storm), and a Drift Ray hatches from it.
-- **In a fight:** It never fights back.
+- **In a fight:** It flies away when you hurt it.
 <!-- /living -->
 
 What holds for all of them is in [Living with creatures](../LIVING_WITH_CREATURES.md).

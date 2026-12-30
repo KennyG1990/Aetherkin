@@ -16,10 +16,10 @@ affinity: Zephyr / Storm
 |---|---|
 | **Size** | 4.6 to 8 blocks long, 228 to 707 kg. Grows to 25 blocks and 7,820 kg |
 | **Health** | 77 to 89, up to 142 when it is old |
-| **Eats** | Honey, Berries & Clear Quartz, and what you pick from glowing plants |
+| **Eats** | Honeycomb, Berries & Clear Quartz, and what you pick from glowing plants |
 | **Climate** | -25 to 34 °C, rainfall 5 to 100 % |
-| **Awake** | by day |
-| **Around it** | wind and rain, for about 22 blocks |
+| **Awake** | day and night |
+| **Around it** | wind and flying drops, for 21 to 27 blocks |
 <!-- /facts -->
 
 ## What it looks like
@@ -42,7 +42,7 @@ It cruises high above valleys and peaks in wide circles, usually alone, sometime
 
 <!-- living -->
 - **Taming:** Feed it by hand until its trust is at 80. Then right-click it with a Brass Resonance Prism. From then on it is yours. You can also raise a Cloudling.
-- **Riding:** Only its owner can ride it. Right-click with an empty hand to get on. `W A S D` steers, `Space` climbs, `Ctrl` sinks, `Shift` gets you off.
+- **Riding:** Only its owner can ride it. Right-click with an empty hand to get on. It flies where you look. `W` flies, `Space` climbs, `Shift` gets you off.
 - **Daily gift:** Sneak and right-click it with an empty hand, about once a day, when it isn't hungry: 2 × Lung Jade Scale.
 - **Young:** Two bonded ones that are well fed lay an Aetherkin Clutch Egg (Storm), and a Cloudling hatches from it.
 - **In a fight:** It leaves you alone until you hurt it. It strikes with lightning, up to 11.5 blocks far.

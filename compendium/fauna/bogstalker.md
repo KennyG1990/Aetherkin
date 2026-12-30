@@ -19,7 +19,7 @@ affinity: Lumen / Sylvan
 | **Eats** | Bog Mushrooms, Raw Fish, Meat & Cattail Roots, and what you pick from glowing plants |
 | **Climate** | 4 to 30 °C, rainfall 52 to 100 % |
 | **Awake** | at night |
-| **Around it** | thick fog, for about 24 blocks |
+| **Around it** | a haze of drops, for 23 to 28 blocks |
 <!-- /facts -->
 
 ## What it looks like

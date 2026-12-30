@@ -177,4 +177,14 @@ namespace Aetherkin
 
         public override void OnEntityHurt(DamageSource source, float damage) => Errand.Startled();
     }
+
+    /// <summary>It runs from whoever comes close, but not from a player who sneaks up with something it eats.</summary>
+    public sealed class AiTaskAetherShy : AiTaskFleeEntity
+    {
+        public AiTaskAetherShy(EntityAgent entity, JsonObject task, JsonObject ai) : base(entity, task, ai) { }
+
+        public override bool CanSensePlayer(EntityPlayer player, double range) =>
+            !(player.Controls.Sneak && entity.GetBehavior<EntityBehaviorAetherEcology>()?.Eats(player.RightHandItemSlot?.Itemstack) == true)
+            && base.CanSensePlayer(player, range);
+    }
 }

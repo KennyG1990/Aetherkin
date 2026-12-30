@@ -70,6 +70,9 @@ namespace Aetherkin
         public bool ExternalSimActive =>
             lastExternalDirectiveRealSec > 0.0 && (NowRealSec() - lastExternalDirectiveRealSec) < ExternalSimActiveTtlSec;
 
+        /// <summary>It is here and speaks. After five minutes in which it had nothing to say to creatures that wait, they decide for themselves.</summary>
+        public bool Decides => Active && NowRealSec() - quietSinceRealSec <= SilenceSec;
+
         public AetherSocietyBridge(ICoreServerAPI api)
         {
             sapi = api;
@@ -208,7 +211,7 @@ namespace Aetherkin
                 var growth = creature.GetBehavior<EntityBehaviorAetherGrowth>();
                 var eco = creature.GetBehavior<EntityBehaviorAetherEcology>();
                 string species = creature.Code.Path;
-                if (eco != null && !eco.TryGetActiveDirective(out _, out _)) waiting++;
+                if (eco != null && (eco.OnItsOwn || !eco.TryGetActiveDirective(out _, out _))) waiting++;
                 float scale = growth?.CurrentScale ?? 1.0f;
                 bool isJuvenile = eco?.IsJuvenile ?? false;
 

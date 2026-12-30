@@ -14,7 +14,7 @@ affinity: Zephyr / Tidal
 |---|---|
 | **Grows in** | under sea water, 2 to 12 blocks deep |
 | **Climate** | 0 to 34 °C, rainfall 0 to 100 % |
-| **When you break it** | 1 or 2 × Tideglass Kelp Frond, and often the plant itself, to put somewhere else |
+| **When you break it** | 1 or 2 × Tideglass Kelp Frond, and often the plant itself. You can plant it elsewhere |
 <!-- /facts -->
 
 ## What it looks like

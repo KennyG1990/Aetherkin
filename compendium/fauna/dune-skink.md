@@ -16,10 +16,10 @@ affinity: Pyroclastic / Zephyr
 |---|---|
 | **Size** | 0.7 to 1 blocks long, 8.8 to 21 kg. Grows to 1.1 blocks and 26 kg |
 | **Health** | 16 |
-| **Eats** | Desert Game, Cactus Fruit & Honey, and what you pick from glowing plants |
+| **Eats** | Desert Game, Cactus Fruit & Honeycomb, and what you pick from glowing plants |
 | **Climate** | 14 to 46 °C, rainfall 0 to 40 % |
 | **Awake** | by day |
-| **Around it** | blowing sand, warm, for about 10 blocks |
+| **Around it** | a little flying sand, for 9 to 11 blocks |
 <!-- /facts -->
 
 ## What it looks like
@@ -37,7 +37,7 @@ It darts between stones and cactus by day and stops with its head up. If you com
 ## Living with it
 
 <!-- living -->
-- **Taming:** Feed it by hand until its trust is at 40. Then right-click it with a Copper Resonance Prism or a Brass Resonance Prism. From then on it is yours.
+- **Taming:** It runs from you while it is wild. Take something that it eats in your hand and sneak up to it: then it lets you come. Feed it by hand until its trust is at 40. Then right-click it with a Copper Resonance Prism or a Brass Resonance Prism. From then on it is yours.
 - **Growing up:** Right-click your bonded Dune Skink with a Tideglass Sky-Harness. It turns into a Sirocco Drake at once, and the item is used up. It stays yours.
 - **Daily gift:** Right-click it with an empty hand, about once a day, when it isn't hungry: 2 × Sirocco Sun-Scale.
 - **In a fight:** While wild it runs from players, hyenas, wolves and bears that come within 9 blocks.
@@ -45,4 +45,4 @@ It darts between stones and cactus by day and stops with its head up. If you com
 
 What holds for all of them is in [Living with creatures](../LIVING_WITH_CREATURES.md).
 
-> *"If you see three orange fins slicing through the heat haze on a canyon rim, toss a piece of prickly pear on the rock and stand still. Give a Dune Skink five minutes of patience and it'll eat right out of your leather glove."* — Badlands Caravan Guide R. Salazar
+> *"If you see three orange fins slicing through the heat haze on a canyon rim, take a piece of prickly pear in your glove and go in low and slow. Give a Dune Skink five minutes of patience and it'll eat right out of your hand."* — Badlands Caravan Guide R. Salazar

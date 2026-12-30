@@ -19,7 +19,7 @@ affinity: Pyroclastic / Kiln
 | **Eats** | Charcoal, Raw Meat & Clear Quartz, and what you pick from glowing plants |
 | **Climate** | 4 to 42 °C, rainfall 0 to 65 % |
 | **Awake** | day and night |
-| **Around it** | warm, dry air, for about 10 blocks |
+| **Around it** | a few embers, for 9 to 11 blocks |
 <!-- /facts -->
 
 ## What it looks like
@@ -28,7 +28,7 @@ A sturdy little wyvern in dark plates, with an ash-grey belly, folded stubs of w
 
 ## Where it comes from
 
-It hatches among sun-baked stones, near [Cinderwort](../flora/cinderwort.md) if it can. It swallows charcoal and quartz, which glow inside it for hours and keep it warm at night, along with whatever lies next to it.
+It hatches among sun-baked stones, near [Cinderwort](../flora/cinderwort.md) if it can. It swallows charcoal and quartz, which glow inside it for hours and keep it warm at night.
 
 ## How it lives
 
@@ -37,7 +37,7 @@ It scampers over warm rock, day and night, trailing sparks. While it is wild it 
 ## Living with it
 
 <!-- living -->
-- **Taming:** Feed it by hand until its trust is at 40. Then right-click it with a Copper Resonance Prism or a Brass Resonance Prism. From then on it is yours.
+- **Taming:** It runs from you while it is wild. Take something that it eats in your hand and sneak up to it: then it lets you come. Feed it by hand until its trust is at 40. Then right-click it with a Copper Resonance Prism or a Brass Resonance Prism. From then on it is yours.
 - **Growing up:** Right-click your bonded Cinder Whelp with a Tideglass Sky-Harness. It turns into a Pyroclast Wyvern at once, and the item is used up. It stays yours.
 - **Daily gift:** Right-click it with an empty hand, about once a day, when it isn't hungry: 2 × Pyroclast Basalt-Scale.
 - **In a fight:** While wild it runs from players, wolves, bears and hyenas that come within 8 blocks.

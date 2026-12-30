@@ -30,9 +30,9 @@ GROWTH, AIR, BREED, ECO, STRIKE, WEATHER = (source(f"Aether{n}.cs") for n in ("E
 BREATH = {"kilndrake": "breathes fire", "tidehound": "spits a jet of water", "sovereignwyrm": "strikes with lightning", "aurelung": "strikes with lightning", "prismwyvern": "spits crystal splinters",
           "glacierstrigid": "breathes frost", "quartzback": "throws rock splinters", "borealdragon": "breathes ice-cold air", "siroccodrake": "breathes hot sand", "tempestleviathan": "spits a jet of brine",
           "bogstalker": "spits caustic bile", "pyroclastwyvern": "spits molten cinders", "canopystag": "flings resin and thorns"}
-AROUND = {"borealdragon": "a snowstorm, bitterly cold", "frostling": "light snow, cold", "glacierstrigid": "driving snow, cold", "siroccodrake": "a sandstorm, hot", "duneskink": "blowing sand, warm",
-          "sovereignwyrm": "a thunderstorm", "aurelung": "wind and rain", "kilndrake": "warm, dry air", "tempestleviathan": "a storm with rain and sea fog", "tidenewt": "sea spray", "bogstalker": "thick fog", "mireling": "fog",
-          "pyroclastwyvern": "heat and ash haze", "cinderwhelp": "warm, dry air"}
+AROUND = {"borealdragon": "whirling snow and bitter cold", "frostling": "a few flakes of snow", "glacierstrigid": "driving snow, and it is cold", "siroccodrake": "flying sand and heat", "duneskink": "a little flying sand",
+          "sovereignwyrm": "gusts and flying drops, and it is cool", "aurelung": "wind and flying drops", "kilndrake": "warm air", "tempestleviathan": "gusts and spray", "tidenewt": "a little spray", "bogstalker": "a haze of drops", "mireling": "a little haze",
+          "pyroclastwyvern": "heat and embers", "cinderwhelp": "a few embers"}
 AWAKE = {"diurnal": "by day", "nocturnal": "at night", "crepuscular": "at dawn and dusk", "all": "day and night"}
 GIFT = {"garden_mushrooms": "moss-sporecap", "forge_warmth": "kiln-embercoal", "luminous_silk": "moth-silk", "frost_shed": "boreal-frostscale", "sun_shed": "sirocco-sunscale", "brine_shed": "tempest-seascale",
         "mire_shed": "bog-lanternsac", "pyro_shed": "pyro-basaltscale", "canopy_shed": "canopy-barkscale"}
@@ -41,9 +41,9 @@ GIFT_OF = {"sovereignwyrm": "lung-jadescale", "quartzback": "qback-plate", "geod
 FOE = {"wolf-*": "wolves", "bear-*": "bears", "hyena-*": "hyenas", "fox-*": "foxes", "drifter-*": "drifters", "player": "players"}
 
 # What the hand-written pages and the sentences below rest on. If one of these is gone from the code, the words need another look
-RULES = {"Ecology": ["isSymbioticFlora ? 0.50f : 0.38f", "isSymbioticFlora ? 32f : 22f", "NotifyFed(isSymbioticFlora ? 1.35f : 1.0f)", "nowDay - lastDay < 0.85", "GiftSatiety = 0.40f", "itemCode != ascendCatalyst", "stab + 0.12", '"aetherkin:fox-phasetuft", 1'],
+RULES = {"Ecology": ["isSymbioticFlora ? 0.50f : 0.38f", "isSymbioticFlora ? 32f : 22f", "NotifyFed(isSymbioticFlora ? 1.35f : 1.0f)", "nowDay - lastDay < 0.85", "GiftSatiety = 0.40f", "restHours = circadian switch", "restHours &= onLand", "itemCode != ascendCatalyst", "stab + 0.12", '"aetherkin:fox-phasetuft", 1'],
          "Breeding": ["BreedCooldownDays = 2.0", "BaseIncubationHours = 12.0", "ecoA.Satiety < 0.78f", "within 14 blocks", "NextDouble() < 0.06", "1.04f, 0.90f, 1.35f", "AttrTrust, 65f"],
-         "Growth": ["0.85f + 0.35f * scale, 0.85f, 3.0f", "ElderTier * 0.12f"]}
+         "Errand": ["class AiTaskAetherShy", "player.Controls.Sneak"], "Range": ["Sees = 24"], "Weather": ["Math.Pow(scale, 0.52)", "8.0, 76.0"], "Growth": ["0.85f + 0.35f * scale, 0.85f, 3.0f", "ElderTier * 0.12f"]}
 
 
 def table(text: str, start: str, line: str) -> dict:
@@ -113,8 +113,10 @@ def facts(d: dict) -> str:
     if d["indeterminate"]: health = f"{number(health * min(3, .85 + .35 * lo))} to {number(health * min(3, .85 + .35 * hi))}, up to {number(health * min(3, .85 + .35 * top))} when it is old"
     rain = f"rainfall {w['minRain'] * 100:.0f} to {w['maxRain'] * 100:.0f} %"
     rows = [("Size", size), ("Health", health), ("Eats", f"{d['dietDisplay']}, and what you pick from glowing plants"), ("Climate", f"{w['minTemp']} to {w['maxTemp']} °C, {rain}" + (", in woodland" if w.get("minForest", 0) >= .25 else "")),
-            ("Awake", AWAKE[d["circadian"]])]
-    if d["around"]: rows.append(("Around it", f"{AROUND[d['code']]}, for about {number(d['around'])} blocks"))
+            ("Awake", "day and night" if d["flies"] else AWAKE[d["circadian"]])]  # nobody in the air rests until flyers can land
+    if d["around"]:
+        near, far = (f"{min(76, max(8, d['around'] * s ** .52)):.0f}" for s in (lo, hi))
+        rows.append(("Around it", f"{AROUND[d['code']]}, for {'about ' + near if near == far else near + ' to ' + far} blocks"))
     return "| Field | Value |\n|---|---|\n" + "\n".join(f"| **{a}** | {b} |" for a, b in rows)
 
 
@@ -122,27 +124,28 @@ def living(d: dict, every: dict) -> str:
     n = name(d["code"]); trust = d["bondTrustNeeded"]; brass = not d["isJuvenile"] and trust >= 80; out = []
     kin = [k for k in every.values() if (k.get("ascendsTo") or "").endswith(":" + d["code"])]
     prism = item("resonanceprism-brass") if brass else f"{item('resonanceprism-copper')} or a {item('resonanceprism-brass')}"
-    text = f"Feed it by hand until its trust is at {trust}. Then right-click it with a {prism}. From then on it is yours."
+    shy = next((t for t in d["tasks"] if t["code"] == "aethershy"), None)
+    text = ("It runs from you while it is wild. Take something that it eats in your hand and sneak up to it: then it lets you come. " if shy else "") + f"Feed it by hand until its trust is at {trust}. Then right-click it with a {prism}. From then on it is yours."
     if kin: text += f" You can also raise a {name(kin[0]['code'])}."
     out.append(("Taming", text))
     if d["isJuvenile"]: out.append(("Growing up", f"Right-click your bonded {n} with a {item(d['ascendCatalyst'])}. It turns into {one(name(d['ascendsTo']))} at once, and the item is used up. It stays yours."))
     if d["rides"]:
-        steer = "`Space` climbs, `Ctrl` sinks, `Shift` gets you off." if d["flies"] else "`Sprint` runs, `Shift` gets you off."
-        out.append(("Riding", f"Only its owner can ride it. Right-click with an empty hand to get on. `W A S D` steers, {steer}"))
+        steer = "It flies where you look. `W` flies, `Space` climbs, `Shift` gets you off." if d["flies"] else "`W A S D` steers, `Sprint` runs, `Shift` gets you off."
+        out.append(("Riding", f"Only its owner can ride it. Right-click with an empty hand to get on. {steer}"))
     elif not d["isJuvenile"]: out.append(("Riding", "Nobody can ride it."))
     if d["perkKind"] == "rift_calm": gift = f"your temporal stability rises by 12 %, and you get one {item('fox-phasetuft')}"
     else: gift = f"2 × {item(GIFT.get(d['perkKind']) or GIFT_OF[d['code']])}"
     how = "Sneak and right-click it with an empty hand" if d["rides"] else "Right-click it with an empty hand"
     out.append(("Daily gift", f"{how}, about once a day, when it isn't hungry: {gift}."))
     if d["young"]: out.append(("Young", f"Two bonded ones that are well fed lay {one(LANG['block-aetheregg-' + d['young'][1]])}, and {one(name(d['young'][0]))} hatches from it."))
-    melee = next((t for t in d["tasks"] if t["code"] == "meleeattack"), None); shy = next((t for t in d["tasks"] if t["code"] == "fleeentity"), None); fight = []
+    melee = next((t for t in d["tasks"] if t["code"] == "meleeattack"), None); runs = next((t for t in d["tasks"] if t["code"] == "fleeentity"), None); fight = []
     if melee: fight.append(f"It leaves you alone until you hurt it. Then it comes after you, and a blow costs {melee['damage']} health.")
     elif d["reach"]: fight.append("It leaves you alone until you hurt it.")
     if melee and len(melee["entityCodes"]) > 1: fight.append(f"It also turns on {listed([FOE[c] for c in melee['entityCodes'] if c != 'player'])} that hurt it.")
     if d["reach"]: fight.append(f"It {BREATH[d['code']]}, up to {d['reach']:g} blocks far.")
-    if shy and not shy.get("whenInEmotionState"): fight.append(f"While wild it runs from {listed([FOE[c] for c in shy['entityCodes']])} that come within {shy['seekingRange']} blocks.")
-    elif shy: fight.append("It runs away when you hurt it.")
-    if not fight: fight.append("It never fights back.")
+    if shy: fight.append(f"While wild it runs from {listed([FOE[c] for c in shy['entityCodes']])} that come within {shy['seekingRange']} blocks.")
+    elif runs: fight.append("It runs away when you hurt it.")
+    if not fight: fight.append("It flies away when you hurt it." if d["flies"] else "It never fights back.")
     out.append(("In a fight", " ".join(fight)))
     if d["tiers"]:
         steps = [f"**{f[0]}** from {number(length(d, t))} blocks ({f[1].replace(' · ', ', ')})" for t, f in zip(d["tiers"], d["forms"])]
@@ -157,7 +160,7 @@ def plant(code: str) -> str:
     where = f"under sea water, {grows['minWaterDepth']} to {grows['maxWaterDepth']} blocks deep" if kelp else "high ground, with little wood" if "minY" in grows else "woods" if grows["minForest"] > .3 else "open country, with little wood" if grows["maxForest"] < .5 else "open country and light woods"
     if drops[0]["quantity"]["avg"] - drops[0]["quantity"]["var"] < .9 or drops[0]["quantity"]["avg"] + drops[0]["quantity"]["var"] > 2.5: raise SystemExit(f"creature_facts: {code} gives something else now")
     rows = [("Grows in", where), ("Climate", f"{grows['minTemp']} to {grows['maxTemp']} °C, rainfall {grows['minRain'] * 100:.0f} to {grows['maxRain'] * 100:.0f} %"),
-            ("When you break it", f"1 or 2 × {item('botanical-' + ('tideglasskelp' if kelp else code))}, and often the plant itself, to put somewhere else")]
+            ("When you break it", f"1 or 2 × {item('botanical-' + ('tideglasskelp' if kelp else code))}, and often the plant itself. You can plant it elsewhere{'' if kelp else ', in soil'}")]
     return "| Field | Value |\n|---|---|\n" + "\n".join(f"| **{a}** | {b} |" for a, b in rows)
 
 

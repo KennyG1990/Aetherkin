@@ -14,12 +14,12 @@ affinity: Pyroclastic / Kiln
 |---|---|
 | **Grows in** | open country, with little wood |
 | **Climate** | 8 to 44 °C, rainfall 0 to 50 % |
-| **When you break it** | 1 or 2 × Cinderwort Ember-Bud, and often the plant itself, to put somewhere else |
+| **When you break it** | 1 or 2 × Cinderwort Ember-Bud, and often the plant itself. You can plant it elsewhere, in soil |
 <!-- /facts -->
 
 ## What it looks like
 
-A dark rosette of leaves like slate splinters, wedged between stones. In its middle sits a bud of glowing, orange resin. It's warm when you touch it, and smells of charcoal and cloves.
+A dark rosette of leaves like slate splinters, low on dry ground. In its middle sits a bud of glowing, orange resin. It's warm when you touch it, and smells of charcoal and cloves.
 
 ## Where it comes from
 

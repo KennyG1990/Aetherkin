@@ -173,7 +173,7 @@
         "aiCreatureType": "LandCreature",
         "aitasks": [
           {
-            "code": "fleeentity",
+            "code": "aethershy",
             "entityCodes": [
               "player",
               "wolf-*",
@@ -303,7 +303,7 @@
         "fish",
         "berry"
       ],
-      "dietDisplay": "Cold-Water Fish, Raw Meat & Alpine Berries",
+      "dietDisplay": "Cold-Water Fish, Raw Meat & Berries",
       "ascendsTo": "aetherkin:borealdragon",
       "ascendCatalyst": "aetherkin:skyharness",
       "perkKind": "frost_shed",

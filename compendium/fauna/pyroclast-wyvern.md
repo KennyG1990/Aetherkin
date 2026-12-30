@@ -19,7 +19,7 @@ affinity: Pyroclastic / Kiln
 | **Eats** | Charcoal, Raw Meat & Quartz Ore, and what you pick from glowing plants |
 | **Climate** | 4 to 42 °C, rainfall 0 to 65 % |
 | **Awake** | day and night |
-| **Around it** | heat and ash haze, for about 30 blocks |
+| **Around it** | heat and embers, for 29 to 36 blocks |
 <!-- /facts -->
 
 ## What it looks like
@@ -40,7 +40,7 @@ It circles over warm, dry highlands, day and night, shedding embers, and rumbles
 
 <!-- living -->
 - **Taming:** Feed it by hand until its trust is at 80. Then right-click it with a Brass Resonance Prism. From then on it is yours. You can also raise a Cinder Whelp.
-- **Riding:** Only its owner can ride it. Right-click with an empty hand to get on. `W A S D` steers, `Space` climbs, `Ctrl` sinks, `Shift` gets you off.
+- **Riding:** Only its owner can ride it. Right-click with an empty hand to get on. It flies where you look. `W` flies, `Space` climbs, `Shift` gets you off.
 - **Daily gift:** Sneak and right-click it with an empty hand, about once a day, when it isn't hungry: 2 × Pyroclast Basalt-Scale.
 - **Young:** Two bonded ones that are well fed lay an Aetherkin Clutch Egg (Pyroclastic), and a Cinder Whelp hatches from it.
 - **In a fight:** It leaves you alone until you hurt it. It spits molten cinders, up to 12 blocks far.

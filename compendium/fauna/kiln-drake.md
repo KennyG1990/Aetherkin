@@ -19,7 +19,7 @@ affinity: Pyroclastic / Kiln
 | **Eats** | Charcoal, Coal & Seared Meat, and what you pick from glowing plants |
 | **Climate** | -5 to 48 °C, rainfall 0 to 85 % |
 | **Awake** | day and night |
-| **Around it** | warm, dry air, for about 17 blocks |
+| **Around it** | warm air, for 16 to 20 blocks |
 <!-- /facts -->
 
 ## What it looks like

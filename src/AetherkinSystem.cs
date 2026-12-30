@@ -18,6 +18,10 @@ namespace Aetherkin
         public static bool Rests(ICoreAPI api) =>
             SwitchedOff(api) is { } mods && Array.IndexOf(mods, "aetherkin") >= 0;
 
+        /// <summary>Whether the simulation of Kin &amp; Craft decides what the creatures do. Else they decide for themselves.</summary>
+        public static bool SimulationDecides(ICoreAPI api) =>
+            api.ModLoader.GetModSystem<AetherkinSystem>()?.societyBridge?.Decides == true;
+
         /// <summary>
         /// The mods the player has switched off in Kin &amp; Craft. Kin &amp; Craft leaves this note before any mod starts, also
         /// when nothing is off, whatever its own mod ID and version are. Null without Kin &amp; Craft.
@@ -78,6 +82,7 @@ namespace Aetherkin
             api.RegisterBlockEntityClass("AetherEgg", typeof(BlockEntityAetherEgg));
 
             Vintagestory.GameContent.AiTaskRegistry.Register<AiTaskAetherStay>(AiTaskAetherStay.Code);
+            Vintagestory.GameContent.AiTaskRegistry.Register<AiTaskAetherShy>("aethershy");
             api.RegisterEntityBehaviorClass("aetherflight", typeof(EntityBehaviorAetherFlight));
             api.RegisterEntityBehaviorClass("aetherlocomotion", typeof(EntityBehaviorAetherLocomotion));
             api.RegisterEntityBehaviorClass("aethergrowth", typeof(EntityBehaviorAetherGrowth));

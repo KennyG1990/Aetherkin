@@ -18,7 +18,7 @@ affinity: Lumen / Sylvan
 | **Health** | 90 to 101, up to 150 when it is old |
 | **Eats** | Wild Berries, Pine Resin & Mushrooms, and what you pick from glowing plants |
 | **Climate** | 4 to 26 °C, rainfall 40 to 100 %, in woodland |
-| **Awake** | by day |
+| **Awake** | day and night |
 <!-- /facts -->
 
 ## What it looks like
@@ -31,13 +31,13 @@ In the oldest woods the crowns grow so close that a clumsy flyer would never com
 
 ## How it lives
 
-It glides over the treetops by day, golden pollen behind it, and bugles like an elk. A [Bramble Kit](bramble-kit.md) in the ferns below lifts its head.
+It glides over the treetops, golden pollen behind it, and bugles like an elk. A [Bramble Kit](bramble-kit.md) in the ferns below lifts its head.
 
 ## Living with it
 
 <!-- living -->
 - **Taming:** Feed it by hand until its trust is at 70. Then right-click it with a Copper Resonance Prism or a Brass Resonance Prism. From then on it is yours. You can also raise a Bramble Kit.
-- **Riding:** Only its owner can ride it. Right-click with an empty hand to get on. `W A S D` steers, `Space` climbs, `Ctrl` sinks, `Shift` gets you off.
+- **Riding:** Only its owner can ride it. Right-click with an empty hand to get on. It flies where you look. `W` flies, `Space` climbs, `Shift` gets you off.
 - **Daily gift:** Sneak and right-click it with an empty hand, about once a day, when it isn't hungry: 2 × Redwood Bark-Scale.
 - **Young:** Two bonded ones that are well fed lay an Aetherkin Clutch Egg (Sylvan), and a Bramble Kit hatches from it.
 - **In a fight:** It leaves you alone until you hurt it. It flings resin and thorns, up to 11.5 blocks far.

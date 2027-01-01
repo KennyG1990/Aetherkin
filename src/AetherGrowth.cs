@@ -131,8 +131,10 @@ namespace Aetherkin
         public void NotifyFed(float nutritionFactor = 1.0f)
         {
             if (entity.Api.Side != EnumAppSide.Server) return;
+            float speed = AetherkinConfig.Current.GrowthSpeedMultiplier;
+            if (speed <= 0f) return;
             float prev = entity.WatchedAttributes.GetFloat(AttrFedGrowth, 0f);
-            float next = prev + growthPerFeeding * Math.Max(0f, nutritionFactor);
+            float next = prev + growthPerFeeding * Math.Max(0f, nutritionFactor) * speed;
             entity.WatchedAttributes.SetFloat(AttrFedGrowth, next);
             RecomputeScale();
         }
@@ -140,16 +142,19 @@ namespace Aetherkin
         public void RecomputeScale()
         {
             if (entity.Api.Side != EnumAppSide.Server) return;
+            var cfg = AetherkinConfig.Current;
+            if (cfg.GrowthSpeedMultiplier <= 0f) return;
             float baseScale = entity.WatchedAttributes.GetFloat(AttrBaseScale, minSpawnScale);
             double spawnDay = entity.WatchedAttributes.GetDouble(AttrSpawnDay, 0.0);
             double nowDay = entity.World.Calendar?.TotalDays ?? spawnDay;
             double ageDays = Math.Max(0.0, nowDay - spawnDay);
             double daysPerYear = Math.Max(12.0, entity.World.Calendar?.DaysPerYear ?? 108.0);
-            double ageYears = ageDays / daysPerYear;
+            double ageYears = (ageDays / daysPerYear) * cfg.GrowthSpeedMultiplier;
             float fedBonus = entity.WatchedAttributes.GetFloat(AttrFedGrowth, 0f);
 
             float target;
-            if (indeterminate)
+            bool allowIndet = indeterminate && cfg.EnableIndeterminateDragonGrowth;
+            if (allowIndet)
             {
                 // Logarithmic asymptotic growth: keeps growing for decades of world time, slowing gracefully
                 // toward maxScale so an ancient Sovereign Wyrm can grow colossal without infinite NaN blowup!
@@ -160,7 +165,8 @@ namespace Aetherkin
             }
             else
             {
-                target = Math.Min(maxScale, baseScale + (float)(ageYears * growthPerYear) + fedBonus);
+                float cap = indeterminate ? Math.Min(maxScale, Math.Max(maxSpawnScale, baseScale + 0.35f)) : maxScale;
+                target = Math.Min(cap, baseScale + (float)(ageYears * growthPerYear) + fedBonus);
             }
 
             target = GameMath.Clamp(target, 0.55f, maxScale);

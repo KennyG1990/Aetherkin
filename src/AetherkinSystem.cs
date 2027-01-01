@@ -11,6 +11,7 @@ namespace Aetherkin
         AetherSocietyBridge societyBridge;
         AetherWeatherSources sources; // one on each side
         AetherFangForgeBridge fangForgeBridge;
+        AetherkinConfigSync configSync;
 
         // Run after Kin & Craft's LinkedMods.Decide() so api.ObjectCache["villagers.off"] is populated.
         public override double ExecuteOrder() => 0.5;
@@ -94,19 +95,24 @@ namespace Aetherkin
             fangForgeBridge = new AetherFangForgeBridge();
             fangForgeBridge.Register(api);
 
-            api.Logger.Notification("[aetherkin] Registered 33 Aetherkin creatures + Atlas-parity physics flight, weather-forcing, 6-mood vocalizer, growth & ecology on {0}.", api.Side);
+            api.Logger.Notification("[aetherkin] Registered 33 Aetherkin creatures + Atlas-parity physics flight, weather-forcing, 6-mood vocalizer, growth, ecology & native config menu on {0}.", api.Side);
         }
 
         public override void AssetsFinalize(ICoreAPI api)
         {
             base.AssetsFinalize(api);
             AetherVocalizer.LoadConfig(api);
-            if (api is ICoreServerAPI && Rests(api))
+            if (api is ICoreServerAPI)
             {
-                // The crafting grid finds recipes through an index of its own and asks only whether they are enabled
-                foreach (var r in api.World.GridRecipes) if (r.Name?.Domain == "aetherkin") r.Enabled = false;
-                int gone = api.World.GridRecipes.RemoveAll(r => r.Name?.Domain == "aetherkin");
-                api.Logger.Notification("[aetherkin] Resting: {0} recipes left out.", gone);
+                AetherkinConfig.LoadOrCreate(api);
+                AetherkinConfig.ApplySpawnConditions(api);
+                if (Rests(api))
+                {
+                    // The crafting grid finds recipes through an index of its own and asks only whether they are enabled
+                    foreach (var r in api.World.GridRecipes) if (r.Name?.Domain == "aetherkin") r.Enabled = false;
+                    int gone = api.World.GridRecipes.RemoveAll(r => r.Name?.Domain == "aetherkin");
+                    api.Logger.Notification("[aetherkin] Resting: {0} recipes left out.", gone);
+                }
             }
         }
 
@@ -114,6 +120,9 @@ namespace Aetherkin
         {
             base.StartServerSide(api);
             serverApi = api;
+            AetherkinConfig.LoadOrCreate(api);
+            configSync = new AetherkinConfigSync();
+            configSync.StartServer(api);
             if (!Rests(api) && AetherAtlasBridge.IsInstalled(api))
             {
                 api.Logger.Notification("[aetherkin] Atlas Core detected (atlasphysics.api) — zero-DLL airship deck & physics bridge active.");
@@ -127,19 +136,26 @@ namespace Aetherkin
         public override void StartClientSide(ICoreClientAPI api)
         {
             base.StartClientSide(api);
+            AetherkinConfig.LoadOrCreate(api);
+            configSync = new AetherkinConfigSync();
+            configSync.StartClient(api);
             sources = new AetherWeatherSources(api);
             AetherCoat.Forget();
         }
 
         public override void Dispose()
         {
+            configSync?.Dispose();
+            configSync = null;
             sources?.Dispose();
             sources = null;
             if (serverApi != null)
             {
                 AetherWeatherManager.Clear(serverApi);
                 AetherVocalizer.ClearRuntimeState();
+                AetherElementalAttacks.ClearRuntimeState();
                 AetherAtlasBridge.ClearCache();
+                AetherkinConfig.ClearBaselines();
                 serverApi = null;
             }
             societyBridge?.Dispose();

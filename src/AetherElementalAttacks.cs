@@ -31,6 +31,7 @@ namespace Aetherkin
         public static void OnReceiveDamage(EntityAetherBase self, DamageSource src, float damage)
         {
             if (self?.Api?.Side != EnumAppSide.Server || !self.Alive || damage <= 0f) return;
+            if (!AetherkinConfig.Current.EnableNaturalElementalRetaliation) return;
             var attacker = src?.GetCauseEntity() as EntityAgent;
             if (attacker == null || attacker.EntityId == self.EntityId) return;
 
@@ -89,7 +90,134 @@ namespace Aetherkin
             ["bogstalker"] = new(9.5, EnumDamageType.Poison, 6.5f, 0.22, ColorUtil.ToRgba(238, 198, 246, 92), 28, "game:sounds/environment/largesplash1", 0.32f, 4.5f), // caustic bile
             ["pyroclastwyvern"] = new(12.0, EnumDamageType.Fire, 8.5f, 0.30, ColorUtil.ToRgba(245, 255, 112, 28), 34, "aetherkin:sounds/creature/kilndrake-fire", 0.40f, 4.4f), // molten cinders
             ["canopystag"] = new(11.5, EnumDamageType.PiercingAttack, 7.0f, 0.28, ColorUtil.ToRgba(238, 232, 206, 86), 28, "game:sounds/weather/wind-leafy", 0.30f, 4.2f), // resin and thorns
+            ["galewingmanta"] = new(9.0, EnumDamageType.BluntAttack, 4.5f, 0.52, ColorUtil.ToRgba(225, 198, 240, 255), 26, "game:sounds/weather/wind-leafy", 0.32f, 4.0f), // high-pressure wing downdraft
+            ["lumenmoth"] = new(8.0, EnumDamageType.Poison, 4.0f, 0.20, ColorUtil.ToRgba(235, 244, 246, 152), 28, "game:sounds/weather/wind-leafy", 0.28f, 4.0f), // irritating luminous wing-scale dust
         };
+
+        static readonly Dictionary<long, double> RiderAttackCooldownUntilSec = new();
+
+        public static void ClearRuntimeState() => RiderAttackCooldownUntilSec.Clear();
+
+        /// <summary>
+        /// Triggers a ridden mount's natural biological breath/gust attack along the rider's aim (server-side, zero player magic).
+        /// Respects AllowRiderMountAttack and RiderAttackCooldownSeconds from AetherkinConfig.
+        /// </summary>
+        public static bool TryRiderBreath(EntityAetherBase mount, Vintagestory.API.Server.IServerPlayer rider, out string feedback)
+        {
+            feedback = null;
+            if (mount?.Api?.Side != EnumAppSide.Server || !mount.Alive || rider?.Entity == null) return false;
+            var cfg = AetherkinConfig.Current;
+            if (!cfg.AllowRiderMountAttack)
+            {
+                feedback = "Mount breath attacks are disabled in Aetherkin config.";
+                return false;
+            }
+
+            var seat = AetherSeat.Steered(mount);
+            if (seat?.Passenger == null || seat.Passenger.EntityId != rider.Entity.EntityId) return false;
+
+            double nowSec = mount.World.ElapsedMilliseconds / 1000.0;
+            if (RiderAttackCooldownUntilSec.TryGetValue(mount.EntityId, out double until) && nowSec < until)
+            {
+                feedback = $"{mount.GetName()} needs {until - nowSec:0.0}s to catch its breath.";
+                return false;
+            }
+
+            double aimYaw = rider.Entity.Pos.Yaw;
+            // VS Pitch=PI is level, <PI is looking up (+), >PI is looking down (-)
+            double aimUp = GameMath.Clamp(Math.PI - rider.Entity.Pos.Pitch, -Math.PI * 0.35, Math.PI * 0.35);
+            if (!ExecuteDirectedBreath(mount, rider, aimYaw, aimUp, out _))
+            {
+                feedback = $"{mount.GetName()} has no natural breath attack.";
+                return false;
+            }
+
+            RiderAttackCooldownUntilSec[mount.EntityId] = nowSec + cfg.RiderAttackCooldownSeconds;
+            return true;
+        }
+
+        /// <summary>Fires a single natural breath burst along the given yaw and elevation angle, damaging non-allied targets in the forward cone.</summary>
+        public static bool ExecuteDirectedBreath(EntityAetherBase mount, Vintagestory.API.Server.IServerPlayer rider, double aimYaw, double aimUp, out int hitCount)
+        {
+            hitCount = 0;
+            if (mount?.Api?.Side != EnumAppSide.Server || !mount.Alive) return false;
+            if (!Breaths.TryGetValue(mount.Code?.Path ?? "", out var breath)) return false;
+
+            double ahead = (mount.SelectionBox?.XSize ?? 1f) * 0.5 + 0.35;
+            double eyeY = Math.Max(0.75, mount.Properties.EyeHeight);
+            Vec3d from = mount.Pos.XYZ.Add(Math.Sin(aimYaw) * ahead, eyeY, Math.Cos(aimYaw) * ahead);
+            double ux = Math.Sin(aimYaw) * Math.Cos(aimUp);
+            double uy = Math.Sin(aimUp);
+            double uz = Math.Cos(aimYaw) * Math.Cos(aimUp);
+
+            mount.AnimManager?.StartAnimation("breath");
+            var p = new SimpleParticleProperties(
+                breath.Particles, breath.Particles + 8, breath.Colour,
+                from.AddCopy(-0.3, -0.25, -0.3), from.AddCopy(0.3, 0.25, 0.3),
+                new Vec3f((float)(ux * 7.5 - 0.9), (float)(uy * 7.5 - 0.5), (float)(uz * 7.5 - 0.9)),
+                new Vec3f((float)(ux * 11.0 + 0.9), (float)(uy * 11.0 + 0.5), (float)(uz * 11.0 + 0.9)),
+                0.75f, 0.02f, breath.Size, breath.Size * 1.85f, EnumParticleModel.Quad
+            ) { VertexFlags = 235, SelfPropelled = true };
+            mount.World.SpawnParticles(p);
+            mount.World.PlaySoundAt(new AssetLocation(breath.Sound), mount, null, true, 24f);
+            AetherVocalizer.EmitCall(mount, AetherVocalMood.Angry, allowFamilyResponse: false, minCooldownSec: 2.0);
+
+            // Anchor hit-cone origin near the creature's chest/neck so colossal scaled dragons never overshoot close-in enemies
+            double coneAhead = Math.Min(ahead * 0.35, 1.4);
+            Vec3d coneOrigin = mount.Pos.XYZ.Add(Math.Sin(aimYaw) * coneAhead, Math.Max(0.65, eyeY * 0.7), Math.Cos(aimYaw) * coneAhead);
+            double range = breath.Range * 1.15 + Math.Max(0.0, ahead - coneAhead);
+
+            string riderUid = rider?.PlayerUID ?? "";
+            var center = coneOrigin.AddCopy(ux * (range * 0.5), uy * (range * 0.5), uz * (range * 0.5));
+            var candidates = mount.World.GetEntitiesAround(center, (float)(range * 0.65 + 2.5), (float)(range * 0.65 + 2.5), e => e != null && e.Alive);
+            if (candidates == null) return true;
+
+            foreach (var cand in candidates)
+            {
+                if (cand.EntityId == mount.EntityId) continue;
+                if (rider?.Entity != null && cand.EntityId == rider.Entity.EntityId) continue;
+                if (cand.Pos.Dimension != mount.Pos.Dimension) continue;
+                // Never harm companions bonded to the same rider
+                if (!string.IsNullOrEmpty(riderUid) &&
+                    cand.GetBehavior<EntityBehaviorAetherEcology>() is { IsBonded: true } candEco &&
+                    string.Equals(candEco.OwnerUid, riderUid, StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                double candH = Math.Max(0.8, cand.SelectionBox?.YSize ?? 1.0);
+                double targetY = GameMath.Clamp(coneOrigin.Y, cand.Pos.Y, cand.Pos.Y + candH);
+                double tx = cand.Pos.X - coneOrigin.X;
+                double ty = targetY - coneOrigin.Y;
+                double tz = cand.Pos.Z - coneOrigin.Z;
+                double dist = Math.Sqrt(tx * tx + ty * ty + tz * tz);
+                if (dist > range || dist < 0.05) continue;
+
+                double dot = (tx * ux + ty * uy + tz * uz) / dist;
+                double minDot = dist < 4.5 ? 0.35 : 0.62;
+                if (dot < minDot) continue;
+
+                bool hurt = cand.ReceiveDamage(new DamageSource
+                {
+                    Source = EnumDamageSource.Entity,
+                    Type = breath.Type,
+                    SourceEntity = mount,
+                    CauseEntity = (Entity)rider?.Entity ?? mount,
+                    KnockbackStrength = (float)breath.Knockback
+                }, breath.Damage);
+                if (hurt)
+                {
+                    hitCount++;
+                    if (breath.Knockback > 0.15)
+                    {
+                        cand.Pos.Motion.X += ux * breath.Knockback;
+                        cand.Pos.Motion.Y += 0.16;
+                        cand.Pos.Motion.Z += uz * breath.Knockback;
+                    }
+                }
+            }
+            return true;
+        }
 
         /// <summary>So long it draws its neck back and opens its mouth. The clip `breath` fits this (tools/strikes.py).</summary>
         public const float WindUp = 0.7f;
@@ -110,6 +238,11 @@ namespace Aetherkin
             public void Tick(EntityAetherBase self, float dt)
             {
                 if (self?.Api?.Side != EnumAppSide.Server || !self.Alive || !Breaths.TryGetValue(self.Code?.Path ?? "", out var breath)) return;
+                if (!AetherkinConfig.Current.EnableNaturalElementalRetaliation)
+                {
+                    if (breathes) { breathes = false; self.AnimManager.StopAnimation("breath"); }
+                    return;
+                }
                 if (breathes)
                 {
                     float before = left; left -= dt;

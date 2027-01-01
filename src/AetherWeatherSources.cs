@@ -104,6 +104,7 @@ namespace Aetherkin
 
         int List(int dimension, double x, double y, double z, double far, double[] into)
         {
+            if (!AetherkinConfig.Current.EnableCreatureWeatherEffects) return 0;
             int room = (into?.Length ?? 0) / Numbers, n = 0;
             if (room == 0) return 0;
             for (int i = all.Count - 1; i >= 0; i--)

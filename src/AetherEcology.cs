@@ -468,27 +468,37 @@ namespace Aetherkin
             var stack = slot?.Itemstack;
             string itemCode = stack?.Collectible?.Code?.ToString() ?? "";
             bool isRideable = entity.GetBehavior<EntityBehaviorRideable>() != null;
+            var cfg = AetherkinConfig.Current;
 
             // Mirror mount/interaction gating on client BEFORE EntityBehaviorSeatable runs to avoid local client mount desync!
             if (entity.Api.Side != EnumAppSide.Server)
             {
-                if (isRideable && !IsBonded)
-                {
-                    if (itemCode is "fangforge:snare-rope" or "fangforge:bait-sedative") return;
-                    handled = EnumHandling.PreventDefault;
-                    return;
-                }
-                if (isRideable && IsBonded && OwnerUid != iPlayer.PlayerUID)
-                {
-                    handled = EnumHandling.PreventDefault;
-                    return;
-                }
                 if (itemCode.StartsWith("aetherkin:resonanceprism-", StringComparison.Ordinal) ||
                     (isJuvenile && !string.IsNullOrEmpty(ascendsTo) && stack != null && itemCode == ascendCatalyst) ||
                     (stack != null && MatchesDiet(stack)) ||
                     (isRideable && IsBonded && OwnerUid == iPlayer.PlayerUID && stack == null && byEntity.Controls.Sneak))
                 {
                     handled = EnumHandling.PreventDefault;
+                    return;
+                }
+                if (isRideable)
+                {
+                    if (itemCode is "fangforge:snare-rope" or "fangforge:bait-sedative") return;
+                    if (!cfg.CanRideSpecies(entity.Code?.Path, out _) || !cfg.IsWithinMountDistance(byEntity, entity, out _))
+                    {
+                        handled = EnumHandling.PreventDefault;
+                        return;
+                    }
+                    if (cfg.RequireBondToRide && !IsBonded)
+                    {
+                        handled = EnumHandling.PreventDefault;
+                        return;
+                    }
+                    if (IsBonded && OwnerUid != iPlayer.PlayerUID)
+                    {
+                        handled = EnumHandling.PreventDefault;
+                        return;
+                    }
                 }
                 return;
             }
@@ -549,43 +559,59 @@ namespace Aetherkin
                 return;
             }
 
-            // 5. Wild & Foreign Rideable Mount Gate: players must earn Trust & Resonance Bond before mounting sky/cavern creatures!
-            if (isRideable && !IsBonded)
+            // 5. Wild & Foreign Rideable Mount Gate + Config Riding Toggles + Strict Mount Reach Distance:
+            if (isRideable)
             {
                 // Allow Fang & Forge capture gear to pass through untouched on weakened wild beasts
-                if (itemCode is "fangforge:snare-rope" or "fangforge:bait-sedative") return;
-                player.SendMessage(0, $"[Aetherkin] {entity.GetName()} is wild — feed it ({dietDisplay}) to build Trust ({(int)Trust}/{bondTrustNeeded}), then attune a Resonance Prism before riding!", EnumChatType.Notification);
-                handled = EnumHandling.PreventDefault;
-                return;
-            }
-            if (isRideable && IsBonded && OwnerUid != player.PlayerUID)
-            {
-                player.SendMessage(0, $"[Aetherkin] {entity.GetName()} is bonded to {OwnerName} and refuses other riders.", EnumChatType.Notification);
-                handled = EnumHandling.PreventDefault;
-                return;
-            }
+                if (!IsBonded && itemCode is "fangforge:snare-rope" or "fangforge:bait-sedative") return;
 
-            // 6. Empty-Hand Interaction on Bonded Companions:
-            //    - On rideable mounts: Sneak+Right-click harvests daily ethical shed (or toggles Follow/Stay); plain Right-click mounts!
-            //    - On non-rideable companions: Sneak toggles Follow/Stay; plain Right-click harvests daily ethical shed!
-            if (stack == null && IsBonded && OwnerUid == player.PlayerUID)
-            {
-                if (isRideable)
+                if (stack == null && IsBonded && OwnerUid == player.PlayerUID && byEntity.Controls.Sneak)
                 {
-                    if (byEntity.Controls.Sneak)
+                    if (Satiety < GiftSatiety || !TryGrantEthicalPerk(player, byEntity)) // a hungry one has no gift, but it still listens
                     {
-                        if (Satiety < GiftSatiety || !TryGrantEthicalPerk(player, byEntity)) // a hungry one has no gift, but it still listens
-                        {
-                            bool nextFollow = !IsFollowing;
-                            Follow(nextFollow);
-                            player.SendMessage(0, $"[Aetherkin] {entity.GetName()} is now {(nextFollow ? "following you" : "staying here")}.", EnumChatType.Notification);
-                        }
-                        handled = EnumHandling.PreventDefault;
+                        bool nextFollow = !IsFollowing;
+                        Follow(nextFollow);
+                        player.SendMessage(0, $"[Aetherkin] {entity.GetName()} is now {(nextFollow ? "following you" : "staying here")}.", EnumChatType.Notification);
                     }
-                    // Plain right-click falls through cleanly to EntityBehaviorRideable!
+                    handled = EnumHandling.PreventDefault;
                     return;
                 }
 
+                if (!cfg.CanRideSpecies(entity.Code?.Path, out string disabledReason))
+                {
+                    player.SendMessage(0, $"[Aetherkin] {disabledReason}", EnumChatType.Notification);
+                    handled = EnumHandling.PreventDefault;
+                    return;
+                }
+
+                if (!cfg.IsWithinMountDistance(byEntity, entity, out double surfaceDist))
+                {
+                    player.SendMessage(0, $"[Aetherkin] Move closer to mount {entity.GetName()} ({surfaceDist:0.0} blocks away; max reach {cfg.MaxMountDistanceBlocks:0.0}).", EnumChatType.Notification);
+                    handled = EnumHandling.PreventDefault;
+                    return;
+                }
+
+                if (cfg.RequireBondToRide && !IsBonded)
+                {
+                    player.SendMessage(0, $"[Aetherkin] {entity.GetName()} is wild — feed it ({dietDisplay}) to build Trust ({(int)Trust}/{bondTrustNeeded}), then attune a Resonance Prism before riding!", EnumChatType.Notification);
+                    handled = EnumHandling.PreventDefault;
+                    return;
+                }
+                if (IsBonded && OwnerUid != player.PlayerUID)
+                {
+                    player.SendMessage(0, $"[Aetherkin] {entity.GetName()} is bonded to {OwnerName} and refuses other riders.", EnumChatType.Notification);
+                    handled = EnumHandling.PreventDefault;
+                    return;
+                }
+
+                // Plain right-click within reach falls through cleanly to EntityBehaviorAetherRide!
+                return;
+            }
+
+            // 6. Empty-Hand Interaction on Non-Rideable Bonded Companions:
+            //    Sneak toggles Follow/Stay; plain Right-click harvests daily ethical shed!
+            if (stack == null && IsBonded && OwnerUid == player.PlayerUID)
+            {
                 if (byEntity.Controls.Sneak)
                 {
                     bool nextFollow = !IsFollowing;
@@ -636,7 +662,7 @@ namespace Aetherkin
             slot.MarkDirty();
 
             float newSat = Math.Min(1.0f, Satiety + (isSymbioticFlora ? 0.50f : 0.38f));
-            float trustGain = isSymbioticFlora ? 32f : 22f;
+            float trustGain = (isSymbioticFlora ? 32f : 22f) * AetherkinConfig.Current.TrustGainMultiplier;
             float newTrust = Math.Min(100f, Trust + trustGain);
             simSatiety = newSat;
             lastSyncedSat = newSat;
@@ -736,7 +762,7 @@ namespace Aetherkin
 
         bool TryGrantEthicalPerk(IServerPlayer player, EntityAgent byEntity)
         {
-            if (perkKind == "none") return false;
+            if (perkKind == "none" || !AetherkinConfig.Current.EnableEthicalPerks) return false;
             double nowDay = entity.World.Calendar?.TotalDays ?? 0.0;
             double lastDay = entity.WatchedAttributes.GetDouble(AttrLastHarvestDay, -99.0);
             if (nowDay - lastDay < 0.85) return false;

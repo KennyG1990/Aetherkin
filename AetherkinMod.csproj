@@ -12,6 +12,7 @@
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
     <IsPackable>false</IsPackable>
+    <VsInstallDir Condition="'$(VsInstallDir)' == '' and '$(VINTAGE_STORY)' != ''">$(VINTAGE_STORY)</VsInstallDir>
     <VsInstallDir Condition="'$(VsInstallDir)' == ''">$(APPDATA)\Vintagestory</VsInstallDir>
   </PropertyGroup>
 
@@ -30,6 +31,10 @@
     </Reference>
     <Reference Include="Newtonsoft.Json">
       <HintPath>$(VsInstallDir)\Lib\Newtonsoft.Json.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="protobuf-net">
+      <HintPath>$(VsInstallDir)\Lib\protobuf-net.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>

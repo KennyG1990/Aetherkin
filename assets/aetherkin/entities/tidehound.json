@@ -258,14 +258,14 @@
     "spawnconditions": {
       "worldgen": {
         "TriesPerChunk": {
-          "avg": 0.04,
+          "avg": 0.0045,
           "var": 0
         },
         "tryOnlySurface": true,
         "groupSize": {
           "dist": "uniform",
-          "avg": 1.5,
-          "var": 1
+          "avg": 1.1,
+          "var": 0.5
         },
         "insideBlockCodes": [
           "game:air",
@@ -284,8 +284,8 @@
       "runtime": {
         "group": "neutral",
         "tryOnlySurface": true,
-        "chance": 0.004,
-        "maxQuantity": 6,
+        "chance": 0.00048,
+        "maxQuantity": 3,
         "groupSize": {
           "dist": "uniform",
           "avg": 1,
@@ -303,7 +303,11 @@
         "maxRain": 1.0,
         "companions": [
           "aetherkin:kelppup"
-        ]
+        ],
+        "maxQuantityByGroup": {
+          "code": "aetherkin:*",
+          "maxQuantity": 16
+        }
       }
     }
   },

@@ -90,7 +90,7 @@ namespace Aetherkin
 
         public static bool EmitCall(Entity self, AetherVocalMood mood, bool allowFamilyResponse = true, double minCooldownSec = 2.5)
         {
-            if (self?.Api?.Side != EnumAppSide.Server || !self.Alive) return false;
+            if (self?.Api?.Side != EnumAppSide.Server || !self.Alive || !AetherkinConfig.Current.EnableVocalizations) return false;
             string sp = self.Code?.Path ?? "";
             string family = GetFamily(sp);
             if (string.IsNullOrEmpty(family) || !config.Families.TryGetValue(family, out var set)) return false;

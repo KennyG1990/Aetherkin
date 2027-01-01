@@ -1428,7 +1428,7 @@ namespace Aetherkin
                 // Whoever follows its owner does not lie down for the night, and nobody rests while somebody holds out food
                 var leader = ecology is { IsFollowing: true } ? ecology.Owner : null;
                 if (leader != null && (leader.Pos.Dimension != entity.Pos.Dimension || entity.Pos.DistanceTo(leader.Pos) >= 64.0)) leader = null;
-                bool rests = leader == null && ecology != null && ecology.TryGetActiveDirective(out string told, out _) && told == "roost" && ecology.FromHome < 20.0 && Feeder() == null;
+                bool rests = AetherkinConfig.Current.EnableFlyerSleep && leader == null && ecology != null && ecology.TryGetActiveDirective(out string told, out _) && told == "roost" && ecology.FromHome < 20.0 && Feeder() == null;
                 // The storm a dragon makes is no reason for the others round it to stay on the ground
                 double blows = Math.Sqrt(Math.Pow(cachedWind.X - windOfOthers.X, 2) + Math.Pow(cachedWind.Z - windOfOthers.Z, 2));
                 bool lay = landing.Lies;
@@ -1784,7 +1784,7 @@ namespace Aetherkin
 
                 double maxWaveThrustN = dryMassKg * AetherAtmosphere.Gravity * aero.MaxThrustToWeight * densityRatio * (bladderRuptured ? 0.35 : 1.0);
                 double targetSpeed = (activeSeat?.Passenger != null
-                    ? (sprintBoost ? aero.CruiseAirspeed * 1.40 : aero.CruiseAirspeed)
+                    ? (sprintBoost ? aero.CruiseAirspeed * 1.40 : aero.CruiseAirspeed) * AetherkinConfig.Current.MountSpeedMultiplier
                     : wildSpeed);
 
                 double appliedHorizN = 0.0;
@@ -1882,7 +1882,7 @@ namespace Aetherkin
                 fyN += (wingLiftN + updraftLiftN) * heldOut;
 
                 double targetSpeed = (activeSeat?.Passenger != null
-                    ? (sprintBoost ? aero.CruiseAirspeed * 1.42 : aero.CruiseAirspeed)
+                    ? (sprintBoost ? aero.CruiseAirspeed * 1.42 : aero.CruiseAirspeed) * AetherkinConfig.Current.MountSpeedMultiplier
                     : wildSpeed);
                 if (wingsShredded || combatGrounded) targetSpeed *= 0.45;
 

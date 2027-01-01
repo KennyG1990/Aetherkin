@@ -369,6 +369,15 @@ namespace Aetherkin
         {
             var api = sapi;
             if (api == null || AetherkinSystem.Rests(api)) return;
+            if (!AetherkinConfig.Current.EnableCreatureWeatherEffects)
+            {
+                lock (Sync)
+                {
+                    foreach (var ent in TrackedEntities.Values) ClearWeatherAttributes(ent);
+                    ActiveZones.Clear();
+                }
+                return;
+            }
             // The other mod knows only the ordinary world. In all others the weather is still made here
             bool elsewhere = AetherWeatherSources.MadeElsewhere(api); if (elsewhere) StandBack();
             double stepDt = double.IsFinite(dt) ? Math.Clamp(dt, 0.05, 1.0) : 0.5;

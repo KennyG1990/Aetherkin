@@ -70,7 +70,8 @@ namespace Aetherkin
             if (entity == null) return "standard";
             string cur = entity.WatchedAttributes.GetString(AttrMorph, "");
             if (!string.IsNullOrEmpty(cur)) return cur;
-            string rolled = entity.World?.Rand != null && entity.World.Rand.NextDouble() < 0.06
+            float rareChance = AetherkinConfig.Current.RareCoatChance;
+            string rolled = rareChance > 0f && entity.World?.Rand != null && entity.World.Rand.NextDouble() < rareChance
                 ? RareMorphs[entity.World.Rand.Next(RareMorphs.Length)]
                 : "standard";
             if (entity.Api?.Side == EnumAppSide.Server)
@@ -82,6 +83,7 @@ namespace Aetherkin
 
         public static string RollOffspringMorph(string morphA, string morphB, Random rand)
         {
+            if (!AetherkinConfig.Current.EnableRareCoatInheritance) return "standard";
             string a = string.IsNullOrEmpty(morphA) ? "standard" : morphA;
             string b = string.IsNullOrEmpty(morphB) ? "standard" : morphB;
             bool aRare = !string.Equals(a, "standard", StringComparison.OrdinalIgnoreCase);
@@ -119,6 +121,7 @@ namespace Aetherkin
         public static bool TryCourtshipAndLayEgg(Entity parentA, IServerPlayer byPlayer, out BlockPos placedEggPos)
         {
             placedEggPos = null;
+            if (!AetherkinConfig.Current.EnableBreeding) return false;
             if (parentA == null || !parentA.Alive || parentA.Api?.Side != EnumAppSide.Server) return false;
 
             var ecoA = parentA.GetBehavior<EntityBehaviorAetherEcology>();

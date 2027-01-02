@@ -14,7 +14,16 @@ affinity: Temporal / Quartz
 |---|---|
 | **Grows in** | open country and light woods |
 | **Climate** | 4 to 24 °C, rainfall 32 to 88 % |
-| **When you break it** | 1 or 2 × Aetherbloom Petal, and often the plant itself. You can plant it elsewhere, in soil |
+| **Grows on** | soil, farmland, gravel and sand |
+| **Needs** | 5 to 30 °C while it grows, rainfall over 28 %, or wet farmland, daylight |
+| **Its year** | grows from early spring, blooms from late spring to late summer, and has seeds until late autumn. Then it wilts, and comes back from its root. Under a roof or a tree it keeps its leaves |
+| **Size** | 3 to 4 blocks from its second year on: every one on farmland, and about one in 8 in the wild |
+| **Male and female** | about half and half. You see which it is when it blooms. A female one has seeds once pollen gets to it, from up to 6 blocks. With a Lumenmoth or a Silkgrub within 24 blocks, it also comes from up to 24 blocks |
+| **Pollen by hand** | right-click a male one in bloom with an empty hand, and then a female one. The pollen stays on your hands for 6 hours of the game |
+| **Spreads** | up to 6 blocks far, farther with the wind, in patches of land that suit it. Farmland, paths and floors stay free. The world setting "Aetherkin plants spread" turns it off |
+| **When you cut it** | Aetherbloom Petal, most of it in bloom, and seeds when it is ripe. The root stays and grows again. Cut that away too, and the plant is gone |
+| **When you dig it out** | with a shovel at the ground you get the whole plant, to set it elsewhere |
+| **When you sow it** | seeds need no farmland. Where many stand, one in three does not come back after winter. On farmland every one does |
 <!-- /facts -->
 
 ## What it looks like

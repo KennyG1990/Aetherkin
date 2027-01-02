@@ -562,6 +562,42 @@ namespace Aetherkin
                 else
                     failures.Add($"Dimension-2 atmosphere vacuum regression (rho={dim2Density:0.0000} kg/m3)");
 
+                // 4e. Growing plants (0.10.0-rc.1): verify plant blocks & seeds registered and AetherWilds.Counts is idempotent
+                string[] requiredPlantBlocks =
+                {
+                    "aetherkin:aetherplant-aetherbloom-sprout",
+                    "aetherkin:aetherplant-canopyglowmoss-sprout",
+                    "aetherkin:aetherplant-cinderwort-sprout",
+                    "aetherkin:aetherplant-cloudspirereed-sprout",
+                    "aetherkin:aetherseaplant-tideglass-sprout"
+                };
+                string[] requiredSeedItems =
+                {
+                    "aetherkin:aetherseed-aetherbloom",
+                    "aetherkin:aetherseed-canopyglowmoss",
+                    "aetherkin:aetherseed-cinderwort",
+                    "aetherkin:aetherseed-cloudspirereed",
+                    "aetherkin:aetherseed-tideglass"
+                };
+                int missingFlora = 0;
+                foreach (var code in requiredPlantBlocks)
+                    if (api.World.GetBlock(new AssetLocation(code)) == null) missingFlora++;
+                foreach (var code in requiredSeedItems)
+                    if (api.World.GetItem(new AssetLocation(code)) == null) missingFlora++;
+                if (missingFlora == 0)
+                    passes.Add("All 5 growing plant species and seed items registered");
+                else
+                    failures.Add($"Missing {missingFlora} growing plant block or seed registrations");
+
+                double beforeWilds = api.World.GetEntityType(new AssetLocation("aetherkin:chronofox"))?.Server?.SpawnConditions?.Worldgen?.TriesPerChunk?.avg ?? 0.0;
+                AetherWilds.Counts(api);
+                AetherWilds.Counts(api);
+                double afterWilds = api.World.GetEntityType(new AssetLocation("aetherkin:chronofox"))?.Server?.SpawnConditions?.Worldgen?.TriesPerChunk?.avg ?? 0.0;
+                if (Math.Abs(afterWilds - beforeWilds) < 1e-6)
+                    passes.Add("AetherWilds.Counts is idempotent with AetherkinConfig");
+                else
+                    failures.Add($"AetherWilds.Counts drifted spawn rate ({beforeWilds:0.0000} to {afterWilds:0.0000})");
+
                 // 5. Config save & reload roundtrip
                 var roundtrip = savedConfig.Clone();
                 roundtrip.MaxMountDistanceBlocks = 4.0f;

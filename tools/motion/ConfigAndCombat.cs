@@ -25,6 +25,8 @@ namespace Aetherkin.Motion
             Console.WriteLine("\n18. Config, calibrated spawns, remote-mount reach guard, riding toggles, mounted melee/breath combat, and non-zero dimension flight (#93).");
             CheckCalibratedSpawns(root, species);
             CheckJuvenileClassificationParity(root, species);
+            CheckFloraDaylightGlow(root);
+            CheckSocietyBridgeAnnouncement(root);
             CheckConfigTogglesAndMountReach(root);
             CheckLandMountSpeedScaling(root);
             CheckDimensionFlight(root, species);
@@ -110,8 +112,17 @@ namespace Aetherkin.Motion
                 Say("AllowDragonSpawns=false disables sovereignwyrm while keeping chronofox active",
                     wyrm.Server.SpawnConditions.Worldgen.TriesPerChunk.avg == 0f && fox.Server.SpawnConditions.Worldgen.TriesPerChunk.avg > 0f);
 
-                // Compose cleanly with optional aetherkinCreatures world config dropdown
+                // Compose cleanly with optional aetherkinCreatures world config dropdown (and verify idempotency)
                 cfg.AllowDragonSpawns = true;
+                worldCfg.SetString("aetherkinCreatures", "0.3");
+                AetherkinConfig.SetActive(cfg);
+                AetherkinConfig.ApplySpawnConditions(api);
+                double onceSum = etypes.Sum(e => e.Server.SpawnConditions.Worldgen.TriesPerChunk.avg);
+                AetherkinConfig.ApplySpawnConditions(api);
+                double twiceSum = etypes.Sum(e => e.Server.SpawnConditions.Worldgen.TriesPerChunk.avg);
+                Say($"worldConfig aetherkinCreatures=0.3 composes idempotently (once={onceSum:0.0000}, twice={twiceSum:0.0000})",
+                    onceSum > 0.0 && Math.Abs(onceSum - twiceSum) < 1e-6);
+
                 worldCfg.SetString("aetherkinCreatures", "0");
                 AetherkinConfig.SetActive(cfg);
                 AetherkinConfig.ApplySpawnConditions(api);
@@ -123,6 +134,105 @@ namespace Aetherkin.Motion
                 AetherkinConfig.ClearBaselines();
                 AetherkinConfig.SetActive(saved);
             }
+        }
+
+        static void CheckFloraDaylightGlow(string root)
+        {
+            // Bug #84: pale blossoms (Aetherbloom and Cloudspire Reed) must keep max face glow <= 25 across every stage & legacy grown shape
+            string floraDir = Path.Combine(root, "assets", "aetherkin", "shapes", "block", "flora");
+            int checkedFiles = 0, tooBright = 0;
+            foreach (string path in Directory.GetFiles(floraDir, "*.json"))
+            {
+                string name = Path.GetFileName(path);
+                if (!name.Contains("aetherbloom", StringComparison.OrdinalIgnoreCase) &&
+                    !name.Contains("cloudspirereed", StringComparison.OrdinalIgnoreCase)) continue;
+                checkedFiles++;
+                var doc = JObject.Parse(File.ReadAllText(path));
+                int maxGlow = MaxShapeGlow(doc["elements"]);
+                if (maxGlow > 25)
+                {
+                    tooBright++;
+                    Fail($"#84 {name}: face glow {maxGlow} exceeds daylight cap 25");
+                }
+            }
+            Say($"#84 all {checkedFiles} Aetherbloom & Cloudspire Reed shapes keep face glow <= 25", checkedFiles >= 16 && tooBright == 0);
+        }
+
+        static int MaxShapeGlow(JToken elements)
+        {
+            int max = 0;
+            if (elements is not JArray arr) return 0;
+            foreach (var el in arr)
+            {
+                if (el["faces"] is JObject faces)
+                    foreach (var prop in faces.Properties())
+                        if (prop.Value is JObject face && face["glow"] != null)
+                            max = Math.Max(max, (int)face["glow"]);
+                max = Math.Max(max, MaxShapeGlow(el["children"]));
+            }
+            return max;
+        }
+
+        static void CheckSocietyBridgeAnnouncement(string root)
+        {
+            // AK-SPEC-30 (#59): bridge activates from ObjectCache["villagers.off"] + contract version, never by mod ID
+            var log = Flights.Answers.To<ILogger>((_, _) => null);
+            var events = Flights.Answers.To<IServerEventAPI>((m, _) => m == "RegisterGameTickListener" ? 1L : null);
+            var world = Flights.Answers.To<IServerWorldAccessor>((m, _) => m switch { "get_ElapsedMilliseconds" => 5000L, _ => null });
+            ICoreServerAPI MakeApi(Dictionary<string, object> cache) => Flights.Answers.To<ICoreServerAPI>((m, _) => m switch
+            {
+                "get_Side" => EnumAppSide.Server,
+                "get_ObjectCache" => cache,
+                "get_Logger" => log,
+                "get_Event" => events,
+                "get_World" => world,
+                _ => null
+            });
+
+            var absent = new AetherSocietyBridge(MakeApi(new Dictionary<string, object>()));
+            absent.Start();
+            bool standaloneOk = !absent.Active;
+
+            var oldContract = new AetherSocietyBridge(MakeApi(new Dictionary<string, object>
+            {
+                ["villagers.off"] = Array.Empty<string>(),
+                [AetherSocietyBridge.ContractCacheKey] = 0
+            }));
+            oldContract.Start();
+            bool oldRejected = !oldContract.Active;
+
+            var validBridge = new AetherSocietyBridge(MakeApi(new Dictionary<string, object>
+            {
+                ["villagers.off"] = Array.Empty<string>(),
+                [AetherSocietyBridge.ContractCacheKey] = AetherSocietyBridge.NeededContract
+            }));
+            validBridge.Start();
+            bool validActive = validBridge.Active;
+            validBridge.Dispose();
+
+            var restingBridge = new AetherSocietyBridge(MakeApi(new Dictionary<string, object>
+            {
+                ["villagers.off"] = new[] { "aetherkin" }
+            }));
+            restingBridge.Start();
+            bool restingOff = !restingBridge.Active;
+
+            Say("#59 AetherSocietyBridge detects simulation by villagers.off + contract version (standalone, outdated, active, resting)",
+                standaloneOk && oldRejected && validActive && restingOff);
+
+            int leakedModIds = 0;
+            foreach (string path in Directory.GetFiles(Path.Combine(root, "src"), "*.cs")
+                .Concat(Directory.GetFiles(Path.Combine(root, "assets", "aetherkin"), "*.json", SearchOption.AllDirectories)))
+            {
+                string text = File.ReadAllText(path);
+                if (text.Contains("kinandcraft", StringComparison.OrdinalIgnoreCase) ||
+                    text.Contains("vsvillagers", StringComparison.OrdinalIgnoreCase))
+                {
+                    leakedModIds++;
+                    Fail($"#59 hardcoded simulation mod ID found in {Path.GetRelativePath(root, path)}");
+                }
+            }
+            Say("#59 zero hardcoded Kin & Craft mod IDs in src/ or assets/", leakedModIds == 0);
         }
 
         static void CheckConfigTogglesAndMountReach(string root)

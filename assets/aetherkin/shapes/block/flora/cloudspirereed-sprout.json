@@ -1,0 +1,115 @@
+{
+  "textureWidth": 32,
+  "textureHeight": 32,
+  "textures": {
+    "flora": "aetherkin:block/flora/cloudspirereed-sprout"
+  },
+  "elements": [
+    {
+      "name": "BladeALeaf",
+      "from": [
+        1.5,
+        0.0,
+        7.9
+      ],
+      "to": [
+        14.5,
+        14.5,
+        8.1
+      ],
+      "rotationOrigin": [
+        8.0,
+        0.0,
+        8.0
+      ],
+      "rotationY": 45.0,
+      "faces": {
+        "north": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 10,
+          "windMode": [
+            0,
+            2,
+            2,
+            0
+          ]
+        },
+        "south": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 10,
+          "windMode": [
+            0,
+            0,
+            2,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "name": "BladeBLeaf",
+      "from": [
+        1.5,
+        0.0,
+        7.9
+      ],
+      "to": [
+        14.5,
+        14.5,
+        8.1
+      ],
+      "rotationOrigin": [
+        8.0,
+        0.0,
+        8.0
+      ],
+      "rotationY": -45.0,
+      "faces": {
+        "north": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 10,
+          "windMode": [
+            0,
+            2,
+            2,
+            0
+          ]
+        },
+        "south": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 10,
+          "windMode": [
+            0,
+            0,
+            2,
+            2
+          ]
+        }
+      }
+    }
+  ]
+}

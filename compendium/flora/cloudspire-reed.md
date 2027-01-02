@@ -14,7 +14,16 @@ affinity: Zephyr / Storm
 |---|---|
 | **Grows in** | high ground, with little wood |
 | **Climate** | -20 to 11 °C, rainfall 25 to 95 % |
-| **When you break it** | 1 or 2 × Cloudspire Reed Stalk, and often the plant itself. You can plant it elsewhere, in soil |
+| **Grows on** | soil, farmland, gravel and sand |
+| **Needs** | -6 to 16 °C while it grows, rainfall over 20 %, or wet farmland, daylight |
+| **Its year** | grows from early spring, blooms from the middle of spring to the middle of summer, and has seeds until the middle of autumn. Then it wilts, and comes back from its root. Under a roof or a tree it keeps its leaves |
+| **Size** | 4 to 5 blocks from its second year on |
+| **Male and female** | about half and half. You see which it is when it blooms. A female one has seeds once pollen gets to it, from up to 4 blocks, and up to 12 with the wind |
+| **Pollen by hand** | right-click a male one in bloom with an empty hand, and then a female one. The pollen stays on your hands for 6 hours of the game |
+| **Spreads** | up to 1 block far, farther with the wind, in patches of land that suit it. Farmland, paths and floors stay free. The world setting "Aetherkin plants spread" turns it off |
+| **When you cut it** | Cloudspire Reed Stalk, most of it in bloom, and seeds when it is ripe. The root stays and grows again. Cut that away too, and the plant is gone |
+| **When you dig it out** | with a shovel at the ground you get the whole plant, to set it elsewhere |
+| **When you sow it** | seeds need no farmland. Where many stand, one in three does not come back after winter. On farmland every one does |
 <!-- /facts -->
 
 ## What it looks like

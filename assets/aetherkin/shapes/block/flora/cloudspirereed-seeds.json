@@ -1,0 +1,221 @@
+{
+  "textureWidth": 32,
+  "textureHeight": 32,
+  "textures": {
+    "flora": "aetherkin:block/flora/cloudspirereed-seeds"
+  },
+  "elements": [
+    {
+      "name": "BladeAStem",
+      "from": [
+        1.5,
+        0.0,
+        7.9
+      ],
+      "to": [
+        14.5,
+        8.156,
+        8.1
+      ],
+      "rotationOrigin": [
+        8.0,
+        0.0,
+        8.0
+      ],
+      "rotationY": 45.0,
+      "faces": {
+        "north": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            14,
+            32,
+            32
+          ],
+          "glow": 15,
+          "windMode": [
+            0,
+            2,
+            2,
+            0
+          ]
+        },
+        "south": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            14,
+            32,
+            32
+          ],
+          "glow": 15,
+          "windMode": [
+            0,
+            0,
+            2,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "name": "BladeAHead",
+      "from": [
+        1.5,
+        8.156,
+        7.9
+      ],
+      "to": [
+        14.5,
+        14.5,
+        8.1
+      ],
+      "rotationOrigin": [
+        8.0,
+        0.0,
+        8.0
+      ],
+      "rotationY": 45.0,
+      "faces": {
+        "north": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            0,
+            32,
+            14
+          ],
+          "glow": 25,
+          "windMode": [
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            0,
+            32,
+            14
+          ],
+          "glow": 25,
+          "windMode": [
+            2,
+            2,
+            2,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "name": "BladeBStem",
+      "from": [
+        1.5,
+        0.0,
+        7.9
+      ],
+      "to": [
+        14.5,
+        8.156,
+        8.1
+      ],
+      "rotationOrigin": [
+        8.0,
+        0.0,
+        8.0
+      ],
+      "rotationY": -45.0,
+      "faces": {
+        "north": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            14,
+            32,
+            32
+          ],
+          "glow": 15,
+          "windMode": [
+            0,
+            2,
+            2,
+            0
+          ]
+        },
+        "south": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            14,
+            32,
+            32
+          ],
+          "glow": 15,
+          "windMode": [
+            0,
+            0,
+            2,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "name": "BladeBHead",
+      "from": [
+        1.5,
+        8.156,
+        7.9
+      ],
+      "to": [
+        14.5,
+        14.5,
+        8.1
+      ],
+      "rotationOrigin": [
+        8.0,
+        0.0,
+        8.0
+      ],
+      "rotationY": -45.0,
+      "faces": {
+        "north": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            0,
+            32,
+            14
+          ],
+          "glow": 25,
+          "windMode": [
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            0,
+            32,
+            14
+          ],
+          "glow": 25,
+          "windMode": [
+            2,
+            2,
+            2,
+            2
+          ]
+        }
+      }
+    }
+  ]
+}

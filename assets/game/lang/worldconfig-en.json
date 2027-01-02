@@ -1,0 +1,11 @@
+{
+  "worldattribute-aetherkinPlantsSpread": "Aetherkin plants spread",
+  "worldattribute-aetherkinPlantsSpread-desc": "Ripe plants of Aetherkin throw seeds, which come up on ground that suits them. Without it they still grow, bloom and give seeds to sow.",
+  "worldattribute-aetherkinCreatures": "Aetherkin creatures in the wild",
+  "worldattribute-aetherkinCreatures-desc": "How many creatures of Aetherkin live in new land, and how many come later. Those that are there already stay.",
+  "worldconfig-aetherkinCreatures-None": "None",
+  "worldconfig-aetherkinCreatures-Few": "Few",
+  "worldconfig-aetherkinCreatures-Usual": "Usual",
+  "worldconfig-aetherkinCreatures-Many": "Many",
+  "worldconfig-aetherkinCreatures-Very many": "Very many"
+}

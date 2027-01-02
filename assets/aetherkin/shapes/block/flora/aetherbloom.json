@@ -36,13 +36,13 @@
         "north": {
           "texture": "#flora",
           "uv": [0, 0, 32, 14],
-          "glow": 90,
+          "glow": 25,
           "windMode": [2, 2, 2, 2]
         },
         "south": {
           "texture": "#flora",
           "uv": [0, 0, 32, 14],
-          "glow": 90,
+          "glow": 25,
           "windMode": [2, 2, 2, 2]
         }
       }
@@ -78,13 +78,13 @@
         "north": {
           "texture": "#flora",
           "uv": [0, 0, 32, 14],
-          "glow": 90,
+          "glow": 25,
           "windMode": [2, 2, 2, 2]
         },
         "south": {
           "texture": "#flora",
           "uv": [0, 0, 32, 14],
-          "glow": 90,
+          "glow": 25,
           "windMode": [2, 2, 2, 2]
         }
       }

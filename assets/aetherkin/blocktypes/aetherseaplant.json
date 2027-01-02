@@ -1,0 +1,195 @@
+{
+  "code": "aetherseaplant",
+  "class": "BlockAetherKelp",
+  "variantgroups": [
+    {
+      "code": "species",
+      "states": [
+        "tideglass"
+      ]
+    },
+    {
+      "code": "stage",
+      "states": [
+        "sprout",
+        "young",
+        "male",
+        "female",
+        "seeds",
+        "wilted"
+      ]
+    }
+  ],
+  "shapeByType": {
+    "*-tideglass-sprout": {
+      "base": "aetherkin:block/flora/tideglasskelp-sprout"
+    },
+    "*-tideglass-young": {
+      "base": "aetherkin:block/flora/tideglasskelp-young"
+    },
+    "*-tideglass-male": {
+      "base": "aetherkin:block/flora/tideglasskelp-male"
+    },
+    "*-tideglass-female": {
+      "base": "aetherkin:block/flora/tideglasskelp-female"
+    },
+    "*-tideglass-seeds": {
+      "base": "aetherkin:block/flora/tideglasskelp-seeds"
+    },
+    "*-tideglass-wilted": {
+      "base": "aetherkin:block/flora/tideglasskelp-wilted"
+    }
+  },
+  "drawtype": "JSONAndWater",
+  "renderpass": "liquid",
+  "blockmaterial": "Plant",
+  "sideopaque": {
+    "all": false
+  },
+  "sidesolid": {
+    "all": false
+  },
+  "replaceable": 3000,
+  "lightAbsorption": 0,
+  "resistance": 0.4,
+  "lightHsvByType": {
+    "*-tideglass-sprout": [
+      31,
+      6,
+      3
+    ],
+    "*-tideglass-young": [
+      31,
+      6,
+      5
+    ],
+    "*-tideglass-male": [
+      31,
+      6,
+      12
+    ],
+    "*-tideglass-female": [
+      31,
+      6,
+      12
+    ],
+    "*-tideglass-seeds": [
+      31,
+      6,
+      10
+    ],
+    "*-tideglass-wilted": [
+      31,
+      6,
+      4
+    ]
+  },
+  "collisionbox": null,
+  "selectionboxByType": {
+    "*-tideglass-sprout": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 0.3,
+      "z2": 0.85
+    },
+    "*-tideglass-young": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 0.6,
+      "z2": 0.85
+    },
+    "*-tideglass-male": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 1.0,
+      "z2": 0.85
+    },
+    "*-tideglass-female": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 1.0,
+      "z2": 0.85
+    },
+    "*-tideglass-seeds": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 1.0,
+      "z2": 0.85
+    },
+    "*-tideglass-wilted": {
+      "x1": 0.15,
+      "y1": 0,
+      "z1": 0.15,
+      "x2": 0.85,
+      "y2": 0.5,
+      "z2": 0.85
+    }
+  },
+  "dropsByType": {
+    "*-tideglass-sprout": [],
+    "*-tideglass-young": [],
+    "*-tideglass-male": [
+      {
+        "type": "item",
+        "code": "aetherkin:botanical-tideglasskelp",
+        "quantity": {
+          "avg": 2.4,
+          "var": 0.6
+        }
+      }
+    ],
+    "*-tideglass-female": [
+      {
+        "type": "item",
+        "code": "aetherkin:botanical-tideglasskelp",
+        "quantity": {
+          "avg": 2.4,
+          "var": 0.6
+        }
+      }
+    ],
+    "*-tideglass-seeds": [
+      {
+        "type": "item",
+        "code": "aetherkin:botanical-tideglasskelp",
+        "quantity": {
+          "avg": 1.0,
+          "var": 0.6
+        }
+      },
+      {
+        "type": "item",
+        "code": "aetherkin:aetherseed-tideglass",
+        "quantity": {
+          "avg": 2,
+          "var": 1
+        }
+      }
+    ],
+    "*-tideglass-wilted": []
+  },
+  "sounds": {
+    "place": "game:block/plant",
+    "break": "game:block/plant",
+    "hit": "game:block/plant"
+  },
+  "creativeinventory": {
+    "aetherkin": [
+      "*"
+    ]
+  },
+  "faceCullMode": "liquid",
+  "materialDensity": 1100,
+  "randomizeRotations": true,
+  "randomDrawOffset": true
+}

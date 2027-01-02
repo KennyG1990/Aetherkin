@@ -206,7 +206,7 @@ namespace Aetherkin
             var blocks = entity.World.BlockAccessor; var at = entity.Pos;
             double top = at.Dimension == 0 ? AetherGround.Surface(blocks, at.X, at.Z) : double.NaN;
             if (double.IsNaN(top) || at.Y < top - 1.5) top = AetherGround.Below(blocks, at.X, at.Y + 0.5, at.Z, 12, at.Dimension);
-            firm = double.IsNaN(top) || Bears(blocks, at.X, top, at.Z);
+            firm = double.IsNaN(top) || Bears(blocks, at.X, top, at.Z) && (at.Y - top > 5 || !Burns(blocks, at.X, top, at.Z, Half + 0.1));
             return Math.Max(0, at.Y - (double.IsNaN(top) ? place.Y : top));
         }
 
@@ -236,13 +236,23 @@ namespace Aetherkin
         {
             var blocks = entity.World.BlockAccessor;
             double x = entity.Pos.X, y = entity.Pos.Y, z = entity.Pos.Z, vx = entity.Pos.Motion.X * 60, vz = entity.Pos.Motion.Z * 60;
-            double wide = Math.Max(1, 0.5 * (entity.SelectionBox?.XSize ?? 1) + 0.5), top = AetherGround.Surface(blocks, x, z);
+            double wide = Math.Max(1, Half + 0.5), top = AetherGround.Surface(blocks, x, z);
             if (double.IsNaN(top) || entity.Pos.Dimension != 0 || y < top - 1.5)
             {
-                double floor = AetherGround.Below(blocks, x, y + 0.5, z, 24, entity.Pos.Dimension);
-                return double.IsNaN(floor) || !Bears(blocks, x, floor, z) ? null : new Vec3d(x, floor, z);
+                // Right below it. Beside that only when a fire burns there, or it would hang over a hearth all night
+                for (int i = 0; i < 9; i++)
+                {
+                    double way = i * Math.PI / 4, off = i == 0 ? 0 : wide + 2.5, fx = x + Math.Sin(way) * off, fz = z + Math.Cos(way) * off;
+                    double floor = AetherGround.Below(blocks, fx, y + 0.5, fz, 24, entity.Pos.Dimension, i > 0); if (double.IsNaN(floor)) { if (i == 0) return null; continue; }
+                    bool burns = Burns(blocks, fx, floor, fz, wide); if (!burns && Bears(blocks, fx, floor, fz)) return new Vec3d(fx, floor, fz);
+                    if (i == 0 && !burns) return null;
+                }
+                return null;
             }
             double speed = Math.Sqrt(vx * vx + vz * vz), ax = speed > 0.5 ? vx / speed : Math.Sin(entity.Pos.Yaw), az = speed > 0.5 ? vz / speed : Math.Cos(entity.Pos.Yaw);
+            // Almost as far from where it belongs as it may be, and slow: it looks back there, for everything ahead is too far
+            double back = near == null ? 0 : Math.Sqrt((near.X - x) * (near.X - x) + (near.Z - z) * (near.Z - z));
+            if (back > Close - 6 && speed < 6) { ax = (near.X - x) / back; az = (near.Z - z) / back; }
             for (int i = 0; i < 12; i++)
             {
                 // Straight ahead first, as far as it glides until it is down there
@@ -250,19 +260,33 @@ namespace Aetherkin
                 if (ahead * ahead + aside * aside > Reach * Reach) ahead = Math.Max(1, first - i / 3 * 6); // no farther, so nearer
                 if (ahead * ahead + aside * aside > Reach * Reach) continue;
                 double px = x + ax * ahead + az * aside, pz = z + az * ahead - ax * aside;
-                // Farther off it would turn back to where it belongs before it is down
-                if (near != null && (px - near.X) * (px - near.X) + (pz - near.Z) * (pz - near.Z) > Close * Close) continue;
+                // Farther off it would turn back to where it belongs before it is down. One that is out there already may go down there
+                if (near != null && (px - near.X) * (px - near.X) + (pz - near.Z) * (pz - near.Z) > Math.Max(Close * Close, back * back)) continue;
                 double level = AetherGround.Surface(blocks, px, pz);
                 if (double.IsNaN(level) || y - level > 60 || !Bears(blocks, px, level, pz)) continue;
                 bool open = true;
                 for (int k = 0; k < 4 && open; k++)
                 {
-                    double at = AetherGround.Surface(blocks, px + (k < 2 ? wide : -wide), pz + (k % 2 == 0 ? wide : -wide));
-                    open = Math.Abs(at - level) < 1.1; // NaN is not open
+                    double cx = px + (k < 2 ? wide : -wide), cz = pz + (k % 2 == 0 ? wide : -wide), at = AetherGround.Surface(blocks, cx, cz);
+                    open = Math.Abs(at - level) < 1.1 && Bears(blocks, cx, at, cz); // NaN is not open
                 }
-                if (open) return new Vec3d(px, level, pz);
+                if (open && !Burns(blocks, px, level, pz, wide)) return new Vec3d(px, level, pz);
             }
             return null;
+        }
+
+        /// <summary>Half of what its body takes up of the ground.</summary>
+        double Half => 0.5 * (entity.SelectionBox?.XSize ?? 1);
+
+        /// <summary>Whether there is a fire, a fireplace or lava under its body, a wing counts too. The game burns all that touches one.</summary>
+        bool Burns(IBlockAccessor blocks, double x, double top, double z, double half)
+        {
+            int ground = (int)Math.Ceiling(top) - 1; var at = new BlockPos(0, 0, 0, entity.Pos.Dimension);
+            for (int bx = (int)Math.Floor(x - half); bx <= (int)Math.Floor(x + half); bx++)
+                for (int bz = (int)Math.Floor(z - half); bz <= (int)Math.Floor(z + half); bz++)
+                    for (int up = 0; up < 3; up++)
+                        if (blocks.GetBlock(at.Set(bx, ground + up, bz)) is BlockFirepit or { BlockMaterial: EnumBlockMaterial.Fire or EnumBlockMaterial.Lava }) return true;
+            return false;
         }
 
         /// <summary>Firm ground: no water, no lava, no tree top and no fireplace.</summary>

@@ -1,0 +1,336 @@
+{
+  "textureWidth": 32,
+  "textureHeight": 32,
+  "textures": {
+    "flora": "aetherkin:block/flora/aetherbloom-tall-female",
+    "petal": "aetherkin:block/flora/aetherbloom-petal"
+  },
+  "elements": [
+    {
+      "name": "BladeALeaf",
+      "from": [
+        -2.0,
+        0.0,
+        7.9
+      ],
+      "to": [
+        18.0,
+        20.0,
+        8.1
+      ],
+      "rotationOrigin": [
+        8.0,
+        0.0,
+        8.0
+      ],
+      "rotationY": 45.0,
+      "faces": {
+        "north": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 25,
+          "windMode": [
+            5,
+            5,
+            5,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 25,
+          "windMode": [
+            5,
+            5,
+            5,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "name": "BladeBLeaf",
+      "from": [
+        -2.0,
+        0.0,
+        7.9
+      ],
+      "to": [
+        18.0,
+        20.0,
+        8.1
+      ],
+      "rotationOrigin": [
+        8.0,
+        0.0,
+        8.0
+      ],
+      "rotationY": -45.0,
+      "faces": {
+        "north": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 25,
+          "windMode": [
+            5,
+            5,
+            5,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 25,
+          "windMode": [
+            5,
+            5,
+            5,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "name": "Petal0",
+      "from": [
+        8.0,
+        8.5,
+        -3.0
+      ],
+      "to": [
+        31.0,
+        8.55,
+        19.0
+      ],
+      "rotationOrigin": [
+        8.0,
+        8.5,
+        8.0
+      ],
+      "rotationY": 20.0,
+      "rotationZ": 16.0,
+      "faces": {
+        "up": {
+          "texture": "#petal",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 25,
+          "windMode": [
+            5,
+            5,
+            5,
+            5
+          ],
+          "rotation": 270
+        },
+        "down": {
+          "texture": "#petal",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 25,
+          "windMode": [
+            5,
+            5,
+            5,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "name": "Petal1",
+      "from": [
+        8.0,
+        8.5,
+        -3.0
+      ],
+      "to": [
+        31.0,
+        8.55,
+        19.0
+      ],
+      "rotationOrigin": [
+        8.0,
+        8.5,
+        8.0
+      ],
+      "rotationY": 110.0,
+      "rotationZ": 16.0,
+      "faces": {
+        "up": {
+          "texture": "#petal",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 25,
+          "windMode": [
+            5,
+            5,
+            5,
+            5
+          ],
+          "rotation": 270
+        },
+        "down": {
+          "texture": "#petal",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 25,
+          "windMode": [
+            5,
+            5,
+            5,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "name": "Petal2",
+      "from": [
+        8.0,
+        8.5,
+        -3.0
+      ],
+      "to": [
+        31.0,
+        8.55,
+        19.0
+      ],
+      "rotationOrigin": [
+        8.0,
+        8.5,
+        8.0
+      ],
+      "rotationY": 200.0,
+      "rotationZ": 16.0,
+      "faces": {
+        "up": {
+          "texture": "#petal",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 25,
+          "windMode": [
+            5,
+            5,
+            5,
+            5
+          ],
+          "rotation": 270
+        },
+        "down": {
+          "texture": "#petal",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 25,
+          "windMode": [
+            5,
+            5,
+            5,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "name": "Petal3",
+      "from": [
+        8.0,
+        8.5,
+        -3.0
+      ],
+      "to": [
+        31.0,
+        8.55,
+        19.0
+      ],
+      "rotationOrigin": [
+        8.0,
+        8.5,
+        8.0
+      ],
+      "rotationY": 290.0,
+      "rotationZ": 16.0,
+      "faces": {
+        "up": {
+          "texture": "#petal",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 25,
+          "windMode": [
+            5,
+            5,
+            5,
+            5
+          ],
+          "rotation": 270
+        },
+        "down": {
+          "texture": "#petal",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 25,
+          "windMode": [
+            5,
+            5,
+            5,
+            5
+          ]
+        }
+      }
+    }
+  ]
+}

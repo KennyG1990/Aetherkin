@@ -1,0 +1,115 @@
+{
+  "textureWidth": 32,
+  "textureHeight": 32,
+  "textures": {
+    "flora": "aetherkin:block/flora/aetherbloom-tall-crown"
+  },
+  "elements": [
+    {
+      "name": "BladeALeaf",
+      "from": [
+        -2.0,
+        0.0,
+        7.9
+      ],
+      "to": [
+        18.0,
+        20.0,
+        8.1
+      ],
+      "rotationOrigin": [
+        8.0,
+        0.0,
+        8.0
+      ],
+      "rotationY": 45.0,
+      "faces": {
+        "north": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 25,
+          "windMode": [
+            5,
+            5,
+            5,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 25,
+          "windMode": [
+            5,
+            5,
+            5,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "name": "BladeBLeaf",
+      "from": [
+        -2.0,
+        0.0,
+        7.9
+      ],
+      "to": [
+        18.0,
+        20.0,
+        8.1
+      ],
+      "rotationOrigin": [
+        8.0,
+        0.0,
+        8.0
+      ],
+      "rotationY": -45.0,
+      "faces": {
+        "north": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 25,
+          "windMode": [
+            5,
+            5,
+            5,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#flora",
+          "uv": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "glow": 25,
+          "windMode": [
+            5,
+            5,
+            5,
+            5
+          ]
+        }
+      }
+    }
+  ]
+}

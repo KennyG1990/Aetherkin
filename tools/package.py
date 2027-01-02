@@ -24,7 +24,7 @@ def main():
     archive.parent.mkdir(exist_ok=True)
 
     files = {"modinfo.json": ROOT / "modinfo.json", "Aetherkin.dll": OUTPUT / "Aetherkin.dll"}
-    for extra in ("modicon.png", "LICENSE"):
+    for extra in ("modicon.png", "LICENSE", "worldconfig.json"):
         if (ROOT / extra).exists():
             files[extra] = ROOT / extra
     for path in sorted((ROOT / "assets").rglob("*")):

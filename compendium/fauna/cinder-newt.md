@@ -39,6 +39,7 @@ It scurries over dry hills, close to a [Kiln Drake](kiln-drake.md), sits down to
 - **Taming:** Feed it by hand until its trust is at 40. Then right-click it with a Copper Resonance Prism or a Brass Resonance Prism. From then on it is yours.
 - **Growing up:** Right-click your bonded Cinder Newt with a Brass Resonance Prism. It turns into a Kiln Drake at once, and the item is used up. It stays yours.
 - **Daily gift:** Right-click it with an empty hand, about once a day, when it isn't hungry: 2 × Ember-Core Coal.
+- **Pollen:** It carries the pollen of Cinderwort from plant to plant, over up to 24 blocks.
 - **In a fight:** It runs away when you hurt it.
 <!-- /living -->
 

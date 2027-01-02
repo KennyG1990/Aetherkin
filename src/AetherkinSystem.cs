@@ -8,6 +8,8 @@ namespace Aetherkin
     public class AetherkinSystem : ModSystem
     {
         ICoreServerAPI serverApi;
+        ICoreClientAPI clientApi;
+        AetherTide tide;
         AetherSocietyBridge societyBridge;
         AetherWeatherSources sources; // one on each side
         AetherFangForgeBridge fangForgeBridge;
@@ -82,6 +84,10 @@ namespace Aetherkin
 
             api.RegisterBlockClass("BlockAetherEgg", typeof(BlockAetherEgg));
             api.RegisterBlockEntityClass("AetherEgg", typeof(BlockEntityAetherEgg));
+            api.RegisterBlockClass("BlockAetherPlant", typeof(BlockAetherPlant));
+            api.RegisterBlockClass("BlockAetherKelp", typeof(BlockAetherKelp));
+            api.RegisterItemClass("ItemAetherSeed", typeof(ItemAetherSeed));
+            PlantLife.Forget();
 
             Vintagestory.GameContent.AiTaskRegistry.Register<AiTaskAetherStay>(AiTaskAetherStay.Code);
             Vintagestory.GameContent.AiTaskRegistry.Register<AiTaskAetherShy>("aethershy");
@@ -127,10 +133,12 @@ namespace Aetherkin
             {
                 api.Logger.Notification("[aetherkin] Atlas Core detected (atlasphysics.api) — zero-DLL airship deck & physics bridge active.");
             }
+            api.Event.SaveGameLoaded += () => AetherWilds.Counts(api);
             AetherWeatherManager.Start(api);
             sources = new AetherWeatherSources(api);
             societyBridge = new AetherSocietyBridge(api);
             societyBridge.Start();
+            tide = new AetherTide(api);
         }
 
         public override void StartClientSide(ICoreClientAPI api)
@@ -141,6 +149,7 @@ namespace Aetherkin
             configSync.StartClient(api);
             sources = new AetherWeatherSources(api);
             AetherCoat.Forget();
+            AetherFlow.Start(clientApi = api);
         }
 
         public override void Dispose()
@@ -158,6 +167,10 @@ namespace Aetherkin
                 AetherkinConfig.ClearBaselines();
                 serverApi = null;
             }
+            if (clientApi != null) AetherFlow.Stop(clientApi);
+            clientApi = null;
+            tide?.Dispose();
+            tide = null;
             societyBridge?.Dispose();
             societyBridge = null;
             base.Dispose();

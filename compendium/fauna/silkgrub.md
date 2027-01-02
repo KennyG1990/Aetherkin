@@ -39,6 +39,7 @@ It inches over mossy ground at night and trails a little golden dust. It isn't i
 - **Taming:** Feed it by hand until its trust is at 40. Then right-click it with a Copper Resonance Prism or a Brass Resonance Prism. From then on it is yours.
 - **Growing up:** Right-click your bonded Silkgrub with a Tideglass Sky-Harness. It turns into a Lumenmoth at once, and the item is used up. It stays yours.
 - **Daily gift:** Right-click it with an empty hand, about once a day, when it isn't hungry: 2 × Luminous Moth-Silk.
+- **Pollen:** It carries the pollen of Aetherbloom from plant to plant, over up to 24 blocks.
 - **In a fight:** It runs away when you hurt it.
 <!-- /living -->
 

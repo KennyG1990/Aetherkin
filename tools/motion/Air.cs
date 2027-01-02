@@ -86,6 +86,8 @@ namespace Aetherkin.Motion
             cache.Remove("weatherwerks.creatures"); Check(!AetherWeatherSources.MadeElsewhere(api), "and when it is gone, Aetherkin does it again");
 
             // What a question costs
+            // WeatherWerks asks four times a second. With 20 creatures that may cost half a millisecond of each second, on a busy computer too, and
+            // the world that stands in here answers more slowly than the real one
             // First until the computer has it ready to run at full speed, then the best of five rounds
             for (int i = 0; i < 4000; i++) list(0, 0, 0, 0, 1e7, into);
             System.Threading.Thread.Sleep(400);
@@ -94,7 +96,7 @@ namespace Aetherkin.Motion
                 ours.Dispose(); cache.Clear(); ours = new AetherWeatherSources(api); list = (System.Func<int, double, double, double, double, double[], int>)cache["aetherkin.weather.sources"];
                 for (int i = 0; i < n; i++) Put(i % 2 == 0 ? "borealdragon" : "tempestleviathan", i * 200, 90, i * 90, 1 + i % 4, i % 3 == 0);
                 double best = 1e9; int found = 0; for (int r = 0; r < 5; r++) { long t = Stopwatch.GetTimestamp(); for (int k = 0; k < 200; k++) found = list(0, 0, 0, 0, 1e7, into); best = Math.Min(best, Stopwatch.GetElapsedTime(t).TotalMilliseconds / 200); }
-                Check(found == n && (n > 20 || best < 0.01), $"{n} creatures: {best:0.0000} ms a question" + (n == 20 ? ", 0.01 allowed" : ""));
+                Check(found == n && (n > 20 || best < 0.125), $"{n} creatures: {best:0.0000} ms a question, {best * 4:0.00} ms of each second" + (n == 20 ? ", 0.5 allowed" : ""));
             }
             var last = Put("borealdragon", 0, 90, 0); int before = list(0, 0, 0, 0, 1e7, into); gone(last, null); Check(list(0, 0, 0, 0, 1e7, into) <= before && Of(last) == null, "one that is gone is out of the list");
             ours.Dispose(); Check(!cache.ContainsKey("aetherkin.weather.sources"), "when the mod stops, the list goes");

@@ -39,6 +39,12 @@ namespace Aetherkin.Motion
 
         /// <summary>From now on it has needs and hours of the day, from this hour on. An hour takes two minutes, as in the game.</summary>
         public void Lives(double hour) => sky.Hour = hour;
+        /// <summary>A simulation decides what it does, as with Kin &amp; Craft.</summary>
+        public void IsTold() { sky.Told = true; if (!AetherkinSystem.SimulationDecides(sky.Api)) throw new InvalidOperationException("the stand-in for the simulation does not decide"); }
+        /// <summary>Where campfires burn.</summary>
+        public System.Func<int, int, bool> Hearth { set => sky.Hearth = value; }
+        /// <summary>A roof over all of the land, its top at this height.</summary>
+        public int Roof { set => sky.Roof = value; }
 
         /// <summary>How fast the species has to fly for its wings to carry it. Nothing for those that float.</summary>
         public double CarriedAbove { get; }
@@ -247,26 +253,38 @@ namespace Aetherkin.Motion
 
         sealed class Sky
         {
-            public readonly System.Func<double, double, double> Top; public readonly System.Func<double, double, bool> Water; public readonly Vec3d Wind; public readonly IWorldAccessor World; public readonly ICoreAPI Api; public double? Hour;
+            public readonly System.Func<double, double, double> Top; public readonly System.Func<double, double, bool> Water; public readonly Vec3d Wind; public readonly IWorldAccessor World; public readonly ICoreAPI Api; public double? Hour; public System.Func<int, int, bool> Hearth; public int? Roof;
+
+            /// <summary>As with Kin &amp; Craft: its simulation decides, and the creature does nothing on its own.</summary>
+            public bool Told; object tells;
+            object Tells()
+            {
+                if (tells != null) return tells; const BindingFlags Any = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+                var clock = Answers.To<Vintagestory.API.Server.IServerWorldAccessor>((_, _) => null); // it only asks for the time, and that is always 0
+                var bridge = new AetherSocietyBridge(Answers.To<Vintagestory.API.Server.ICoreServerAPI>((m, _) => m == "get_World" ? clock : null)); typeof(AetherSocietyBridge).GetProperty("Active").SetValue(bridge, true);
+                var mod = System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(AetherkinSystem)); typeof(AetherkinSystem).GetField("societyBridge", Any).SetValue(mod, bridge); return tells = mod;
+            }
 
             public Sky(System.Func<double, double, double> top, Vec3d wind, int seed, EntityPlayer host, Entity other, System.Func<double, double, bool> water)
             {
                 if (water != null) Water = (x, z) => water(Math.Floor(x), Math.Floor(z));
                 Top = (x, z) => Math.Floor(top(Math.Floor(x), Math.Floor(z))); Wind = wind; var rand = new Random(seed);
-                Block air = new() { Code = new AssetLocation("game", "air") }, soil = new() { Code = new AssetLocation("game", "soil"), BlockId = 1, BlockMaterial = EnumBlockMaterial.Soil }, lake = new() { Code = new AssetLocation("game", "water"), BlockId = 2, BlockMaterial = EnumBlockMaterial.Water, MatterState = EnumMatterState.Liquid, LiquidLevel = 7 };
+                Block hearth = new Vintagestory.GameContent.BlockFirepit { Code = new AssetLocation("game", "firepit-lit"), BlockId = 3, BlockMaterial = EnumBlockMaterial.Wood }, air = new() { Code = new AssetLocation("game", "air") }, soil = new() { Code = new AssetLocation("game", "soil"), BlockId = 1, BlockMaterial = EnumBlockMaterial.Soil }, lake = new() { Code = new AssetLocation("game", "water"), BlockId = 2, BlockMaterial = EnumBlockMaterial.Water, MatterState = EnumMatterState.Liquid, LiquidLevel = 7 };
                 bool Wet(BlockPos p) => Water != null && Water(p.X, p.Z) && p.Y < Top(p.X, p.Z) && p.Y >= Top(p.X, p.Z) - 4;
                 var blocks = Answers.To<IBlockAccessor>((m, a) => m switch
                 {
+                    "GetRainMapHeightAt" when Roof is { } roof => roof - 1,
+                    "GetBlock" when Roof is { } roof && a[0] is BlockPos p && p.Y == roof - 1 => a.Length > 1 && a[1] is BlockLayersAccess.Fluid ? air : soil,
                     "GetRainMapHeightAt" or "GetTerrainMapheightAt" => (int)(a.Length == 2 ? Top((int)a[0], (int)a[1]) : Top(((BlockPos)a[0]).X, ((BlockPos)a[0]).Z)) - 1,
                     "get_MapSizeY" => 256,
                     "GetWindSpeedAt" => new Vec3d(wind.X / 15, 0, wind.Z / 15),
-                    "GetBlock" when a[0] is BlockPos p => a.Length > 1 && a[1] is BlockLayersAccess.Fluid ? (Wet(p) ? lake : air) : Wet(p) ? (a.Length > 1 ? air : lake) : p.Y >= Top(p.X, p.Z) ? air : soil,
+                    "GetBlock" when a[0] is BlockPos p => a.Length > 1 && a[1] is BlockLayersAccess.Fluid ? (Wet(p) ? lake : air) : Wet(p) ? (a.Length > 1 ? air : lake) : p.Y >= Top(p.X, p.Z) ? air : Hearth?.Invoke(p.X, p.Z) == true ? hearth : soil,
                     "GetBlock" => soil,
                     _ => null
                 });
                 var players = host == null ? new IPlayer[0] : new[] { Player(host) };
                 var calendar = Answers.To<IGameCalendar>((m, a) => m switch { "get_HourOfDay" => (float)(Hour.Value % 24), "get_TotalHours" => Hour.Value, "get_TotalDays" => Hour.Value / 24, "get_HoursPerDay" => 24f, "get_SpeedOfTime" => 60f, _ => null });
-                var loader = Answers.To<IModLoader>((_, _) => null);
+                var loader = Answers.To<IModLoader>((m, _) => m == "GetModSystem" && Told ? Tells() : null);
                 World = Answers.To<IWorldAccessor>((m, a) => m switch
                 {
                     "get_Calendar" => Hour == null ? null : calendar,
@@ -279,7 +297,7 @@ namespace Aetherkin.Motion
         }
 
         /// <summary>The engine's own player with nothing in it but a body. An interface of the game that cannot be stood in for needs it.</summary>
-        static IPlayer Player(EntityPlayer body)
+        internal static IPlayer Player(EntityPlayer body)
         {
             const BindingFlags Any = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
             static object New(Type t) => System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(t);

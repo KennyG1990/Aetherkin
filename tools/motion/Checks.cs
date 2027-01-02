@@ -188,6 +188,7 @@ namespace Aetherkin.Motion
             Each(species, s => Wakes(root, s));
             Console.WriteLine("\n    A companion that was told to stay, alone in its hours of rest, three starts: seconds until it lies, how often it broke off on the way down, and the farthest it lies from its place.");
             Each(species, s => RestsAtHome(root, s));
+            Each(species, s => BesideFires(root, s));
         }
 
         /// <summary>A flyer that lies on the ground gets up when something hurts it, also when nobody is there who did it, and when it cannot lie there any more.</summary>
@@ -244,6 +245,45 @@ namespace Aetherkin.Motion
                 else if (far > 24) Fail($"{s}: told to stay, it rests {far:0} blocks from its place, start {from}");
             }
             Out.WriteLine(line);
+        }
+
+        /// <summary>
+        /// Campfires all over the land, eight blocks apart. The game burns whatever touches one, so a wide flyer may not lie down with a wing in it.
+        /// And one that a simulation told to rest, and that is a little farther off than it may rest and looks away, goes down soon all the same.
+        /// </summary>
+        static void BesideFires(string root, string s)
+        {
+            if (!new Stage(root, s, false).Profile.IsFlyer) return; int burns = 0, lies = 0;
+            // Six starts anywhere, and four that lead to a place right beside a fire: the middle of the body is off it, and a wing is not. It
+            // begins with a place one block towards south, so that is where it would lie without looking at what is under its wings
+            var starts = Enumerable.Range(0, 6).Select(n => (X: 0.5 + n, Z: 0.5 + n * 2.0)).Concat(new (double X, double Z)[] { (2.5, 2.5), (4.5, 2.5), (3.5, 1.5), (3.5, 3.5) }).ToArray();
+            for (int from = 0; from < starts.Length; from++)
+            {
+                bool Fire(double x, double z) => ((int)Math.Floor(x) % 8 + 8) % 8 == 3 && ((int)Math.Floor(z) % 8 + 8) % 8 == 3;
+                var f = new Flights(root, s, (x, z) => Fire(x, z) ? 81 : 80, new Vec3d(2, 0, 1), s.Length + from) { Hearth = (x, z) => Fire(x, z) }; var p = f.Creature.Pos; p.SetPos(starts[from].X, 88, starts[from].Z);
+                f.Creature.GetBehavior<EntityBehaviorAetherEcology>().ApplySocietyDirective("roost", 0.5, 80, 0.5, 500);
+                for (int i = 0; i < 90 * 30 && f.Clip != "perch"; i++) f.Step();
+                if (f.Clip != "perch") continue; lies++; double wide = f.Creature.SelectionBox.XSize / 2; bool on = false;
+                for (double x = p.X - wide; x <= p.X + wide + 0.01; x += wide / 8) for (double z = p.Z - wide; z <= p.Z + wide + 0.01; z += wide / 8) on |= Fire(x, z);
+                if (on) burns++;
+            }
+            if (burns > 0) Fail($"{s}: lies down in a campfire, {burns} of {lies} times"); if (lies < 7) Fail($"{s}: finds a place between campfires only {lies} of {starts.Length} times");
+            // A hall with a hearth in the middle, and it hangs right over it: it lies down beside the fire and does not hang there all night
+            var h = new Flights(root, s, (_, _) => 80, new Vec3d(), s.Length + 9) { Hearth = (x, z) => x == 0 && z == 0, Roof = 92 }; var hp = h.Creature.Pos; hp.SetPos(0.5, 86, 0.5); h.IsTold();
+            h.Creature.GetBehavior<EntityBehaviorAetherEcology>().ApplySocietyDirective("roost", 0.5, 80, 0.5, 500); int t = 0; while (t < 60 * 30 && h.Clip != "perch") { h.Step(); t++; }
+            double off = Math.Max(Math.Abs(hp.X - 0.5), Math.Abs(hp.Z - 0.5)) - 0.5 - h.Creature.SelectionBox.XSize / 2; string hall = h.Clip == "perch" ? $"in a hall it lies after {t / 30.0:0.0} s, {off:0.0} blocks beside the hearth" : "not down in a hall with a hearth";
+            if (h.Clip != "perch") Fail($"{s}: hangs over a hearth in a hall for a minute"); else if (off < 0) Fail($"{s}: lies down on a hearth in a hall"); else if (Math.Abs(hp.Y - 80) > 0.6) Fail($"{s}: lies {hp.Y - 80:0.0} blocks over the floor of a hall");
+            // Another dimension: there is air as well
+            var d = new Flights(root, s, (_, _) => 80, new Vec3d(2, 0, 1), s.Length + 9); d.Creature.Pos.SetPos(0.5, 88, 0.5); d.Creature.Pos.Dimension = 2; double low = 99; for (int i = 0; i < 20 * 30; i++) { d.Step(); low = Math.Min(low, d.Above); }
+            if (low < 1) Fail($"{s}: finds no air in another dimension and drops to the ground");
+            Out.WriteLine($"{s,-18}{hall}; in another dimension it flies at least {low:0.0} blocks high");
+            if (Flights.Awake(root, s) is not { } awake || awake == "all") return;
+            var far = new Flights(root, s, (_, _) => 80, new Vec3d(2, 0, 1), s.Length + 3); var at = far.Creature.Pos; far.Creature.WatchedAttributes.SetString("aetherOwnerUid", "another"); far.Creature.WatchedAttributes.SetBool("aetherFollow", false);
+            far.Lives(awake == "nocturnal" ? 2.0 : awake == "crepuscular" ? 8.0 : 12.0); far.Step(); double hx = at.X, hy = at.Y, hz = at.Z; for (int i = 0; i < 30 * 10; i++) far.Step();
+            far.Lives(awake == "nocturnal" ? 9.0 : awake == "crepuscular" ? 11.3 : 23.0); at.SetPos(hx + 19, 88, hz); at.Yaw = (float)Math.PI / 2; at.Motion.Set(0, 1e-4, 0); far.IsTold(); // not quite still: a flyer that sank and stops dead has met the ground
+            if (far.Clip == "perch") Fail($"{s}: lies already before the trial far from its place begins");
+            far.Creature.GetBehavior<EntityBehaviorAetherEcology>().ApplySocietyDirective("roost", hx, hy, hz, 500); double begins = -1, down = -1; for (int i = 0; i < 90 * 30 && down < 0; i++) { far.Step(); if (begins < 0 && far.Lands) begins = i / 30.0; if (far.Clip == "perch") down = i / 30.0; }
+            Out.WriteLine($"{s,-18}{burns,4} of {lies} in a fire; 19 blocks off it has a place after {begins,5:0.0} s and lies after {down,5:0.0} s"); if (begins < 0 || begins > 8 || down < 0) Fail($"{s}: with its back to its place it hangs in the air, {begins:0.0} s until it goes down and {down:0.0} s until it lies");
         }
 
         /// <summary>It starts right above the player with its food. It may not come down on their head. A bonded one does not come to strangers.</summary>

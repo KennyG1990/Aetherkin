@@ -6,7 +6,7 @@
 
 ![Aetherkin Hero Banner](docs/media/aetherkin-banner.jpg)
 
-**[Download 0.9.0-rc.2](https://github.com/KennyG1990/Aetherkin/releases/tag/v0.9.0-rc.2)** · **[Install](#download-and-first-steps)** · **[Bestiary & Flora Wiki](https://github.com/KennyG1990/Aetherkin/wiki)** · **[World Lore](https://github.com/KennyG1990/Aetherkin/wiki/World-Lore)** · **[Kin & Craft Bridge](https://github.com/KennyG1990/Aetherkin/wiki/Society-Integration)** · **[33 Creatures](#live-creatures-33-species--16-families--ancient-mountain-coiler)** · **[Build from source](#build--play)**
+**[Download 0.10.0-rc.1](https://github.com/KennyG1990/Aetherkin/releases/tag/v0.10.0-rc.1)** · **[Page on the mod site](https://mods.vintagestory.at/aetherkin)** · **[Install](#download-and-first-steps)** · **[Bestiary & Flora Wiki](https://github.com/KennyG1990/Aetherkin/wiki)** · **[World Lore](https://github.com/KennyG1990/Aetherkin/wiki/World-Lore)** · **[Kin & Craft Bridge](https://github.com/KennyG1990/Aetherkin/wiki/Society-Integration)** · **[33 Creatures](#live-creatures-33-species--16-families--ancient-mountain-coiler)** · **[Build from source](#build--play)**
 
 </div>
 
@@ -20,7 +20,7 @@ Every creature and plant in **Aetherkin** belongs to a shared ecological web sha
 
 ## Download and first steps
 
-**Newest version: [0.9.0-rc.2](https://github.com/KennyG1990/Aetherkin/releases/tag/v0.9.0-rc.2)**, a candidate for trying out. Its page lists what is new, what is mended and what is still broken.
+**Newest version: [0.10.0-rc.1](https://github.com/KennyG1990/Aetherkin/releases/tag/v0.10.0-rc.1)**, a candidate for trying out. Its page lists what is new, what is mended and what is still broken.
 
 **What it needs**
 - Vintage Story **1.22.8**, on the server and on the computer of every player. Nothing older has been tested.
@@ -28,7 +28,7 @@ Every creature and plant in **Aetherkin** belongs to a shared ecological web sha
 
 **Install**
 1. Make a copy of your world if you already have one.
-2. Download [`aetherkin_0.9.0-rc.2.zip`](https://github.com/KennyG1990/Aetherkin/releases/download/v0.9.0-rc.2/aetherkin_0.9.0-rc.2.zip). Do not unpack it.
+2. Download [`aetherkin_0.10.0-rc.1.zip`](https://github.com/KennyG1990/Aetherkin/releases/download/v0.10.0-rc.1/aetherkin_0.10.0-rc.1.zip). Do not unpack it.
 3. Start the game, choose **Mod Manager**, then **Open Mods Folder**, and put the file in there. Take out an older Aetherkin.
 4. Start the game again. Aetherkin is in the list of the Mod Manager now. On a server the same file goes into its `Mods` folder as well.
 
@@ -38,7 +38,7 @@ Every creature and plant in **Aetherkin** belongs to a shared ecological web sha
 3. Make a **Copper Resonance Prism** from 2 copper ingots, clear quartz, beeswax and a hammer. Large grown creatures need the brass one.
 4. When it trusts you enough, right-click it with the prism. It is yours, and you keep the prism.
 
-A world made with 0.8.0-rc.1 opens as it is.
+A world made with 0.9.0-rc.1 opens as it is.
 
 ## Live Creatures (33 Species · 16 Families + Ancient Mountain-Coiler)
 
@@ -115,8 +115,9 @@ All thirty-three creatures (16 Stage I juveniles, 16 Stage II adults, plus the c
   - Right-click with a species' favorite foods to feed, build Trust, and fuel growth. A wild flyer within 24 blocks comes down to whoever holds out its food and hovers within reach; a bonded one comes only to its owner.
   - Attune with a **Copper or Brass Resonance Prism** once trusted (`Sneak + Right-Click` toggles Follow/Stay); use a species' crafted Ascension catalyst (**Temporal Brass Collar** or **Tideglass Sky-Harness**, consumed on Ascension) on a bonded Stage I juvenile to trigger live **Stage I → Stage II Ascension**.
   - About once a day a fed creature of yours has a gift for you: right-click it with an empty hand, or sneak and right-click if you can ride it. A Chronofox calms your temporal stability. Others give a scale, a tuft or a few coals of their own.
-- **Live Symbiotic Flora in Worldgen (`worldgen/blockpatches/aetherflora.json`):** All **5 luminous symbiotic plants** (*Aetherbloom*, submerged *Tideglass Kelp* using `JSONAndWater`, *Canopy Glowmoss*, *Cinderwort*, *Cloudspire Reed*) spawn naturally in matching climates, harvest into botanical items + replantable stems, grant a **`+32` Symbiotic Flora Resonance Trust bonus** when hand-fed, and craft Resonance Prisms, Sky-Harnesses, and Resonant Nesting Beds.
+- **Live Symbiotic Flora in Worldgen (`worldgen/blockpatches/aetherflora.json`):** All **5 luminous symbiotic plants** (*Aetherbloom*, submerged *Tideglass Kelp* using `JSONAndWater`, *Canopy Glowmoss*, *Cinderwort*, *Cloudspire Reed*) spawn naturally in matching climates, grow from seed to seed, harvest into botanical items, grant a **`+32` Symbiotic Flora Resonance Trust bonus** when hand-fed, and craft Resonance Prisms, Sky-Harnesses, and Resonant Nesting Beds.
 - **Player Breeding, Persistent Clutch Eggs & Coat Morph Genetics (`src/AetherBreeding.cs`):** Feeding well-fed bonded same-species adults within `14` blocks triggers courtship (`mating` duet vocalizations) and lays a persistent **`aetherkin:aetheregg-{affinity}`** Clutch Egg across all 16 families (incubating at `2×` speed atop a crafted **`aetherkin:nestbed`**, surviving world save/reload and block pickup, and hatching into a bonded `Gen+1` Stage I juvenile with heritable rare **Coat Morphs** — *Melanistic Obsidian*, *Gilded Sovereign*, *Frostfire Iridescent*, *Verdant Canopy*, *Celestial Quartz* — preserved through Stage II Ascension!).
+- **Plants that live:** each of the five grows from a sprout to a ripe plant, is male or female, blooms, sets seed and rests in winter. Wind, rain, water and creatures such as the Lumenmoth carry the pollen, or you do it by hand. Kelp grows up to ten blocks high, reed up to five, and an old Aetherbloom opens a blossom three blocks wide. Sow them on soil that suits them, cut them and they grow again, or dig them out and set them elsewhere.
 - **In-game handbook:** press **`H`** and search for "Aetherkin". 42 pages on every creature and plant, on taming, riding and breeding, linked with each other. The numbers come straight from the game files (`tools/creature_facts.py`).
 
 ---
@@ -165,6 +166,8 @@ Before a step a foot goes up first and forward then, and it comes down behind an
 dotnet build tools/motion -c Release
 dotnet tools/motion/bin/Release/net10.0/Motion.dll .
 ```
+
+**Plants in water (`src/AetherFlow.cs`):** the kelp has its own movement on the graphics card. The root holds, the swell runs up the stem, and a bed moves like one field. `tools/shader` has the graphics driver translate the game's shaders with these lines in them, without starting the game.
 
 ---
 

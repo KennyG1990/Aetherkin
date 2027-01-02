@@ -14,7 +14,16 @@ affinity: Lumen / Sylvan
 |---|---|
 | **Grows in** | woods |
 | **Climate** | 4 to 26 °C, rainfall 42 to 100 % |
-| **When you break it** | 1 or 2 × Canopy Glowmoss Tuft, and often the plant itself. You can plant it elsewhere, in soil |
+| **Grows on** | soil, farmland, gravel and sand |
+| **Needs** | 3 to 29 °C while it grows, rainfall over 38 %, or wet farmland, shade |
+| **Its year** | grows from late winter, blooms from the middle of summer to the middle of autumn, and has spores until late autumn. It stays green in winter |
+| **Size** | never higher than a block |
+| **Male and female** | about half and half. You see which it is when it blooms. A female one has spores once pollen gets to it, from up to 4 blocks, when it rains |
+| **Pollen by hand** | right-click a male one in bloom with an empty hand, and then a female one. The pollen stays on your hands for 6 hours of the game. The moss has to be wet |
+| **Spreads** | up to 1 block far, in patches of land that suit it. Farmland, paths and floors stay free. The world setting "Aetherkin plants spread" turns it off |
+| **When you cut it** | Canopy Glowmoss Tuft, most of it in bloom, and spores when it is ripe. The root stays and grows again. Cut that away too, and the plant is gone |
+| **When you dig it out** | with a shovel at the ground you get the whole plant, to set it elsewhere |
+| **When you sow it** | spores need no farmland. Where many stand, one in three does not come back after winter. On farmland every one does |
 <!-- /facts -->
 
 ## What it looks like

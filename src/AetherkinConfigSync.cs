@@ -404,6 +404,7 @@ namespace Aetherkin
             var passes = new List<string>();
             Entity testMount = null;
             Entity testTarget = null;
+            Entity testBreathTarget = null;
             Entity testRider = null;
 
             try
@@ -460,7 +461,7 @@ namespace Aetherkin
                 var cfg = AetherkinConfig.Current;
                 // Negative test A: 50-block mount distance MUST be rejected!
                 bool farAllowed = cfg.IsWithinMountDistance(testRider as EntityAgent, testMount, out double farDist);
-                if (!farAllowed && farDist > 40.0) passes.Add($"50-block mount REJECTED (surfaceDist={farDist:0.0}m > max={cfg.MaxMountDistanceBlocks:0.0}m)");
+                if (!farAllowed && farDist > 40.0) passes.Add($"50-block mount REJECTED (surfaceDist={farDist:0.0}m exceeds max={cfg.MaxMountDistanceBlocks:0.0}m)");
                 else failures.Add($"50-block mount was NOT rejected (allowed={farAllowed}, dist={farDist:0.0})");
 
                 // Positive test A: within reach (2.5 blocks from center) MUST be allowed!
@@ -518,7 +519,12 @@ namespace Aetherkin
                 testTarget = api.World.ClassRegistry.CreateEntity(foxType);
                 testTarget.Pos.SetPos(cx + 0.5, cy, cz + 3.5);
                 api.World.SpawnEntity(testTarget);
-                testMount.Pos.Yaw = 0f; // facing +Z toward testTarget
+
+                testBreathTarget = api.World.ClassRegistry.CreateEntity(foxType);
+                testBreathTarget.Pos.SetPos(cx + 0.5, cy, cz + 5.5);
+                api.World.SpawnEntity(testBreathTarget);
+
+                testMount.Pos.Yaw = 0f; // facing +Z toward test targets
 
                 if (testMount is EntityAetherBase aetherMount)
                 {
@@ -527,19 +533,18 @@ namespace Aetherkin
                     bool meleed = AetherElementalAttacks.ExecuteDirectedMelee(aetherMount, null, 0f, 0f, out int meleeHits);
                     float hpAfterMelee = testTarget.GetBehavior<EntityBehaviorHealth>()?.Health ?? 0f;
                     if (meleed && meleeHits >= 1 && hpAfterMelee < hpBeforeMelee)
-                        passes.Add($"Mount natural melee attack hit target ({hpBeforeMelee:0.0} -> {hpAfterMelee:0.0} HP)");
+                        passes.Add($"Mount natural melee attack hit target ({hpBeforeMelee:0.0} to {hpAfterMelee:0.0} HP)");
                     else
-                        failures.Add($"Mount melee attack failed (meleed={meleed}, hits={meleeHits}, hp {hpBeforeMelee}->{hpAfterMelee})");
+                        failures.Add($"Mount melee attack failed (meleed={meleed}, hits={meleeHits}, hp {hpBeforeMelee:0.0} to {hpAfterMelee:0.0})");
 
-                    // 4b. Natural breath attack
-                    testTarget.Pos.SetPos(cx + 0.5, cy, cz + 5.5);
-                    float hpBeforeBreath = testTarget.GetBehavior<EntityBehaviorHealth>()?.Health ?? 0f;
+                    // 4b. Natural breath attack (against clean target at range 5.5m)
+                    float hpBeforeBreath = testBreathTarget.GetBehavior<EntityBehaviorHealth>()?.Health ?? 0f;
                     bool breathed = AetherElementalAttacks.ExecuteDirectedBreath(aetherMount, null, 0f, 0f, out int breathHits);
-                    float hpAfterBreath = testTarget.GetBehavior<EntityBehaviorHealth>()?.Health ?? 0f;
+                    float hpAfterBreath = testBreathTarget.GetBehavior<EntityBehaviorHealth>()?.Health ?? 0f;
                     if (breathed && breathHits >= 1 && hpAfterBreath < hpBeforeBreath)
-                        passes.Add($"Mount natural breath attack hit target ({hpBeforeBreath:0.0} -> {hpAfterBreath:0.0} HP)");
+                        passes.Add($"Mount natural breath attack hit target ({hpBeforeBreath:0.0} to {hpAfterBreath:0.0} HP)");
                     else
-                        failures.Add($"Mount breath attack failed (breathed={breathed}, hits={breathHits}, hp {hpBeforeBreath}->{hpAfterBreath})");
+                        failures.Add($"Mount breath attack failed (breathed={breathed}, hits={breathHits}, hp {hpBeforeBreath:0.0} to {hpAfterBreath:0.0})");
 
                     // 4c. Friendly-fire protection (bonded companion cannot be hit when PvP disabled)
                     testTarget.WatchedAttributes.SetString(EntityBehaviorAetherEcology.AttrOwnerUid, "ally-uid");
@@ -579,6 +584,7 @@ namespace Aetherkin
                 AetherkinConfig.ApplySpawnConditions(api);
                 if (testMount != null && testMount.State != EnumEntityState.Despawned) api.World.DespawnEntity(testMount, new EntityDespawnData { Reason = EnumDespawnReason.Removed });
                 if (testTarget != null && testTarget.State != EnumEntityState.Despawned) api.World.DespawnEntity(testTarget, new EntityDespawnData { Reason = EnumDespawnReason.Removed });
+                if (testBreathTarget != null && testBreathTarget.State != EnumEntityState.Despawned) api.World.DespawnEntity(testBreathTarget, new EntityDespawnData { Reason = EnumDespawnReason.Removed });
                 if (testRider != null && testRider.State != EnumEntityState.Despawned) api.World.DespawnEntity(testRider, new EntityDespawnData { Reason = EnumDespawnReason.Removed });
             }
 

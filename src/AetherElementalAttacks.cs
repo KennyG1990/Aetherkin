@@ -493,7 +493,8 @@ namespace Aetherkin
                     Type = breath.Type,
                     SourceEntity = mount,
                     CauseEntity = (Entity)rider?.Entity ?? mount,
-                    KnockbackStrength = (float)breath.Knockback
+                    KnockbackStrength = (float)breath.Knockback,
+                    IgnoreInvFrames = true
                 }, dmg);
                 if (hurt)
                 {

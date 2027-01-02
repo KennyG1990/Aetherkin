@@ -125,7 +125,7 @@ namespace Aetherkin
                     y += rRow;
                     AddToggleRow(compo, "sw-mpvp", "Allow Mount Attacks to Harm Players (PvP)", draft.AllowMountAttackPvP, v => draft.AllowMountAttackPvP = v, x, y, labelW, switchX, labelFont, 24);
                     y += rRow - 4;
-                    compo.AddStaticText("Use the 'Mounts' tab to disable individual mount species. Rebind V / R in Settings -> Controls.", hintFont, ElementBounds.Fixed(x, y, winW - 64, 24));
+                    compo.AddStaticText("Use the 'Mounts' tab to disable individual mount species. Rebind V / R in Settings / Controls.", hintFont, ElementBounds.Fixed(x, y, winW - 64, 24));
                     break;
 
                 case 2: // Mount Toggles (14 rideable species in 2 columns)
@@ -167,7 +167,7 @@ namespace Aetherkin
                     int end = Math.Min(AetherkinConfig.AllSpecies.Length, start + perPage);
 
                     compo.AddStaticText($"Per-species spawning ({speciesPage + 1}/{totalPages}):", hintFont, ElementBounds.Fixed(x, y, 250, 24));
-                    compo.AddSmallButton(speciesPage == 0 ? "Juveniles ->" : "<- Adults", () =>
+                    compo.AddSmallButton(speciesPage == 0 ? "Next: Juveniles" : "Prev: Adults", () =>
                     {
                         speciesPage = (speciesPage + 1) % totalPages;
                         ComposeDialog();

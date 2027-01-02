@@ -24,7 +24,9 @@ namespace Aetherkin.Motion
             var species = Species(root);
             Console.WriteLine("\n18. Config, calibrated spawns, remote-mount reach guard, riding toggles, mounted melee/breath combat, and non-zero dimension flight (#93).");
             CheckCalibratedSpawns(root, species);
+            CheckJuvenileClassificationParity(root, species);
             CheckConfigTogglesAndMountReach(root);
+            CheckLandMountSpeedScaling(root);
             CheckDimensionFlight(root, species);
             CheckMountedCombat(root);
             return End(species);
@@ -176,6 +178,125 @@ namespace Aetherkin.Motion
                 Say("per-species riding disable blocks sovereignwyrm at close range while keeping aurelung enabled",
                     !cfg.CanRideSpecies("sovereignwyrm", out _) && cfg.CanRideSpecies("aurelung", out _)
                     && handledDisabled == EnumHandling.PreventDefault && !ride.Seats[0].CanMount(rider));
+            }
+            finally
+            {
+                AetherkinConfig.SetActive(saved);
+            }
+        }
+
+        static void CheckJuvenileClassificationParity(string root, string[] species)
+        {
+            var saved = AetherkinConfig.Current.Clone();
+            try
+            {
+                int mismatches = 0;
+                foreach (string s in species)
+                {
+                    var def = JObject.Parse(File.ReadAllText(Path.Combine(root, "assets", "aetherkin", "entities", s + ".json")));
+                    bool jsonJuv = (bool?)def["behaviorConfigs"]?["aetherecology"]?["isJuvenile"] ?? false;
+                    bool found = AetherkinConfig.TryGetSpeciesMeta(s, out var meta);
+                    if (!found || meta.IsJuvenile != jsonJuv)
+                    {
+                        mismatches++;
+                        Fail($"{s}: AetherkinConfig.IsJuvenile={(found ? meta.IsJuvenile.ToString() : "missing")} vs entity JSON isJuvenile={jsonJuv}");
+                    }
+                }
+                Say($"all 33 species IsJuvenile flags match entity JSONs ({AetherkinConfig.AdultSpecies.Length} adults, {AetherkinConfig.JuvenileSpecies.Length} juveniles)",
+                    mismatches == 0 && AetherkinConfig.AdultSpecies.Length == 17 && AetherkinConfig.JuvenileSpecies.Length == 16);
+
+                var cfg = AetherkinConfig.CreateDefault();
+                cfg.AllowJuvenileSpawns = false;
+                bool allJuvBlocked = AetherkinConfig.JuvenileSpecies.All(sp => !cfg.CanSpawnSpecies(sp.Code));
+                bool allAdultsAllowed = AetherkinConfig.AdultSpecies.All(sp => cfg.CanSpawnSpecies(sp.Code));
+                bool glimmerBlocked = !cfg.CanSpawnSpecies("glimmerkit");
+                Say("AllowJuvenileSpawns=false blocks all 16 juveniles (including glimmerkit) while keeping all 17 adults enabled",
+                    allJuvBlocked && allAdultsAllowed && glimmerBlocked);
+            }
+            finally
+            {
+                AetherkinConfig.SetActive(saved);
+            }
+        }
+
+        static void CheckLandMountSpeedScaling(string root)
+        {
+            var saved = AetherkinConfig.Current.Clone();
+            try
+            {
+                var def = JObject.Parse(File.ReadAllText(Path.Combine(root, "assets", "aetherkin", "entities", "kilndrake.json")));
+                long clockMs = 10_000;
+                var log = Flights.Answers.To<ILogger>((_, _) => null);
+                var cache = new Dictionary<string, object>();
+                var rand = new Random(11);
+                var grassBlock = new Block { Code = new AssetLocation("game", "soil-medium-normal"), BlockMaterial = EnumBlockMaterial.Soil };
+                var blocks = Flights.Answers.To<IBlockAccessor>((m, _) => m switch
+                {
+                    "GetBlock" or "GetBlockRaw" => grassBlock,
+                    "GetRainMapHeightAt" or "GetTerrainMapheightAt" => 79,
+                    _ => null
+                });
+                ICoreAPI api = null;
+                var world = Flights.Answers.To<IWorldAccessor>((m, _) => m switch
+                {
+                    "get_Side" => EnumAppSide.Server,
+                    "get_ElapsedMilliseconds" => clockMs,
+                    "get_Rand" => rand,
+                    "get_Logger" => log,
+                    "get_BlockAccessor" => blocks,
+                    "get_Api" => api,
+                    _ => null
+                });
+                api = Flights.Answers.To<ICoreAPI>((m, _) => m switch
+                {
+                    "get_Side" => EnumAppSide.Server,
+                    "get_World" => world,
+                    "get_Logger" => log,
+                    "get_ObjectCache" => cache,
+                    _ => null
+                });
+
+                var kiln = new EntityKilnDrake { Code = new AssetLocation("aetherkin", "kilndrake"), EntityId = 600, World = world, Api = api, State = EnumEntityState.Active, Alive = true, OnGround = true, AnimManager = new Moves() };
+                var props = new EntityProperties { Code = kiln.Code, Server = new EntityServerProperties(Array.Empty<JsonObject>(), null), Client = new EntityClientProperties(Array.Empty<JsonObject>(), null) };
+                typeof(Entity).GetProperty("Properties").SetValue(kiln, props);
+                var gait = new EntityBehaviorAetherGait(kiln);
+                var ride = new EntityBehaviorAetherRide(kiln);
+                var loco = new EntityBehaviorAetherLocomotion(kiln);
+                props.Server.Behaviors.Add(gait);
+                props.Server.Behaviors.Add(ride);
+                props.Server.Behaviors.Add(loco);
+                gait.Initialize(props, new JsonObject(def["behaviorConfigs"]["aethergait"]));
+                ride.Initialize(props, new JsonObject(def["behaviorConfigs"]["aetherride"]));
+                loco.Initialize(props, new JsonObject(new JObject()));
+                gait.AfterInitialized(true);
+                ride.AfterInitialized(true);
+                loco.AfterInitialized(true);
+                kiln.Pos.SetPos(10, 80, 10);
+
+                var rider = new Flights.Holder(10, 81, 10, null) { EntityId = 601 };
+                var seat = (EntitySeat)ride.Seats[0];
+                seat.Passenger = rider;
+                seat.Controls.Forward = true;
+                seat.Controls.Sprint = true;
+
+                float MeasureSpeed(float mult)
+                {
+                    var cfg = AetherkinConfig.CreateDefault();
+                    cfg.MountSpeedMultiplier = mult;
+                    AetherkinConfig.SetActive(cfg);
+                    for (int i = 0; i < 120; i++)
+                    {
+                        clockMs += 33;
+                        loco.OnGameTick(0.033f);
+                    }
+                    return loco.LiveSpeedBps;
+                }
+
+                float spd1x = MeasureSpeed(1.0f);
+                float spd15x = MeasureSpeed(1.5f);
+                float spd06x = MeasureSpeed(0.6f);
+                Say($"kilndrake mounted ground speed scales with MountSpeedMultiplier (0.6x={spd06x:0.00}, 1.0x={spd1x:0.00}, 1.5x={spd15x:0.00} b/s)",
+                    spd1x > 3.0f && spd15x > spd1x * 1.35f && spd06x < spd1x * 0.72f);
             }
             finally
             {
@@ -392,6 +513,29 @@ namespace Aetherkin.Motion
                 bool pvpBlocked = AetherElementalAttacks.IsFriendlyTarget(kiln, null, otherPlayer, allowMountPvP: false);
                 bool pvpAllowed = !AetherElementalAttacks.IsFriendlyTarget(kiln, null, otherPlayer, allowMountPvP: true);
                 Say("PvP friendly-fire guard blocks player damage when AllowMountAttackPvP=false and allows when true", pvpBlocked && pvpAllowed);
+
+                // Negative: AetherRideableSeat.CanMount enforces RequireBondToRide & OwnerUid even at close range
+                var eco = new EntityBehaviorAetherEcology(kiln);
+                kilnProps.Server.Behaviors.Add(eco);
+                eco.Initialize(kilnProps, new JsonObject(def["behaviorConfigs"]["aetherecology"]));
+                cfg.AllowRiding = true;
+                cfg.AllowLandMounts = true;
+                cfg.RequireBondToRide = true;
+                AetherkinConfig.SetActive(cfg);
+                ((EntitySeat)kilnRide.Seats[0]).Passenger = null;
+                riderEntity.Pos.SetPos(11.5, 80, 10);
+                riderEntity.WatchedAttributes.SetString("playerUID", "rider-1");
+                bool wildSeatBlocked = !kilnRide.Seats[0].CanMount(riderEntity);
+                kiln.WatchedAttributes.SetString(EntityBehaviorAetherEcology.AttrOwnerUid, "other-owner");
+                bool foreignSeatBlocked = !kilnRide.Seats[0].CanMount(riderEntity);
+                Say("AetherRideableSeat.CanMount blocks wild unbonded mounts and foreign-owned mounts at close range",
+                    wildSeatBlocked && foreignSeatBlocked);
+
+                // Positive: OnDespawn prunes mount stamina and attack cooldown state cleanly
+                AetherElementalAttacks.OnDespawn(kiln.EntityId);
+                float postDespawnStam = AetherElementalAttacks.GetMountStamina(kiln);
+                Say($"AetherElementalAttacks.OnDespawn resets pruned mount state cleanly (stamina={postDespawnStam:0})",
+                    Math.Abs(postDespawnStam - AetherElementalAttacks.MaxMountStamina) < 0.1f);
             }
             finally
             {

@@ -519,11 +519,6 @@ namespace Aetherkin
                 testTarget = api.World.ClassRegistry.CreateEntity(foxType);
                 testTarget.Pos.SetPos(cx + 0.5, cy, cz + 3.5);
                 api.World.SpawnEntity(testTarget);
-
-                testBreathTarget = api.World.ClassRegistry.CreateEntity(foxType);
-                testBreathTarget.Pos.SetPos(cx + 0.5, cy, cz + 5.5);
-                api.World.SpawnEntity(testBreathTarget);
-
                 testMount.Pos.Yaw = 0f; // facing +Z toward test targets
 
                 if (testMount is EntityAetherBase aetherMount)
@@ -537,7 +532,11 @@ namespace Aetherkin
                     else
                         failures.Add($"Mount melee attack failed (meleed={meleed}, hits={meleeHits}, hp {hpBeforeMelee:0.0} to {hpAfterMelee:0.0})");
 
-                    // 4b. Natural breath attack (against clean target at range 5.5m)
+                    // 4b. Natural breath attack: spawn fresh target AFTER melee at cz + 9.5 (well outside max 4x melee reach, inside 13.5m breath range)
+                    testBreathTarget = api.World.ClassRegistry.CreateEntity(foxType);
+                    testBreathTarget.Pos.SetPos(cx + 0.5, cy, cz + 9.5);
+                    api.World.SpawnEntity(testBreathTarget);
+
                     float hpBeforeBreath = testBreathTarget.GetBehavior<EntityBehaviorHealth>()?.Health ?? 0f;
                     bool breathed = AetherElementalAttacks.ExecuteDirectedBreath(aetherMount, null, 0f, 0f, out int breathHits);
                     float hpAfterBreath = testBreathTarget.GetBehavior<EntityBehaviorHealth>()?.Health ?? 0f;

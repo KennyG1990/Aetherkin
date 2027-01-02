@@ -38,6 +38,26 @@ namespace Aetherkin
                 return false;
             }
 
+            if (!restoringPassenger && entityAgent is EntityPlayer ep && Entity.SidedProperties != null)
+            {
+                var eco = Entity.GetBehavior<EntityBehaviorAetherEcology>();
+                if (eco != null)
+                {
+                    if (cfg.RequireBondToRide && !eco.IsBonded)
+                    {
+                        if (Entity.Api is ICoreClientAPI clientApi)
+                            clientApi.TriggerIngameError(this, "cantride", "Creature is wild and must be bonded with a Resonance Prism before riding.");
+                        return false;
+                    }
+                    if (eco.IsBonded && !string.Equals(eco.OwnerUid, ep.PlayerUID, StringComparison.Ordinal))
+                    {
+                        if (Entity.Api is ICoreClientAPI clientApi)
+                            clientApi.TriggerIngameError(this, "cantride", $"Bonded to {eco.OwnerName} and refuses other riders.");
+                        return false;
+                    }
+                }
+            }
+
             return base.CanMount(entityAgent);
         }
     }
@@ -135,8 +155,9 @@ namespace Aetherkin
         {
             if (jumpNow && !(Controls.ContainsKey("jump") && ebg.Gaits.ContainsKey("jump"))) jumpNow = false;
             bool mounted = AnyMounted();
+            bool usesAetherLoco = entity.SidedProperties != null && entity.GetBehavior<EntityBehaviorAetherLocomotion>() != null;
             float delta = AetherkinConfig.Current.MountSpeedMultiplier - 1f;
-            if (mounted && Math.Abs(delta) > 0.005f)
+            if (mounted && !usesAetherLoco && Math.Abs(delta) > 0.005f)
             {
                 entity.Stats?.Set("walkspeed", SpeedStatKey, delta, false);
                 speedStatApplied = true;

@@ -148,6 +148,13 @@ namespace Aetherkin
             MountStaminaByEntity.Clear();
         }
 
+        public static void OnDespawn(long entityId)
+        {
+            RiderBreathCooldownUntilSec.Remove(entityId);
+            RiderMeleeCooldownUntilSec.Remove(entityId);
+            MountStaminaByEntity.Remove(entityId);
+        }
+
         /// <summary>Returns current biological stamina (0..100) for a mount, updating passive regeneration since last query.</summary>
         public static float GetMountStamina(Entity mount)
         {
@@ -410,7 +417,8 @@ namespace Aetherkin
                     Type = strike.Type,
                     SourceEntity = mount,
                     CauseEntity = (Entity)rider?.Entity ?? mount,
-                    KnockbackStrength = (float)strike.Knockback
+                    KnockbackStrength = (float)strike.Knockback,
+                    IgnoreInvFrames = true
                 }, dmg);
                 if (hurt)
                 {

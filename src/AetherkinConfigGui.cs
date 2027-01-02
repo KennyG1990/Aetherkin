@@ -92,13 +92,13 @@ namespace Aetherkin
                     y += rowH;
                     AddPercentSliderRow(compo, "sl-rt-mult", "Runtime Spawn Multiplier", draft.RuntimeSpawnMultiplier, 0, 300, 10, v => draft.RuntimeSpawnMultiplier = v / 100f, x, y, labelW, sliderX, sliderW, labelFont);
                     y += rowH;
-                    AddIntSliderRow(compo, "sl-cap", "Global Runtime Cap (All Aetherkin)", draft.MaxGlobalAetherkinRuntimeCap, 0, 60, 2, " creatures", v => draft.MaxGlobalAetherkinRuntimeCap = v, x, y, labelW, sliderX, sliderW, labelFont);
+                    AddIntSliderRow(compo, "sl-cap", "Global Runtime Cap (All Aetherkin)", draft.MaxGlobalAetherkinRuntimeCap, 0, 100, 2, " max", v => draft.MaxGlobalAetherkinRuntimeCap = v, x, y, labelW, sliderX, sliderW, labelFont);
                     y += rowH;
                     AddToggleRow(compo, "sw-juv", "Allow Juvenile Spawns", draft.AllowJuvenileSpawns, v => draft.AllowJuvenileSpawns = v, x, y, labelW, switchX, labelFont);
                     y += rowH;
                     AddToggleRow(compo, "sw-dragons", "Allow Great Dragon & Wyvern Spawns", draft.AllowDragonSpawns, v => draft.AllowDragonSpawns = v, x, y, labelW, switchX, labelFont);
                     y += rowH;
-                    AddPercentSliderRow(compo, "sl-rarecoat", "Wild Rare Coat Morph Chance", draft.RareCoatChance, 0, 50, 1, v => draft.RareCoatChance = v / 100f, x, y, labelW, sliderX, sliderW, labelFont);
+                    AddPercentSliderRow(compo, "sl-rarecoat", "Wild Rare Coat Morph Chance", draft.RareCoatChance, 0, 100, 1, v => draft.RareCoatChance = v / 100f, x, y, labelW, sliderX, sliderW, labelFont);
                     y += rowH + 6;
                     compo.AddStaticText("Tip: Changes to runtime spawns & caps apply immediately. Worldgen applies to newly explored chunks.", hintFont, ElementBounds.Fixed(x, y, winW - 64, 34));
                     break;
@@ -117,11 +117,11 @@ namespace Aetherkin
                     y += rRow;
                     AddPercentSliderRow(compo, "sl-speed", "Ridden Mount Speed Multiplier", draft.MountSpeedMultiplier, 50, 200, 5, v => draft.MountSpeedMultiplier = v / 100f, x, y, labelW, sliderX, sliderW, labelFont);
                     y += rRow;
-                    AddToggleRow(compo, "sw-mattack", "Allow Rider Mount Attacks (V: Bite / R: Breath)", draft.AllowRiderMountAttack, v => draft.AllowRiderMountAttack = v, x, y, labelW, switchX, labelFont, 24);
+                    AddToggleRow(compo, "sw-mattack", "Allow Mount Attacks (V: Bite / R: Breath)", draft.AllowRiderMountAttack, v => draft.AllowRiderMountAttack = v, x, y, labelW, switchX, labelFont, 24);
                     y += rRow;
                     AddTenthSliderRow(compo, "sl-mcd", "Mount Melee Cooldown", draft.RiderMeleeCooldownSeconds, 6, 100, 2, "s", v => draft.RiderMeleeCooldownSeconds = v / 10f, x, y, labelW, sliderX, sliderW, labelFont);
                     y += rRow;
-                    AddIntSliderRow(compo, "sl-acd", "Mount Breath Cooldown", (int)Math.Round(draft.RiderAttackCooldownSeconds), 2, 30, 1, " sec", v => draft.RiderAttackCooldownSeconds = v, x, y, labelW, sliderX, sliderW, labelFont);
+                    AddIntSliderRow(compo, "sl-acd", "Mount Breath Cooldown", (int)Math.Round(draft.RiderAttackCooldownSeconds), 2, 30, 1, "s", v => draft.RiderAttackCooldownSeconds = v, x, y, labelW, sliderX, sliderW, labelFont);
                     y += rRow;
                     AddToggleRow(compo, "sw-mpvp", "Allow Mount Attacks to Harm Players (PvP)", draft.AllowMountAttackPvP, v => draft.AllowMountAttackPvP = v, x, y, labelW, switchX, labelFont, 24);
                     y += rRow - 4;
@@ -159,17 +159,17 @@ namespace Aetherkin
                     }
                     break;
 
-                case 3: // Per-species spawning (33 species across 2 clean pages)
-                    int perPage = 18;
-                    int totalPages = (AetherkinConfig.AllSpecies.Length + perPage - 1) / perPage;
-                    speciesPage = Math.Clamp(speciesPage, 0, totalPages - 1);
-                    int start = speciesPage * perPage;
-                    int end = Math.Min(AetherkinConfig.AllSpecies.Length, start + perPage);
+                case 3: // Per-species spawning (Page 0: 17 Adults, Page 1: 16 Juveniles)
+                    speciesPage = Math.Clamp(speciesPage, 0, 1);
+                    var pageSpecies = speciesPage == 0 ? AetherkinConfig.AdultSpecies : AetherkinConfig.JuvenileSpecies;
+                    string pageHeader = speciesPage == 0
+                        ? $"Adult species ({pageSpecies.Length}) - Page 1/2:"
+                        : $"Juvenile species ({pageSpecies.Length}) - Page 2/2:";
 
-                    compo.AddStaticText($"Per-species spawning ({speciesPage + 1}/{totalPages}):", hintFont, ElementBounds.Fixed(x, y, 250, 24));
+                    compo.AddStaticText(pageHeader, hintFont, ElementBounds.Fixed(x, y, 280, 24));
                     compo.AddSmallButton(speciesPage == 0 ? "Next: Juveniles" : "Prev: Adults", () =>
                     {
-                        speciesPage = (speciesPage + 1) % totalPages;
+                        speciesPage = (speciesPage + 1) % 2;
                         ComposeDialog();
                         return true;
                     }, ElementBounds.Fixed(348, y - 4, 114, 24));
@@ -187,10 +187,9 @@ namespace Aetherkin
                     }, ElementBounds.Fixed(572, y - 4, 90, 24));
 
                     y += 32;
-                    for (int i = start; i < end; i++)
+                    for (int idx = 0; idx < pageSpecies.Length; idx++)
                     {
-                        var sp = AetherkinConfig.AllSpecies[i];
-                        int idx = i - start;
+                        var sp = pageSpecies[idx];
                         int col = idx % 2;
                         int row = idx / 2;
                         double cx = col == 0 ? 32 : 366;
@@ -257,10 +256,10 @@ namespace Aetherkin
                     SetSlider("sl-spawn-mult", (int)Math.Round(draft.SpawnRateMultiplier * 100f), 0, 300, 10, "%");
                     SetSlider("sl-wg-mult", (int)Math.Round(draft.WorldgenSpawnMultiplier * 100f), 0, 300, 10, "%");
                     SetSlider("sl-rt-mult", (int)Math.Round(draft.RuntimeSpawnMultiplier * 100f), 0, 300, 10, "%");
-                    SetSlider("sl-cap", draft.MaxGlobalAetherkinRuntimeCap, 0, 60, 2, " max");
+                    SetSlider("sl-cap", draft.MaxGlobalAetherkinRuntimeCap, 0, 100, 2, " max");
                     SetSwitch("sw-juv", draft.AllowJuvenileSpawns);
                     SetSwitch("sw-dragons", draft.AllowDragonSpawns);
-                    SetSlider("sl-rarecoat", (int)Math.Round(draft.RareCoatChance * 100f), 0, 50, 1, "%");
+                    SetSlider("sl-rarecoat", (int)Math.Round(draft.RareCoatChance * 100f), 0, 100, 1, "%");
                     break;
 
                 case 1:
@@ -285,12 +284,9 @@ namespace Aetherkin
                     break;
 
                 case 3:
-                    int perPage = 18;
-                    int start = speciesPage * perPage;
-                    int end = Math.Min(AetherkinConfig.AllSpecies.Length, start + perPage);
-                    for (int i = start; i < end; i++)
+                    var activePage = Math.Clamp(speciesPage, 0, 1) == 0 ? AetherkinConfig.AdultSpecies : AetherkinConfig.JuvenileSpecies;
+                    foreach (var sp in activePage)
                     {
-                        var sp = AetherkinConfig.AllSpecies[i];
                         bool val = !draft.SpeciesSpawningEnabled.TryGetValue(sp.Code, out bool on) || on;
                         SetSwitch("sw-s-" + sp.Code, val);
                     }

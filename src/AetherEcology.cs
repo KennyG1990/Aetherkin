@@ -483,6 +483,7 @@ namespace Aetherkin
                 }
                 if (isRideable)
                 {
+                    if (byEntity.MountedOn?.Entity == entity) return;
                     if (itemCode is "fangforge:snare-rope" or "fangforge:bait-sedative") return;
                     if (!cfg.CanRideSpecies(entity.Code?.Path, out _) || !cfg.IsWithinMountDistance(byEntity, entity, out _))
                     {
@@ -562,6 +563,9 @@ namespace Aetherkin
             // 5. Wild & Foreign Rideable Mount Gate + Config Riding Toggles + Strict Mount Reach Distance:
             if (isRideable)
             {
+                // Never block interactions/dismount when already seated on this mount
+                if (byEntity.MountedOn?.Entity == entity) return;
+
                 // Allow Fang & Forge capture gear to pass through untouched on weakened wild beasts
                 if (!IsBonded && itemCode is "fangforge:snare-rope" or "fangforge:bait-sedative") return;
 

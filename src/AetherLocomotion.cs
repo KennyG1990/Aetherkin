@@ -533,16 +533,17 @@ namespace Aetherkin
             double vLat = physVx * leftX + physVz * leftZ;
 
             double maxTractionAccel = traction * AetherAtmosphere.Gravity;
+            double speedMult = AetherkinConfig.Current.MountSpeedMultiplier;
             double driveAccel = 0.0;
             bool braking = false;
 
             if (ctrl.Forward && !ctrl.Backward)
             {
-                double targetSpeed = ctrl.Sprint ? prof.SprintSpeedBps : prof.WalkSpeedBps;
+                double targetSpeed = (ctrl.Sprint ? prof.SprintSpeedBps : prof.WalkSpeedBps) * speedMult;
                 if (entity.Swimming) targetSpeed *= 0.55;
                 if (vFwd < targetSpeed)
                 {
-                    double maxAcc = Math.Min(prof.MaxAccelMps2, maxTractionAccel * 1.10);
+                    double maxAcc = Math.Min(prof.MaxAccelMps2 * Math.Max(1.0, speedMult), maxTractionAccel * 1.10);
                     driveAccel = GameMath.Clamp((targetSpeed - vFwd) * 2.4, 0.0, maxAcc);
                 }
                 else
@@ -563,7 +564,7 @@ namespace Aetherkin
                 }
                 else
                 {
-                    double targetRev = -prof.ReverseSpeedBps;
+                    double targetRev = -prof.ReverseSpeedBps * speedMult;
                     double maxAcc = Math.Min(prof.MaxAccelMps2 * 0.55, maxTractionAccel);
                     driveAccel = GameMath.Clamp((targetRev - vFwd) * 2.5, -maxAcc, maxAcc);
                 }
@@ -602,7 +603,7 @@ namespace Aetherkin
             vLat += latDecel * dt;
 
             // Clamp safely below terminal sprint ceiling
-            double maxSpd = prof.SprintSpeedBps * 1.15;
+            double maxSpd = prof.SprintSpeedBps * speedMult * 1.15;
             double newSpd = Math.Sqrt(vFwd * vFwd + vLat * vLat);
             if (newSpd > maxSpd)
             {
@@ -630,7 +631,7 @@ namespace Aetherkin
                 // Keep stride animation smoothly alive while physically decelerating/coasting after W release!
                 if (entity.Api.Side == EnumAppSide.Client && entity.AnimManager != null)
                 {
-                    bool shouldRun = newSpd > prof.WalkSpeedBps * 1.12;
+                    bool shouldRun = newSpd > prof.WalkSpeedBps * Math.Min(speedMult, 1.0) * 1.12;
                     bool shouldWalk = newSpd > 0.32 && !shouldRun;
                     if (shouldRun)
                     {

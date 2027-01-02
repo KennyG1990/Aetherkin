@@ -40,7 +40,6 @@ namespace Aetherkin
             new("bogstalker",       "Bogstalker",           true,  false, false, false),
             // Non-rideable adult companions
             new("chronofox",        "Chronofox",            false, false, false, false),
-            new("glimmerkit",       "Glimmerkit",           false, false, false, false),
             new("mossback",         "Mossback",             false, false, false, false),
             new("tidehound",        "Tidehound",            false, false, false, false),
             // Stage I juveniles
@@ -51,6 +50,7 @@ namespace Aetherkin
             new("cindernewt",       "Cinder Newt",          false, false, false, true),
             new("cinderwhelp",      "Cinder Whelp",         false, false, false, true),
             new("silkgrub",         "Silkgrub",             false, false, false, true),
+            new("glimmerkit",       "Glimmerkit",           false, false, false, true),
             new("kelppup",          "Kelp Pup",             false, false, false, true),
             new("pebbleshell",      "Pebble Shell",         false, false, false, true),
             new("geodekit",         "Geode Kit",            false, false, false, true),
@@ -62,6 +62,8 @@ namespace Aetherkin
         };
 
         public static readonly SpeciesMeta[] RideableSpecies = Array.FindAll(AllSpecies, s => s.IsRideable);
+        public static readonly SpeciesMeta[] AdultSpecies = Array.FindAll(AllSpecies, s => !s.IsJuvenile);
+        public static readonly SpeciesMeta[] JuvenileSpecies = Array.FindAll(AllSpecies, s => s.IsJuvenile);
 
         static readonly Dictionary<string, SpeciesMeta> MetaByCode = BuildMetaMap();
         static readonly Dictionary<string, SpawnBaseline> SpawnBaselines = new(StringComparer.OrdinalIgnoreCase);

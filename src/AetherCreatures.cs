@@ -75,6 +75,7 @@ namespace Aetherkin
             {
                 AetherAtlasBridge.RemoveEntity(this);
                 AetherVocalizer.OnDespawn(EntityId);
+                AetherElementalAttacks.OnDespawn(EntityId);
             }
         }
 

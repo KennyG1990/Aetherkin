@@ -93,42 +93,46 @@ namespace Aetherkin
             near = strong ? null : home;
             fear = Math.Max(0, (strong ? Math.Min(fear, Braves) : fear) - dt); kept |= fear > 0;
             bool down = !kept && (rests || strong);
-            SitsOut = Lies && !rests && strong; Flees = !Lies && down && strong;
-            Seeks = step == Step.Flies && down && strong;
+            bool tookOff = false;
             switch (step)
             {
                 case Step.Flies:
-                    if (!down) return false;
+                    if (!down) break;
                     bool looksRound = (looks -= dt) <= 0;
                     // It stands already: in a yard, on a deck, or where it lay before the world was loaded. No place is better than this one
-                    if (Grounded && !entity.FeetInLiquid || looksRound && Stands()) { step = Step.Lies; calm = falls = 0; return false; }
-                    if (!looksRound) return false;
+                    if (Grounded && !entity.FeetInLiquid || looksRound && Stands()) { step = Step.Lies; calm = falls = 0; break; }
+                    if (!looksRound) break;
                     looks = strong ? 0.5 : 3; // a storm does not wait, the night does
                     // It cannot fly to a place, or a ship would leave it behind there
-                    if (hurt || Aboard(entity) || Aboard(leader)) return false;
+                    if (hurt || Aboard(entity) || Aboard(leader)) break;
                     if ((place = Place()) != null) { step = Step.Comes; comes = 0; }
-                    return false;
+                    break;
                 case Step.Comes:
-                    if (!down || hurt) { step = Step.Flies; return false; }
-                    if (Grounded && !entity.FeetInLiquid) { step = Step.Lies; calm = falls = 0; return false; }
+                    if (!down || hurt) { step = Step.Flies; break; }
+                    if (Grounded && !entity.FeetInLiquid) { step = Step.Lies; calm = falls = 0; break; }
                     comes += dt;
                     // A bank stops it over the water: it has to fly up over that first
                     bool bank = comes > 2 && !firm && Nears < 0.5;
                     // The wind carried it past, or the place is out of reach: it takes another one, a little lower by now
-                    if (comes <= 25 && Away <= Reach && !entity.FeetInLiquid && !bank && !(comes > 2 && Away > 3 && Nears < -0.5)) return false;
-                    if (comes > 2 && !entity.FeetInLiquid && !bank && Place() is { } next) { place = next; comes = 0; return false; }
+                    if (comes <= 25 && Away <= Reach && !entity.FeetInLiquid && !bank && !(comes > 2 && Away > 3 && Nears < -0.5)) break;
+                    if (comes > 2 && !entity.FeetInLiquid && !bank && Place() is { } next) { place = next; comes = 0; break; }
                     step = Step.Flies; looks = bank ? 2 : 0.5;
-                    return false;
+                    break;
                 default:
                     // A lull is not the end of a storm. What frightens it is no matter of waiting
                     calm = down || hurt ? 0 : calm + dt;
                     // Far from every player the game does not move it, and never says that it stands
                     stands = Grounded || Stands(); falls = stands ? 0 : falls + dt;
-                    if (calm < (kept ? 0.01 : 5) && falls < 1 && !entity.FeetInLiquid) return false;
+                    if (calm < (kept ? 0.01 : 5) && falls < 1 && !entity.FeetInLiquid) break;
                     step = Step.Flies; looks = 2;
                     entity.AnimManager?.StopAnimation("perch"); entity.AnimManager?.StartAnimation("hover");
-                    return !hurt;
+                    tookOff = !hurt;
+                    break;
             }
+            SitsOut = Lies && !rests && strong;
+            Flees = !Lies && down && strong;
+            Seeks = step == Step.Flies && down && strong;
+            return tookOff;
         }
 
         internal static bool Aboard(Entity who) => who != null && AetherAtlasBridge.TryGetAboardShip(who, out _, out _, out _);
@@ -207,7 +211,26 @@ namespace Aetherkin
             double top = at.Dimension == 0 ? AetherGround.Surface(blocks, at.X, at.Z) : double.NaN;
             if (double.IsNaN(top) || at.Y < top - 1.5) top = AetherGround.Below(blocks, at.X, at.Y + 0.5, at.Z, 12, at.Dimension);
             firm = double.IsNaN(top) || Bears(blocks, at.X, top, at.Z) && (at.Y - top > 5 || !Burns(blocks, at.X, top, at.Z, Half + 0.1));
-            return Math.Max(0, at.Y - (double.IsNaN(top) ? place.Y : top));
+            double over = Math.Max(0, at.Y - (double.IsNaN(top) ? place.Y : top));
+            // When drifting quickly while still descending, project ahead to the kinematic touchdown point so a light
+            // flyer rounds out before crossing a shore into water rather than overshooting into a lake.
+            if (firm && over > 0.35 && at.Dimension == 0)
+            {
+                double vx = at.Motion.X * 60, vz = at.Motion.Z * 60, spd = Math.Sqrt(vx * vx + vz * vz);
+                if (spd > 6.0)
+                {
+                    double sinkRate = Math.Max(2.5, -at.Motion.Y * 60);
+                    double lookAhead = Math.Min(12.0, spd * Math.Min(1.0, over / sinkRate));
+                    for (int step = 1; step <= 2 && firm; step++)
+                    {
+                        double dist = lookAhead * step * 0.5;
+                        double fx = at.X + vx / spd * dist, fz = at.Z + vz / spd * dist;
+                        double ftop = AetherGround.Surface(blocks, fx, fz);
+                        if (!double.IsNaN(ftop) && !Bears(blocks, fx, ftop, fz)) firm = false;
+                    }
+                }
+            }
+            return over;
         }
 
         /// <summary>It lies still as long as its weight holds it. A wind that can move it pushes it along the ground.</summary>
@@ -269,6 +292,13 @@ namespace Aetherkin
                 {
                     double cx = px + (k < 2 ? wide : -wide), cz = pz + (k % 2 == 0 ? wide : -wide), at = AetherGround.Surface(blocks, cx, cz);
                     open = Math.Abs(at - level) < 1.1 && Bears(blocks, cx, at, cz); // NaN is not open
+                }
+                if (open && speed > 6.0)
+                {
+                    // When drifting fast in a storm, require downwind runout margin so the spot is not on the brink of water
+                    double runout = Math.Min(5.0, 0.35 * speed);
+                    double rx = px + ax * runout, rz = pz + az * runout, rat = AetherGround.Surface(blocks, rx, rz);
+                    open = !double.IsNaN(rat) && Bears(blocks, rx, rat, rz);
                 }
                 if (open && !Burns(blocks, px, level, pz, wide)) return new Vec3d(px, level, pz);
             }

@@ -189,7 +189,29 @@ namespace Aetherkin
             entity.WatchedAttributes.SetDouble(AttrDirectiveY, ty);
             entity.WatchedAttributes.SetDouble(AttrDirectiveZ, tz);
             entity.WatchedAttributes.SetDouble(AttrDirectiveUntil, until);
-            SyncActivityIfChanged(FormatDirectiveLabel(directive));
+            bool flyerSeekingRest = directive == "roost" && entity.Properties?.Habitat == EnumHabitat.Air
+                && entity.GetBehavior<EntityBehaviorAetherFlight>()?.LiesDown != true;
+            SyncActivityIfChanged(flyerSeekingRest ? "Looking for a place to rest" : FormatDirectiveLabel(directive));
+        }
+
+        /// <summary>
+        /// Immediately updates the displayed activity string whenever a flyer transitions between flying,
+        /// descending to land, sheltering from wind, or taking off so looking at it never lags up to 2 seconds.
+        /// </summary>
+        internal void NotifyLandingState(bool sitsOut, bool flees, bool comes, bool lies)
+        {
+            if (entity.Api?.Side != EnumAppSide.Server || entity.Properties?.Habitat != EnumHabitat.Air) return;
+            if (entity.GetBehavior<EntityBehaviorRideable>()?.AnyMounted() == true) return;
+            if (sitsOut)
+                SyncActivityIfChanged("Waiting for the wind to drop");
+            else if (flees)
+                SyncActivityIfChanged("Looking for shelter from the wind");
+            else if (comes)
+                SyncActivityIfChanged("Looking for a place to rest");
+            else if (lies)
+                SyncActivityIfChanged("Resting");
+            else
+                tickAccum = 2.0f; // refresh normal activity on the next server tick after takeoff
         }
 
         /// <summary>Whether what it carries out now was its own idea and not that of a simulation.</summary>
@@ -391,7 +413,8 @@ namespace Aetherkin
             {
                 if (onLand && Errand.Strolls) KeepNear(elapsed);
                 bool done = onLand && Errand.Tick(dir, dirTarget, entity.WatchedAttributes.GetDouble(AttrDirectiveUntil), elapsed, dietKeywords, Home, Near, ref simSatiety);
-                bool looks = dir == "roost" && !onLand && RestsWhereItLikes && entity.GetBehavior<EntityBehaviorAetherFlight>()?.LiesDown != true;
+                var flightBeh = onLand ? null : entity.GetBehavior<EntityBehaviorAetherFlight>();
+                bool looks = dir == "roost" && !onLand && flightBeh?.LiesDown != true && (RestsWhereItLikes || flightBeh?.ComesDown == true);
                 SyncActivityIfChanged(Errand.Clip == "eat" ? "Eating" : looks ? "Looking for a place to rest" : FormatDirectiveLabel(dir));
                 Order.Carries(onLand ? Errand.Arrived : Arrived(dir, dirTarget));
                 if (done) { Order.Finishes(); entity.WatchedAttributes.SetString(AttrDirective, ""); }

@@ -30,6 +30,7 @@ namespace Aetherkin.Motion
             CheckConfigTogglesAndMountReach(root);
             CheckLandMountSpeedScaling(root);
             CheckDimensionFlight(root, species);
+            CheckStormLandingsAndActivity(root);
             CheckMountedCombat(root);
             return End(species);
         }
@@ -441,6 +442,166 @@ namespace Aetherkin.Motion
                 Say($"{s}: flies in dimension 2 without losing air (min AGL={low:0.0})", low >= 1.0);
             }
             Say($"Bug #93 verified across all {tested} flying species", tested == 14);
+        }
+
+        static void CheckStormLandingsAndActivity(string root)
+        {
+            // Bug #83 (AK-BUG-48): verify all four former storm-landing failures, narrow bank, open-ocean guard, and landing activity text
+            // 1. Positive: Cloudling over lakes (wind 20 at once), starts 1 and 2 — zero water dips, within 128 blocks, soft touchdown
+            foreach (int from in new[] { 1, 2 })
+            {
+                double x0 = from * 53, z0 = from * -31, x = x0, z = z0, decides = -1, lies = -1, meets = 0;
+                var f = new Flights(root, "cloudling", (_, _) => 80, new Vec3d(16, 0, 12), "cloudling".Length + from, null, null, Lakes, Flights.Sizes(root, "cloudling").Usual);
+                var p = f.Creature.Pos; p.SetPos(x0, 94, z0);
+                var fell = new double[4];
+                for (int i = 0; i < 120 * 30 && !(lies >= 0 && i > lies * 30 + 90); i++)
+                {
+                    double t = i / 30.0;
+                    fell[i & 3] = -60 * p.Motion.Y;
+                    f.Step();
+                    if (decides < 0 && f.Lands) { decides = t; x = p.X; z = p.Z; }
+                    if (f.Clip != "perch") lies = -1;
+                    else if (lies < 0) { lies = t; meets = fell.Max(); if (decides < 0) { decides = t; x = p.X; z = p.Z; } }
+                }
+                double away = Math.Sqrt(Math.Pow(p.X - x, 2) + Math.Pow(p.Z - z, 2));
+                Say($"#83 cloudling lakes 20 at once start {from}: lands dry within 128m (dips={f.Dips}, away={away:0.0}m, touch={meets:0.0} b/s)",
+                    lies >= 0 && f.Dips == 0 && away <= 128.0 && meets <= 4.0);
+            }
+
+            // 2. Positive: Cloudling still lands cleanly on narrow banks between lakes without dipping into water
+            {
+                static bool NarrowBanks(double x, double z) { double along = (0.8 * x + 0.6 * z) % 42; return (along < 0 ? along + 42 : along) < 30; }
+                var f = new Flights(root, "cloudling", (_, _) => 80, new Vec3d(9.6, 0, 7.2), 19, null, null, NarrowBanks, Flights.Sizes(root, "cloudling").Usual);
+                var p = f.Creature.Pos; p.SetPos(53, 94, -31);
+                bool landed = false;
+                for (int i = 0; i < 60 * 30 && !landed; i++)
+                {
+                    f.Step();
+                    if (f.Clip == "perch") landed = true;
+                }
+                Say($"#83 cloudling lands dry on narrow 12-block banks in 12 b/s storm (landed={landed}, dips={f.Dips})",
+                    landed && f.Dips == 0 && !NarrowBanks(p.X, p.Z));
+            }
+
+            // 3. Negative: Over open ocean (no dry land anywhere), Cloudling never dips or perches on water
+            {
+                var f = new Flights(root, "cloudling", (_, _) => 80, new Vec3d(16, 0, 12), 23, null, null, (_, _) => true, Flights.Sizes(root, "cloudling").Usual);
+                var p = f.Creature.Pos; p.SetPos(0, 94, 0);
+                bool perched = false;
+                for (int i = 0; i < 30 * 30; i++)
+                {
+                    f.Step();
+                    if (f.Clip == "perch") perched = true;
+                }
+                Say($"#83 cloudling over open ocean never dips or lands in water (dips={f.Dips}, perched={perched}, agl={f.Above:0.0})",
+                    f.Dips == 0 && !perched && f.Above >= 0.5);
+            }
+
+            // 4. Positive: Rimeowlet and Tempest Leviathan in high mountains (peaks, 24 rising, start 4) — zero mid-flight stalls after launch & soft landing
+            foreach (string sp in new[] { "rimeowlet", "tempestleviathan" })
+            {
+                System.Func<double, double, double> peaks = (x, z) => Hilly(x, z) + 100;
+                double x0 = 4 * 53, z0 = 4 * -31;
+                var f = new Flights(root, sp, peaks, new Vec3d(), sp.Length + 4, null, null, null, Flights.Sizes(root, sp).Usual);
+                var p = f.Creature.Pos; p.SetPos(x0, peaks(x0, z0) + 14, z0);
+                int lateStalls = 0, descentStalls = 0;
+                double decides = -1, lies = -1, meets = 0;
+                var fell = new double[4];
+                for (int i = 0; i < 180 * 30 && !(lies >= 0 && i > lies * 30 + 90); i++)
+                {
+                    double t = i / 30.0, blows = 24.0 * Math.Min(1.0, t / 60.0);
+                    f.Blows(blows * 0.8, blows * 0.6);
+                    fell[i & 3] = -60 * p.Motion.Y;
+                    f.Step();
+                    if (f.State == "stalling")
+                    {
+                        if (decides >= 0) descentStalls++;
+                        else if (t >= 2.0) lateStalls++;
+                    }
+                    if (decides < 0 && f.Lands) decides = t;
+                    if (f.Clip != "perch") lies = -1;
+                    else if (lies < 0) { lies = t; meets = fell.Max(); if (decides < 0) decides = t; }
+                }
+                Say($"#83 {sp} peaks 24 rising start 4: zero mid-flight/descent stalls and soft touchdown (late={lateStalls}, descent={descentStalls}, touch={meets:0.0} b/s)",
+                    lies >= 0 && lateStalls == 0 && descentStalls == 0 && meets <= 4.0);
+            }
+
+                // 5. Positive + negative: Landing activity text updates immediately on storm descent, touchdown, takeoff, roost descent, and respects rider mount
+            {
+                var f = new Flights(root, "rimeowlet", (_, _) => 80, new Vec3d(1, 0, 0), 7, null, null, null, Flights.Sizes(root, "rimeowlet").Usual);
+                var c = f.Creature;
+                c.Pos.SetPos(0.5, 92, 0.5);
+                f.Lives(2.0); // Rimeowlet is nocturnal: awake at 02:00
+                for (int i = 0; i < 90; i++) f.Step(); // warm up steady flight
+
+                // Sudden storm: after the next 4 Hz atmosphere sample (~0.3s, well before 2.0s ecology timer), activity must immediately say shelter-seeking!
+                f.Blows(16, 12);
+                for (int i = 0; i < 10; i++) f.Step();
+                string duringStorm = c.WatchedAttributes.GetString(EntityBehaviorAetherEcology.AttrActivity, "");
+                bool sawStormSeek = duringStorm == "Looking for shelter from the wind";
+
+                bool landed = false;
+                for (int i = 0; i < 40 * 30 && !landed; i++)
+                {
+                    f.Step();
+                    if (f.Clip == "perch") landed = true;
+                }
+                string onGroundStorm = c.WatchedAttributes.GetString(EntityBehaviorAetherEcology.AttrActivity, "");
+                bool sawWaiting = landed && onGroundStorm == "Waiting for the wind to drop";
+
+                // Calm returns -> takes off and leaves "Waiting for the wind to drop"
+                f.Blows(1, 0);
+                bool tookOff = false;
+                for (int i = 0; i < 20 * 30 && !tookOff; i++)
+                {
+                    f.Step();
+                    if (f.Clip != "perch") tookOff = true;
+                }
+                for (int i = 0; i < 5; i++) f.Step();
+                string afterTakeoff = c.WatchedAttributes.GetString(EntityBehaviorAetherEcology.AttrActivity, "");
+                bool clearedWaiting = tookOff && afterTakeoff != "Waiting for the wind to drop" && afterTakeoff != "Looking for shelter from the wind";
+                Say($"#83 storm landing activity transitions immediately (seek='{duringStorm}', ground='{onGroundStorm}', takeoff='{afterTakeoff}')",
+                    sawStormSeek && sawWaiting && clearedWaiting);
+
+                // Roost directive (including Kin & Craft simulation mode): must say "Looking for a place to rest" while airborne, then "Resting" once perched
+                var r = new Flights(root, "aurelung", (_, _) => 80, new Vec3d(1, 0, 0), 11, null, null, null, Flights.Sizes(root, "aurelung").Usual);
+                r.Creature.Pos.SetPos(0.5, 92, 0.5);
+                r.IsTold();
+                r.Lives(12.0);
+                var eco = r.Creature.GetBehavior<EntityBehaviorAetherEcology>();
+                eco.ApplySocietyDirective("roost", 0.5, 80, 0.5, 500);
+                string immediateRoost = r.Creature.WatchedAttributes.GetString(EntityBehaviorAetherEcology.AttrActivity, "");
+                bool sawDescentLook = false;
+                bool roostLanded = false;
+                for (int i = 0; i < 40 * 30 && !roostLanded; i++)
+                {
+                    r.Step();
+                    if (r.Lands && r.Clip != "perch")
+                        sawDescentLook = r.Creature.WatchedAttributes.GetString(EntityBehaviorAetherEcology.AttrActivity, "") == "Looking for a place to rest";
+                    if (r.Clip == "perch") roostLanded = true;
+                }
+                string perchedRoost = r.Creature.WatchedAttributes.GetString(EntityBehaviorAetherEcology.AttrActivity, "");
+                Say($"#83 roost landing says looking while descending and Resting once perched (init='{immediateRoost}', descentOk={sawDescentLook}, perched='{perchedRoost}')",
+                    immediateRoost == "Looking for a place to rest" && sawDescentLook && roostLanded && perchedRoost == "Resting");
+
+                // Negative: NotifyLandingState must not overwrite "Carrying a rider" while a rider is mounted
+                var ridden = new Flights(root, "aurelung", (_, _) => 80, new Vec3d(1, 0, 0), 13, null, null, null, Flights.Sizes(root, "aurelung").Usual);
+                var def = JObject.Parse(File.ReadAllText(Path.Combine(root, "assets", "aetherkin", "entities", "aurelung.json")));
+                var gaitBeh = new EntityBehaviorAetherGait(ridden.Creature);
+                var rideBeh = new EntityBehaviorAetherRide(ridden.Creature);
+                ridden.Creature.Properties.Server.Behaviors.Add(gaitBeh);
+                ridden.Creature.Properties.Server.Behaviors.Add(rideBeh);
+                gaitBeh.Initialize(ridden.Creature.Properties, new JsonObject(def["behaviorConfigs"]["aethergait"]));
+                rideBeh.Initialize(ridden.Creature.Properties, new JsonObject(def["behaviorConfigs"]["aetherride"]));
+                gaitBeh.AfterInitialized(true);
+                rideBeh.AfterInitialized(true);
+                ((EntitySeat)rideBeh.Seats[0]).Passenger = new Flights.Holder(0.5, 88, 0.5, null);
+                ridden.Creature.WatchedAttributes.SetString(EntityBehaviorAetherEcology.AttrActivity, "Carrying a rider");
+                ridden.Creature.GetBehavior<EntityBehaviorAetherEcology>().NotifyLandingState(sitsOut: false, flees: true, comes: true, lies: false);
+                string riddenActivity = ridden.Creature.WatchedAttributes.GetString(EntityBehaviorAetherEcology.AttrActivity, "");
+                Say($"#83 NotifyLandingState preserves 'Carrying a rider' when mounted (activity='{riddenActivity}')",
+                    riddenActivity == "Carrying a rider");
+            }
         }
 
         static void CheckMountedCombat(string root)

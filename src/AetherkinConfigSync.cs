@@ -606,6 +606,31 @@ namespace Aetherkin
                 else
                     failures.Add($"AetherWilds.Counts scaling or idempotency failed (1x={beforeWilds:0.0000}, first={afterWilds1:0.0000}, second={afterWilds2:0.0000})");
 
+                // 4f. Issue #83: flyer landing status text reflects storm descent, shelter, roost descent, and resting immediately
+                var mountEco = testMount?.GetBehavior<EntityBehaviorAetherEcology>();
+                if (mountEco != null)
+                {
+                    mountEco.NotifyLandingState(sitsOut: false, flees: true, comes: true, lies: false);
+                    string stormDesc = testMount.WatchedAttributes.GetString(EntityBehaviorAetherEcology.AttrActivity, "");
+                    mountEco.NotifyLandingState(sitsOut: true, flees: false, comes: false, lies: true);
+                    string stormRest = testMount.WatchedAttributes.GetString(EntityBehaviorAetherEcology.AttrActivity, "");
+                    mountEco.NotifyLandingState(sitsOut: false, flees: false, comes: true, lies: false);
+                    string roostDesc = testMount.WatchedAttributes.GetString(EntityBehaviorAetherEcology.AttrActivity, "");
+                    mountEco.NotifyLandingState(sitsOut: false, flees: false, comes: false, lies: true);
+                    string roostRest = testMount.WatchedAttributes.GetString(EntityBehaviorAetherEcology.AttrActivity, "");
+                    if (stormDesc == "Looking for shelter from the wind" &&
+                        stormRest == "Waiting for the wind to drop" &&
+                        roostDesc == "Looking for a place to rest" &&
+                        roostRest == "Resting")
+                        passes.Add("Flyer landing activity text updates immediately across storm and roost phases");
+                    else
+                        failures.Add($"Flyer landing activity mismatch (stormDesc={stormDesc}, stormRest={stormRest}, roostDesc={roostDesc}, roostRest={roostRest})");
+                }
+                else
+                {
+                    failures.Add("Sovereign Wyrm missing EntityBehaviorAetherEcology for landing activity check");
+                }
+
                 // 5. Config save & reload roundtrip
                 var roundtrip = savedConfig.Clone();
                 roundtrip.MaxMountDistanceBlocks = 4.0f;

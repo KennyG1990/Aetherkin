@@ -1025,7 +1025,10 @@ namespace Aetherkin
         public bool SitsOutTheWind => landing?.SitsOut == true;
         /// <summary>It is on its way down because of the wind, or still looks for a place.</summary>
         public bool FleesTheWind => landing?.Flees == true;
+        public bool ComesDown => landing?.Comes == true;
         public bool LiesDown => landing?.Lies == true;
+
+        int lastLandingActivityMask = -1;
 
         public float LiveSpeedBps { get; private set; }
         public float LiveFwdAccel { get; private set; }
@@ -1313,7 +1316,7 @@ namespace Aetherkin
             if (entity.Api.Side == EnumAppSide.Server && activeSeat?.Passenger != null)
             {
                 flightFloor = double.NaN; floorAge = 1f; // the rider decides; when it flies alone again it looks anew
-                range.Settle(); landing.Reset();
+                range.Settle(); landing.Reset(); lastLandingActivityMask = -1;
                 // The engine stops every clip of a creature that is mounted, and its gait starts none until it moves
                 if (entity.AnimManager?.IsAnimationActive("fly", "hover") == false) entity.AnimManager.StartAnimation("hover");
                 double nowSec = (entity.World?.ElapsedMilliseconds ?? 0L) / 1000.0;
@@ -1380,7 +1383,7 @@ namespace Aetherkin
             {
                 if (entity.Api.Side == EnumAppSide.Server)
                 {
-                    landing.Rises();
+                    landing.Rises(); lastLandingActivityMask = -1;
                     SyncTelemetry(0.15f, "tethered", cachedAirDensity, 0.0, 0.25f);
                 }
                 return;
@@ -1438,6 +1441,12 @@ namespace Aetherkin
                     // Up with a jump. Then the wings carry it
                     entity.Pos.Motion.Y = 3.0 / VsTickRate;
                     flightFloor = double.NaN; floorAge = 1f;
+                }
+                int landingMask = (landing.SitsOut ? 1 : 0) | (landing.Flees ? 2 : 0) | (landing.Comes ? 4 : 0) | (landing.Lies ? 8 : 0);
+                if (landingMask != lastLandingActivityMask)
+                {
+                    lastLandingActivityMask = landingMask;
+                    ecology?.NotifyLandingState(landing.SitsOut, landing.Flees, landing.Comes, landing.Lies);
                 }
                 if (landing.Lies)
                 {
@@ -1812,7 +1821,7 @@ namespace Aetherkin
                     double carried = activeSeat?.Passenger != null ? 0.25 : 0.0;
                     double goalVx = (fwdX * desiredFwd + leftX * desiredStrafe) * targetSpeed + cachedWind.X * carried;
                     double goalVz = (fwdZ * desiredFwd + leftZ * desiredStrafe) * targetSpeed + cachedWind.Z * carried;
-                    if (activeSeat?.Passenger == null) { goalVx += landVx; goalVz += landVz; HoldCourse(ref goalVx, ref goalVz, wildSlowest); }
+                    if (activeSeat?.Passenger == null) { goalVx += landVx; goalVz += landVz; HoldCourse(ref goalVx, ref goalVz, wildSlowest, vx, vz); }
                     double reqAx = GameMath.Clamp((goalVx - vx) * horizAccelGain, -10.5 / massInertiaFactor, 10.5 / massInertiaFactor);
                     double reqAz = GameMath.Clamp((goalVz - vz) * horizAccelGain, -10.5 / massInertiaFactor, 10.5 / massInertiaFactor);
                     double reqHorizN = totalMassKg * Math.Sqrt(reqAx * reqAx + reqAz * reqAz);
@@ -1908,7 +1917,7 @@ namespace Aetherkin
                     double carried = activeSeat?.Passenger != null ? 0.30 : 0.0;
                     double goalVx = (fwdX * desiredFwd + leftX * desiredStrafe) * targetSpeed + cachedWind.X * carried;
                     double goalVz = (fwdZ * desiredFwd + leftZ * desiredStrafe) * targetSpeed + cachedWind.Z * carried;
-                    if (activeSeat?.Passenger == null) { goalVx += landVx; goalVz += landVz; HoldCourse(ref goalVx, ref goalVz, wildSlowest); }
+                    if (activeSeat?.Passenger == null) { goalVx += landVx; goalVz += landVz; HoldCourse(ref goalVx, ref goalVz, wildSlowest, vx, vz); }
                     double reqAx = GameMath.Clamp((goalVx - vx) * horizAccelGain, -12.0 / massInertiaFactor, 12.0 / massInertiaFactor);
                     double reqAz = GameMath.Clamp((goalVz - vz) * horizAccelGain, -12.0 / massInertiaFactor, 12.0 / massInertiaFactor);
                     double reqHorizN = totalMassKg * Math.Sqrt(reqAx * reqAx + reqAz * reqAz);
@@ -1921,8 +1930,20 @@ namespace Aetherkin
                 if (Math.Abs(vLatCur) > 0.15)
                 {
                     double keelMag = Math.Min(totalMassKg * Math.Abs(vLatCur) * 2.4, 0.5 * rho * wingAreaEff * 0.32 * Math.Abs(vLatCur) * (Math.Abs(vLatCur) + 2.5));
-                    fxN -= leftX * Math.Sign(vLatCur) * keelMag;
-                    fzN -= leftZ * Math.Sign(vLatCur) * keelMag;
+                    double keelX = -leftX * Math.Sign(vLatCur) * keelMag;
+                    double keelZ = -leftZ * Math.Sign(vLatCur) * keelMag;
+                    // Never let ground-frame sideslip keel brake a turning wild flyer's airspeed down into a stall!
+                    if (activeSeat?.Passenger == null && wildSlowest > 0.0 && horizAirspeed > 0.5 && horizAirspeed < stallSpeed * 1.35)
+                    {
+                        double airDot = (keelX * relVx + keelZ * relVz) / horizAirspeed;
+                        if (airDot < 0.0)
+                        {
+                            keelX -= airDot * (relVx / horizAirspeed);
+                            keelZ -= airDot * (relVz / horizAirspeed);
+                        }
+                    }
+                    fxN += keelX;
+                    fzN += keelZ;
                 }
 
                 double vertDemandN = totalMassKg * GameMath.Clamp((desiredVertVel - vy) * 3.0, -11.0, 13.0);
@@ -2106,16 +2127,41 @@ namespace Aetherkin
         /// <summary>
         /// A wild flyer flies as fast through the air as it takes to get where it wants over the ground, and before the wind not
         /// slower than its wings need. In a wind that is stronger than its fastest flight it is carried off.
+        /// When turning sharply in air-velocity space, winged flyers step around the outside of their stall circle instead of
+        /// cutting across a chord through zero airspeed.
         /// </summary>
-        void HoldCourse(ref double goalVx, ref double goalVz, double slowest)
+        void HoldCourse(ref double goalVx, ref double goalVz, double slowest, double curVx, double curVz)
         {
             double fx = Math.Sin(entity.Pos.Yaw), fz = Math.Cos(entity.Pos.Yaw), missing = slowest - (goalVx - cachedWind.X) * fx - (goalVz - cachedWind.Z) * fz;
             if (slowest > 0.0 && missing > 0.0) { goalVx += fx * missing; goalVz += fz * missing; }
             double airX = goalVx - cachedWind.X, airZ = goalVz - cachedWind.Z;
             double airspeed = Math.Sqrt(airX * airX + airZ * airZ), fastest = aero.CruiseAirspeed * 1.4;
-            if (airspeed <= fastest) return;
-            goalVx = cachedWind.X + airX * fastest / airspeed;
-            goalVz = cachedWind.Z + airZ * fastest / airspeed;
+            if (airspeed > fastest)
+            {
+                airX *= fastest / airspeed;
+                airZ *= fastest / airspeed;
+                airspeed = fastest;
+            }
+            if (slowest > 0.0 && airspeed > 0.5)
+            {
+                double curAirX = curVx - cachedWind.X, curAirZ = curVz - cachedWind.Z;
+                double curAir = Math.Sqrt(curAirX * curAirX + curAirZ * curAirZ);
+                if (curAir > 0.5 * slowest)
+                {
+                    double curAng = Math.Atan2(curAirX, curAirZ);
+                    double turnAng = WrapAngle(Math.Atan2(airX, airZ) - curAng);
+                    const double MaxChordTurnRad = 0.65; // ~37 deg: keeps banked turn outside stall disk and compensates turn load factor
+                    if (Math.Abs(turnAng) > MaxChordTurnRad)
+                    {
+                        double stepAng = curAng + Math.Sign(turnAng) * MaxChordTurnRad;
+                        double targetAir = Math.Min(fastest, Math.Max(airspeed, slowest * 1.12));
+                        airX = Math.Sin(stepAng) * targetAir;
+                        airZ = Math.Cos(stepAng) * targetAir;
+                    }
+                }
+            }
+            goalVx = cachedWind.X + airX;
+            goalVz = cachedWind.Z + airZ;
         }
 
         static double ComputeOrbitYaw(double ex, double ez, double cx, double cz, double radius, float dir)

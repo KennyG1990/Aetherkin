@@ -29,16 +29,11 @@ namespace Aetherkin.Motion
         const double Starts = 2; // seconds until a flyer that is put into the air at a standstill has to fly
 
         /// <summary>
-        /// Misses that are known, by species, weather, place it starts from and what goes wrong, and how bad at most. All at the usual
-        /// size. Card AK-BUG-48. Everything else is a failure, and so is one of these when it grows worse.
+        /// Misses that are known, by species, weather, place it starts from and what goes wrong, and how bad at most.
+        /// All four AK-BUG-48 storm-landing cases are fixed and removed from this list so any regression fails hard.
         /// </summary>
         static readonly (string Species, string Weather, int From, string What, double Most)[] known =
-        {
-            ("cloudling", "lakes, 20 at once", 1, "is carried {0:0} blocks before it lies", 132),
-            ("cloudling", "lakes, 20 at once", 2, "gets into the water {0:0} times", 1),
-            ("rimeowlet", "peaks, 24 rising", 4, "stalls in flight, before it looks for a place, for {0:0.0} seconds", 0.6),
-            ("tempestleviathan", "peaks, 24 rising", 4, "stalls in flight, before it looks for a place, for {0:0.0} seconds", 1.0)
-        };
+            Array.Empty<(string, string, int, string, double)>();
 
         static void Gales(string root, string[] species)
         {

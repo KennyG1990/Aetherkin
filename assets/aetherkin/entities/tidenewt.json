@@ -234,6 +234,7 @@
           "var": 0
         },
         "tryOnlySurface": true,
+        "companions": [],
         "groupSize": {
           "dist": "uniform",
           "avg": 1.0,

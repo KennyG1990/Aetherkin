@@ -80,7 +80,7 @@ namespace Aetherkin
             return daysPerLook = 32768 / Math.Max(1, looks) * every / 1000 * 60 * world.Calendar.CalendarSpeedMul / 3600 / Math.Max(1, world.Calendar.HoursPerDay);
         }
 
-        public static void Forget() => daysPerLook = 0;
+        public static void Forget() { daysPerLook = 0; seen = null; seenLife = null; until = 0; said = null; }
 
         /// <summary>The next step of its life. Here on the main thread it is allowed to change the world.</summary>
         public void Live(IWorldAccessor world, BlockPos pos)
@@ -213,6 +213,7 @@ namespace Aetherkin
         public bool Touch(IWorldAccessor world, BlockPos pos, IPlayer player)
         {
             string does = ByHand(world, pos, player); if (does == null) return false;
+            if (does == "give" && player != null && world.Claims != null && !world.Claims.TryAccess(player, pos, EnumBlockAccessFlags.Use)) return false;
             var blocks = world.BlockAccessor;
             if (does == "give" && Kind.NeedsRain && !IsWet(blocks, pos, blocks.GetBlock(pos.DownCopy()) is BlockFarmland))
             {
@@ -329,7 +330,7 @@ namespace Aetherkin
 
         // ---- What a player sees ----
 
-        static BlockPos seen; static long until; static string said;
+        static BlockPos seen; static PlantLife seenLife; static long until; static string said;
 
         /// <summary>What somebody reads who looks at it: what it waits for, or what it lacks, and that they have its pollen on their hands.</summary>
         public string Tells(IWorldAccessor world, BlockPos pos, IPlayer player) => Tells(world, pos) + "\n" + (OnHandsOf(world, player) ? Lang.Get("aetherkin:pollen-hands") + "\n" : "");
@@ -337,7 +338,7 @@ namespace Aetherkin
         /// <summary>Worked out once a second.</summary>
         string Tells(IWorldAccessor world, BlockPos pos)
         {
-            if (seen != null && seen.Equals(pos) && world.ElapsedMilliseconds < until) return said;
+            if (seen != null && ReferenceEquals(seenLife, this) && seen.Equals(pos) && world.ElapsedMilliseconds < until) return said;
             var blocks = world.BlockAccessor; var root = pos.Copy(); while (Tall && pos.Y - root.Y < Most && Same(At(blocks, root.DownCopy()))) root.Down();
             var (high, top, crown) = Crown(blocks, pos); double year = world.Calendar.GetSeasonRel(pos); bool tended = blocks.GetBlock(root.DownCopy()) is BlockFarmland; string key;
             if (Kind.Sleeps(year)) key = top.Stage == PlantStage.Wilted ? "wilted" : "winter";
@@ -347,7 +348,7 @@ namespace Aetherkin
             else if (top.Stage == PlantStage.Female && Kind.InBloom(year)) key = GetsPollen(world, crown, tended) ? "pollen" : Kind.NeedsRain ? "rain" : "alone";
             else if (top.Stage is PlantStage.Sprout or PlantStage.Young || Tall && crown.Y - root.Y + 1 < Kind.FullSize(world.Seed, root.X, root.Z) && HasRoom(blocks, crown.UpCopy(), crown.UpCopy())) key = "grows";
             else key = top.Stage == PlantStage.Male ? "male" : year < Kind.BloomsTo ? "blooms" : "done";
-            seen = pos.Copy(); until = world.ElapsedMilliseconds + 1000; return said = Lang.Get("aetherkin:plant-" + key);
+            seen = pos.Copy(); seenLife = this; until = world.ElapsedMilliseconds + 1000; return said = Lang.Get("aetherkin:plant-" + key);
         }
 
         /// <summary>

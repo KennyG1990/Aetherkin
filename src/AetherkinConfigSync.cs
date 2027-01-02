@@ -400,6 +400,8 @@ namespace Aetherkin
         TextCommandResult RunSelfTest(ICoreServerAPI api)
         {
             var savedConfig = AetherkinConfig.Current.Clone();
+            bool hadWorldCreatures = api.World?.Config?.HasAttribute(AetherWilds.Setting) == true;
+            string savedWorldCreatures = hadWorldCreatures ? api.World.Config.GetAsString(AetherWilds.Setting, "1") : null;
             var failures = new List<string>();
             var passes = new List<string>();
             Entity testMount = null;
@@ -589,14 +591,20 @@ namespace Aetherkin
                 else
                     failures.Add($"Missing {missingFlora} growing plant block or seed registrations");
 
+                var wildsTestCfg = AetherkinConfig.CreateDefault();
+                AetherkinConfig.SetActive(wildsTestCfg);
+                api.World.Config.SetString(AetherWilds.Setting, "1");
+                AetherkinConfig.ApplySpawnConditions(api);
                 double beforeWilds = api.World.GetEntityType(new AssetLocation("aetherkin:chronofox"))?.Server?.SpawnConditions?.Worldgen?.TriesPerChunk?.avg ?? 0.0;
+                api.World.Config.SetString(AetherWilds.Setting, "0.3");
                 AetherWilds.Counts(api);
+                double afterWilds1 = api.World.GetEntityType(new AssetLocation("aetherkin:chronofox"))?.Server?.SpawnConditions?.Worldgen?.TriesPerChunk?.avg ?? 0.0;
                 AetherWilds.Counts(api);
-                double afterWilds = api.World.GetEntityType(new AssetLocation("aetherkin:chronofox"))?.Server?.SpawnConditions?.Worldgen?.TriesPerChunk?.avg ?? 0.0;
-                if (Math.Abs(afterWilds - beforeWilds) < 1e-6)
-                    passes.Add("AetherWilds.Counts is idempotent with AetherkinConfig");
+                double afterWilds2 = api.World.GetEntityType(new AssetLocation("aetherkin:chronofox"))?.Server?.SpawnConditions?.Worldgen?.TriesPerChunk?.avg ?? 0.0;
+                if (beforeWilds > 0.0 && afterWilds1 > 0.0 && afterWilds1 < beforeWilds * 0.5 && Math.Abs(afterWilds2 - afterWilds1) < 1e-6)
+                    passes.Add($"AetherWilds.Counts scales cleanly and is idempotent (1x={beforeWilds:0.0000}, 0.3x={afterWilds1:0.0000}, repeat={afterWilds2:0.0000})");
                 else
-                    failures.Add($"AetherWilds.Counts drifted spawn rate ({beforeWilds:0.0000} to {afterWilds:0.0000})");
+                    failures.Add($"AetherWilds.Counts scaling or idempotency failed (1x={beforeWilds:0.0000}, first={afterWilds1:0.0000}, second={afterWilds2:0.0000})");
 
                 // 5. Config save & reload roundtrip
                 var roundtrip = savedConfig.Clone();
@@ -614,7 +622,14 @@ namespace Aetherkin
             }
             finally
             {
-                // Restore original config and clean up temporary test entities
+                // Restore original world & mod config and clean up temporary test entities
+                if (api.World?.Config != null)
+                {
+                    if (hadWorldCreatures)
+                        api.World.Config.SetString(AetherWilds.Setting, savedWorldCreatures);
+                    else
+                        api.World.Config.RemoveAttribute(AetherWilds.Setting);
+                }
                 AetherkinConfig.Save(api, savedConfig);
                 AetherkinConfig.ApplySpawnConditions(api);
                 if (testMount != null && testMount.State != EnumEntityState.Despawned) api.World.DespawnEntity(testMount, new EntityDespawnData { Reason = EnumDespawnReason.Removed });

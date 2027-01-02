@@ -20,7 +20,7 @@ namespace Aetherkin
         public static void Counts(ICoreServerAPI api)
         {
             if (api == null) return;
-            float times = Math.Clamp(api.World.Config.GetAsString(Setting, "1").ToFloat(1), 0, 10);
+            float times = Math.Clamp((api.World?.Config?.GetAsString(Setting, "1") ?? "1").ToFloat(1), 0, 10);
             AetherkinConfig.ApplySpawnConditions(api);
             if (times != 1f)
             {

@@ -138,7 +138,7 @@ namespace Aetherkin
             sources = new AetherWeatherSources(api);
             societyBridge = new AetherSocietyBridge(api);
             societyBridge.Start();
-            tide = new AetherTide(api);
+            if (!Rests(api)) tide = new AetherTide(api);
         }
 
         public override void StartClientSide(ICoreClientAPI api)
@@ -169,6 +169,7 @@ namespace Aetherkin
             }
             if (clientApi != null) AetherFlow.Stop(clientApi);
             clientApi = null;
+            PlantLife.Forget();
             tide?.Dispose();
             tide = null;
             societyBridge?.Dispose();

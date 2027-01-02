@@ -38,17 +38,24 @@ namespace Aetherkin.Motion
         {
             double wgSum = 0.0;
             int missingGroupCap = 0;
+            int missingCompanions = 0;
             foreach (string s in species)
             {
                 var def = JObject.Parse(File.ReadAllText(Path.Combine(root, "assets", "aetherkin", "entities", s + ".json")));
                 var sc = def["server"]?["spawnconditions"];
                 double avg = (double?)sc?["worldgen"]?["TriesPerChunk"]?["avg"] ?? 0.0;
                 wgSum += avg;
+                if (avg > 0.0 && sc?["worldgen"]?["companions"] is not JArray)
+                {
+                    missingCompanions++;
+                    Fail($"{s}: worldgen.TriesPerChunk.avg={avg:0.0000} missing required worldgen.companions array");
+                }
                 var byGroup = sc?["runtime"]?["maxQuantityByGroup"];
                 if ((string)byGroup?["code"] != "aetherkin:*" || ((int?)byGroup?["maxQuantity"] ?? 0) <= 0)
                     missingGroupCap++;
             }
             Say($"all {species.Length} species have aetherkin:* runtime maxQuantityByGroup cap", missingGroupCap == 0);
+            Say($"all {species.Length} species with worldgen spawns define worldgen.companions array", missingCompanions == 0);
             Say($"calibrated worldgen sum avg = {wgSum:0.0000} (<= 0.20, ~10x below legacy 1.115)", wgSum > 0.04 && wgSum <= 0.20);
 
             // Dynamic ApplySpawnConditions test (zeroing + restoring + world-config composition)

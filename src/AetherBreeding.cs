@@ -71,7 +71,10 @@ namespace Aetherkin
             string cur = entity.WatchedAttributes.GetString(AttrMorph, "");
             if (!string.IsNullOrEmpty(cur)) return cur;
             float rareChance = AetherkinConfig.Current.RareCoatChance;
-            string rolled = rareChance > 0f && entity.World?.Rand != null && entity.World.Rand.NextDouble() < rareChance
+            bool hitRare = entity.World?.Rand != null && (Math.Abs(rareChance - 0.06f) < 1e-5f
+                ? entity.World.Rand.NextDouble() < 0.06
+                : rareChance > 0f && entity.World.Rand.NextDouble() < rareChance);
+            string rolled = hitRare
                 ? RareMorphs[entity.World.Rand.Next(RareMorphs.Length)]
                 : "standard";
             if (entity.Api?.Side == EnumAppSide.Server)

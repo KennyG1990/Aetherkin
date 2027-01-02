@@ -9,6 +9,7 @@
     <AssemblyName>Motion</AssemblyName>
     <RootNamespace>Aetherkin.Motion</RootNamespace>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <VsInstallDir Condition="'$(VsInstallDir)' == '' and '$(VINTAGE_STORY)' != ''">$(VINTAGE_STORY)</VsInstallDir>
     <VsInstallDir Condition="'$(VsInstallDir)' == ''">$(APPDATA)\Vintagestory</VsInstallDir>
   </PropertyGroup>
   <ItemGroup>
@@ -18,5 +19,6 @@
     <Reference Include="VSEssentials"><HintPath>$(VsInstallDir)\Mods\VSEssentials.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="VSSurvivalMod"><HintPath>$(VsInstallDir)\Mods\VSSurvivalMod.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Newtonsoft.Json"><HintPath>$(VsInstallDir)\Lib\Newtonsoft.Json.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="protobuf-net"><HintPath>$(VsInstallDir)\Lib\protobuf-net.dll</HintPath><Private>false</Private></Reference>
   </ItemGroup>
 </Project>

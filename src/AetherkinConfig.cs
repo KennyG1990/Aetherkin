@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using Newtonsoft.Json;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
@@ -94,7 +95,9 @@ namespace Aetherkin
         public float MaxMountDistanceBlocks { get; set; } = 4.5f;
         public float MountSpeedMultiplier { get; set; } = 1.0f;
         public bool AllowRiderMountAttack { get; set; } = true;
+        public float RiderMeleeCooldownSeconds { get; set; } = 1.5f;
         public float RiderAttackCooldownSeconds { get; set; } = 5.0f;
+        public bool AllowMountAttackPvP { get; set; } = false;
         public Dictionary<string, bool> RideableSpeciesEnabled { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
         // --- 3. Taming, Growth & Ecology ---
@@ -136,6 +139,7 @@ namespace Aetherkin
 
             MaxMountDistanceBlocks = GameMath.Clamp(MaxMountDistanceBlocks, 2.0f, 12.0f);
             MountSpeedMultiplier = GameMath.Clamp(MountSpeedMultiplier, 0.5f, 2.0f);
+            RiderMeleeCooldownSeconds = GameMath.Clamp(RiderMeleeCooldownSeconds, 0.6f, 10.0f);
             RiderAttackCooldownSeconds = GameMath.Clamp(RiderAttackCooldownSeconds, 2.0f, 30.0f);
 
             TrustGainMultiplier = GameMath.Clamp(TrustGainMultiplier, 0.25f, 5.0f);
@@ -329,9 +333,22 @@ namespace Aetherkin
             if (api?.World?.EntityTypes == null) return 0;
             bool resting = AetherkinSystem.Rests(api);
             var cfg = current;
-            float wgMult = resting || !cfg.EnableSpawning ? 0f : cfg.SpawnRateMultiplier * cfg.WorldgenSpawnMultiplier;
-            float rtMult = resting || !cfg.EnableSpawning ? 0f : cfg.SpawnRateMultiplier * cfg.RuntimeSpawnMultiplier;
-            int globalCap = resting || !cfg.EnableSpawning ? 0 : cfg.MaxGlobalAetherkinRuntimeCap;
+
+            // Compose cleanly with optional world-creation "aetherkinCreatures" dropdown setting when present
+            float worldCreaturesMult = 1.0f;
+            string rawWorldMult = api.World.Config?.GetAsString("aetherkinCreatures", "1");
+            if (!string.IsNullOrWhiteSpace(rawWorldMult) &&
+                float.TryParse(rawWorldMult, NumberStyles.Float, CultureInfo.InvariantCulture, out float parsedMult))
+            {
+                worldCreaturesMult = GameMath.Clamp(parsedMult, 0f, 10f);
+            }
+
+            bool spawningActive = !resting && cfg.EnableSpawning && worldCreaturesMult > 0f;
+            float wgMult = spawningActive ? cfg.SpawnRateMultiplier * cfg.WorldgenSpawnMultiplier * worldCreaturesMult : 0f;
+            float rtMult = spawningActive ? cfg.SpawnRateMultiplier * cfg.RuntimeSpawnMultiplier * worldCreaturesMult : 0f;
+            int globalCap = spawningActive
+                ? Math.Clamp((int)Math.Round(cfg.MaxGlobalAetherkinRuntimeCap * Math.Min(worldCreaturesMult, 4f)), 0, 160)
+                : 0;
 
             int applied = 0;
             foreach (var et in api.World.EntityTypes)

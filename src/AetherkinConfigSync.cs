@@ -23,11 +23,20 @@ namespace Aetherkin
         public bool CanEdit { get; set; }
     }
 
+    public enum AetherMountAttackKind
+    {
+        Breath = 0,
+        Melee = 1
+    }
+
     [ProtoContract]
     public sealed class AetherkinMountAttackPacket
     {
         [ProtoMember(1)]
         public long MountEntityId { get; set; }
+
+        [ProtoMember(2)]
+        public int AttackKind { get; set; }
     }
 
     /// <summary>
@@ -40,6 +49,7 @@ namespace Aetherkin
         public const string ChannelName = "aetherkin:config";
         public const string HotkeyConfig = "aetherkin-config";
         public const string HotkeyMountAttack = "aetherkin-mountattack";
+        public const string HotkeyMountMelee = "aetherkin-mountmelee";
 
         ICoreServerAPI sapi;
         ICoreClientAPI capi;
@@ -78,11 +88,10 @@ namespace Aetherkin
             });
 
             api.Input.RegisterHotKey(HotkeyMountAttack, "Aetherkin: Mount Breath Attack", GlKeys.R, HotkeyType.CharacterControls);
-            api.Input.SetHotKeyHandler(HotkeyMountAttack, _ =>
-            {
-                RequestMountAttack();
-                return true;
-            });
+            api.Input.SetHotKeyHandler(HotkeyMountAttack, _ => RequestMountAttack(AetherMountAttackKind.Breath));
+
+            api.Input.RegisterHotKey(HotkeyMountMelee, "Aetherkin: Mount Bite / Claw Attack", GlKeys.V, HotkeyType.CharacterControls);
+            api.Input.SetHotKeyHandler(HotkeyMountMelee, _ => RequestMountAttack(AetherMountAttackKind.Melee));
 
             api.ChatCommands.Create("aetherkinconfig")
                 .WithAlias("akconfig")
@@ -160,7 +169,11 @@ namespace Aetherkin
             if (mountedOn == null) return;
             if (pkt != null && pkt.MountEntityId != 0 && mountedOn.EntityId != pkt.MountEntityId) return;
 
-            if (!AetherElementalAttacks.TryRiderBreath(mountedOn, fromPlayer, out string feedback) && !string.IsNullOrEmpty(feedback))
+            var kind = (AetherMountAttackKind)(pkt?.AttackKind ?? 0);
+            bool ok = kind == AetherMountAttackKind.Melee
+                ? AetherElementalAttacks.TryRiderMelee(mountedOn, fromPlayer, out string feedback)
+                : AetherElementalAttacks.TryRiderBreath(mountedOn, fromPlayer, out feedback);
+            if (!ok && !string.IsNullOrEmpty(feedback))
             {
                 fromPlayer.SendMessage(GlobalConstants.GeneralChatGroup, $"[Aetherkin] {feedback}", EnumChatType.Notification);
             }
@@ -197,9 +210,9 @@ namespace Aetherkin
             }
         }
 
-        public void SendClientConfigUpdate(AetherkinConfig updated)
+        public bool SendClientConfigUpdate(AetherkinConfig updated)
         {
-            if (capi == null || updated == null) return;
+            if (capi == null || updated == null) return false;
             updated.EnsureDefaultsAndClamp();
             AetherkinConfig.SetActive(updated);
             if (clientChannel != null && clientChannel.Connected)
@@ -209,19 +222,23 @@ namespace Aetherkin
                     Json = JsonConvert.SerializeObject(updated),
                     CanEdit = ClientCanEdit
                 });
+                return true;
             }
-            else
-            {
-                AetherkinConfig.Save(capi, updated);
-            }
+            AetherkinConfig.Save(capi, updated);
+            return false;
         }
 
-        void RequestMountAttack()
+        bool RequestMountAttack(AetherMountAttackKind kind)
         {
-            if (capi?.World?.Player?.Entity == null || clientChannel == null || !clientChannel.Connected) return;
+            if (capi?.World?.Player?.Entity == null || clientChannel == null || !clientChannel.Connected) return false;
             var mount = capi.World.Player.Entity.MountedOn?.Entity as EntityAetherBase;
-            if (mount == null) return;
-            clientChannel.SendPacket(new AetherkinMountAttackPacket { MountEntityId = mount.EntityId });
+            if (mount == null) return false;
+            clientChannel.SendPacket(new AetherkinMountAttackPacket
+            {
+                MountEntityId = mount.EntityId,
+                AttackKind = (int)kind
+            });
+            return true;
         }
 
         void RegisterServerCommands(ICoreServerAPI api)
@@ -307,9 +324,10 @@ namespace Aetherkin
             foreach (var sp in AetherkinConfig.AllSpecies)
                 if (c.SpeciesSpawningEnabled.TryGetValue(sp.Code, out bool on) && !on) disabledSpecies++;
 
+            bool biomesLoaded = api.ModLoader?.IsModEnabled("biomes") == true;
             return TextCommandResult.Success(
-                $"[Aetherkin Config] Spawning={c.EnableSpawning} (mult={c.SpawnRateMultiplier:0.00}x, wg={c.WorldgenSpawnMultiplier:0.00}x, rt={c.RuntimeSpawnMultiplier:0.00}x, cap={c.MaxGlobalAetherkinRuntimeCap}, disabledSpecies={disabledSpecies}) | " +
-                $"Riding={c.AllowRiding} (fly={c.AllowFlyingMounts}, land={c.AllowLandMounts}, requireBond={c.RequireBondToRide}, maxReach={c.MaxMountDistanceBlocks:0.0}m, speed={c.MountSpeedMultiplier:0.00}x, disabledMounts={disabledMounts}, mountAttack={c.AllowRiderMountAttack}) | " +
+                $"[Aetherkin Config] Spawning={c.EnableSpawning} (mult={c.SpawnRateMultiplier:0.00}x, wg={c.WorldgenSpawnMultiplier:0.00}x, rt={c.RuntimeSpawnMultiplier:0.00}x, cap={c.MaxGlobalAetherkinRuntimeCap}, disabledSpecies={disabledSpecies}, biomesCompat={(biomesLoaded ? "active" : "standby")}) | " +
+                $"Riding={c.AllowRiding} (fly={c.AllowFlyingMounts}, land={c.AllowLandMounts}, requireBond={c.RequireBondToRide}, maxReach={c.MaxMountDistanceBlocks:0.0}m, speed={c.MountSpeedMultiplier:0.00}x, disabledMounts={disabledMounts}, mountAttack={c.AllowRiderMountAttack} [V:{c.RiderMeleeCooldownSeconds:0.0}s / R:{c.RiderAttackCooldownSeconds:0.0}s], pvp={c.AllowMountAttackPvP}) | " +
                 $"Ecology (trust={c.TrustGainMultiplier:0.00}x, growth={c.GrowthSpeedMultiplier:0.00}x, breeding={c.EnableBreeding}, weather={c.EnableCreatureWeatherEffects}, vocals={c.EnableVocalizations}). Open GUI with Ctrl+Shift+K or .aetherkinconfig."
             );
         }
@@ -496,22 +514,49 @@ namespace Aetherkin
                     failures.Add("Sovereign Wyrm missing EntityBehaviorAetherRide");
                 }
 
-                // 4. Positive + negative test for natural rider breath attack (zero player magic)
+                // 4. Positive + negative tests for natural mounted melee & breath attacks, friendly-fire guard, and dim != 0 atmosphere (#93)
                 testTarget = api.World.ClassRegistry.CreateEntity(foxType);
-                testTarget.Pos.SetPos(cx + 0.5, cy, cz + 5.5);
+                testTarget.Pos.SetPos(cx + 0.5, cy, cz + 3.5);
                 api.World.SpawnEntity(testTarget);
                 testMount.Pos.Yaw = 0f; // facing +Z toward testTarget
 
                 if (testMount is EntityAetherBase aetherMount)
                 {
-                    float hpBefore = testTarget.GetBehavior<EntityBehaviorHealth>()?.Health ?? 0f;
-                    bool breathed = AetherElementalAttacks.ExecuteDirectedBreath(aetherMount, null, 0f, 0f, out int hitCount);
-                    float hpAfter = testTarget.GetBehavior<EntityBehaviorHealth>()?.Health ?? 0f;
-                    if (breathed && hitCount >= 1 && hpAfter < hpBefore)
-                        passes.Add($"Mount natural breath attack hit target ({hpBefore:0.0} -> {hpAfter:0.0} HP)");
+                    // 4a. Natural melee bite/claw attack
+                    float hpBeforeMelee = testTarget.GetBehavior<EntityBehaviorHealth>()?.Health ?? 0f;
+                    bool meleed = AetherElementalAttacks.ExecuteDirectedMelee(aetherMount, null, 0f, 0f, out int meleeHits);
+                    float hpAfterMelee = testTarget.GetBehavior<EntityBehaviorHealth>()?.Health ?? 0f;
+                    if (meleed && meleeHits >= 1 && hpAfterMelee < hpBeforeMelee)
+                        passes.Add($"Mount natural melee attack hit target ({hpBeforeMelee:0.0} -> {hpAfterMelee:0.0} HP)");
                     else
-                        failures.Add($"Mount breath attack failed (breathed={breathed}, hits={hitCount}, hp {hpBefore}->{hpAfter})");
+                        failures.Add($"Mount melee attack failed (meleed={meleed}, hits={meleeHits}, hp {hpBeforeMelee}->{hpAfterMelee})");
+
+                    // 4b. Natural breath attack
+                    testTarget.Pos.SetPos(cx + 0.5, cy, cz + 5.5);
+                    float hpBeforeBreath = testTarget.GetBehavior<EntityBehaviorHealth>()?.Health ?? 0f;
+                    bool breathed = AetherElementalAttacks.ExecuteDirectedBreath(aetherMount, null, 0f, 0f, out int breathHits);
+                    float hpAfterBreath = testTarget.GetBehavior<EntityBehaviorHealth>()?.Health ?? 0f;
+                    if (breathed && breathHits >= 1 && hpAfterBreath < hpBeforeBreath)
+                        passes.Add($"Mount natural breath attack hit target ({hpBeforeBreath:0.0} -> {hpAfterBreath:0.0} HP)");
+                    else
+                        failures.Add($"Mount breath attack failed (breathed={breathed}, hits={breathHits}, hp {hpBeforeBreath}->{hpAfterBreath})");
+
+                    // 4c. Friendly-fire protection (bonded companion cannot be hit when PvP disabled)
+                    testTarget.WatchedAttributes.SetString(EntityBehaviorAetherEcology.AttrOwnerUid, "ally-uid");
+                    bool friendlyBlocked = AetherElementalAttacks.IsFriendlyTarget(aetherMount, null, testTarget, allowMountPvP: false);
+                    if (friendlyBlocked)
+                        passes.Add("Friendly-fire protection blocks damage to bonded companions");
+                    else
+                        failures.Add("Friendly-fire guard failed to protect bonded companion");
                 }
+
+                // 4d. Issue #93: atmosphere in dimension 2 must keep normal air density (not vacuum at 65,536m)
+                AetherAtmosphere.SampleAt(api.World, new Vec3d(cx + 0.5, cy + 2 * BlockPos.DimensionBoundary, cz + 0.5),
+                    out _, out double dim2Density, out _, out _, dimension: 2);
+                if (dim2Density > 0.70)
+                    passes.Add($"Dimension-2 atmosphere healthy (rho={dim2Density:0.00} kg/m3)");
+                else
+                    failures.Add($"Dimension-2 atmosphere vacuum regression (rho={dim2Density:0.0000} kg/m3)");
 
                 // 5. Config save & reload roundtrip
                 var roundtrip = savedConfig.Clone();

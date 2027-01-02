@@ -1,0 +1,546 @@
+[
+  {
+    "file": "aetherkin:entities/sovereignwyrm.json",
+    "op": "addmerge",
+    "path": "/attributes",
+    "side": "Server",
+    "dependsOn": [{ "modid": "biomes" }],
+    "value": {
+      "biorealm": [
+        "central palearctic",
+        "eastern palearctic",
+        "pacific palearctic",
+        "pacific nearctic",
+        "pacific neotropic"
+      ]
+    }
+  },
+  {
+    "file": "aetherkin:entities/aurelung.json",
+    "op": "addmerge",
+    "path": "/attributes",
+    "side": "Server",
+    "dependsOn": [{ "modid": "biomes" }],
+    "value": {
+      "biorealm": [
+        "central palearctic",
+        "eastern palearctic",
+        "pacific palearctic",
+        "pacific nearctic",
+        "pacific neotropic"
+      ]
+    }
+  },
+  {
+    "file": "aetherkin:entities/cloudling.json",
+    "op": "addmerge",
+    "path": "/attributes",
+    "side": "Server",
+    "dependsOn": [{ "modid": "biomes" }],
+    "value": {
+      "biorealm": [
+        "central palearctic",
+        "eastern palearctic",
+        "pacific palearctic",
+        "pacific nearctic",
+        "pacific neotropic"
+      ]
+    }
+  },
+  {
+    "file": "aetherkin:entities/borealdragon.json",
+    "op": "addmerge",
+    "path": "/attributes",
+    "side": "Server",
+    "dependsOn": [{ "modid": "biomes" }],
+    "value": {
+      "biorealm": [
+        "pacific nearctic",
+        "atlantic nearctic",
+        "atlantic palearctic",
+        "central palearctic",
+        "eastern palearctic"
+      ]
+    }
+  },
+  {
+    "file": "aetherkin:entities/frostling.json",
+    "op": "addmerge",
+    "path": "/attributes",
+    "side": "Server",
+    "dependsOn": [{ "modid": "biomes" }],
+    "value": {
+      "biorealm": [
+        "pacific nearctic",
+        "atlantic nearctic",
+        "atlantic palearctic",
+        "central palearctic",
+        "eastern palearctic"
+      ]
+    }
+  },
+  {
+    "file": "aetherkin:entities/glacierstrigid.json",
+    "op": "addmerge",
+    "path": "/attributes",
+    "side": "Server",
+    "dependsOn": [{ "modid": "biomes" }],
+    "value": {
+      "biorealm": [
+        "pacific nearctic",
+        "atlantic nearctic",
+        "atlantic palearctic",
+        "central palearctic"
+      ]
+    }
+  },
+  {
+    "file": "aetherkin:entities/rimeowlet.json",
+    "op": "addmerge",
+    "path": "/attributes",
+    "side": "Server",
+    "dependsOn": [{ "modid": "biomes" }],
+    "value": {
+      "biorealm": [
+        "pacific nearctic",
+        "atlantic nearctic",
+        "atlantic palearctic",
+        "central palearctic"
+      ]
+    }
+  },
+  {
+    "file": "aetherkin:entities/siroccodrake.json",
+    "op": "addmerge",
+    "path": "/attributes",
+    "side": "Server",
+    "dependsOn": [{ "modid": "biomes" }],
+    "value": {
+      "biorealm": [
+        "pacific nearctic",
+        "central palearctic",
+        "atlantic afrotropic",
+        "eastern afrotropic",
+        "australasian"
+      ]
+    }
+  },
+  {
+    "file": "aetherkin:entities/duneskink.json",
+    "op": "addmerge",
+    "path": "/attributes",
+    "side": "Server",
+    "dependsOn": [{ "modid": "biomes" }],
+    "value": {
+      "biorealm": [
+        "pacific nearctic",
+        "central palearctic",
+        "atlantic afrotropic",
+        "eastern afrotropic",
+        "australasian"
+      ]
+    }
+  },
+  {
+    "file": "aetherkin:entities/pyroclastwyvern.json",
+    "op": "addmerge",
+    "path": "/attributes",
+    "side": "Server",
+    "dependsOn": [{ "modid": "biomes" }],
+    "value": {
+      "biorealm": [
+        "pacific nearctic",
+        "pacific palearctic",
+        "pacific neotropic",
+        "eastern afrotropic",
+        "oceanic"
+      ]
+    }
+  },
+  {
+    "file": "aetherkin:entities/cinderwhelp.json",
+    "op": "addmerge",
+    "path": "/attributes",
+    "side": "Server",
+    "dependsOn": [{ "modid": "biomes" }],
+    "value": {
+      "biorealm": [
+        "pacific nearctic",
+        "pacific palearctic",
+        "pacific neotropic",
+        "eastern afrotropic",
+        "oceanic"
+      ]
+    }
+  },
+  {
+    "file": "aetherkin:entities/tempestleviathan.json",
+    "op": "addmerge",
+    "path": "/attributes",
+    "side": "Server",
+    "dependsOn": [{ "modid": "biomes" }],
+    "value": {
+      "biorealm": [
+        "atlantic palearctic",
+        "eastern palearctic",
+        "pacific palearctic",
+        "atlantic neotropic",
+        "australasian",
+        "oceanic"
+      ]
+    }
+  },
+  {
+    "file": "aetherkin:entities/tidenewt.json",
+    "op": "addmerge",
+    "path": "/attributes",
+    "side": "Server",
+    "dependsOn": [{ "modid": "biomes" }],
+    "value": {
+      "biorealm": [
+        "atlantic palearctic",
+        "eastern palearctic",
+        "pacific palearctic",
+        "atlantic neotropic",
+        "australasian",
+        "oceanic"
+      ]
+    }
+  },
+  {
+    "file": "aetherkin:entities/prismwyvern.json",
+    "op": "addmerge",
+    "path": "/attributes",
+    "side": "Server",
+    "dependsOn": [{ "modid": "biomes" }],
+    "value": {
+      "biorealm": [
+        "atlantic nearctic",
+        "atlantic palearctic",
+        "central palearctic",
+        "pacific neotropic",
+        "australasian"
+      ]
+    }
+  },
+  {
+    "file": "aetherkin:entities/quartzhatchling.json",
+    "op": "addmerge",
+    "path": "/attributes",
+    "side": "Server",
+    "dependsOn": [{ "modid": "biomes" }],
+    "value": {
+      "biorealm": [
+        "atlantic nearctic",
+        "atlantic palearctic",
+        "central palearctic",
+        "pacific neotropic",
+        "australasian"
+      ]
+    }
+  },
+  {
+    "file": "aetherkin:entities/galewingmanta.json",
+    "op": "addmerge",
+    "path": "/attributes",
+    "side": "Server",
+    "dependsOn": [{ "modid": "biomes" }],
+    "value": {
+      "biorealm": [
+        "atlantic palearctic",
+        "pacific palearctic",
+        "pacific neotropic",
+        "atlantic neotropic",
+        "australasian",
+        "oceanic"
+      ]
+    }
+  },
+  {
+    "file": "aetherkin:entities/driftray.json",
+    "op": "addmerge",
+    "path": "/attributes",
+    "side": "Server",
+    "dependsOn": [{ "modid": "biomes" }],
+    "value": {
+      "biorealm": [
+        "atlantic palearctic",
+        "pacific palearctic",
+        "pacific neotropic",
+        "atlantic neotropic",
+        "australasian",
+        "oceanic"
+      ]
+    }
+  },
+  {
+    "file": "aetherkin:entities/lumenmoth.json",
+    "op": "addmerge",
+    "path": "/attributes",
+    "side": "Server",
+    "dependsOn": [{ "modid": "biomes" }],
+    "value": {
+      "biorealm": [
+        "atlantic nearctic",
+        "atlantic palearctic",
+        "eastern palearctic",
+        "pacific palearctic",
+        "atlantic neotropic",
+        "atlantic afrotropic"
+      ]
+    }
+  },
+  {
+    "file": "aetherkin:entities/silkgrub.json",
+    "op": "addmerge",
+    "path": "/attributes",
+    "side": "Server",
+    "dependsOn": [{ "modid": "biomes" }],
+    "value": {
+      "biorealm": [
+        "atlantic nearctic",
+        "atlantic palearctic",
+        "eastern palearctic",
+        "pacific palearctic",
+        "atlantic neotropic",
+        "atlantic afrotropic"
+      ]
+    }
+  },
+  {
+    "file": "aetherkin:entities/canopystag.json",
+    "op": "addmerge",
+    "path": "/attributes",
+    "side": "Server",
+    "dependsOn": [{ "modid": "biomes" }],
+    "value": {
+      "biorealm": [
+        "pacific nearctic",
+        "atlantic nearctic",
+        "atlantic palearctic",
+        "eastern palearctic",
+        "atlantic neotropic"
+      ]
+    }
+  },
+  {
+    "file": "aetherkin:entities/bramblekit.json",
+    "op": "addmerge",
+    "path": "/attributes",
+    "side": "Server",
+    "dependsOn": [{ "modid": "biomes" }],
+    "value": {
+      "biorealm": [
+        "pacific nearctic",
+        "atlantic nearctic",
+        "atlantic palearctic",
+        "eastern palearctic",
+        "atlantic neotropic"
+      ]
+    }
+  },
+  {
+    "file": "aetherkin:entities/kilndrake.json",
+    "op": "addmerge",
+    "path": "/attributes",
+    "side": "Server",
+    "dependsOn": [{ "modid": "biomes" }],
+    "value": {
+      "biorealm": [
+        "pacific nearctic",
+        "atlantic palearctic",
+        "central palearctic",
+        "eastern afrotropic",
+        "australasian"
+      ]
+    }
+  },
+  {
+    "file": "aetherkin:entities/cindernewt.json",
+    "op": "addmerge",
+    "path": "/attributes",
+    "side": "Server",
+    "dependsOn": [{ "modid": "biomes" }],
+    "value": {
+      "biorealm": [
+        "pacific nearctic",
+        "atlantic palearctic",
+        "central palearctic",
+        "eastern afrotropic",
+        "australasian"
+      ]
+    }
+  },
+  {
+    "file": "aetherkin:entities/quartzback.json",
+    "op": "addmerge",
+    "path": "/attributes",
+    "side": "Server",
+    "dependsOn": [{ "modid": "biomes" }],
+    "value": {
+      "biorealm": [
+        "central palearctic",
+        "eastern palearctic",
+        "pacific neotropic",
+        "atlantic afrotropic",
+        "eastern afrotropic",
+        "australasian"
+      ]
+    }
+  },
+  {
+    "file": "aetherkin:entities/geodekit.json",
+    "op": "addmerge",
+    "path": "/attributes",
+    "side": "Server",
+    "dependsOn": [{ "modid": "biomes" }],
+    "value": {
+      "biorealm": [
+        "central palearctic",
+        "eastern palearctic",
+        "pacific neotropic",
+        "atlantic afrotropic",
+        "eastern afrotropic",
+        "australasian"
+      ]
+    }
+  },
+  {
+    "file": "aetherkin:entities/bogstalker.json",
+    "op": "addmerge",
+    "path": "/attributes",
+    "side": "Server",
+    "dependsOn": [{ "modid": "biomes" }],
+    "value": {
+      "biorealm": [
+        "atlantic nearctic",
+        "eastern palearctic",
+        "atlantic neotropic",
+        "atlantic afrotropic",
+        "australasian"
+      ]
+    }
+  },
+  {
+    "file": "aetherkin:entities/mireling.json",
+    "op": "addmerge",
+    "path": "/attributes",
+    "side": "Server",
+    "dependsOn": [{ "modid": "biomes" }],
+    "value": {
+      "biorealm": [
+        "atlantic nearctic",
+        "eastern palearctic",
+        "atlantic neotropic",
+        "atlantic afrotropic",
+        "australasian"
+      ]
+    }
+  },
+  {
+    "file": "aetherkin:entities/chronofox.json",
+    "op": "addmerge",
+    "path": "/attributes",
+    "side": "Server",
+    "dependsOn": [{ "modid": "biomes" }],
+    "value": {
+      "biorealm": [
+        "pacific nearctic",
+        "atlantic nearctic",
+        "atlantic palearctic",
+        "central palearctic",
+        "eastern palearctic",
+        "pacific palearctic",
+        "australasian"
+      ]
+    }
+  },
+  {
+    "file": "aetherkin:entities/glimmerkit.json",
+    "op": "addmerge",
+    "path": "/attributes",
+    "side": "Server",
+    "dependsOn": [{ "modid": "biomes" }],
+    "value": {
+      "biorealm": [
+        "pacific nearctic",
+        "atlantic nearctic",
+        "atlantic palearctic",
+        "central palearctic",
+        "eastern palearctic",
+        "pacific palearctic",
+        "australasian"
+      ]
+    }
+  },
+  {
+    "file": "aetherkin:entities/mossback.json",
+    "op": "addmerge",
+    "path": "/attributes",
+    "side": "Server",
+    "dependsOn": [{ "modid": "biomes" }],
+    "value": {
+      "biorealm": [
+        "pacific nearctic",
+        "atlantic nearctic",
+        "atlantic palearctic",
+        "atlantic neotropic",
+        "atlantic afrotropic",
+        "eastern afrotropic"
+      ]
+    }
+  },
+  {
+    "file": "aetherkin:entities/pebbleshell.json",
+    "op": "addmerge",
+    "path": "/attributes",
+    "side": "Server",
+    "dependsOn": [{ "modid": "biomes" }],
+    "value": {
+      "biorealm": [
+        "pacific nearctic",
+        "atlantic nearctic",
+        "atlantic palearctic",
+        "atlantic neotropic",
+        "atlantic afrotropic",
+        "eastern afrotropic"
+      ]
+    }
+  },
+  {
+    "file": "aetherkin:entities/tidehound.json",
+    "op": "addmerge",
+    "path": "/attributes",
+    "side": "Server",
+    "dependsOn": [{ "modid": "biomes" }],
+    "value": {
+      "biorealm": [
+        "pacific nearctic",
+        "atlantic nearctic",
+        "atlantic palearctic",
+        "pacific palearctic",
+        "pacific neotropic",
+        "australasian",
+        "oceanic"
+      ]
+    }
+  },
+  {
+    "file": "aetherkin:entities/kelppup.json",
+    "op": "addmerge",
+    "path": "/attributes",
+    "side": "Server",
+    "dependsOn": [{ "modid": "biomes" }],
+    "value": {
+      "biorealm": [
+        "pacific nearctic",
+        "atlantic nearctic",
+        "atlantic palearctic",
+        "pacific palearctic",
+        "pacific neotropic",
+        "australasian",
+        "oceanic"
+      ]
+    }
+  }
+]

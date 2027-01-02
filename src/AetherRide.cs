@@ -10,6 +10,39 @@ using Vintagestory.GameContent;
 namespace Aetherkin
 {
     /// <summary>
+    /// Rideable seat enforcing config riding toggles and strict mount reach on every mount attempt
+    /// (including direct TryMount calls outside OnInteract).
+    /// </summary>
+    public sealed class AetherRideableSeat : EntityRideableSeat
+    {
+        public AetherRideableSeat(IMountable mountablesupplier, string seatId, SeatConfig config)
+            : base(mountablesupplier, seatId, config) { }
+
+        public override bool CanMount(EntityAgent entityAgent)
+        {
+            if (entityAgent == null || Entity == null) return false;
+            bool restoringPassenger = PassengerEntityIdForInit == entityAgent.EntityId || entityAgent.MountedOn?.Entity == Entity;
+            var cfg = AetherkinConfig.Current;
+
+            if (!cfg.CanRideSpecies(Entity.Code?.Path, out string reason))
+            {
+                if (Entity.Api is ICoreClientAPI clientApi)
+                    clientApi.TriggerIngameError(this, "cantride", reason);
+                return false;
+            }
+
+            if (!restoringPassenger && !cfg.IsWithinMountDistance(entityAgent, Entity, out double dist))
+            {
+                if (Entity.Api is ICoreClientAPI clientApi)
+                    clientApi.TriggerIngameError(this, "cantride", $"Too far to mount ({dist:0.0} blocks away; max reach {cfg.MaxMountDistanceBlocks:0.0}).");
+                return false;
+            }
+
+            return base.CanMount(entityAgent);
+        }
+    }
+
+    /// <summary>
     /// Riding as the game has it, without its jump, plus config-driven riding toggles, strict mount reach enforcement
     /// (preventing remote mounting from afar), and configurable ridden speed scaling.
     /// </summary>
@@ -20,6 +53,11 @@ namespace Aetherkin
 
         public EntityBehaviorAetherRide(Entity entity) : base(entity) { }
 
+        protected override IMountableSeat CreateSeat(string seatId, SeatConfig config)
+        {
+            return new AetherRideableSeat(this, seatId, config);
+        }
+
         public override void Initialize(EntityProperties properties, Vintagestory.API.Datastructures.JsonObject attributes)
         {
             base.Initialize(properties, attributes);
@@ -28,21 +66,23 @@ namespace Aetherkin
 
         bool CheckCanSit(EntityAgent eagent, out string errorMessage)
         {
+            errorMessage = null;
             if (eagent != null && eagent.MountedOn?.Entity != entity)
             {
                 var cfg = AetherkinConfig.Current;
                 if (!cfg.CanRideSpecies(entity.Code?.Path, out string reason))
                 {
-                    errorMessage = reason;
+                    if (entity.Api is ICoreClientAPI clientApi)
+                        clientApi.TriggerIngameError(this, "cantride", reason);
                     return false;
                 }
                 if (!cfg.IsWithinMountDistance(eagent, entity, out double dist))
                 {
-                    errorMessage = $"Too far to mount ({dist:0.0} blocks away; max reach {cfg.MaxMountDistanceBlocks:0.0}).";
+                    if (entity.Api is ICoreClientAPI clientApi)
+                        clientApi.TriggerIngameError(this, "cantride", $"Too far to mount ({dist:0.0} blocks away; max reach {cfg.MaxMountDistanceBlocks:0.0}).");
                     return false;
                 }
             }
-            errorMessage = null;
             return true;
         }
 
@@ -59,6 +99,8 @@ namespace Aetherkin
                     {
                         if (entity.Api?.Side == EnumAppSide.Server && (byEntity as EntityPlayer)?.Player is IServerPlayer sp)
                             sp.SendMessage(0, $"[Aetherkin] {reason}", EnumChatType.Notification);
+                        else if (entity.Api is ICoreClientAPI clientApi)
+                            clientApi.TriggerIngameError(this, "cantride", reason);
                         handled = EnumHandling.PreventDefault;
                         return;
                     }
@@ -66,11 +108,14 @@ namespace Aetherkin
                     {
                         if (entity.Api?.Side == EnumAppSide.Server && (byEntity as EntityPlayer)?.Player is IServerPlayer sp)
                             sp.SendMessage(0, $"[Aetherkin] Move closer to mount {entity.GetName()} ({dist:0.0} blocks away; max reach {cfg.MaxMountDistanceBlocks:0.0}).", EnumChatType.Notification);
+                        else if (entity.Api is ICoreClientAPI clientApi)
+                            clientApi.TriggerIngameError(this, "cantride", $"Move closer to mount {entity.GetName()} ({dist:0.0} blocks away; max reach {cfg.MaxMountDistanceBlocks:0.0}).");
                         handled = EnumHandling.PreventDefault;
                         return;
                     }
                 }
             }
+            if (itemslot == null) return;
             base.OnInteract(byEntity, itemslot, hitPosition, mode, ref handled);
         }
 

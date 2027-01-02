@@ -104,23 +104,28 @@ namespace Aetherkin
                     break;
 
                 case 1: // Riding & Mounts
-                    AddToggleRow(compo, "sw-ride", "Allow Riding Aetherkin Mounts (Global)", draft.AllowRiding, v => draft.AllowRiding = v, x, y, labelW, switchX, labelFont);
-                    y += rowH;
-                    AddToggleRow(compo, "sw-fly", "Allow Flying Mounts", draft.AllowFlyingMounts, v => draft.AllowFlyingMounts = v, x, y, labelW, switchX, labelFont);
-                    y += rowH;
-                    AddToggleRow(compo, "sw-land", "Allow Land Mounts", draft.AllowLandMounts, v => draft.AllowLandMounts = v, x, y, labelW, switchX, labelFont);
-                    y += rowH;
-                    AddToggleRow(compo, "sw-bond", "Require Resonance Bond Before Riding", draft.RequireBondToRide, v => draft.RequireBondToRide = v, x, y, labelW, switchX, labelFont);
-                    y += rowH;
+                    double rRow = 35;
+                    AddToggleRow(compo, "sw-ride", "Allow Riding Aetherkin Mounts (Global)", draft.AllowRiding, v => draft.AllowRiding = v, x, y, labelW, switchX, labelFont, 24);
+                    y += rRow;
+                    AddToggleRow(compo, "sw-fly", "Allow Flying Mounts", draft.AllowFlyingMounts, v => draft.AllowFlyingMounts = v, x, y, labelW, switchX, labelFont, 24);
+                    y += rRow;
+                    AddToggleRow(compo, "sw-land", "Allow Land Mounts", draft.AllowLandMounts, v => draft.AllowLandMounts = v, x, y, labelW, switchX, labelFont, 24);
+                    y += rRow;
+                    AddToggleRow(compo, "sw-bond", "Require Resonance Bond Before Riding", draft.RequireBondToRide, v => draft.RequireBondToRide = v, x, y, labelW, switchX, labelFont, 24);
+                    y += rRow;
                     AddTenthSliderRow(compo, "sl-reach", "Max Mount Reach Distance", draft.MaxMountDistanceBlocks, 20, 120, 5, " blocks", v => draft.MaxMountDistanceBlocks = v / 10f, x, y, labelW, sliderX, sliderW, labelFont);
-                    y += rowH;
+                    y += rRow;
                     AddPercentSliderRow(compo, "sl-speed", "Ridden Mount Speed Multiplier", draft.MountSpeedMultiplier, 50, 200, 5, v => draft.MountSpeedMultiplier = v / 100f, x, y, labelW, sliderX, sliderW, labelFont);
-                    y += rowH;
-                    AddToggleRow(compo, "sw-mattack", "Allow Rider Mount Breath Attack (Hotkey R)", draft.AllowRiderMountAttack, v => draft.AllowRiderMountAttack = v, x, y, labelW, switchX, labelFont);
-                    y += rowH;
-                    AddIntSliderRow(compo, "sl-acd", "Mount Attack Cooldown", (int)Math.Round(draft.RiderAttackCooldownSeconds), 2, 30, 1, " sec", v => draft.RiderAttackCooldownSeconds = v, x, y, labelW, sliderX, sliderW, labelFont);
-                    y += rowH + 6;
-                    compo.AddStaticText("Use the 'Mounts' tab to disable riding individual mount species while keeping others enabled.", hintFont, ElementBounds.Fixed(x, y, winW - 64, 34));
+                    y += rRow;
+                    AddToggleRow(compo, "sw-mattack", "Allow Rider Mount Attacks (V: Bite / R: Breath)", draft.AllowRiderMountAttack, v => draft.AllowRiderMountAttack = v, x, y, labelW, switchX, labelFont, 24);
+                    y += rRow;
+                    AddTenthSliderRow(compo, "sl-mcd", "Mount Melee Cooldown", draft.RiderMeleeCooldownSeconds, 6, 100, 2, "s", v => draft.RiderMeleeCooldownSeconds = v / 10f, x, y, labelW, sliderX, sliderW, labelFont);
+                    y += rRow;
+                    AddIntSliderRow(compo, "sl-acd", "Mount Breath Cooldown", (int)Math.Round(draft.RiderAttackCooldownSeconds), 2, 30, 1, " sec", v => draft.RiderAttackCooldownSeconds = v, x, y, labelW, sliderX, sliderW, labelFont);
+                    y += rRow;
+                    AddToggleRow(compo, "sw-mpvp", "Allow Mount Attacks to Harm Players (PvP)", draft.AllowMountAttackPvP, v => draft.AllowMountAttackPvP = v, x, y, labelW, switchX, labelFont, 24);
+                    y += rRow - 4;
+                    compo.AddStaticText("Use the 'Mounts' tab to disable individual mount species. Rebind V / R in Settings -> Controls.", hintFont, ElementBounds.Fixed(x, y, winW - 64, 24));
                     break;
 
                 case 2: // Mount Toggles (14 rideable species in 2 columns)
@@ -266,7 +271,9 @@ namespace Aetherkin
                     SetTenthSlider("sl-reach", (int)Math.Round(draft.MaxMountDistanceBlocks * 10f), 20, 120, 5, " blocks");
                     SetSlider("sl-speed", (int)Math.Round(draft.MountSpeedMultiplier * 100f), 50, 200, 5, "%");
                     SetSwitch("sw-mattack", draft.AllowRiderMountAttack);
+                    SetTenthSlider("sl-mcd", (int)Math.Round(draft.RiderMeleeCooldownSeconds * 10f), 6, 100, 2, "s");
                     SetSlider("sl-acd", (int)Math.Round(draft.RiderAttackCooldownSeconds), 2, 30, 1, "s");
+                    SetSwitch("sw-mpvp", draft.AllowMountAttackPvP);
                     break;
 
                 case 2:
@@ -373,8 +380,11 @@ namespace Aetherkin
 
         bool OnSaveAndApply()
         {
-            sync.SendClientConfigUpdate(draft.Clone());
-            capi.ShowChatMessage("[Aetherkin] Configuration saved & applied.");
+            bool sentToServer = sync.SendClientConfigUpdate(draft.Clone());
+            if (!sentToServer)
+            {
+                capi.ShowChatMessage("[Aetherkin] Configuration saved locally.");
+            }
             TryClose();
             return true;
         }

@@ -1,0 +1,183 @@
+{
+  "BlockPatches": {
+    "aetherflora-aetherbloom": {
+      "biorealm": [
+        "pacific nearctic",
+        "atlantic nearctic",
+        "atlantic palearctic",
+        "central palearctic",
+        "eastern palearctic",
+        "pacific palearctic",
+        "pacific neotropic",
+        "australasian"
+      ],
+      "bioriver": "both"
+    },
+    "aetherplant-aetherbloom-*": {
+      "biorealm": [
+        "pacific nearctic",
+        "atlantic nearctic",
+        "atlantic palearctic",
+        "central palearctic",
+        "eastern palearctic",
+        "pacific palearctic",
+        "pacific neotropic",
+        "australasian"
+      ],
+      "bioriver": "both"
+    },
+    "aethertall-aetherbloom-*": {
+      "biorealm": [
+        "pacific nearctic",
+        "atlantic nearctic",
+        "atlantic palearctic",
+        "central palearctic",
+        "eastern palearctic",
+        "pacific palearctic",
+        "pacific neotropic",
+        "australasian"
+      ],
+      "bioriver": "both"
+    },
+    "aetherkelp-tideglass": {
+      "biorealm": [
+        "pacific nearctic",
+        "atlantic nearctic",
+        "atlantic palearctic",
+        "pacific palearctic",
+        "pacific neotropic",
+        "atlantic neotropic",
+        "australasian",
+        "oceanic"
+      ],
+      "bioriver": "both"
+    },
+    "aetherseaplant-tideglass-*": {
+      "biorealm": [
+        "pacific nearctic",
+        "atlantic nearctic",
+        "atlantic palearctic",
+        "pacific palearctic",
+        "pacific neotropic",
+        "atlantic neotropic",
+        "australasian",
+        "oceanic"
+      ],
+      "bioriver": "both"
+    },
+    "aetherseatall-tideglass-*": {
+      "biorealm": [
+        "pacific nearctic",
+        "atlantic nearctic",
+        "atlantic palearctic",
+        "pacific palearctic",
+        "pacific neotropic",
+        "atlantic neotropic",
+        "australasian",
+        "oceanic"
+      ],
+      "bioriver": "both"
+    },
+    "aetherflora-canopyglowmoss": {
+      "biorealm": [
+        "pacific nearctic",
+        "atlantic nearctic",
+        "atlantic palearctic",
+        "eastern palearctic",
+        "pacific palearctic",
+        "atlantic neotropic",
+        "atlantic afrotropic",
+        "australasian"
+      ],
+      "bioriver": "both"
+    },
+    "aetherplant-canopyglowmoss-*": {
+      "biorealm": [
+        "pacific nearctic",
+        "atlantic nearctic",
+        "atlantic palearctic",
+        "eastern palearctic",
+        "pacific palearctic",
+        "atlantic neotropic",
+        "atlantic afrotropic",
+        "australasian"
+      ],
+      "bioriver": "both"
+    },
+    "aetherflora-cinderwort": {
+      "biorealm": [
+        "pacific nearctic",
+        "central palearctic",
+        "pacific palearctic",
+        "pacific neotropic",
+        "atlantic afrotropic",
+        "eastern afrotropic",
+        "australasian",
+        "oceanic"
+      ],
+      "bioriver": "both"
+    },
+    "aetherplant-cinderwort-*": {
+      "biorealm": [
+        "pacific nearctic",
+        "central palearctic",
+        "pacific palearctic",
+        "pacific neotropic",
+        "atlantic afrotropic",
+        "eastern afrotropic",
+        "australasian",
+        "oceanic"
+      ],
+      "bioriver": "both"
+    },
+    "aethertall-cinderwort-*": {
+      "biorealm": [
+        "pacific nearctic",
+        "central palearctic",
+        "pacific palearctic",
+        "pacific neotropic",
+        "atlantic afrotropic",
+        "eastern afrotropic",
+        "australasian",
+        "oceanic"
+      ],
+      "bioriver": "both"
+    },
+    "aetherflora-cloudspirereed": {
+      "biorealm": [
+        "pacific nearctic",
+        "atlantic nearctic",
+        "atlantic palearctic",
+        "central palearctic",
+        "eastern palearctic",
+        "pacific neotropic",
+        "australasian"
+      ],
+      "bioriver": "both"
+    },
+    "aetherplant-cloudspirereed-*": {
+      "biorealm": [
+        "pacific nearctic",
+        "atlantic nearctic",
+        "atlantic palearctic",
+        "central palearctic",
+        "eastern palearctic",
+        "pacific neotropic",
+        "australasian"
+      ],
+      "bioriver": "both"
+    },
+    "aethertall-cloudspirereed-*": {
+      "biorealm": [
+        "pacific nearctic",
+        "atlantic nearctic",
+        "atlantic palearctic",
+        "central palearctic",
+        "eastern palearctic",
+        "pacific neotropic",
+        "australasian"
+      ],
+      "bioriver": "both"
+    }
+  }
+}
